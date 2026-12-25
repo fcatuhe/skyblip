@@ -39,6 +39,21 @@ export function tangoGroups(units) {
   return sorted.filter(unit => !goFor.get(unit)).map(unit => ({ unit, partners: sorted.filter(bravo => goFor.get(bravo) === unit) }));
 }
 
+export function partnerOf(unit, units) {
+  if (!unit || !PARTNER[unit.product]) return null;
+  const gos = units.filter(other => other.product === 'go');
+  if (unit.product === 'bravo') return goOf(unit, gos);
+  const bravos = units.filter(other => other.product === 'bravo' && goOf(other, gos) === unit);
+  return bravos.find(bravo => bravo.linked) ?? bravos[0] ?? null;
+}
+
+export function partnerSlugOf(unit, units) {
+  const known = partnerOf(unit, units);
+  if (known) return known.slug;
+  if (unit?.product === 'go' && isTag(unit.pairedTag)) return `bravo-${tagText(unit.pairedTag).toLowerCase()}`;
+  return null;
+}
+
 const isTag = tag => tag !== null && tag !== undefined;
 
 function goOf(bravo, gos) {

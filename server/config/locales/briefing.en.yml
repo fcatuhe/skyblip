@@ -250,6 +250,7 @@ en:
       title: Firmware
       back: "Back to %{name}"
       install: Install
+      update_both: Update both
       other: Another image
       file: Or a file ending in .signed.bin
       release: Release notes and the .uf2
@@ -497,6 +498,8 @@ en:
       connected: Connected
       protocols: "Radio protocols: %{protocols}"
       not_connected: Not connected
+      partner_away: "Connect %{partner} to check and update it."
+      partner_connect_updating: "Connect %{partner} to start its update too."
       connecting: Connecting
       restarting: Restarting
       not_activated: Not activated

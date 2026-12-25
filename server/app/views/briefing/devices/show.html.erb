@@ -15,7 +15,10 @@
 
   <p class="unit-banner" data-unit-target="banner" hidden>
     <span data-unit-target="bannerText"></span>
-    <%= link_to t("briefing.unit.update"), briefing_device_firmware_path(device_slug: @slug), class: "button-app button-app--small", data: { unit_target: "bannerAction" } %>
+    <span class="unit-banner-actions">
+      <button type="button" class="button-app button-app--small" data-unit-target="bannerBoth" data-action="unit#updateBoth" hidden><%= t("briefing.firmware.update_both") %></button>
+      <%= link_to t("briefing.unit.update"), briefing_device_firmware_path(device_slug: @slug), class: "button-app button-app--small", data: { unit_target: "bannerAction" } %>
+    </span>
   </p>
 
   <%= render "briefing/glass" %>

@@ -250,6 +250,7 @@ sv:
       title: Firmware
       back: "Tillbaka till %{name}"
       install: Installera
+      update_both: Uppdatera båda
       other: En annan avbildning
       file: Eller en fil som slutar på .signed.bin
       release: Versionsanteckningar och .uf2-filen
@@ -497,6 +498,8 @@ sv:
       connected: Ansluten
       protocols: "Radioprotokoll: %{protocols}"
       not_connected: Inte ansluten
+      partner_away: "Anslut %{partner} för att kontrollera och uppdatera den."
+      partner_connect_updating: "Anslut %{partner} för att starta dess uppdatering också."
       connecting: Ansluter
       restarting: Startar om
       not_activated: Inte aktiverad

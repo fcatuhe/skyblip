@@ -250,6 +250,7 @@ nl:
       title: Firmware
       back: "Terug naar %{name}"
       install: Installeren
+      update_both: Beide bijwerken
       other: Een andere image
       file: Of een bestand dat eindigt op .signed.bin
       release: Release-opmerkingen en de .uf2
@@ -497,6 +498,8 @@ nl:
       connected: Verbonden
       protocols: "Radioprotocollen: %{protocols}"
       not_connected: Niet verbonden
+      partner_away: "Verbind %{partner} om het te controleren en bij te werken."
+      partner_connect_updating: "Verbind %{partner} om ook zijn update te starten."
       connecting: Verbinden
       restarting: Opnieuw opstarten
       not_activated: Niet geactiveerd

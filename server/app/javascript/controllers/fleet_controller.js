@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, joinFleet } from "#skyblip/fleet"
+import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { tangoGroups } from "#skyblip/tango"
 import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
@@ -48,6 +49,15 @@ export default class extends Controller {
     } catch (error) {
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     }
+  }
+
+  updateBoth({ currentTarget }) {
+    this.#say(null)
+    const { go, partner } = currentTarget.dataset
+    const slugs = [go, partner].filter(Boolean)
+    sharedPairUpdate().arm(slugs)
+    connectPair(this.fleet, slugs)
+    Turbo.visit(`${this.devicesValue}/${go}/firmware`)
   }
 
   #open(unit) {
@@ -111,8 +121,21 @@ export default class extends Controller {
     if (partners.length > 0) {
       row.classList.add("has-partners")
       slot("partners").replaceChildren(...partners.map(partner => this.#row(partner, bluetooth)))
+      const pairActions = slot("pairActions")
+      if (this.variantValue === "home" && bluetooth) {
+        const updateBoth = slot("updateBoth")
+        const partner = partners[0]
+        const hasUpdate = Boolean(newsOf(unit) || newsOf(partner))
+        pairActions.hidden = false
+        updateBoth.dataset.go = unit.slug
+        updateBoth.dataset.partner = partner.slug
+        updateBoth.classList.toggle("button-app--quiet", !hasUpdate)
+      } else {
+        pairActions.remove()
+      }
     } else {
       slot("partners").remove()
+      slot("pairActions").remove()
     }
     return row
   }

@@ -250,6 +250,7 @@ pl:
       title: Firmware
       back: "Powrót do %{name}"
       install: Zainstaluj
+      update_both: Zaktualizuj oba
       other: Inny obraz
       file: Lub plik zakończony na .signed.bin
       release: Informacje o wydaniu i plik .uf2
@@ -497,6 +498,8 @@ pl:
       connected: Połączono
       protocols: "Protokoły radiowe: %{protocols}"
       not_connected: Niepołączono
+      partner_away: "Połącz %{partner}, aby je sprawdzić i zaktualizować."
+      partner_connect_updating: "Połącz %{partner}, aby uruchomić też jego aktualizację."
       connecting: Łączenie
       restarting: Ponowne uruchamianie
       not_activated: Nieaktywowane
