@@ -77,12 +77,7 @@ class Content::Sitemap
     end
 
     def robots_content
-      disallows = I18n.available_locales.map do |locale|
-        prefix = locale == I18n.default_locale ? "" : "/#{locale}"
-        "Disallow: #{prefix}/presentations"
-      end.join("\n")
-
-      "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n#{disallows}\n\n" \
+      "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /presentations\n\n" \
         "Sitemap: #{sitemap_url}\n"
     end
 end

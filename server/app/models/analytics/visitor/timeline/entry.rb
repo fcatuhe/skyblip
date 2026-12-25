@@ -62,6 +62,22 @@ module Analytics
           type == "$pagehide"
         end
 
+        def slide?
+          type == "$slide"
+        end
+
+        def fullscreen?
+          type == "$fullscreen"
+        end
+
+        def print?
+          type == "$print"
+        end
+
+        def language?
+          type == "$language"
+        end
+
         def browser_event?
           type.to_s.start_with?("$")
         end
@@ -79,6 +95,14 @@ module Analytics
             visibility_change_label
           elsif pagehide?
             "Close"
+          elsif slide?
+            "Slide #{properties[:slide]} / #{properties[:total]}"
+          elsif fullscreen?
+            properties[:active] ? "Enter fullscreen" : "Exit fullscreen"
+          elsif print?
+            "Print"
+          elsif language?
+            "Language #{properties[:to]}"
           else
             type.to_s
           end
@@ -89,6 +113,14 @@ module Analytics
             click_detail
           elsif visibility_change?
             properties[:page]
+          elsif slide?
+            slide_detail
+          elsif fullscreen?
+            "slide #{properties[:slide]}" if properties[:slide].present?
+          elsif print?
+            "slide #{properties[:slide]} / #{properties[:total]}" if properties[:slide].present?
+          elsif language?
+            language_detail
           elsif view? || submit? || change? || pagehide?
             nil
           else
@@ -129,6 +161,20 @@ module Analytics
             if properties[:href].present?
               "to #{strip_origin(properties[:href])}"
             end
+          end
+
+          def slide_detail
+            dwell = if properties[:dwell_ms].present? && properties[:from].present?
+              "after #{(properties[:dwell_ms].to_f / 1000).round}s on slide #{properties[:from]}"
+            end
+            [ properties[:locale], properties[:via], dwell ].compact_blank.join(", ").presence
+          end
+
+          def language_detail
+            parts = []
+            parts << "from #{properties[:locale]}" if properties[:locale].present?
+            parts << "slide #{properties[:slide]}" if properties[:slide].present?
+            parts.join(", ").presence
           end
 
           def server_event_detail

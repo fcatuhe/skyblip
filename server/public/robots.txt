@@ -2,12 +2,5 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /presentations
-Disallow: /fr/presentations
-Disallow: /de/presentations
-Disallow: /it/presentations
-Disallow: /es/presentations
-Disallow: /sv/presentations
-Disallow: /nl/presentations
-Disallow: /pl/presentations
 
 Sitemap: https://skyblip.eu/sitemap.xml

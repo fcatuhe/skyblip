@@ -5,6 +5,8 @@ ahoy.configure({
   eventsUrl: "/hoy/events"
 })
 
+document.dispatchEvent(new Event("ahoy:ready"))
+
 document.addEventListener("turbo:load", () => {
   ahoy.trackView()
 })

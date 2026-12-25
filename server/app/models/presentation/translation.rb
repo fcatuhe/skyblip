@@ -11,10 +11,6 @@ class Presentation::Translation < ApplicationRecord
 
   before_destroy :prevent_destroying_last_translation
 
-  def locale_parameter
-    locale.to_sym == I18n.default_locale ? nil : locale
-  end
-
   def slug
     title.to_s.parameterize.presence || "deck"
   end
@@ -24,8 +20,7 @@ class Presentation::Translation < ApplicationRecord
   def sanitized_body = Presentation::Markup.sanitize_html(body)
 
   def share_path
-    prefix = locale_parameter ? "/#{locale_parameter}" : ""
-    "#{prefix}/presentations/#{slug}?key=#{presentation.token}"
+    "/presentations/#{slug}?key=#{presentation.token}"
   end
 
   def share_url = Content.canonical_url(share_path)

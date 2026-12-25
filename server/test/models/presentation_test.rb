@@ -24,7 +24,7 @@ class PresentationTest < ActiveSupport::TestCase
     assert_equal 2, en.slides_count
     assert_equal 1, fr.slides_count
     assert_equal "https://skyblip.eu/presentations/quarterly-review?key=#{presentation.token}", en.share_url
-    assert_equal "https://skyblip.eu/fr/presentations/bilan-trimestriel?key=#{presentation.token}", fr.share_url
+    assert_equal "https://skyblip.eu/presentations/bilan-trimestriel?key=#{presentation.token}", fr.share_url
   end
 
   test "requires at least one valid website language with a title and blocks removing the last language" do

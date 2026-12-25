@@ -6,6 +6,7 @@ class Analytics::Visit::SectionTest < ActiveSupport::TestCase
     assert_equal :admin, section(server("mission_control/jobs/jobs"))
     assert_equal :admin, section(server("sessions"))
     assert_equal :briefing, section(server("briefing/consoles"))
+    assert_equal :presentations, section(server("presentations"))
     assert_equal :public, section(server("content/pages"))
   end
 
@@ -26,6 +27,7 @@ class Analytics::Visit::SectionTest < ActiveSupport::TestCase
     assert_equal :admin, section(view("/session/new"))
     assert_equal :briefing, section(view("/briefing/simulator"))
     assert_equal :briefing, section(view("/fr/briefing"))
+    assert_equal :presentations, section(view("/presentations/safesky-partnership"))
     assert_equal :public, section(view("/briefings-and-more"))
     assert_equal :public, section(view("/fr/guides"))
   end

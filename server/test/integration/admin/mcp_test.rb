@@ -251,7 +251,7 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     end
     assert_equal %w[en fr], with_french["locales"]
     assert_equal({ "en" => 1, "fr" => 2 }, with_french["slides_count"])
-    assert_match %r{\Ahttps://skyblip\.eu/fr/presentations/presentation-partenaire\?key=[A-Za-z0-9]+\z}, with_french.dig("urls", "fr")
+    assert_match %r{\Ahttps://skyblip\.eu/presentations/presentation-partenaire\?key=[A-Za-z0-9]+\z}, with_french.dig("urls", "fr")
     assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
       Event.where(name: "presentation.updated").last.payload)
 
