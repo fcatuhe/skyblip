@@ -6,6 +6,8 @@
 #include "core/dfu/image.h"
 #include "core/dfu/product_check.h"
 #include "doctest/doctest.h"
+#include "protocols/common/little_endian.h"
+#include "test/support/dfu_tlv.h"
 
 using namespace skyblip;
 using namespace skyblip::dfu;
@@ -18,37 +20,13 @@ constexpr ImageClass kBravo{0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22,
                             0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22};
 constexpr size_t kBodyBytes = 300;
 
-void put_uint16(std::vector<uint8_t>& out, uint16_t value) {
-    out.push_back(static_cast<uint8_t>(value));
-    out.push_back(static_cast<uint8_t>(value >> 8));
-}
-
-void put_tlv(std::vector<uint8_t>& out, uint16_t type, const uint8_t* value, uint16_t bytes) {
-    put_uint16(out, type);
-    put_uint16(out, bytes);
-    out.insert(out.end(), value, value + bytes);
-}
-
-void put_tlv(std::vector<uint8_t>& out, uint16_t type, uint8_t fill, uint16_t bytes) {
-    const std::vector<uint8_t> value(bytes, fill);
-    put_tlv(out, type, value.data(), bytes);
-}
-
-std::vector<uint8_t> area(uint16_t magic, const std::vector<uint8_t>& entries) {
-    std::vector<uint8_t> out;
-    put_uint16(out, magic);
-    put_uint16(out, static_cast<uint16_t>(entries.size() + 4));
-    out.insert(out.end(), entries.begin(), entries.end());
-    return out;
-}
-
 std::vector<uint8_t> protected_area(const std::optional<ImageClass>& image_class) {
     std::vector<uint8_t> entries;
     put_tlv(entries, 0x74, 0x5a, 16);
     if (image_class) put_tlv(entries, 0x75, image_class->data(), 16);
     put_tlv(entries, 0xa0, 0x9f, 32);
     put_tlv(entries, 0xa1, 0x01, 1);
-    return area(0x6908, entries);
+    return tlv_area(0x6908, entries);
 }
 
 std::vector<uint8_t> image(const std::optional<ImageClass>& image_class,
@@ -56,20 +34,17 @@ std::vector<uint8_t> image(const std::optional<ImageClass>& image_class,
     const std::vector<uint8_t> guarded =
         protected_tlvs ? protected_area(image_class) : std::vector<uint8_t>{};
     std::vector<uint8_t> out(kImageHeaderBytes, 0);
-    const uint8_t magic[] = {0x3d, 0xb8, 0xf3, 0x96};
-    std::memcpy(out.data(), magic, sizeof(magic));
-    out[8] = kImageHeaderBytes;
-    out[10] = static_cast<uint8_t>(guarded.size());
-    out[11] = static_cast<uint8_t>(guarded.size() >> 8);
-    out[12] = static_cast<uint8_t>(kBodyBytes);
-    out[13] = static_cast<uint8_t>(kBodyBytes >> 8);
+    wire::put_uint32(out.data(), 0x96f3b83d);
+    wire::put_uint16(out.data() + 8, kImageHeaderBytes);
+    wire::put_uint16(out.data() + 10, static_cast<uint16_t>(guarded.size()));
+    wire::put_uint32(out.data() + 12, kBodyBytes);
     out.insert(out.end(), kBodyBytes, 0xc3);
     out.insert(out.end(), guarded.begin(), guarded.end());
     std::vector<uint8_t> signature;
     put_tlv(signature, 0x10, 0xaa, 32);
     put_tlv(signature, 0x01, 0xbb, 32);
     put_tlv(signature, 0x22, 0xcc, 72);
-    const std::vector<uint8_t> unprotected = area(0x6907, signature);
+    const std::vector<uint8_t> unprotected = tlv_area(0x6907, signature);
     out.insert(out.end(), unprotected.begin(), unprotected.end());
     return out;
 }
@@ -103,12 +78,12 @@ TEST_CASE("dfu: the image class is read from the protected TLVs, and only from t
 
     std::vector<uint8_t> entries;
     put_tlv(entries, 0x75, kGo.data(), 16);
-    const std::vector<uint8_t> unprotected = area(0x6907, entries);
+    const std::vector<uint8_t> unprotected = tlv_area(0x6907, entries);
     CHECK_FALSE(find_image_class(unprotected.data(), unprotected.size(), found));
 
     std::vector<uint8_t> narrow;
     put_tlv(narrow, 0x75, 0x11, 8);
-    const std::vector<uint8_t> short_class = area(0x6908, narrow);
+    const std::vector<uint8_t> short_class = tlv_area(0x6908, narrow);
     CHECK_FALSE(find_image_class(short_class.data(), short_class.size(), found));
     CHECK_FALSE(find_image_class(guarded.data(), guarded.size() - 1, found));
 }

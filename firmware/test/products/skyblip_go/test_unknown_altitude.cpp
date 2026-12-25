@@ -72,10 +72,6 @@ bool blip_anywhere(const ui::Canvas& glass, ui::Vertical vertical) {
     return false;
 }
 
-std::vector<flight::LogEvent> flight_events(Rig& rig) {
-    return flight::flight_events(rig.platform.log_flash());
-}
-
 struct Written {
     std::vector<flight::LogTarget> logged;
     std::vector<diagnostics::Record> traffic;
@@ -98,7 +94,7 @@ Written written_past(bool altitude_sent) {
     REQUIRE_FALSE(rig.product.capture().capturing());
 
     Written out;
-    for (const flight::LogEvent& event : flight_events(rig))
+    for (const flight::LogEvent& event : flight::flight_events(rig.platform.log_flash()))
         if (event.kind != flight::LogKind::Status) out.logged.push_back(event.target);
     for (const diagnostics::Record& record : captured(rig))
         if (record.type == diagnostics::Type::Traffic) out.traffic.push_back(record);

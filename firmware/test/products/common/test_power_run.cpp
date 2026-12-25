@@ -6,23 +6,13 @@
 #include "core/power/cutoff.h"
 #include "core/power/shutdown.h"
 #include "doctest/doctest.h"
-#include "test/support/diagnostics_corpus.h"
-#include "test/support/diagnostics_read.h"
-#include "test/support/product_rig.h"
+#include "test/support/diagnostics_taps.h"
 
 using namespace skyblip;
 
 namespace {
 
 constexpr uint16_t kBelowCutoffMv = power::kFlatMv - 100;
-
-void taxi(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 0, 300); }
-
-void arm_power_run(Rig& rig) {
-    rig.product.diagnostics().arm(diagnostics::Profile::PowerRun);
-    rig.run_for(100);
-    REQUIRE(rig.product.capture().capturing());
-}
 
 void run_until_parked(Rig& rig) {
     const uint32_t deadline = rig.now_ms + 20000;
@@ -57,7 +47,7 @@ TEST_CASE("power run: before its first pair lands, the span quoted is the nomina
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     taxi(rig, 3);
-    arm_power_run(rig);
+    arm(rig, diagnostics::Profile::PowerRun);
     rig.run_for(5000);
 
     CHECK(rig.product.capture().records_written() == 2);
@@ -69,7 +59,7 @@ TEST_CASE("power run: once pairs land, the span quoted is the one they are landi
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     taxi(rig, 3);
-    arm_power_run(rig);
+    arm(rig, diagnostics::Profile::PowerRun);
 
     for (uint32_t elapsed_s = 7; elapsed_s <= 91; elapsed_s += 7) {
         rig.run_for(7000);
@@ -83,7 +73,7 @@ TEST_CASE("park: a power run taken down by its cell ends on a cutoff power recor
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     taxi(rig, 3);
-    arm_power_run(rig);
+    arm(rig, diagnostics::Profile::PowerRun);
     rig.run_for(40000);
     rig.platform.battery().divider_mv = kBelowCutoffMv;
     run_until_parked(rig);
@@ -103,7 +93,7 @@ TEST_CASE("park: a power run the pilot switches off closes on power, then duty, 
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     taxi(rig, 3);
-    arm_power_run(rig);
+    arm(rig, diagnostics::Profile::PowerRun);
     rig.run_for(40000);
     rig.product.shutdown().request(power::ShutdownReason::LongPress, rig.now_ms);
     run_until_parked(rig);

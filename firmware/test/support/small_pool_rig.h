@@ -17,12 +17,13 @@
 namespace skyblip {
 
 inline void label_sector(platform::host::FlashRegion& flash, uint32_t sector,
-                         store::SectorOwner owner, uint32_t sequence, uint32_t session) {
+                         store::SectorOwner owner, uint32_t sequence, uint32_t session,
+                         uint8_t record_bytes = static_cast<uint8_t>(diagnostics::kRecordBytes)) {
     store::SectorHeader header{};
     header.owner = owner;
     header.sequence = sequence;
     header.session_id = session;
-    header.record_bytes = static_cast<uint8_t>(diagnostics::kRecordBytes);
+    header.record_bytes = record_bytes;
     uint8_t raw[store::kSectorHeaderBytes];
     store::encode_sector_header(header, raw);
     REQUIRE(
