@@ -192,6 +192,80 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
+.deck-locale-switcher {
+  position: relative;
+}
+
+.deck-locale-switcher summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+
+.deck-locale-switcher summary::-webkit-details-marker {
+  display: none;
+}
+
+.deck-locale-switcher summary:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.deck-locale-switcher .flag {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.deck-locale-switcher ul {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  min-width: 150px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(10, 18, 32, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+}
+
+.deck-locale-switcher li a,
+.deck-locale-switcher li span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #F4F1EA;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.deck-locale-switcher li a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.deck-locale-switcher li span[aria-current="true"] {
+  font-weight: 700;
+  background: rgba(255, 79, 31, 0.24);
+}
+
 .deck-forbidden {
   position: fixed;
   inset: 0;

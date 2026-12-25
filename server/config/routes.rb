@@ -53,7 +53,9 @@ Rails.application.routes.draw do
     scope :presentations, as: :presentation, module: :presentations do
       resource :style, only: %i[edit update]
     end
-    resources :presentations
+    resources :presentations do
+      resources :translations, only: %i[new create edit update destroy], module: :presentations, param: :locale
+    end
     resources :unit_keys, only: [] do
       scope module: :unit_keys do
         resource :promotion, only: :create
@@ -128,10 +130,10 @@ Rails.application.routes.draw do
     resource :ownship, only: :show
   end
 
-  get "presentations/:slug/:token", to: "presentations#show", as: :presentation
-  get "presentations(/:slug)", to: "presentations#show"
-
   scope "(:locale)", locale: /#{I18n.available_locales.without(I18n.default_locale).join("|")}/ do
+    get "presentations/:slug", to: "presentations#show", as: :presentation
+    get "presentations", to: "presentations#show"
+
     scope module: :content, as: :content, format: false do
       resource :llms, only: :show, path: "llms.txt", defaults: { format: :text }
       resource :llms_full, only: :show, path: "llms-full.txt", controller: :llms_full, defaults: { format: :text }

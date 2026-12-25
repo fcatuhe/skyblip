@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= @translation ? @translation.locale : I18n.locale %>">
   <head>
     <meta charset="utf-8">
-    <title><%= @presentation ? @presentation.title : "No access" %></title>
+    <title><%= @translation ? @translation.title : "No access" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
@@ -15,7 +15,7 @@
     <%= preload_link_tag "FiraSans-Bold.woff2" %>
 
     <%= stylesheet_link_tag "presentations/shell" %>
-    <% if @presentation %>
+    <% if @translation %>
       <%= presentation_style_tag @presentation_style.css %>
       <%= presentation_style_tag @presentation.css %>
     <% end %>

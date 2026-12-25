@@ -9,7 +9,7 @@ class Admin::PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "an admin creates, views, edits and deletes a presentation" do
+  test "an admin creates, views, updates deck CSS and deletes a presentation" do
     sign_in_as users(:francois)
 
     get admin_presentations_path
@@ -18,28 +18,25 @@ class Admin::PresentationsControllerTest < ActionDispatch::IntegrationTest
 
     post admin_presentations_path, params: {
       presentation: {
-        title: "Board update",
-        body: %(<section class="slide"><h1>Q4</h1></section>),
-        css: ".slide h1 { color: #CA3609; }"
+        css: ".slide h1 { color: #CA3609; }",
+        translations_attributes: [
+          { locale: "en", title: "Board update", body: %(<section class="slide"><h1>Q4</h1></section>) }
+        ]
       }
     }
-    presentation = Presentation.find_by!(title: "Board update")
-    assert_redirected_to admin_presentation_path(presentation)
+    presentation = Presentation::Translation.find_by!(title: "Board update").presentation
+    assert_redirected_to admin_presentation_path(presentation, locale: "en")
 
     follow_redirect!
     assert_response :success
-    assert_select "code", text: /\/presentations\/board-update\/#{presentation.token}/
-    assert_select "iframe[src=?]", presentation_path(presentation.slug, presentation.token)
+    assert_select "code", text: /\/presentations\/board-update\?key=#{presentation.token}/
+    assert_select "iframe[src=?]", "/presentations/board-update?key=#{presentation.token}&preview=1"
 
     patch admin_presentation_path(presentation), params: {
-      presentation: {
-        title: "Board update v2",
-        body: %(<section class="slide"><h1>One</h1></section><section class="slide"><h1>Two</h1></section>)
-      }
+      presentation: { css: ".slide h1 { color: #236FEA; }" }
     }
     assert_redirected_to admin_presentation_path(presentation)
-    assert_equal "Board update v2", presentation.reload.title
-    assert_equal 2, presentation.slides_count
+    assert_equal ".slide h1 { color: #236FEA; }", presentation.reload.css
 
     delete admin_presentation_path(presentation)
     assert_redirected_to admin_presentations_path
@@ -49,9 +46,11 @@ class Admin::PresentationsControllerTest < ActionDispatch::IntegrationTest
   test "rejects a presentation with a blank title" do
     sign_in_as users(:francois)
 
-    post admin_presentations_path, params: { presentation: { title: "   " } }
+    post admin_presentations_path, params: {
+      presentation: { translations_attributes: [ { locale: "en", title: "   " } ] }
+    }
 
     assert_response :unprocessable_content
-    assert_select "[role=alert]", text: /Title can't be blank/
+    assert_select "[role=alert]", text: /title can't be blank/i
   end
 end

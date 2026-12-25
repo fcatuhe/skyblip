@@ -21,6 +21,82 @@
     color: var(--quiet-text);
   }
 
+  .admin-locale-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .admin-locale-pills a {
+    text-decoration: none;
+  }
+
+  .admin-presentation-locales {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-inline-m);
+    margin-block-end: var(--space-m);
+    padding-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--card-border);
+  }
+
+  .admin-presentation-locales .admin-tabs {
+    display: flex;
+    gap: var(--space-xs) var(--space-inline-l);
+    font-size: var(--text-s);
+  }
+
+  .admin-presentation-locales .admin-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-inline-2xs);
+  }
+
+  .admin-add-locale {
+    position: relative;
+  }
+
+  .admin-add-locale summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .admin-add-locale summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .admin-add-locale ul {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(100% + var(--space-2xs));
+    z-index: 10;
+    min-inline-size: 11rem;
+    margin: 0;
+    padding: var(--space-2xs);
+    list-style: none;
+    border: 1px solid var(--card-border);
+    border-radius: 0.5ch;
+    background: var(--card-bg);
+    box-shadow: 0 8px 24px rgba(10, 18, 32, 0.12);
+  }
+
+  .admin-add-locale li a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-xs);
+    padding: var(--space-2xs) var(--space-inline-xs);
+    border-radius: 0.4ch;
+    font-size: var(--text-s);
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .admin-add-locale li a:hover {
+    background: var(--sky-soft);
+  }
+
   .admin-share-link {
     display: flex;
     flex-wrap: wrap;

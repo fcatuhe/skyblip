@@ -5,7 +5,7 @@ const STAGE_HEIGHT = 1080
 const SWIPE_THRESHOLD = 48
 
 export default class extends Controller {
-  static targets = [ "stage", "overlay", "counter", "prevButton", "nextButton", "fullscreenButton" ]
+  static targets = [ "stage", "overlay", "counter", "prevButton", "nextButton", "fullscreenButton", "localeLink" ]
 
   connect() {
     this.slides = this.#collectSlides()
@@ -161,6 +161,14 @@ export default class extends Controller {
     }
     if (this.hasNextButtonTarget) {
       this.nextButtonTarget.disabled = total === 0 || this.index >= total - 1
+    }
+
+    if (total > 0) {
+      const hash = `#${this.index + 1}`
+      this.localeLinkTargets.forEach(link => {
+        const base = link.getAttribute("href").split("#")[0]
+        link.setAttribute("href", this.index > 0 ? `${base}${hash}` : base)
+      })
     }
 
     if (updateHash && total > 0) {
