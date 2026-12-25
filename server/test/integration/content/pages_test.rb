@@ -183,4 +183,15 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  test "navigation apps and comparison pages link to their localized skyBlip Bravo page" do
+    %w[navigation-apps compare].each do |base_slug|
+      Content::Page.all.select { it.base_slug == base_slug }.each do |page|
+        get page.url_path
+
+        bravo_path = Content::Page.find_by(base_slug: "skyblip-bravo", locale: page.locale).url_path
+        assert_select "main a[href=?]", bravo_path, { minimum: 1 }, "#{page.url_path} -> #{bravo_path}"
+      end
+    end
+  end
 end

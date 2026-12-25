@@ -22,6 +22,8 @@ module PublishedPageAssertions
     title = css_select("head > title").text
     assert_operator title.length, :<=, 60, page.path
     assert_includes title, "skyBlip", page.path
+    assert_match(/\A(?:skyBlip|¿?(?:\p{Lu}|\d))/, title, page.path)
+    assert_no_match(/\AskyBlip[\s\u00a0]*:\s*\p{Ll}/, title, page.path)
     assert_operator css_select("meta[name=description]").first["content"].length, :<=, 155, page.path
     assert_select "meta[property='og:image'][content^='https://skyblip.eu/assets/share/']", 1, page.path
     assert_select "meta[property='og:image:width'][content='1200']"
