@@ -434,6 +434,50 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "product: cancelling a prompt while a finished upload is held still installs the held image") {
+    Rig rig;
+    stage_versions(rig);
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+
+    rig.send("{\"command\":\"set\",\"callsign\":\"F-JABC\"}");
+    rig.run_for(200);
+    REQUIRE(config(rig).pending() == common::Pending::Set);
+
+    land_upload(rig);
+    rig.run_for(200);
+    REQUIRE(config(rig).pending() == common::Pending::Set);
+    REQUIRE_FALSE(rig.product.shutdown().going_down());
+
+    config(rig).cancel();
+    rig.run_for(200);
+    CHECK(rig.product.shutdown().reason() == power::ShutdownReason::Install);
+
+    rig.run(rig.now_ms, rig.now_ms + power::kParkSettleMs + power::kReleaseSettleMs + 5000);
+    CHECK(rig.platform.dfu().triggered == 1);
+}
+
+TEST_CASE("product: cancelling a second firmware prompt leaves the approved upload window open") {
+    Rig rig;
+    stage_versions(rig);
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+    REQUIRE(config(rig).upload_allowed());
+
+    ask_for(rig, "0.3.0+20");
+    REQUIRE(config(rig).pending() == common::Pending::Dfu);
+
+    config(rig).cancel();
+    CHECK(config(rig).upload_allowed());
+
+    land_upload(rig);
+    rig.run_for(200);
+    CHECK(rig.product.shutdown().reason() == power::ShutdownReason::Install);
+}
+
+TEST_CASE(
     "product: an image signed by a key the bootloader does not trust lands and is not installed" *
     doctest::test_suite("main")) {
     Rig rig;
