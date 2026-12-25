@@ -1,0 +1,160 @@
+---
+title: "Eén radioprotocol, één verkeersdatabase"
+nav_title: Eén protocol, één database
+slug: blog/een-protocol-een-database
+description: "In de lucht verdelen zes 868-MHz-protocollen het verkeer. Op de grond koppelt SafeSky 30+ bronnen. Eén gedeelde laag laat elke applicatie erboven vrij."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: protocol_layers
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Eén protocol in de lucht, één database op de grond</h1>
+  <p class="lede">Elektronische zichtbaarheid bestaat uit twee werelden: directe lucht-luchtradio en grond-luchtnetwerken. Beide kampen met dezelfde architectuurfout. Elk toestel of elke dienst plakt zijn applicatie vast aan een eigen, incompatibele laag eronder. Door die onderste laag te verenigen, één open radioprotocol in de lucht en één open verkeersdatabase op de grond, behoudt elk product erboven zijn eigen specifieke applicatie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Lucht-lucht vandaag</h2>
+  <h3>Zes systemen op 868&nbsp;MHz, zes verticale silo&rsquo;s.</h3>
+  <p>Op 1090&nbsp;MHz deelt de gecertificeerde luchtvaart al één open standaard, ADS-B, zoals uitgelegd in ons artikel over <%= link_to_page "blog/adsb-sil-and-layers", label: "Europa's twee verkeerslagen" %>. Op de 868-MHz-band voor zweefvliegtuigen, lichte vliegtuigen, ultralights en schermvliegers gebeurde het omgekeerde. Elke gemeenschap bouwde zijn eigen verticale silo waarin cockpitapplicatie en radioprotocol aan elkaar vastzitten:</p>
+  <ul>
+    <li><strong>FLARM</strong> domineert het zweefvliegen en komt veel voor in de lichte luchtvaart. Het radioprotocol op 868,2 en 868,4&nbsp;MHz is propriëtair en versleuteld, gekoppeld aan botsingsalgoritmen en inbouwavionica.</li>
+    <li><strong>FANET</strong> bedient paragliders, deltavliegers en paramotors (SkyTraxx, Syride, XC Tracer en andere). Het gebruikt een LoRa-mesh om posities, weer en thermiek rechtstreeks te delen.</li>
+    <li><strong>OGN Tracker</strong> ontstond rond het Open Glider Network als lichte open-source tracker op het OGNTP-protocol.</li>
+    <li><strong>PilotAware</strong> is wijdverbreid in de Britse kleine luchtvaart. Het lucht-luchtprotocol P3I werkt op 869,525&nbsp;MHz (de O-band), waar PilotAware FX nu ook traag ADS-L uitzendt naast ATOM-grondstations.</li>
+    <li><strong>SoftRF</strong> is open-source firmware voor uiteenlopende DIY-hardware. Het ondersteunt Legacy (FLARM-compatibel), OGNTP, P3I, FANET en ADS-L, maar een bord met één radio draait één protocol tegelijk, zodat piloten nog steeds moeten kiezen wie ze horen.</li>
+    <li><strong>skyBlip</strong> combineert een e-paperradar op zakformaat (Go, Go+ en Tango) en Bluetooth naar navigatie-apps met ADS-L-uitzending en ADS-L- plus FLARM-ontvangst.</li>
+  </ul>
+  <p>Doordat elke applicatie haar eigen radiotaal meedraagt, missen toestellen in hetzelfde luchtruim elkaar vaak. Een studie van de Britse CAA, aangehaald door EASA en EUROCONTROL in mei 2026, stelde vast dat met deze mix de gemiddelde kans om elkaar wederzijds te detecteren onder de 50&nbsp;% blijft.</p>
+  <%= render "shared/protocol_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Lucht-lucht als doel</h2>
+  <h3>Het radioprotocol eronder verenigen, elke applicatie erboven specifiek houden.</h3>
+  <p>Overstappen op één open protocol op 868&nbsp;MHz, <strong>ADS-L 4 SRD-860</strong> richting Issue&nbsp;3, maakt van elk kastje in de cockpit geen eenheidsworst. Door beide lagen te scheiden houdt elke maker wat zijn product sterk maakt:</p>
+  <ul>
+    <li><strong>FLARM</strong> behoudt zijn botsingsvoorspelling, obstakeldatabases en gecertificeerde of ingebouwde avionica.</li>
+    <li><strong>FANET</strong> behoudt zijn variometers, thermiekhulp en vrije-vluchtergonomie.</li>
+    <li><strong>OGN Tracker</strong> behoudt zijn uiterst zuinige open tracker.</li>
+    <li><strong>PilotAware</strong> behoudt zijn Britse GA-ecosysteem, weerlagen en grondrelais.</li>
+    <li><strong>SoftRF</strong> behoudt zijn DIY-gemeenschap en brede hardwarekeuze.</li>
+    <li><strong>skyBlip</strong> behoudt zijn e-paperradar op zakformaat, een volle vliegdag op batterij, browserconfiguratie in Briefing en koppelvrije BLE naar EFB&rsquo;s.</li>
+  </ul>
+  <p>Eronder vervangt één open lucht-luchtstandaard de muren tussen silo&rsquo;s. Nu Issue&nbsp;3 naar verwachting timing en synchronisatie op de M-band gelijktrekt, horen enkel-radio-apparaten van elk merk elkaar rechtstreeks in minder dan een halve seconde, zonder mobiel netwerk. Onze artikelen over <%= link_to_page "blog/adsl-interoperability", label: "ADS-L richting Issue 3" %> en <%= link_to_page "blog/adsl-bands", label: "wie wie hoort op 868 MHz" %> lichten het radiowerk toe.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Grond-lucht vandaag</h2>
+  <h3>Op de grond vervult de database de rol van het protocol.</h3>
+  <p>Grond-luchtverkeer gaat niet rechtstreeks van toestel naar toestel. Grondontvangers, telefoons in de lucht en U-space-servers sturen posities via internet naar databases, die ze weer doorgeven aan cockpit-apps, webradars en radio-uplinks. In deze wereld is het gedeelde fundament geen radiogolf, maar de <strong>verkeersdatabase</strong>.</p>
+  <p>SafeSky laat de huidige versnippering beter zien dan wie ook, juist omdat het team de stukken aan elkaar heeft geknoopt. Om piloten één beeld van de lucht te tonen, vermelden SafeSky&rsquo;s Pilot Playbook en website <strong>meer dan 30 verschillende verkeersbronnen, protocollen en partnerkoppelingen</strong>:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Groep</th>
+          <th scope="col">Door SafeSky gedocumenteerde bronnen (30+)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Radio- en trackingprotocollen</th>
+          <td>ADS-B, Mode&nbsp;S (MLAT), ADS-L en ADS-L for Mobile, FLARM, FANET, OGN Tracker, PilotAware, Microtrack, Flying Neurons, Asterix, Flymaster, InReach, Spot, Spider, Navigate, XC-Guide, SafeSky.</td>
+        </tr>
+        <tr>
+          <th scope="row">Grondstationnetwerken</th>
+          <td>Open Glider Network (OGN), adsb.fi, Avionix Aero-Network (openAir multitrack) en lokale vliegveldontvangers.</td>
+        </tr>
+        <tr>
+          <th scope="row">SafeSky-app en gekoppelde boordhardware</th>
+          <td>SafeSky App en SafeSky Pro (meer dan 100&nbsp;000 piloten), plus &ldquo;vliegende stations&rdquo; via SkyEcho&nbsp;2, PowerFLARM Fusion, PilotAware, Levil BOM, Aero Tracker, SkyRecon, FlyData.io FRD, Helios Avionics en GDL90-apparaten.</td>
+        </tr>
+        <tr>
+          <th scope="row">Navigatie-apps (EFB&rsquo;s)</th>
+          <td>EasyVFR, Air Navigation Pro en SwissNavX.</td>
+        </tr>
+        <tr>
+          <th scope="row">Vrije-vluchtinstrumenten en -apps</th>
+          <td>SkyTraxx, Syride, Flymaster, Air3, XCTrack, Gaggle, eVario, theFlightVario, WingIt, AirSports.no, CloudDash, Volandoo.</td>
+        </tr>
+        <tr>
+          <th scope="row">Drones, U-space en hulpdiensten</th>
+          <td>SafeSky Inside en UAV API, Dronetag, DroneSense, Aviant, SkeyDrone, SAFIR-Ready, Naviation, HemsWX, CavokUAS, DroneMatrix, Romvesen, UAS Norway, Helicus, Medical Drones, AirDodge, Norwegian Police Air Support Unit, plus HEMS-partners zoals ADAC Luftrettung, Rega, Air Glaciers en Sécurité Civile.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Die lijst is een knappe integratieprestatie en tegelijk het duidelijkste symptoom van een ontbrekende gemeenschappelijke laag. SafeSky moet tientallen bilaterale koppelingen onderhouden, dubbele sporen ontdubbelen, hoogtes op één referentie herrekenen en uiteenlopende privacyregels op elkaar afstemmen. Intussen draait OGN een open gemeenschapsdatabase onder ODbL, deelt adsb.fi ongefilterde 1090-MHz-stromen en geeft SafeSky app-posities terug aan OGN, maar veel vrije-vlucht-, EFB- en dronebronnen blijven gebonden aan bilaterale afspraken. Elke nieuwe app of elk nieuw grondstation moet die 30+ koppelingen opnieuw onderhandelen of leunen op één private partij.</p>
+  <%= render "shared/database_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Grond-lucht als doel</h2>
+  <h3>Eén gedeelde open database eronder, gespecialiseerde applicaties erboven.</h3>
+  <p>Pas op de grond precies dezelfde scheiding van lagen toe, en de lappendeken wordt één open realtime verkeersbasis. Grondstations (OGN, adsb.fi, Avionix, PilotAware ATOM, FASST-CH-stations, <%= link_to_page "blog/ground-to-air", label: "skyPost" %>), mobiele apps via open standaarden zoals EASA ADS-L for Mobile en U-space-aanbieders leveren eenmaal aan. Elk luchtvaartuig heeft één identificatie (zijn ICAO-adres wanneer aanwezig), één hoogtereferentie en één consistente privacyvlag.</p>
+  <p>Boven die open database blijft elke applicatie eigenstandig en richt zij zich op haar eigen kracht:</p>
+  <ul>
+    <li><strong>SafeSky</strong> richt zich op zijn mobiele radar, SmartRadar-waarschuwingen, weer- en AIP-lagen, GDL90-koppeling en Pro/HEMS-diensten.</li>
+    <li><strong>Navigatie-apps</strong> (SkyDemon, SDVFR Next, EasyVFR, Air Navigation Pro en andere) tonen live verkeer rechtstreeks op hun kaarten zonder eigen verzamelinfrastructuur te bouwen.</li>
+    <li><strong>Vrije-vluchtapps en vario&rsquo;s</strong> (XCTrack, Gaggle, Syride, Flymaster, SkyTraxx) blijven gericht op variometers, thermiek, luchtruim en wedstrijden.</li>
+    <li><strong>Zweefvlieg- en webradars</strong> (OGN-kaarten, clubschermen, opsporing en redding) blijven licht en open.</li>
+    <li><strong>Drone- en U-space-platformen</strong> wisselen posities en vluchtplannen uit met bemande luchtvaart via één standaardinterface.</li>
+    <li><strong>Grond-lucht-uplinkstations</strong> (PilotAware ATOM, Zwitserse FOCA FASST-CH-stations, skyPost) halen lokaal verkeer uit de gedeelde database en zenden het via de ADS-L-uplink terug de lucht in, ook voor cockpits zonder telefoon.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Twee werelden, één patroon</h2>
+  <h3>Houd de veiligheidsbasis open en gedeeld, concurreer op de applicatie.</h3>
+  <p>Lucht-luchtradio en grond-luchtnetwerken lossen verschillende problemen op. Directe radio reageert binnen een halve seconde en werkt zonder mobiel bereik. Grondnetwerken overbruggen bergen, verbinden telefoons zonder radiohardware en koppelen drones en reddingsdiensten. Piloten profiteren het meest als beide samenwerken.</p>
+  <p>In beide werelden ontstaat versnippering door de gedeelde veiligheidslaag op te sluiten in losse producten. Verenig het protocol in de lucht met ADS-L en verenig de verkeersdatabase op de grond als open basis. Elke maker en ontwikkelaar houdt volledige vrijheid op de applicatielaag, en elke piloot ziet een completere lucht. Dat is de gedachte achter onze <%= link_to_page "about", label: "schriftelijke belofte", anchor: "pledge" %>.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA en EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, mei 2026.
+      <span class="support">Detectiekans onder 50&nbsp;% volgens Britse CAA-studie (bijlage&nbsp;C) en unieke identificatie per luchtvaartuig over alle kanalen (sectie&nbsp;9).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> en <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">ADS-L FAQ</a>, geraadpleegd op 25 december 2026.
+      <span class="support">Open lucht-lucht-SRD-860-specificatie, grond-lucht-uplink en netwerkroute ADS-L for Mobile.</span>
+    </li>
+    <li>
+      <strong>BAZL / FOCA (Zwitserland)</strong> &middot; <a href="https://www.bazl.admin.ch/en/technology-recommendation">FASST-CH-technologieaanbeveling</a> en <a href="https://www.bazl.admin.ch/en/fasst-ground-stations-en">grondstations</a>, geraadpleegd op 25 december 2026.
+      <span class="support">Overstap naar open standaarden (ADS-B en ADS-L) en grondstations die verkeer delen met OGN, PilotAware, SafeSky en andere netwerken.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/what-will-you-see">What will you see?</a>, <a href="https://www.safesky.app/application">App</a>, <a href="https://www.safesky.app/3rdparty">Third-party integrations</a>, <a href="https://www.safesky.app/ground-station">Ground station</a> en <a href="https://www.safesky.app/drone">Drone integration</a>, geraadpleegd op 25 december 2026.
+      <span class="support">Overzicht van de 30+ verkeersbronnen, partnernetwerken (OGN, adsb.fi, Avionix Aero-Network), vrije-vlucht- en EFB-koppelingen, drone-/HEMS-feeds, ontdubbeling en hoogtekalibratie.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a> en <a href="https://www.glidernet.org/ogn-data-usage/">OGN-datagebruiksregels</a>, geraadpleegd op 25 december 2026.
+      <span class="support">Gemeenschapsnetwerk van ontvangers en open ODbL-verkeersdatamodel.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> en <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue&nbsp;2 and the future of European electronic conspicuity</a>, 18 april 2026.
+      <span class="support">P3I en traag ADS-L op 869,525&nbsp;MHz en ATOM-grondstation-uplinks.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">github.com/lyusupov/SoftRF</a>, geraadpleegd op 25 december 2026.
+      <span class="support">Open-source firmware voor meerdere borden met kiesbare protocollen Legacy, OGNTP, P3I, FANET en ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsl-interoperability", label: "Iedereen hoort iedereen" %>, <%= link_to_page "blog/ground-to-air", label: "Grond-lucht" %>, <%= link_to_page "blog/adsl-bands", label: "ADS-L eenvoudig uitgelegd" %> en <%= link_to_page "about", label: "belofte", anchor: "pledge" %>.
+      <span class="support">Doelen van Issue&nbsp;3, 868-MHz-bandindeling, skyPost-grondstations en open veiligheidsbelofte.</span>
+    </li>
+  </ul>
+</section>

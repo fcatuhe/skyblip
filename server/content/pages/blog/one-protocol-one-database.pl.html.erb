@@ -1,0 +1,160 @@
+---
+title: "Jeden protokół w locie, jedna baza na ziemi"
+nav_title: Jeden protokół, jedna baza
+slug: blog/jeden-protokol-jedna-baza
+description: "W locie sześć protokołów 868 MHz dzieli ruch. Na ziemi SafeSky łączy ponad 30 źródeł. Jedna wspólna warstwa pod spodem uwalnia każdą aplikację u góry."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: protocol_layers
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 grudnia 2026</p>
+  <h1>Jeden protokół w locie, jedna baza danych na ziemi</h1>
+  <p class="lede">Elektroniczna widoczność dzieli się na dwa światy: bezpośrednią łączność radiową powietrze-powietrze oraz sieci ziemia-powietrze. Oba cierpią na tę samą wadę architektury. Każde urządzenie lub usługa przykleja własną aplikację do niezgodnej warstwy pod spodem. Ujednolicenie tej dolnej warstwy, jeden otwarty protokół radiowy w powietrzu i jedna otwarta baza danych o ruchu na ziemi, pozwala każdemu produktowi zachować własną wyspecjalizowaną aplikację u góry.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Powietrze-powietrze dziś</h2>
+  <h3>Sześć systemów w paśmie 868&nbsp;MHz, sześć pionowych silosów.</h3>
+  <p>Na częstotliwości 1090&nbsp;MHz lotnictwo certyfikowane korzysta już z jednego otwartego standardu, ADS-B, opisanego w naszym artykule o <%= link_to_page "blog/adsb-sil-and-layers", label: "dwóch warstwach ruchu w Europie" %>. W paśmie 868&nbsp;MHz używanym przez szybowce, lotnictwo lekkie, ultralekkie i paralotnie stało się odwrotnie. Każde środowisko zbudowało własny pionowy silos łączący aplikację kokpitową z osobnym protokołem radiowym:</p>
+  <ul>
+    <li><strong>FLARM</strong> dominuje w szybownictwie i jest powszechny w lotnictwie lekkim. Jego protokół radiowy na 868,2 i 868,4&nbsp;MHz jest zamknięty i szyfrowany, połączony z algorytmami antykolizyjnymi i awioniką tablicową.</li>
+    <li><strong>FANET</strong> służy paralotniom, lotniom i motoparalotniom (SkyTraxx, Syride, XC Tracer i inne). Wykorzystuje sieć mesh LoRa do wymiany pozycji, pogody i kominów między pilotami.</li>
+    <li><strong>OGN Tracker</strong> powstał wokół Open Glider Network jako lekki, otwarty tracker korzystający z protokołu OGNTP.</li>
+    <li><strong>PilotAware</strong> jest popularny w brytyjskim lotnictwie ogólnym. Jego protokół powietrze-powietrze P3I działa na 869,525&nbsp;MHz (pasmo&nbsp;O), gdzie PilotAware FX nadaje dziś także wolny ADS-L obok naziemnych stacji ATOM.</li>
+    <li><strong>SoftRF</strong> to otwarte oprogramowanie dla płytek DIY. Obsługuje Legacy (zgodny z FLARM), OGNTP, P3I, FANET i ADS-L, lecz płytka z jednym radiem pracuje w jednym protokole naraz, więc pilot wciąż musi wybierać, kogo słyszy.</li>
+    <li><strong>skyBlip</strong> łączy kieszonkowy radar z ekranem e-paper (Go, Go+ i Tango) oraz Bluetooth do aplikacji nawigacyjnych z nadawaniem ADS-L i odbiorem ADS-L oraz FLARM.</li>
+  </ul>
+  <p>Ponieważ każda aplikacja niesie pod spodem własny język radiowy, statki powietrzne na tym samym niebie często się mijają bez wykrycia. Badanie brytyjskiej CAA, przytoczone przez EASA i EUROCONTROL w maju 2026 roku, wykazało, że przy takiej mieszance średnie prawdopodobieństwo wzajemnego wykrycia pozostaje poniżej 50&nbsp;%.</p>
+  <%= render "shared/protocol_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Powietrze-powietrze docelowo</h2>
+  <h3>Ujednolicić protokół radiowy pod spodem, zachować wyspecjalizowane aplikacje u góry.</h3>
+  <p>Przejście na jeden otwarty protokół w paśmie 868&nbsp;MHz, <strong>ADS-L 4 SRD-860</strong> zmierzający ku Issue&nbsp;3, nie zamienia wszystkich urządzeń w kabinie w ten sam sprzęt. Rozdzielenie obu warstw pozwala każdemu producentowi zachować swoje atuty:</p>
+  <ul>
+    <li><strong>FLARM</strong> zachowuje algorytmy przewidywania kolizji, bazy przeszkód oraz certyfikowaną lub wbudowaną awionikę.</li>
+    <li><strong>FANET</strong> zachowuje wariometry, wsparcie termiki i ergonomię lotów swobodnych.</li>
+    <li><strong>OGN Tracker</strong> zachowuje ultralekki, otwarty tracker o niskim poborze energii.</li>
+    <li><strong>PilotAware</strong> zachowuje brytyjski ekosystem GA, nakładki pogodowe i stacje przekaźnikowe.</li>
+    <li><strong>SoftRF</strong> zachowuje społeczność DIY i szeroką gamę płytek.</li>
+    <li><strong>skyBlip</strong> zachowuje kieszonkowy radar e-paper, całodzienny czas pracy na baterii, konfigurację w przeglądarce w Briefing oraz połączenie BLE bez parowania z aplikacjami EFB.</li>
+  </ul>
+  <p>Pod spodem jeden otwarty standard powietrze-powietrze usuwa ściany między silosami. Gdy Issue&nbsp;3 wyrówna harmonogram i synchronizację w paśmie&nbsp;M, urządzenia z jednym radiem od każdego producenta będą słyszeć się bezpośrednio w czasie poniżej pół sekundy, bez sieci komórkowej. Nasze artykuły o <%= link_to_page "blog/adsl-interoperability", label: "ADS-L w stronę Issue 3" %> i <%= link_to_page "blog/adsl-bands", label: "kto kogo słyszy na 868 MHz" %> opisują szczegóły radiowe.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ziemia-powietrze dziś</h2>
+  <h3>Na ziemi rolę protokołu pełni baza danych.</h3>
+  <p>W warstwie ziemia-powietrze pozycje nie płyną wprost ze statku powietrznego do statku powietrznego. Odbiorniki naziemne, telefony w locie i serwery U-space wysyłają pozycje przez Internet do baz danych, które rozsyłają je do aplikacji kokpitowych, radarów internetowych i naziemnych nadajników uplink. Wspólnym fundamentem nie jest tu fala radiowa, lecz <strong>baza danych o ruchu</strong>.</p>
+  <p>SafeSky najlepiej ilustruje obecne rozdrobnienie, właśnie dlatego, że wykonało trudną pracę zszycia tych elementów. Aby pokazać pilotom spójny obraz nieba, oficjalny Pilot Playbook i strona SafeSky wymieniają <strong>ponad 30 różnych źródeł ruchu, protokołów i integracji partnerskich</strong> zasilających jego serwery:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Grupa</th>
+          <th scope="col">Źródła udokumentowane przez SafeSky (30+)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Protokoły radiowe i śledzenia</th>
+          <td>ADS-B, Mode&nbsp;S (MLAT), ADS-L i ADS-L for Mobile, FLARM, FANET, OGN Tracker, PilotAware, Microtrack, Flying Neurons, Asterix, Flymaster, InReach, Spot, Spider, Navigate, XC-Guide, SafeSky.</td>
+        </tr>
+        <tr>
+          <th scope="row">Sieci stacji naziemnych</th>
+          <td>Open Glider Network (OGN), adsb.fi, Avionix Aero-Network (openAir multitrack) oraz społecznościowe odbiorniki lotniskowe.</td>
+        </tr>
+        <tr>
+          <th scope="row">Aplikacja SafeSky i sprzęt pokładowy</th>
+          <td>SafeSky App i SafeSky Pro (ponad 100&nbsp;000 pilotów) oraz &bdquo;latające stacje&rdquo; przez SkyEcho&nbsp;2, PowerFLARM Fusion, PilotAware, Levil BOM, Aero Tracker, SkyRecon, FlyData.io FRD, Helios Avionics i urządzenia GDL90.</td>
+        </tr>
+        <tr>
+          <th scope="row">Aplikacje nawigacyjne (EFB)</th>
+          <td>EasyVFR, Air Navigation Pro i SwissNavX.</td>
+        </tr>
+        <tr>
+          <th scope="row">Przyrządy i aplikacje paralotniowe</th>
+          <td>SkyTraxx, Syride, Flymaster, Air3, XCTrack, Gaggle, eVario, theFlightVario, WingIt, AirSports.no, CloudDash, Volandoo.</td>
+        </tr>
+        <tr>
+          <th scope="row">Drony, U-space i służby ratownicze</th>
+          <td>SafeSky Inside i UAV API, Dronetag, DroneSense, Aviant, SkeyDrone, SAFIR-Ready, Naviation, HemsWX, CavokUAS, DroneMatrix, Romvesen, UAS Norway, Helicus, Medical Drones, AirDodge, Norwegian Police Air Support Unit oraz partnerzy HEMS jak ADAC Luftrettung, Rega, Air Glaciers i Sécurité Civile.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ta lista to imponująca praca integracyjna, a zarazem najwyraźniejszy objaw braku wspólnej warstwy. SafeSky musi utrzymywać dziesiątki dwustronnych łączników, usuwać duplikaty śladów, przeliczać wysokości do wspólnego odniesienia i godzić różne zasady prywatności. Obok działa otwarta baza społecznościowa OGN na licencji ODbL, adsb.fi udostępnia niefiltrowane dane 1090&nbsp;MHz, a SafeSky przekazuje pozycje ze swojej aplikacji z powrotem do OGN, lecz wiele źródeł paralotniowych, EFB i dronowych zależy od umów dwustronnych. Każda nowa aplikacja lub stacja naziemna musi negocjować te 30+ integracji od zera albo polegać na jednym prywatnym pośredniku.</p>
+  <%= render "shared/database_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Ziemia-powietrze docelowo</h2>
+  <h3>Jedna wspólna otwarta baza pod spodem, wyspecjalizowane aplikacje u góry.</h3>
+  <p>Po zastosowaniu na ziemi tej samej separacji warstw ta mozaika zmienia się w jedną wspólną otwartą bazę ruchu w czasie rzeczywistym. Stacje naziemne (OGN, adsb.fi, Avionix, PilotAware ATOM, stacje FASST-CH, <%= link_to_page "blog/ground-to-air", label: "skyPost" %>), aplikacje mobilne korzystające z otwartych standardów jak ADS-L for Mobile EASA oraz operatorzy U-space zasilają ją raz. Każdy statek powietrzny ma jeden identyfikator (adres ICAO, jeśli go posiada), jedno odniesienie wysokości i spójne ustawienie prywatności.</p>
+  <p>Nad tą otwartą bazą każda aplikacja pozostaje odrębna i skupia się na swoim zadaniu:</p>
+  <ul>
+    <li><strong>SafeSky</strong> skupia się na radarze mobilnym, alertach SmartRadar, warstwach pogody i AIP, moście GDL90 oraz narzędziach Pro/HEMS.</li>
+    <li><strong>Aplikacje nawigacyjne</strong> (SkyDemon, SDVFR Next, EasyVFR, Air Navigation Pro i inne) wyświetlają ruch bezpośrednio na mapach bez budowania własnych potoków pobierania danych.</li>
+    <li><strong>Aplikacje i wariometry do lotów swobodnych</strong> (XCTrack, Gaggle, Syride, Flymaster, SkyTraxx) skupiają się na wariometrze, termice, strefach i zawodach.</li>
+    <li><strong>Radary szybowcowe i webowe</strong> (mapy OGN, tablice aeroklubowe, narzędzia SAR) pozostają lekkie i otwarte.</li>
+    <li><strong>Platformy dronowe i U-space</strong> wymieniają pozycje i plany lotu z lotnictwem załogowym przez jeden standardowy interfejs.</li>
+    <li><strong>Stacje przekaźnikowe ziemia-powietrze</strong> (PilotAware ATOM, szwajcarskie stacje FASST-CH FOCA, skyPost) pobierają lokalny ruch ze wspólnej bazy i nadają go radiowo w kanale uplink ADS-L, docierając do kokpitów bez telefonu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Dwa światy, jeden wzorzec</h2>
+  <h3>Wspólny i otwarty fundament bezpieczeństwa, konkurencja w warstwie aplikacji.</h3>
+  <p>Łączność radiowa powietrze-powietrze i sieci ziemia-powietrze rozwiązują różne problemy. Bezpośrednie radio odpowiada w mniej niż pół sekundy i działa bez zasięgu komórkowego. Sieci naziemne pokonują góry, łączą telefony bez radia oraz integrują drony i śmigłowce ratownicze. Największą korzyść daje połączenie obu.</p>
+  <p>W obu światach rozdrobnienie bierze się z zamykania wspólnej warstwy bezpieczeństwa wewnątrz pojedynczych produktów. Ujednolicenie protokołu w powietrzu przez ADS-L oraz bazy danych o ruchu na ziemi jako otwartego dobra wspólnego zostawia pełną swobodę innowacji w aplikacjach i daje pilotom pełniejszy obraz nieba. To sens naszego <%= link_to_page "about", label: "pisemnego zobowiązania", anchor: "pledge" %>.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA i EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, maj 2026.
+      <span class="support">Prawdopodobieństwo wykrycia poniżej 50&nbsp;% w badaniu brytyjskiej CAA (załącznik&nbsp;C) i unikalna identyfikacja statku powietrznego we wszystkich kanałach (sekcja&nbsp;9).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> oraz <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">FAQ ADS-L</a>, odczyt 25 grudnia 2026.
+      <span class="support">Otwarta specyfikacja SRD-860 powietrze-powietrze, uplink ziemia-powietrze i ścieżka sieciowa ADS-L for Mobile.</span>
+    </li>
+    <li>
+      <strong>FOCA / BAZL (Szwajcaria)</strong> &middot; <a href="https://www.bazl.admin.ch/en/technology-recommendation">Rekomendacja technologiczna FASST-CH</a> oraz <a href="https://www.bazl.admin.ch/en/fasst-ground-stations-en">stacje naziemne</a>, odczyt 25 grudnia 2026.
+      <span class="support">Przejście na otwarte standardy (ADS-B i ADS-L) oraz stacje naziemne udostępniające ruch do OGN, PilotAware, SafeSky i innych sieci.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/what-will-you-see">What will you see?</a>, <a href="https://www.safesky.app/application">App</a>, <a href="https://www.safesky.app/3rdparty">Third-party integrations</a>, <a href="https://www.safesky.app/ground-station">Ground station</a> i <a href="https://www.safesky.app/drone">Drone integration</a>, odczyt 25 grudnia 2026.
+      <span class="support">Wykaz ponad 30 źródeł ruchu, sieci partnerskich (OGN, adsb.fi, Avionix Aero-Network), integracji paralotniowych i EFB, strumieni dronowych/HEMS, deduplikacji i kalibracji wysokości.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a> oraz <a href="https://www.glidernet.org/ogn-data-usage/">zasady korzystania z danych OGN</a>, odczyt 25 grudnia 2026.
+      <span class="support">Społecznościowa sieć odbiorników i otwarty model danych na licencji ODbL.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> oraz <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue&nbsp;2 and the future of European electronic conspicuity</a>, 18 kwietnia 2026.
+      <span class="support">P3I i wolny ADS-L na 869,525&nbsp;MHz oraz stacje naziemne ATOM.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">github.com/lyusupov/SoftRF</a>, odczyt 25 grudnia 2026.
+      <span class="support">Otwarte oprogramowanie wieloplatformowe z wyborem protokołów Legacy, OGNTP, P3I, FANET i ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsl-interoperability", label: "Każdy słyszy każdego" %>, <%= link_to_page "blog/ground-to-air", label: "Ziemia-powietrze" %>, <%= link_to_page "blog/adsl-bands", label: "ADS-L prostym językiem" %> i <%= link_to_page "about", label: "zobowiązanie", anchor: "pledge" %>.
+      <span class="support">Cele Issue&nbsp;3, podział pasma 868&nbsp;MHz, stacje skyPost i zobowiązanie do otwartego bezpieczeństwa.</span>
+    </li>
+  </ul>
+</section>

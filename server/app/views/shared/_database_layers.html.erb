@@ -1,0 +1,121 @@
+<figure id="database-layers" class="diagram diagram--layers">
+  <svg viewBox="0 0 680 532" role="img" aria-labelledby="database-layers-title database-layers-description">
+    <title id="database-layers-title"><%= t "database_layers.title" %></title>
+    <desc id="database-layers-description"><%= t "database_layers.description" %></desc>
+    <defs>
+      <marker id="database-layers-down" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+        <path class="diagram-head--step" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="database-layers-updown" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="diagram-head--transmit" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="database-layers-link" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="database-layers-feed" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="6" orient="auto">
+        <path class="diagram-head--link" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <%
+      apps = %i[safesky efbs free_flight gliding drones uplinks]
+      sources = %i[adsb sat_trackers free_dbs ogn drone_apis ground]
+      x0 = 114
+      col_w = 84
+      gap = 8
+      total_w = apps.size * col_w + (apps.size - 1) * gap
+      cx_list = apps.each_index.map { |i| x0 + i * (col_w + gap) + col_w / 2 }
+    %>
+
+    <rect class="diagram-panel" x="4" y="4" width="672" height="256" rx="12"/>
+    <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "database_layers.today_heading" %></text>
+
+    <text class="diagram-rail" x="18" y="64"><%= t "database_layers.layer_application" %></text>
+    <text class="diagram-rail-sub" x="18" y="78"><%= t "database_layers.layer_application_sub" %></text>
+
+    <text class="diagram-rail" x="18" y="142"><%= t "database_layers.layer_database" %></text>
+    <text class="diagram-rail-sub" x="18" y="156"><%= t "database_layers.layer_database_sub" %></text>
+
+    <text class="diagram-rail" x="18" y="206"><%= t "database_layers.layer_sources" %></text>
+    <text class="diagram-rail-sub" x="18" y="220"><%= t "database_layers.layer_sources_sub" %></text>
+
+    <% apps.each_with_index do |key, i| %>
+      <% x = x0 + i * (col_w + gap) %>
+      <% cx = cx_list[i] %>
+      <rect class="diagram-app" x="<%= x %>" y="40" width="<%= col_w %>" height="50" rx="7"/>
+      <text class="diagram-cell-title" x="<%= cx %>" y="58"><%= t "database_layers.apps.#{key}.name" %></text>
+      <text class="diagram-cell-sub" x="<%= cx %>" y="72"><%= t "database_layers.apps.#{key}.line1" %></text>
+      <text class="diagram-cell-sub" x="<%= cx %>" y="84"><%= t "database_layers.apps.#{key}.line2" %></text>
+    <% end %>
+
+    <rect class="diagram-silo diagram-silo--hub" x="<%= x0 %>" y="118" width="<%= col_w * 2 + gap %>" height="42" rx="7"/>
+    <text class="diagram-cell-title" x="<%= x0 + col_w + gap / 2 %>" y="136"><%= t "database_layers.hub_safesky" %></text>
+    <text class="diagram-cell-sub" x="<%= x0 + col_w + gap / 2 %>" y="150"><%= t "database_layers.hub_safesky_sub" %></text>
+
+    <rect class="diagram-silo" x="<%= x0 + 2 * (col_w + gap) %>" y="118" width="<%= col_w %>" height="42" rx="7"/>
+    <text class="diagram-cell-title" x="<%= cx_list[2] %>" y="136"><%= t "database_layers.hub_free" %></text>
+    <text class="diagram-cell-sub" x="<%= cx_list[2] %>" y="150"><%= t "database_layers.hub_free_sub" %></text>
+
+    <rect class="diagram-silo" x="<%= x0 + 3 * (col_w + gap) %>" y="118" width="<%= col_w %>" height="42" rx="7"/>
+    <text class="diagram-cell-title" x="<%= cx_list[3] %>" y="136">OGN</text>
+    <text class="diagram-cell-sub" x="<%= cx_list[3] %>" y="150"><%= t "database_layers.hub_ogn_sub" %></text>
+
+    <rect class="diagram-silo" x="<%= x0 + 4 * (col_w + gap) %>" y="118" width="<%= col_w %>" height="42" rx="7"/>
+    <text class="diagram-cell-title" x="<%= cx_list[4] %>" y="136">USSP</text>
+    <text class="diagram-cell-sub" x="<%= cx_list[4] %>" y="150"><%= t "database_layers.hub_ussp_sub" %></text>
+
+    <rect class="diagram-silo" x="<%= x0 + 5 * (col_w + gap) %>" y="118" width="<%= col_w %>" height="42" rx="7"/>
+    <text class="diagram-cell-title" x="<%= cx_list[5] %>" y="136"><%= t "database_layers.hub_local" %></text>
+    <text class="diagram-cell-sub" x="<%= cx_list[5] %>" y="150"><%= t "database_layers.hub_local_sub" %></text>
+
+    <% cx_list.each do |cx| %>
+      <line class="diagram-receive" x1="<%= cx %>" y1="92" x2="<%= cx %>" y2="116" marker-start="url(#database-layers-link)" marker-end="url(#database-layers-link)"/>
+    <% end %>
+
+    <% sources.each_with_index do |key, i| %>
+      <% x = x0 + i * (col_w + gap) %>
+      <% cx = cx_list[i] %>
+      <rect class="diagram-feed" x="<%= x %>" y="186" width="<%= col_w %>" height="44" rx="6"/>
+      <text class="diagram-cell-title" x="<%= cx %>" y="204"><%= t "database_layers.sources.#{key}.name" %></text>
+      <text class="diagram-cell-sub" x="<%= cx %>" y="218"><%= t "database_layers.sources.#{key}.sub" %></text>
+
+      <% target_x = x0 + 18 + i * 28 %>
+      <path class="diagram-link" fill="none" d="M<%= cx %>,186 C<%= cx %>,172 <%= target_x %>,174 <%= target_x %>,162" marker-end="url(#database-layers-feed)"/>
+    <% end %>
+
+    <% [ 2, 3, 4, 5 ].each do |idx| %>
+      <line class="diagram-link" x1="<%= cx_list[idx] %>" y1="186" x2="<%= cx_list[idx] %>" y2="162" marker-end="url(#database-layers-feed)"/>
+    <% end %>
+
+    <text class="diagram-caption" x="340" y="250"><%= t "database_layers.today_caption" %></text>
+
+    <line class="diagram-step-arrow" x1="340" y1="266" x2="340" y2="294" marker-end="url(#database-layers-down)"/>
+    <text class="diagram-note diagram-note--start diagram-note--transmit" x="354" y="285"><%= t "database_layers.transition" %></text>
+
+    <rect class="diagram-panel diagram-panel--target" x="4" y="302" width="672" height="226" rx="12"/>
+    <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="324"><%= t "database_layers.target_heading" %></text>
+
+    <text class="diagram-rail" x="18" y="362"><%= t "database_layers.layer_application" %></text>
+    <text class="diagram-rail-sub" x="18" y="376"><%= t "database_layers.layer_application_kept" %></text>
+
+    <text class="diagram-rail" x="18" y="450"><%= t "database_layers.layer_database" %></text>
+    <text class="diagram-rail-sub" x="18" y="464"><%= t "database_layers.layer_database_unified" %></text>
+
+    <% apps.each_with_index do |key, i| %>
+      <% x = x0 + i * (col_w + gap) %>
+      <% cx = cx_list[i] %>
+      <rect class="diagram-app" x="<%= x %>" y="338" width="<%= col_w %>" height="50" rx="7"/>
+      <text class="diagram-cell-title" x="<%= cx %>" y="356"><%= t "database_layers.apps.#{key}.name" %></text>
+      <text class="diagram-cell-sub" x="<%= cx %>" y="370"><%= t "database_layers.apps.#{key}.line1" %></text>
+      <text class="diagram-cell-sub" x="<%= cx %>" y="382"><%= t "database_layers.apps.#{key}.line2" %></text>
+
+      <line class="diagram-transmit" x1="<%= cx %>" y1="391" x2="<%= cx %>" y2="419" marker-start="url(#database-layers-updown)" marker-end="url(#database-layers-updown)"/>
+    <% end %>
+
+    <rect class="diagram-unified" x="<%= x0 %>" y="422" width="<%= total_w %>" height="58" rx="9"/>
+    <text class="diagram-unified-title" x="386" y="446"><%= t "database_layers.unified_title" %></text>
+    <text class="diagram-caption" x="386" y="466"><%= t "database_layers.unified_subtitle" %></text>
+
+    <text class="diagram-caption diagram-caption--strong" x="340" y="506"><%= t "database_layers.target_caption" %></text>
+  </svg>
+</figure>
