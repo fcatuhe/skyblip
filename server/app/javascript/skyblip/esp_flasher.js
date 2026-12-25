@@ -3,6 +3,14 @@ import { hasWebSerial } from '#skyblip/readiness';
 export const ESP32_S3_USB_FILTER = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 const FLASH_SIZE = 0x800000;
 const BLOCK = 1024;
+const WRITE_REG = 0x09;
+const RTC_CNTL_OPTION1_REG = 0x6000812c;
+const RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK = 0x1;
+const RTC_CNTL_WDTCONFIG0_REG = 0x60008098;
+const RTC_CNTL_WDTCONFIG1_REG = 0x6000809c;
+const RTC_CNTL_WDTWPROTECT_REG = 0x600080b0;
+const RTC_CNTL_WDT_WKEY = 0x50d83aa1;
+const RTC_WDT_RESET = ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export class EspFlashError extends Error {
@@ -120,8 +128,22 @@ async function reset(port) {
 async function hardReset(port) {
   try {
     await port.setSignals({ dataTerminalReady: false, requestToSend: true });
-    await delay(100);
+    await delay(200);
     await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    await delay(200);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function watchdogReset(rom) {
+  try {
+    await rom.command(WRITE_REG, words(RTC_CNTL_WDTWPROTECT_REG, RTC_CNTL_WDT_WKEY, 0xffffffff, 0));
+    await rom.command(WRITE_REG, words(RTC_CNTL_WDTCONFIG1_REG, 2000, 0xffffffff, 0));
+    await rom.command(WRITE_REG, words(RTC_CNTL_WDTCONFIG0_REG, RTC_WDT_RESET, 0xffffffff, 0));
+    await rom.command(WRITE_REG, words(RTC_CNTL_WDTWPROTECT_REG, 0, 0xffffffff, 0));
+    await delay(500);
   } catch {}
 }
 
@@ -229,7 +251,10 @@ export async function flashEsp32S3({ port, image, offset = 0, onStage = () => {}
     if (digest && new TextDecoder().decode(digest.body).toLowerCase() !== md5(bytes)) throw new EspFlashError('verify_failed');
     onStage('rebooting');
     await rom.command(0x12, words(1));
-    await hardReset(port);
+    try {
+      await rom.command(WRITE_REG, words(RTC_CNTL_OPTION1_REG, 0, RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK, 0));
+    } catch {}
+    if (!(await hardReset(port))) await watchdogReset(rom);
   } catch (error) {
     if (error instanceof EspFlashError) throw error;
     throw new EspFlashError('link_lost', error);

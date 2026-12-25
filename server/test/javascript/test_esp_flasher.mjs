@@ -89,7 +89,7 @@ test('USB reset, SYNC retry, ROM commands, deflate blocks, MD5 and reboot', asyn
   assert.deepEqual(words(packets[2].data), [0x40001000]);
   assert.deepEqual(words(packets[3].data), [0, 0]);
   assert.deepEqual(words(packets[4].data), [0, 8388608, 65536, 4096, 256, 65535]);
-  const blocks = packets.slice(6, -2);
+  const blocks = packets.slice(6, -3);
   assert.ok(blocks.length > 16);
   assert.deepEqual(words(packets[5].data), [37 * 1024, blocks.length, 1024, 0, 0]);
   let written = 0;
@@ -104,16 +104,22 @@ test('USB reset, SYNC retry, ROM commands, deflate blocks, MD5 and reboot', asyn
   }));
   assert.deepEqual(inflateSync(compressed), image);
   assert.deepEqual(progress.at(-1), { written, total: written, percent: 100 });
-  assert.deepEqual(packets.slice(-2).map(p => p.op), [19, 18]);
-  assert.deepEqual(words(packets.at(-2).data), [0, image.length, 0, 0]);
-  assert.deepEqual(words(packets.at(-1).data), [1]);
+  assert.deepEqual(packets.slice(-3).map(p => p.op), [19, 18, 9]);
+  assert.deepEqual(words(packets.at(-3).data), [0, image.length, 0, 0]);
+  assert.deepEqual(words(packets.at(-2).data), [1]);
+  assert.deepEqual(words(packets.at(-1).data), [0x6000812c, 0, 1, 0]);
 });
 
-test('manual boot works and only unsupported MD5 permits skipping verification', async () => {
+test('manual boot clears force-download boot, falls back to RTC WDT reset, and skips unsupported MD5', async () => {
   const port = portFor({ unsupported: true });
   await flashEsp32S3({ port, image: randomBytes(32), offset: 4096 });
-  assert.equal(port.packets.at(-1).op, 18);
-  assert.equal(words(port.packets.at(-2).data)[0], 4096);
+  assert.deepEqual(port.packets.slice(-7).map(p => p.op), [19, 18, 9, 9, 9, 9, 9]);
+  assert.equal(words(port.packets.at(-7).data)[0], 4096);
+  assert.deepEqual(words(port.packets.at(-5).data), [0x6000812c, 0, 1, 0]);
+  assert.deepEqual(words(port.packets.at(-4).data), [0x600080b0, 0x50d83aa1, 0xffffffff, 0]);
+  assert.deepEqual(words(port.packets.at(-3).data), [0x6000809c, 2000, 0xffffffff, 0]);
+  assert.deepEqual(words(port.packets.at(-2).data), [0x60008098, ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0, 0xffffffff, 0]);
+  assert.deepEqual(words(port.packets.at(-1).data), [0x600080b0, 0, 0xffffffff, 0]);
   checkClosed(port);
 });
 
