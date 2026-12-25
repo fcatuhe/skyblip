@@ -6,23 +6,22 @@ namespace skyblip::skypost {
 
 void ActivationService::begin() {
     unit_.load();
-    session_open_ = false;
+    link_.close();
+    session_opened_ = false;
 }
 
-void ActivationService::tick(uint32_t now_ms) {
-    if (session_open_ && now_ms - opened_ms_ >= kNonceForgetMs) session_open_ = false;
-}
+void ActivationService::tick(uint32_t now_ms) { link_.tick(now_ms); }
 
 Status ActivationService::challenge(uint32_t now_ms, ChallengeReply& out) {
     out = ChallengeReply{};
-    session_open_ = false;
+    link_.close();
+    session_opened_ = false;
     char version[dfu::kVersionTextBytes]{};
     if (!unit_.key_provisioned() || !running_version_text(version, sizeof(version)) ||
-        !unit_.draw_nonce(unit_nonce_))
+        !link_.open(kUsbPeer, now_ms))
         return Status::Down;
-    opened_ms_ = now_ms;
-    session_open_ = true;
-    out.unit_nonce = unit_nonce_;
+    session_opened_ = true;
+    out.unit_nonce = link_.unit_nonce();
     out.server_key_id = unit_.server_key_id();
     return Status::Ok;
 }
@@ -31,23 +30,26 @@ Status ActivationService::register_unit(uint32_t now_ms, const identity::Nonce& 
                                         const crypto::Ed25519::Signature& server_signature,
                                         RegistrationReply& out) {
     out = RegistrationReply{};
-    if (!session_open_) return Status::Invalid;
-    if (!live(now_ms)) {
-        session_open_ = false;
+    if (!session_opened_) return Status::Invalid;
+    if (!link_.live(kUsbPeer, now_ms)) {
+        link_.close();
+        session_opened_ = false;
         return Status::Timeout;
     }
     char version[dfu::kVersionTextBytes]{};
     if (!unit_.key_provisioned() || !running_version_text(version, sizeof(version)))
         return Status::Down;
-    if (!unit_.registers(unit_nonce_, server_nonce, server_signature)) return Status::Mismatch;
+    if (!unit_.registers(link_.unit_nonce(), server_nonce, server_signature))
+        return Status::Mismatch;
 
+    link_.hold_server_nonce(server_nonce);
     const bool release = dfu_.release_build();
-    const std::optional<crypto::Ed25519::Signature> signature =
-        unit_.sign(identity::registration_message(
-                       unit_.device_id(), unit_.public_key(), unit_nonce_, server_nonce,
-                       unit_.server_key_id(), release, static_cast<uint8_t>(product()),
-                       static_cast<uint8_t>(variant_), unit_.activation().bluetooth_tag, version)
-                       .bytes());
+    const std::optional<crypto::Ed25519::Signature> signature = unit_.sign(
+        identity::registration_message(
+            unit_.device_id(), unit_.public_key(), link_.unit_nonce(), link_.server_nonce(),
+            unit_.server_key_id(), release, static_cast<uint8_t>(product()),
+            static_cast<uint8_t>(variant_), unit_.activation().bluetooth_tag, version)
+            .bytes());
     if (!signature) return Status::Down;
 
     out.device_id = unit_.device_id();
@@ -64,10 +66,11 @@ Status ActivationService::register_unit(uint32_t now_ms, const identity::Nonce& 
 
 Status ActivationService::unlock(uint32_t now_ms, uint16_t serial,
                                  const crypto::Ed25519::Signature& server_signature) {
-    if (!session_open_) return Status::Invalid;
-    const bool still_live = live(now_ms);
-    const identity::Nonce nonce = unit_nonce_;
-    session_open_ = false;
+    if (!session_opened_) return Status::Invalid;
+    const bool still_live = link_.live(kUsbPeer, now_ms);
+    const identity::Nonce nonce = link_.unit_nonce();
+    link_.close();
+    session_opened_ = false;
     if (!still_live) return Status::Timeout;
 
     identity::UnlockCode code{};
@@ -101,8 +104,125 @@ Status ActivationService::attest(const identity::Nonce& server_nonce, Attestatio
     return Status::Ok;
 }
 
-bool ActivationService::live(uint32_t now_ms) const {
-    return session_open_ && now_ms - opened_ms_ < kNonceForgetMs;
+Status ActivationService::identity(IdentityReply& out) const {
+    out = IdentityReply{};
+    char version[dfu::kVersionTextBytes]{};
+    if (!running_version_text(version, sizeof(version))) return Status::Down;
+    out.product = product();
+    out.variant = variant_;
+    std::memcpy(out.version, version, sizeof(out.version));
+    out.release = dfu_.release_build();
+    out.device_id = unit_.device_id();
+    out.bluetooth_tag = unit_.activation().bluetooth_tag;
+    return Status::Ok;
+}
+
+int ActivationService::handle_frame(ConstByteSpan request, uint32_t now_ms, bool may_write,
+                                    ByteSpan reply) {
+    const int capacity = static_cast<int>(reply.size());
+    const cbor::Reader frame(request);
+    if (!frame.valid())
+        return comms::encode_acknowledgement(false, link::Reason::Invalid, reply.data(), capacity);
+    const Result<uint32_t> command = frame.read_unsigned(link::kCommandKey);
+    if (!command.ok())
+        return comms::encode_acknowledgement(false, link::Reason::NoCommand, reply.data(),
+                                             capacity);
+
+    if (command.value() > UINT8_MAX)
+        return comms::encode_acknowledgement(false, link::Reason::UnknownCommand, reply.data(),
+                                             capacity);
+    const auto cmd = static_cast<link::Command>(command.value());
+    const bool known = cmd == link::Command::Challenge || cmd == link::Command::Register ||
+                       cmd == link::Command::Unlock || cmd == link::Command::Attest ||
+                       cmd == link::Command::Identity;
+    if (!known)
+        return comms::encode_acknowledgement(false, link::Reason::UnknownCommand, reply.data(),
+                                             capacity);
+    if (!frame.keys_within(link::host_keys(cmd)))
+        return comms::encode_acknowledgement(false, link::Reason::Invalid, reply.data(), capacity);
+
+    switch (cmd) {
+        case link::Command::Challenge: return handle_challenge(now_ms, reply);
+        case link::Command::Register: return handle_register(frame, now_ms, reply);
+        case link::Command::Unlock: return handle_unlock(frame, now_ms, may_write, reply);
+        case link::Command::Attest: return handle_attest(frame, reply);
+        case link::Command::Identity: return handle_identity(reply);
+        default:
+            return comms::encode_acknowledgement(false, link::Reason::UnknownCommand, reply.data(),
+                                                 capacity);
+    }
+}
+
+int ActivationService::handle_challenge(uint32_t now_ms, ByteSpan reply) {
+    const int capacity = static_cast<int>(reply.size());
+    ChallengeReply fields{};
+    if (!is_ok(challenge(now_ms, fields)))
+        return comms::encode_acknowledgement(false, link::Reason::Keyless, reply.data(), capacity);
+    return comms::encode_challenge(fields, reply.data(), capacity);
+}
+
+int ActivationService::handle_register(const cbor::Reader& frame, uint32_t now_ms, ByteSpan reply) {
+    const int capacity = static_cast<int>(reply.size());
+    identity::Nonce server_nonce{};
+    crypto::Ed25519::Signature signature{};
+    if (!comms::decode_register(frame, server_nonce, signature))
+        return comms::encode_acknowledgement(false, link::Reason::BadSignature, reply.data(),
+                                             capacity);
+    RegistrationReply fields{};
+    const Status status = register_unit(now_ms, server_nonce, signature, fields);
+    if (is_ok(status)) return comms::encode_registration(fields, reply.data(), capacity);
+    const link::Reason reason =
+        status == Status::Down
+            ? link::Reason::Keyless
+            : (status == Status::Mismatch ? link::Reason::BadSignature : link::Reason::NoSession);
+    return comms::encode_acknowledgement(false, reason, reply.data(), capacity);
+}
+
+int ActivationService::handle_unlock(const cbor::Reader& frame, uint32_t now_ms, bool may_write,
+                                     ByteSpan reply) {
+    const int capacity = static_cast<int>(reply.size());
+    if (!session_opened_ || !link_.live(kUsbPeer, now_ms)) {
+        link_.close();
+        session_opened_ = false;
+        return comms::encode_acknowledgement(false, link::Reason::NoSession, reply.data(),
+                                             capacity);
+    }
+    if (!may_write)
+        return comms::encode_acknowledgement(false, link::Reason::LowPower, reply.data(), capacity);
+    uint16_t serial = 0;
+    crypto::Ed25519::Signature signature{};
+    if (!comms::decode_unlock(frame, serial, signature)) {
+        link_.close();
+        session_opened_ = false;
+        return comms::encode_acknowledgement(false, link::Reason::BadSignature, reply.data(),
+                                             capacity);
+    }
+    const Status status = unlock(now_ms, serial, signature);
+    if (is_ok(status))
+        return comms::encode_acknowledgement(true, link::Reason::Unlock, reply.data(), capacity);
+    const link::Reason reason =
+        status == Status::Mismatch ? link::Reason::BadSignature : link::Reason::Flash;
+    return comms::encode_acknowledgement(false, reason, reply.data(), capacity);
+}
+
+int ActivationService::handle_attest(const cbor::Reader& frame, ByteSpan reply) const {
+    const int capacity = static_cast<int>(reply.size());
+    identity::Nonce server_nonce{};
+    if (!comms::decode_attest(frame, server_nonce))
+        return comms::encode_acknowledgement(false, link::Reason::Invalid, reply.data(), capacity);
+    AttestationReply fields{};
+    if (!is_ok(attest(server_nonce, fields)))
+        return comms::encode_acknowledgement(false, link::Reason::Keyless, reply.data(), capacity);
+    return comms::encode_attestation(fields, reply.data(), capacity);
+}
+
+int ActivationService::handle_identity(ByteSpan reply) const {
+    const int capacity = static_cast<int>(reply.size());
+    IdentityReply fields{};
+    if (!is_ok(identity(fields)))
+        return comms::encode_acknowledgement(false, link::Reason::NoVersion, reply.data(),
+                                             capacity);
+    return comms::encode_identity(fields, reply.data(), capacity);
 }
 
 bool ActivationService::running_version_text(char* out, size_t capacity) const {

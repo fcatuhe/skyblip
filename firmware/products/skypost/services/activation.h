@@ -4,45 +4,27 @@
 #include <cstdint>
 #include <optional>
 
+#include "core/comms/identity_frames.h"
 #include "core/comms/identity_link.h"
 #include "core/crypto/ed25519.h"
 #include "core/dfu/update.h"
+#include "core/events/link.h"
 #include "core/identity/messages.h"
 #include "core/identity/unit.h"
 #include "core/identity/variant.h"
 #include "core/settings/address.h"
 #include "core/util/result.h"
+#include "core/util/span.h"
 #include "ports/dfu.h"
 #include "ports/identity.h"
 #include "ports/random.h"
 
 namespace skyblip::skypost {
 
-struct ChallengeReply {
-    identity::Nonce unit_nonce{};
-    identity::ServerKeyId server_key_id{};
-};
-
-struct RegistrationReply {
-    identity::DeviceId device_id{};
-    crypto::Ed25519::PublicKey public_key{};
-    char version[dfu::kVersionTextBytes]{};
-    identity::ServerKeyId server_key_id{};
-    bool release{false};
-    dfu::Product product{dfu::Product::Skypost};
-    identity::Variant variant{identity::Variant::Deck};
-    uint16_t bluetooth_tag{0};
-    crypto::Ed25519::Signature signature{};
-};
-
-struct AttestationReply {
-    dfu::Product product{dfu::Product::Skypost};
-    identity::Variant variant{identity::Variant::Deck};
-    char version[dfu::kVersionTextBytes]{};
-    bool release{false};
-    identity::DeviceId device_id{};
-    crypto::Ed25519::Signature signature{};
-};
+using ChallengeReply = comms::ChallengeFrame;
+using RegistrationReply = comms::RegistrationFrame;
+using AttestationReply = comms::AttestationFrame;
+using IdentityReply = comms::IdentityFrame;
 
 class ActivationService {
    public:
@@ -50,7 +32,7 @@ class ActivationService {
 
     ActivationService(ports::Identity& port, ports::Random& random, ports::Dfu& dfu,
                       identity::Variant variant)
-        : port_(port), unit_(port, random), dfu_(dfu), variant_(variant) {}
+        : port_(port), unit_(port, random), link_(unit_), dfu_(dfu), variant_(variant) {}
 
     void begin();
     void tick(uint32_t now_ms);
@@ -62,8 +44,10 @@ class ActivationService {
     Status unlock(uint32_t now_ms, uint16_t serial,
                   const crypto::Ed25519::Signature& server_signature);
     Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const;
+    Status identity(IdentityReply& out) const;
+    int handle_frame(ConstByteSpan request, uint32_t now_ms, bool may_write, ByteSpan reply);
 
-    bool activated() const { return unit_.activation().activated(); }
+    bool activated() const { return link_.activated(); }
     std::optional<uint16_t> serial() const { return unit_.activation().serial; }
     settings::AirAddress address() const { return unit_.activation().address(); }
     static dfu::Product product() { return dfu::Product::Skypost; }
@@ -72,16 +56,21 @@ class ActivationService {
     const crypto::Ed25519::PublicKey& server_key() const { return port_.trusted_server_key(); }
 
    private:
-    bool live(uint32_t now_ms) const;
+    static constexpr events::Peer kUsbPeer{0, 1};
+
     bool running_version_text(char* out, size_t capacity) const;
+    int handle_challenge(uint32_t now_ms, ByteSpan reply);
+    int handle_register(const cbor::Reader& frame, uint32_t now_ms, ByteSpan reply);
+    int handle_unlock(const cbor::Reader& frame, uint32_t now_ms, bool may_write, ByteSpan reply);
+    int handle_attest(const cbor::Reader& frame, ByteSpan reply) const;
+    int handle_identity(ByteSpan reply) const;
 
     ports::Identity& port_;
     identity::Unit unit_;
+    comms::IdentityLink link_;
     ports::Dfu& dfu_;
     identity::Variant variant_;
-    identity::Nonce unit_nonce_{};
-    uint32_t opened_ms_{0};
-    bool session_open_{false};
+    bool session_opened_{false};
 };
 
 }

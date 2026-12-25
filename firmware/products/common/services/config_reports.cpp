@@ -1,5 +1,7 @@
 #include <algorithm>
+#include <cstring>
 
+#include "core/comms/identity_frames.h"
 #include "core/dfu/image.h"
 #include "core/util/cbor.h"
 #include "core/util/span.h"
@@ -179,18 +181,16 @@ void ConfigService::send_identity() {
         return;
     }
     const identity::Unit& unit = identity_->unit();
+    comms::IdentityFrame fields{};
+    fields.product = product_;
+    fields.variant = variant_;
+    std::memcpy(fields.version, version, sizeof(fields.version));
+    fields.release = dfu_ != nullptr && dfu_->release_build();
+    fields.device_id = unit.device_id();
+    fields.bluetooth_tag = unit.activation().bluetooth_tag;
     reply_cbor<comms::IdentityLink::kIdentityFrameBytes>(
-        link::Command::Identity, [&](cbor::Writer& writer) {
-            writer.add_code(link::identity_key::kProduct, product_);
-            writer.add_code(link::identity_key::kVariant, variant_);
-            writer.add_text(link::identity_key::kVersion, version);
-            writer.add_boolean(link::identity_key::kRelease,
-                               dfu_ != nullptr && dfu_->release_build());
-            writer.add_bytes(
-                link::identity_key::kDeviceId,
-                ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
-            writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
-        });
+        link::Command::Identity,
+        [&](cbor::Writer& writer) { comms::write_identity(writer, fields); });
 }
 
 bool ConfigService::carries(comms::RadioProtocol protocol) const {
