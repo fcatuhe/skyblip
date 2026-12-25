@@ -1,0 +1,134 @@
+---
+title: "Relés de radio tierra-aire: dónde fallan"
+nav_title: Fallos en relés radio
+slug: blog/fallos-rele-radio-tierra-aire
+description: "Mástil único, sombras de terreno, Wi-Fi y bases de datos, y ranura ascendente: cómo fallan los relés de radio en tierra."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 de diciembre de 2026</p>
+  <h1>Relés de radio tierra-aire: dónde fallan los enlaces ascendentes</h1>
+  <p class="lede">Un relé de radio saca el teléfono de la cabina: una estación en un mástil recibe tráfico por radio, lo combina con redes en internet y lo reemite hacia arriba en un enlace dedicado como ADS-L en 869,525&nbsp;MHz o TIS-B. Quitar la red móvil elimina el calor del teléfono y las zonas muertas celulares, pero introduce límites de infraestructura local y un tope estricto de edad. Esta ficha desarrolla la vía de relé de nuestra <%= link_to_page "blog/failure-modes-air-and-ground", label: "síntesis aire-aire frente a tierra-aire" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dentro de la burbuja de una estación</h2>
+  <h3>Mástil único, sombras de terreno, Wi-Fi y bases de datos, y ranura compartida.</h3>
+  <p>Nuestro artículo sobre <%= link_to_page "blog/ground-to-air", label: "tráfico tierra-aire y estaciones de aeródromo" %> explica cómo las estaciones locales llevan ADS-B, OGN y Remote ID a un receptor de 868&nbsp;MHz. Una estación capta tráfico de radio local directamente y se conecta por Wi-Fi o Ethernet a bases en internet, por lo que sus cuatro fallos se comportan de forma distinta al móvil:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Mástil único y avería de estación.</strong> Una sola estación cubriendo un aeródromo es un punto único de fallo local. Un corte eléctrico, una tarjeta SD gastada, una antena dañada o retrasos de acceso al tejado apagan toda la burbuja sin aviso en cabina salvo indicador de estación.</li>
+    <li><strong>Huecos de cobertura y sombras de terreno.</strong> La guía ADS-L de EASA cita un alcance esperado de al menos 10&nbsp;km en una instalación óptima. Las aeronaves bajas en valles o detrás de crestas se pierden tanto al recibir como al retransmitir.</li>
+    <li><strong>Fallo de Wi-Fi, internet o base frente a retransmisión RF directa.</strong> Como la estación reemite ADS-B, FLARM y Remote ID captados directamente por su antena, perder el Wi-Fi del club, internet o una base remota no corta el tráfico local por radio. Solo desaparecen en silencio los flujos online (OGN lejanos, apps móviles, agregadores), y según ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.3), toda posición online con más de 10&nbsp;segundos se descarta en lugar de retransmitirse vieja.</li>
+    <li><strong>Capacidad de ranura y transmisor compartido.</strong> El enlace ascendente ADS-L comparte una ranura de 200 a 450&nbsp;ms por segundo, hasta 10 objetivos por paquete. En un aeródromo ocupado debe priorizar los cercanos y omitir en silencio los lejanos. Además, un relé de radio no es independiente de la <%= link_to_page "blog/failure-modes-air-to-air", label: "radio directa aire-aire" %> cuando ambos dependen del transmisor de la otra aeronave.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Modos de fallo por capa</h2>
+  <h3>Cada fallo de un relé en tierra se ve igual que un cielo vacío salvo indicador de estación.</h3>
+  <p>Las cifras citadas llevan <strong>[C]</strong> con enlace en Fuentes. Las frecuencias son criterio técnico: <strong>habitual</strong> (mayoría de vuelos), <strong>frecuente</strong> (lugar o altura), <strong>ocasional</strong> (pico o avería) y <strong>raro</strong> (estructural).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sin receptor en tierra al alcance</th>
+          <td>Sombra de terreno o hueco de cobertura; &ge;10&nbsp;km esperados en montaje óptimo <strong>[C]</strong></td>
+          <td>Frecuente fuera de zonas cubiertas</td>
+          <td>Silencioso</td>
+          <td>Local</td>
+        </tr>
+        <tr>
+          <th scope="row">Fallo eléctrico o de hardware del mástil</th>
+          <td>Corte de luz, tarjeta SD gastada, antena o mantenimiento en la única estación local</td>
+          <td>Ocasional</td>
+          <td>Silencioso salvo indicador de estación en el receptor</td>
+          <td>Todos alrededor del campo (todos los flujos)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, internet o base remota caídos</th>
+          <td>Falla el Wi-Fi del club, internet o la base externa; el tráfico RF local sigue retransmitiéndose</td>
+          <td>Ocasional</td>
+          <td>Silencioso: caen flujos online, sigue la RF local</td>
+          <td>Flujos online del campo (o global si falla la base)</td>
+        </tr>
+        <tr>
+          <th scope="row">Retraso de red y límite de 10&nbsp;s</th>
+          <td>Internet lento o servidor cargado superan el límite ADS-L de 10&nbsp;s y se descarta la posición <strong>[C]</strong></td>
+          <td>Ocasional</td>
+          <td>Silencioso: el objetivo desaparece</td>
+          <td>Local a todos los usuarios</td>
+        </tr>
+        <tr>
+          <th scope="row">Saturación del enlace ascendente</th>
+          <td>Ranura de 200 a 450&nbsp;ms por segundo, 10 objetivos por paquete; mucho tráfico obliga a omitir lejanos <strong>[C]</strong></td>
+          <td>Raro hoy; riesgo en picos</td>
+          <td>Silencioso para objetivos omitidos</td>
+          <td>Todos cerca de la estación</td>
+        </tr>
+        <tr>
+          <th scope="row">Recepción oculta o incompatible</th>
+          <td>Baja altura, relieve, apantallamiento o receptor sin decodificación ascendente</td>
+          <td>Frecuente bajo; habitual en flota mixta</td>
+          <td>Silencioso</td>
+          <td>Una aeronave o flota</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Consulta cómo skyBlip prioriza la recepción directa sobre los relés en nuestra <%= link_to_page "blog/failure-modes-air-and-ground", label: "síntesis aire-aire frente a tierra-aire", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitigaciones</h2>
+  <h3>Mantener la radio directa primero, retransmitir en local y solapar estaciones.</h3>
+  <ul>
+    <li><strong>Priorizar la recepción directa.</strong> Un relé complementa la radio directa pero nunca la sustituye. En skyBlip Go, la recepción directa ADS-L y FLARM va siempre antes que ADS-B, y ADS-B antes que un relé como skyPost en 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "guía de tráfico" %>).</li>
+    <li><strong>Retransmitir en local sin salto a servidor remoto.</strong> Reemitir directamente el ADS-B y Remote ID oídos en la estación evita la latencia de internet y queda lejos del tope de 10&nbsp;s.</li>
+    <li><strong>Priorizar los más cercanos y vigilar la estación.</strong> Ordenar por distancia protege el circuito en hora punta, mientras la supervisión y estaciones vecinas solapadas evitan el mástil único.</li>
+    <li><strong>Recordar lo que sigue faltando.</strong> Combina radio directa con una <%= link_to_page "blog/failure-modes-mobile-network", label: "capa de red móvil" %> fuera de cobertura de estación y mantén la mirada fuera para aeronaves sin equipo.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), C.5, G.3 y guía de receptores en tierra.
+      <span class="support">Límite de 10&nbsp;s para posiciones retransmitidas, ranura ascendente de 200 a 450&nbsp;ms con hasta 10 objetivos por paquete y &ge;10&nbsp;km esperados en receptor óptimo.</span>
+    </li>
+    <li>
+      <strong>EASA y EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, mayo de 2026.
+      <span class="support">Preferencia por aire-aire directo sin dependencia de tierra, con estaciones en tierra como complemento local.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Fallos de tráfico: aire-aire vs. tierra-aire" %>, <%= link_to_page "blog/ground-to-air", label: "Tierra-aire" %> y <%= link_to_page "traffic", label: "guía de tráfico" %>.
+      <span class="support">Síntesis principal de modos de fallo, relés de aeródromo y prioridad de recepción directa.</span>
+    </li>
+  </ul>
+</section>

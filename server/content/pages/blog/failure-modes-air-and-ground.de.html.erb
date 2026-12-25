@@ -1,0 +1,330 @@
+---
+title: "Verkehrsausfälle: Luft-Luft vs. Boden-Luft"
+nav_title: Ausfallarten
+slug: blog/ausfallarten-luft-luft-boden-luft
+description: "Jedes Glied zwischen fremdem Luftfahrzeug und Bildschirm kann still ausfallen. Visuelle Synthese Luft-Luft vs. Boden-Luft und Einzelbeiträge."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
+  <h1>Verkehrsausfälle: Luft-Luft vs. Boden-Luft</h1>
+  <p class="lede">In der Luftfahrt beruht Sicherheit auf Redundanz, nicht auf dem Glauben an eine fehlerfreie Einzelschicht. Bauvorschriften wie EASA CS&nbsp;25.1309 untersagen, dass ein einzelner Ausfall katastrophal endet, und Sicherheitsmanagement stützt sich auf James Reasons Scheibenmodell (ICAO Doc&nbsp;9859): Doppelzündung, Reserveinstrumente und Wechselstatik gibt es, weil jede Barriere Lücken hat. Für den Kollisionsschutz gilt dasselbe. Die ATSB-Studie von 1991 zeigte die Grenzen des reinen Sehens und Ausweichens, und elektronische Sichtbarkeit legt weitere Schichten darüber &mdash; jede eine Kette vom anderen Luftfahrzeug bis zu Ihren Augen, bei der fast jeder Ausfall der Gegenseite wie ein leerer Himmel wirkt. Diese Synthese vergleicht die drei Architekturen visuell und verweist auf je einen eigenen Beitrag pro Weg.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Drei Wege</h2>
+  <h3>Jede Architektur schaltet unterschiedlich viele Glieder in Reihe.</h3>
+  <p>Ein durchgezogener blauer Kasten kann Sie oft warnen: Ihr GNSS verliert den Fix, Ihr Akku wird leer oder Ihr Telefon verliert das Netz. Ein gestrichelter oranger Kasten fällt meist ohne Warnung aus: das Gerät im anderen Luftfahrzeug, eine Bodenstation oder ein Server. Blau markiert nur den Normalfall: Eine abgeschattete eigene Antenne oder ein eingefrorener Schirm fallen dennoch still aus.</p>
+  <%= render "shared/failure_chain" %>
+  <p>Jeder Weg hat sein eigenes Ausfallprofil. Die drei Detailbeiträge im Überblick:</p>
+  <%= render "shared/post_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Kriterium</th>
+          <th scope="col">Direkter Luft-Luft-Funk</th>
+          <th scope="col">Mobilfunknetz</th>
+          <th scope="col">Boden-Funkrelais</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Verzug Ende-zu-Ende</th>
+          <td>&lt; 1&nbsp;s (&le;500&nbsp;ms beim Senden) <strong>[C]</strong></td>
+          <td>2 bis 10+&nbsp;s (Timeout 45&nbsp;s) <strong>[C]</strong></td>
+          <td>2 bis 10&nbsp;s (verworfen &gt; 10&nbsp;s) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Abdeckung und Gelände</th>
+          <td>Sichtlinie überall: Täler, Gebirge, Meer</td>
+          <td>Weit über Grate hinweg bei 4G/5G; bricht in Tälern und ab 300&nbsp;m / 200&nbsp;km/h ab <strong>[C]</strong></td>
+          <td>Lokale Blase um Station (&ge;10&nbsp;km optimal); hinter Graten verdeckt <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Protokoll-Reichweite</th>
+          <td>Nur Protokolle, die der Bordempfänger dekodiert</td>
+          <td>Vereint dutzende Feeds (ADS-B, FLARM vom Boden, ADS-L, FANET, Apps)</td>
+          <td>Vereint lokalen Funk und Online-Feeds (ADS-B, OGN, Remote ID)</td>
+        </tr>
+        <tr>
+          <th scope="row">Hauptausfall und Reichweite</th>
+          <td>Antennenschatten, Grat oder Protokollsilo (lokal oder je Flotte)</td>
+          <td>Funkloch, Telefon-OS/Hitze, Wochenend-Serverlast oder toter Feed (lokal bis global)</td>
+          <td>Einzelmast aus, Geländeschatten, WLAN/DB-Ausfall (lokaler Funk bleibt) oder voller Uplink (lokale Blase)</td>
+        </tr>
+        <tr>
+          <th scope="row">Beitrag im Verbund</th>
+          <td>Lokaler Verkehr unter einer Sekunde ohne Bodenabhängigkeit</td>
+          <td>Überbrückt Protokollsilos, Grate und weite Distanzen bei Mobilfunk</td>
+          <td>Bringt ADS-B, OGN und Remote ID rund um den Platz ohne Telefon im Cockpit</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Kein einzelner Weg füllt alle Zeilen. Direkter Luft-Luft-Funk liefert Tempo und Bodenunabhängigkeit, während Mobilfunk oder ein Platzrelais Protokollsilos und Geländeschatten überbrücken. Zusammen mit dem Ausguck setzen sie die gestaffelte Redundanz der Luftfahrt um.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gemeinsame Schichten</h2>
+  <h3>GNSS, Strom, Bildschirm und Pilot liegen auf jedem Weg.</h3>
+  <p>Alle Architekturen teilen dieselben Endpunkte in beiden Cockpits. EASA SIB 2022-02R3 nennt zwei GNSS-Risiken in Europa: Jamming, das Satellitenbänder blockiert, und Spoofing, das eine gefälschte, plausible Position liefert. Der Empfang mehrerer Satellitennetze zugleich (Multi-Konstellation: GPS, Galileo, GLONASS, BeiDou) und Plausibilitätsprüfungen mindern Einzelband-Störungen und falsche Fixes. Druckhöhe direkt mit GNSS-Höhe zu vergleichen verschiebt zudem den Höhenabstand bei QNH ungleich 1013&nbsp;hPa (<%= link_to_page "blog/altitude-references", label: "Höhenbezüge" %>).</p>
+  <p>Belegte Angaben tragen <strong>[C]</strong>. Übrige Häufigkeiten sind technische Einschätzungen: <strong>alltäglich</strong>, <strong>häufig</strong>, <strong>gelegentlich</strong> und <strong>selten</strong>.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Gemeinsame Schicht</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Ausrüstung oder Schalter</th>
+          <td>Anderes Luftfahrzeug hat kein Gerät oder hat es ausgeschaltet</td>
+          <td>Alltäglich</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Verdeckter Himmel oder Kaltstart</th>
+          <td>Metalldach, Karbonhaube oder Kaltstart verzögert oder trennt den Fix</td>
+          <td>Gelegentlich</td>
+          <td>Bei Ihnen: Warnung. Dort: still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Gestörtes GPS / GNSS (Jamming)</th>
+          <td>HF-Störung blockiert ein oder mehrere Satellitenbänder <strong>[C]</strong></td>
+          <td>Gelegentlich; häufig in gestörten Regionen</td>
+          <td>Bei Ihnen: Warnung. Dort: still</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-Täuschung (Spoofing)</th>
+          <td>Gefälschtes Signal liefert plausible falsche Position <strong>[C]</strong></td>
+          <td>Selten; häufiger in EASA-Risikoregionen</td>
+          <td>Still</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Höhenbezug verwechselt</th>
+          <td>Druckhöhe direkt mit GNSS-Höhe verglichen</td>
+          <td>Gelegentlich</td>
+          <td>Still</td>
+          <td>Ein Paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Adresse oder Eigenfilter</th>
+          <td>Falsche ICAO-Adresse, Datenschutz-Flag oder Filter blendet Verkehr aus oder zeigt Geistziel</td>
+          <td>Gelegentlich</td>
+          <td>Geistziel sichtbar; ausgeblendeter Verkehr still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Strom, Cockpit-Links und Pilot</th>
+          <td>Leerer Akku, getrennte BLE/WLAN-Verbindung, Blendung, eingefrorener Schirm, blindes Vertrauen</td>
+          <td>Alltäglich bis gelegentlich</td>
+          <td>Dunkler Schirm sichtbar; eingefroren oder Übervertrauen still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Verzögerung, Stille und Korrelation</h2>
+  <h3>Latenz wird zu Distanz, Stille ist asymmetrisch, und Bodenausfälle treffen alle zugleich.</h3>
+  <p>Zwei Flugzeuge im Gegenkurs mit je 100&nbsp;kt nähern sich mit rund 103&nbsp;m pro Sekunde. Das gemeinsame Papier von EASA und EUROCONTROL vom Mai 2026 nennt 5&nbsp;s Datenalter (95&nbsp;%) und 2,5&nbsp;s unkompensierte Latenz (95&nbsp;%): Ein gesunder 2-bis-3-s-Bodenweg hilft beim Ausguck, doch spricht das Dokument eine starke Vorliebe für direkten Luft-Luft-Funk ohne Bodenabhängigkeit aus. Hochrechnung hilft geradeaus, versagt aber im Kurvenflug.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Positionsalter</th>
+          <th scope="col">Annäherung (zwei Flugzeuge, je 100&nbsp;kt Gegenkurs)</th>
+          <th scope="col">Typischer Zusammenhang</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Max. ADS-L-Alter beim Senden (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Gesunder externer Bodenempfänger-Feed <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Obergrenze normaler externer Feed-Verzögerung <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1.029&nbsp;m</td>
+          <td>Max. Alter auf ADS-L-Boden-Uplink vor Verwerfung (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Stille und Korrelation verstärken das Risiko.</strong> Den Ausfall Ihrer eigenen Hälfte merken Sie oft, den der anderen fast nie. Und während ein loses Kabel nur ein Cockpit betrifft, erblindet ein Tal-Funkloch alle rein mobilfunkbasierten Flugzeuge darin zugleich, und eine Samstags-Serverlast trifft alle verbundenen Piloten in der Spitze.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Reihen- und Parallelzuverlässigkeit</h2>
+  <h3>Glieder in Reihe multiplizieren das Risiko. Unabhängige Wege parallel senken es deutlich, bis zur gemeinsamen Obergrenze.</h3>
+  <p>In Reihe multiplizieren sich Verfügbarkeiten (<code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>): Zwei unabhängige 80-%-Mobilfunkstrecken liefern 64&nbsp;% noch vor Serverfehlern (in der Praxis teilen nahe Flugzeuge Masten und Gelände, sodass der echte Wert zwischen <code>p&sup2;</code> und <code>p</code> liegt). Parallel geht Verkehr erst verloren, wenn beide Wege zugleich ausfallen: <code>1 &minus; (1 &minus; R<sub>Luft</sub>)(1 &minus; R<sub>Boden</sub>)</code>, was 80&nbsp;% und 64&nbsp;% zusammen auf 92,8&nbsp;% (~93&nbsp;%) hebt.</p>
+  <%= render "shared/parallel_paths" %>
+  <ul>
+    <li><strong>Gemeinsame Schichten setzen das Dach.</strong> <code>R<sub>gesamt</sub> = R<sub>gemeinsam</sub> &times; [1 &minus; (1 &minus; R<sub>Luft</sub>)(1 &minus; R<sub>Boden</sub>)]</code>: Erreichen GNSS, Strom, Schirm und Ausguck 95&nbsp;%, endet ein 93-%-Doppelweg bei 88&nbsp;%.</li>
+    <li><strong>Orthogonale Paare bringen echte Unabhängigkeit.</strong> Ein Funkrelais teilt den fremden Sender mit dem Direktfunk. Direkter Luft-Luft-Funk plus Mobilfunknetz ist unabhängiger, weil ihre Hauptausfälle gegensätzlich sind.</li>
+  </ul>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">In der Praxis &middot; skyBlip</h2>
+  <h3>Wie skyBlip diesen Risiken begegnet, und was kein einzelnes Gerät löst.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Risikoschicht</th>
+          <th scope="col">Allgemeine Gegenmaßnahme</th>
+          <th scope="col">Was skyBlip tut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Gestörtes GPS / GNSS</th>
+          <td>Mehrere Satellitennetze empfangen (Multi-Konstellation, Multiband), Fixverlust klar melden, Verkehr weiter empfangen</td>
+          <td>Der Go empfängt GPS, BeiDou, GLONASS und QZSS (L76K); der Bravo ergänzt Galileo und L1/L5 (AG3335). Klare Hinweise <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> und <code>NO TX / PPS</code>; die interne Uhr hält den Verkehrsempfang 33&nbsp;Minuten weiter aktiv (<%= link_to_page "gps", label: "GPS-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-Spoofing oder unruhiger Kaltstart</th>
+          <td>Unplausible Positionssprünge verwerfen und Fix vor dem Senden beruhigen lassen</td>
+          <td>Der Go prüft jeden Satz, verwirft Sprünge außerhalb plausibler Reichweite und wartet vor dem Senden drei Vorhersagen in Folge innerhalb von 12&nbsp;m ab.</td>
+        </tr>
+        <tr>
+          <th scope="row">Höhenbezug verwechselt</th>
+          <td>Geometrische Höhe mit geometrischer, Druckhöhe mit Druckhöhe vergleichen</td>
+          <td>Vergleicht zuerst HAE gegen HAE (ADS-L, FLARM, ADS-B mit Delta), danach 1013&nbsp;hPa gegen das eigene Barometer als Rückfall. Mischt beide nie.</td>
+        </tr>
+        <tr>
+          <th scope="row">Falsche Adresse oder Geistziel</th>
+          <td>Echte ICAO-Adresse eintragen und eigene Kennungen herausfiltern</td>
+          <td>Filtert eigene Funk-ID, Flugzeug-ICAO-Adresse (am Boden vom Bravo erkannt) und FLARM-ID heraus, sodass eigene Aussendungen oder Relais kein Ziel erzeugen.</td>
+        </tr>
+        <tr>
+          <th scope="row">Protokoll- und Bandgrenzen</th>
+          <td>Multiprotokoll- und Zweiband-Empfang nach offenen Standards</td>
+          <td>Der Go sendet ADS-L und empfängt ADS-L sowie FLARM auf 868,2 und 868,4&nbsp;MHz; im Verbund mit Bravo (Tango) kommen 1090&nbsp;MHz ADS-B (SIL=3 und SIL=0) sowie Mode-S-Höhenbänder hinzu.</td>
+        </tr>
+        <tr>
+          <th scope="row">868-MHz-Kollisionen und Sendezeit</th>
+          <td>Zufällige Sendefenster, Listen Before Talk, Kanalwechsel und Sendezeitbudget</td>
+          <td>Sekündlich zufälliges Timing, 200&nbsp;&mu;s LBT, Wechsel zwischen 868,2 und 868,4&nbsp;MHz sowie firmwareseitig begrenzter Tastgrad von ~0,6&nbsp;% im Flug (<%= link_to_page "radio", label: "Funk-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Funklöcher, Serverausfälle und Latenz</th>
+          <td>Direkter Luft-Luft-Funk ohne Bodenabhängigkeit; Bodenrelais nur als Ergänzung</td>
+          <td>Direktfunk unter 1&nbsp;s ohne Mobilfunk, Server oder Abo. Ist eine Bodenstation (etwa skyPost auf 869,525&nbsp;MHz) hörbar, bevorzugt der Go Direktempfang vor ADS-B und Relais (<%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Veraltete Positionen und stumme Ziele</th>
+          <td>Ausgebliebene Ziele rasch entfernen und nur auf frische Daten warnen</td>
+          <td>Entfernt Ziele im Flug nach 6 ausgebliebenen Meldungen (6&nbsp;s) und warnt nur bei Positionen unter 5&nbsp;s Alter.</td>
+        </tr>
+        <tr>
+          <th scope="row">Bordstrom und Akku</th>
+          <td>Unabhängige Akkulaufzeit über mehrere Flüge und klare Akkuwarnung</td>
+          <td>Läuft mit eigener Ladung unabhängig vom Bordnetz (oder gepuffert im Kabelmodus): ~19&nbsp;h beim Go, ~32&nbsp;h beim Bravo und ~50&nbsp;h beim Go+ (~0,3&nbsp;W über BLE für Go + Bravo, <%= link_to_page "blog/two-boxes-and-ble", label: "Akkubudget" %>), mit klarem <code>BATTERY EMPTY</code>-Hinweis beim Abschalten.</td>
+        </tr>
+        <tr>
+          <th scope="row">Blendung, Cockpit-Links und Ablenkung</th>
+          <td>Sonnenlichttaugliches Display, stabile Nahverbindung, knappe Warnung</td>
+          <td>Sonnenlichttaugliches E-Paper, kopplungsfreies BLE für bis zu zwei Navi-Apps und eine Sektor-Warnung, die den Blick sofort wieder nach draußen schickt.</td>
+        </tr>
+        <tr>
+          <th scope="row">Was kein Gerät allein löst</th>
+          <td>Unabhängige Wege kombinieren und hinausschauen</td>
+          <td>Ungerüstete Flugzeuge, ausgeschaltete Geräte, abgeschattete Antennen, Bergkämme ohne Sichtlinie und reine Mobilfunk-Ziele außerhalb von Relais erfordern weiter Ausguck und bei Netzabdeckung eine parallele Netz-App.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Im Cockpit</h2>
+  <h3>Prüfen Sie Ihre eigenen Schichten, kombinieren Sie unabhängige Wege und vertrauen Sie keinem leeren Schirm.</h3>
+  <ul>
+    <li><strong>Direktfunk mit Netzschicht verbinden.</strong> Lokaler Funk unter einer Sekunde plus Netz-App oder Flugplatzrelais decken gegensätzliche Ausfälle ab (<%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %>).</li>
+    <li><strong>Gemeinsame Schichten vor dem Start prüfen.</strong> 3D-GNSS-Fix, Akkus und Kabel, ICAO-Adresse, Eigenfilter und akustische Warnungen.</li>
+    <li><strong>Leise physische Glieder pflegen.</strong> Antennen fern von Karbon, Metall und störenden Wandlern; Verkehrs-Telefon im Schatten, am Kabel und im Vordergrund.</li>
+    <li><strong>Stille ehrlich deuten.</strong> Ein leerer Schirm beweist nie einen leeren Himmel: weiter hinausschauen.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SKYbrary und ICAO</strong> &middot; <a href="https://skybrary.aero/articles/james-reason-hf-model">James Reason HF Model</a> (ICAO Doc&nbsp;9859 Safety Management Manual).
+      <span class="support">Gestaffelte Barrieren (Schweizer-Käse-Modell): Unfälle entstehen, wenn Lücken über unabhängige Schichten hinweg zusammenfallen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/certification-specifications/group/cs-25-large-aeroplanes">CS-25</a> (CS&nbsp;25.1309, Equipment, Systems and Installations).
+      <span class="support">Einzelfehlerkriterium: kein einzelner Ausfall darf eine katastrophale Lage auslösen.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Grenzen des ungestützten Ausgucks und Nutzen gestaffelter Verkehrshinweise.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), C.5, G.1.16, G.3 und Leitfaden für Bodenempfänger.
+      <span class="support">Max. 500&nbsp;ms beim Senden, 10&nbsp;s Altersgrenze auf Relais, 200-450&nbsp;ms Uplink-Schlitz und &ge;10&nbsp;km optimale Reichweite.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, Abschnitt&nbsp;3.4, Juni 2024.
+      <span class="support">Abwärts geneigte Mobilfunkantennen, keine zugesicherte Verbindung ab 300&nbsp;m AGL / 200&nbsp;km/h und Hintergrund-Sperren.</span>
+    </li>
+    <li>
+      <strong>EASA und EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, Mai 2026.
+      <span class="support">5&nbsp;s Datenalter (95&nbsp;%), 2,5&nbsp;s unkompensierte Latenz (95&nbsp;%), Vorliebe für Direktfunk und Bodenstationen als lokale Ergänzung.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, Juli 2024.
+      <span class="support">GNSS-Jamming und Spoofing im europäischen Flugbetrieb.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, März 2025, Tabelle&nbsp;4.
+      <span class="support">Band&nbsp;M: 25&nbsp;mW e.r.p. sowie &le;1&nbsp;% Tastgrad oder höflicher Kanalzugriff.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Rund 80&nbsp;% Übertragungserfolg bis 5.000&nbsp;ft AGL, 2 bis 3&nbsp;s bei externen Netzen und Entfernen nach 45&nbsp;s.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Antennenabschattung drückt 10&nbsp;km auf 2&nbsp;km, während die Anzeige normal wirkt.</span>
+    </li>
+  </ul>
+</section>

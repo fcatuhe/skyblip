@@ -1,0 +1,146 @@
+---
+title: "Mobile traffic apps: why 4G/5G fails in flight"
+nav_title: Mobile network failures
+description: "Downtilted masts, side lobes above 300 m, valley dead zones, phone limits and weekend server peaks: how mobile traffic apps fail in flight."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 December 2026</p>
+  <h1>Mobile traffic apps: why 4G/5G fails in flight</h1>
+  <p class="lede">A mobile-network traffic app solves direct radio&rsquo;s biggest gap by merging dozens of incompatible feeds and seeing past terrain. In exchange, it routes traffic through a phone, two cellular legs, mobile operators, the public internet and central servers. This note details the mobile-network path of our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air failure analysis" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">A ground network used from the sky</h2>
+  <h3>Cellular masts point down at streets, and servers fail for everyone at once.</h3>
+  <p>Mobile networks are engineered for handsets on the ground. Base-station antennas tilt downward to cover roads and buildings, leaving valleys, mountains and stretches over water in dead zones. Above the ground, an aircraft flies through weak side lobes and reflections while seeing many masts simultaneously, causing co-channel interference and failed handovers because cells visible from altitude are often not configured as neighbours. EASA&rsquo;s June 2024 General Aviation Collision Risk study (D-3.1, section&nbsp;3.4) concludes that no stable and reliable cellular connection is assured from 300&nbsp;m above ground and above 200&nbsp;km/h.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>The phone itself.</strong> Modern mobile operating systems restrict background apps to save power. EASA D-3.1 notes that some phones prohibit background data transmission altogether. On a summer glareshield, sun, bright screens and charging push phones into thermal throttling or shutdown, hitting many pilots the same hot afternoon.</li>
+    <li><strong>Two cellular legs in series.</strong> When two aircraft rely on mobile apps, the other aircraft&rsquo;s uplink and your downlink must both succeed. One major traffic app cites around 80&nbsp;% transmission success up to 5,000&nbsp;ft AGL depending on coverage, and less in mountains or remote areas. Nearby aircraft share terrain and masts, so dead zones blind both at the exact same spot.</li>
+    <li><strong>Operators, roaming and TCP stalls.</strong> Border roaming, rural weekend congestion and flaky links cause TCP connections to stall behind lost packets while TLS handshakes retry, freezing or hiding blips before any timeout appears.</li>
+    <li><strong>Central servers and databases.</strong> Aggregator servers and databases introduce a single global failure point: sunny weekend afternoons create simultaneous load spikes, and a broken partner feed silently removes an entire category of aircraft for every user at once. SafeSky&rsquo;s playbook notes that it draws a growing uncertainty circle and removes silent targets after 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Failure modes by layer</h2>
+  <h3>Your own phone can warn you after a delay; the other aircraft&rsquo;s half fails silently.</h3>
+  <p>Cited figures are marked <strong>[C]</strong> and linked under Sources. Likelihood bands reflect engineering judgement: <strong>routine</strong> (most flights), <strong>frequent</strong> (place or height), <strong>occasional</strong> (peak load or fault) and <strong>rare</strong> (structural).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Phone OS backgrounding</th>
+          <td>OS throttles or blocks background data transfer <strong>[C]</strong></td>
+          <td>Frequent, varies by phone</td>
+          <td>Theirs: silent. Yours: visible if checked</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Phone overheating</th>
+          <td>Sun on glareshield, charging and bright screen trigger thermal shutdown</td>
+          <td>Occasional, seasonal</td>
+          <td>Often a warning</td>
+          <td>Correlated on hot days</td>
+        </tr>
+        <tr>
+          <th scope="row">Altitude cellular link and handover</th>
+          <td>Downtilted masts, side lobes, multi-cell interference, unconfigured handovers; no assured link above 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Yours: timeout after delay. Theirs: silent</td>
+          <td>Local, shared by nearby aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Dead zones and roaming</th>
+          <td>No masts in valleys, mountains or over sea; border network switches</td>
+          <td>Frequent by region; occasional at borders</td>
+          <td>Yours: visible. Theirs: silent</td>
+          <td>Local, shared</td>
+        </tr>
+        <tr>
+          <th scope="row">Operator or internet stall</th>
+          <td>Carrier outage, rural weekend congestion, packet loss, TCP/TLS stall</td>
+          <td>Occasional to rare</td>
+          <td>Outage visible; TCP stall silent while old blips remain</td>
+          <td>Local to national</td>
+        </tr>
+        <tr>
+          <th scope="row">Server overload or broken feed</th>
+          <td>Fine-weather traffic spike, partner feed drops, or bad deduplication</td>
+          <td>Occasional at peak</td>
+          <td>Broken feed or slow lag: silent. Full outage: visible</td>
+          <td>Every user together</td>
+        </tr>
+        <tr>
+          <th scope="row">Both aircraft on mobile</th>
+          <td>Their uplink and your downlink must both succeed</td>
+          <td>Routine</td>
+          <td>Their half: silent</td>
+          <td>One pair, correlated</td>
+        </tr>
+        <tr>
+          <th scope="row">Service continuity</th>
+          <td>Pricing change, expired plan, maintenance window or vendor exit</td>
+          <td>Rare</td>
+          <td>Usually announced</td>
+          <td>Every user</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">See how direct radio pairs with a mobile layer in our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air synthesis", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitigations</h2>
+  <h3>Keep the phone healthy, watch data age, and never fly on mobile alone.</h3>
+  <ul>
+    <li><strong>Protect the phone in the cockpit.</strong> Keep it shaded and cooled, powered cleanly, in the foreground, with battery optimisation disabled for the traffic app and roaming enabled before cross-border flights.</li>
+    <li><strong>Read staleness honestly.</strong> Check connection and data-age indicators. Remember that a 2 to 10&nbsp;s delay means 200&nbsp;m to 1&nbsp;km of closure head-on at 100&nbsp;kt each, and extrapolation breaks down in turns.</li>
+    <li><strong>Pair with direct air-to-air radio.</strong> Mobile coverage and direct radio have opposite failure modes. Flying with <%= link_to_page "blog/failure-modes-air-to-air", label: "direct air-to-air radio" %> covers valleys, mountains and server outages, while keeping the network app running for incompatible fleets and distant traffic. Our post on <%= link_to_page "blog/network-or-radio", label: "network or radio" %> covers that setup in practice.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, section&nbsp;3.4, June 2024.
+      <span class="support">Downtilted cellular antennas, airborne side-lobe reception and handover limits, no assured stable connection from 300&nbsp;m AGL and above 200&nbsp;km/h, and phones prohibiting background app data transmission.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Around 80&nbsp;% transmission success up to 5,000&nbsp;ft AGL (less in mountainous or remote areas), 2 to 3&nbsp;s delay for external networks, and silent traffic removed after 45&nbsp;s with an uncertainty circle.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "When traffic fails" %> and <%= link_to_page "blog/network-or-radio", label: "Network or radio" %>.
+      <span class="support">Parent failure-modes synthesis and practical pairing of radio and mobile traffic apps.</span>
+    </li>
+  </ul>
+</section>

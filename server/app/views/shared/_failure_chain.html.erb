@@ -1,0 +1,67 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% columns = compact ? [ 46, 140, 234 ] : [ 66, 200, 334 ] %>
+<% node_width = compact ? 84 : 124 %>
+<% node_height = compact ? 9 : 24 %>
+<% row_y = ->(row) { compact ? 24 + 14 * row : 80 + 36 * row } %>
+<% servers_x = columns[1] - node_width / 2 %>
+<% servers_width = columns[2] - columns[1] + node_width %>
+<% chains = [
+  [ [ :their_radio, 0, :silent ], [ :line_of_sight, 3 ], [ :your_radio, 6, :warns ] ],
+  [ [ :their_radio, 0, :silent ], [ :line_of_sight, 1 ], [ :station, 2, :silent ], [ :servers, 3 ], [ :station, 4, :silent ], [ :line_of_sight, 5 ], [ :your_radio, 6, :warns ] ],
+  [ [ :their_phone, 0, :silent ], [ :mast, 1, :silent ], [ :operator, 2, :silent ], [ :servers, 3 ], [ :operator, 4, :warns ], [ :mast, 5, :warns ], [ :your_phone, 6, :warns ] ]
+] %>
+<% node_classes = { silent: "diagram-silent", warns: "diagram-window" } %>
+<figure id="failure-chain" class="diagram <%= "diagram--compact" if compact %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "400 408" %>" role="img" aria-labelledby="failure-chain-title failure-chain-description">
+    <title id="failure-chain-title"><%= t "failure_chain.title" %></title>
+    <desc id="failure-chain-description"><%= t "failure_chain.description" %></desc>
+    <defs>
+      <marker id="failure-chain-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <% %i[direct relay mobile].each_with_index do |path, index| %>
+      <text class="diagram-label" x="<%= columns[index] %>" y="14"><%= t "failure_chain.#{path}#{"_short" if compact}" %></text>
+      <% unless compact %>
+        <text class="diagram-note" x="<%= columns[index] %>" y="31"><%= t "failure_chain.#{path}_delay" %></text>
+      <% end %>
+    <% end %>
+
+    <% chains.each_with_index do |chain, index| %>
+      <% chain = chain.reject { |name, _| name == :line_of_sight } if compact %>
+      <% chain.each_cons(2) do |(_, from), (to_name, to)| %>
+        <%= tag.line class: "diagram-receive", x1: columns[index], y1: row_y.(from) + node_height, x2: columns[index], y2: row_y.(to), "marker-end": ("url(#failure-chain-link)" unless compact || to_name == :line_of_sight) %>
+      <% end %>
+      <% chain.each do |name, row, signature| %>
+        <% if signature %>
+          <rect class="<%= node_classes[signature] %>" x="<%= columns[index] - node_width / 2 %>" y="<%= row_y.(row) %>" width="<%= node_width %>" height="<%= node_height %>" rx="<%= compact ? 2 : 5 %>"/>
+          <% unless compact %>
+            <text class="diagram-note diagram-note--strong" x="<%= columns[index] %>" y="<%= row_y.(row) + 16 %>"><%= t "failure_chain.#{name}" %></text>
+          <% end %>
+        <% elsif name == :line_of_sight && !compact %>
+          <text class="diagram-note" x="<%= columns[index] %>" y="<%= row_y.(row) + 16 %>"><%= t "failure_chain.line_of_sight" %></text>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <rect class="diagram-silent" x="<%= servers_x %>" y="<%= row_y.(3) %>" width="<%= servers_width %>" height="<%= node_height %>" rx="<%= compact ? 2 : 5 %>"/>
+
+    <% if compact %>
+      <text class="diagram-note" x="<%= columns[0] %>" y="134"><%= t "failure_chain.direct_delay_short" %></text>
+      <text class="diagram-note" x="<%= servers_x + servers_width / 2 %>" y="134"><%= t "failure_chain.ground_delay_short" %></text>
+    <% else %>
+      <text class="diagram-note diagram-note--strong" x="<%= servers_x + servers_width / 2 %>" y="<%= row_y.(3) + 16 %>"><%= t "failure_chain.servers" %></text>
+
+      <% { gnss: 42, screen: 332 }.each do |name, y| %>
+        <rect class="diagram-window" x="4" y="<%= y %>" width="392" height="26" rx="5"/>
+        <text class="diagram-note diagram-note--strong" x="200" y="<%= y + 17 %>"><%= t "failure_chain.#{name}" %></text>
+      <% end %>
+
+      <% { silent: 372, warns: 391 }.each do |signature, y| %>
+        <rect class="<%= node_classes[signature] %>" x="5" y="<%= y %>" width="22" height="12" rx="3"/>
+        <text class="diagram-note diagram-note--start" x="35" y="<%= y + 10 %>"><%= t "failure_chain.#{signature}" %></text>
+      <% end %>
+    <% end %>
+  </svg>
+</figure>

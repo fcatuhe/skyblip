@@ -1,0 +1,330 @@
+---
+title: "När trafiken faller bort: luft mot mark"
+nav_title: Felfall
+slug: blog/felfall-luft-till-luft-mark-till-luft
+description: "Varje länk mellan ett annat luftfartyg och din skärm kan fallera tyst. Visuell översikt luft mot mark och fördjupningar per arkitektur."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>När trafiken faller bort: luft-till-luft mot mark-till-luft</h1>
+  <p class="lede">Inom flyget bygger säkerhet på redundans, aldrig på tron att ett enda lager är felfritt. Certifieringsregler som EASA CS&nbsp;25.1309 förbjuder att ett enskilt fel leder till katastrof, och säkerhetsarbetet utgår från James Reasons lager-på-lager-modell (antagen i ICAO Doc&nbsp;9859): dubbla tändsystem, reservinstrument och alternativ statisk port finns för att varje barriär har hål. Kollisionsundvikande följer samma regel. ATSB:s studie från 1991 visade gränserna för enbart visuell utkik, och elektronisk synlighet lägger till fler lager &mdash; vart och ett en kedja från det andra luftfartyget till dina ögon, där nästan varje fel på andra sidan ser likadant ut som en tom himmel. Denna översikt jämför de tre arkitekturerna visuellt och länkar till en egen fördjupning för varje väg.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Tre vägar</h2>
+  <h3>Varje arkitektur sätter olika många länkar i serie.</h3>
+  <p>En heldragen blå ruta kan ofta varna dig: din GNSS tappar låsning, batteriet tar slut eller telefonen tappar täckning. En streckad orange ruta fallerar nästan alltid utan varning: det andra luftfartygets utrustning, en markstation eller en fjärrserver. Blått visar bara typfallet: en skuggad egen antenn eller en fryst skärm fallerar ändå tyst.</p>
+  <%= render "shared/failure_chain" %>
+  <p>Varje väg har sin egen felbild. Utforska en arkitektur i taget:</p>
+  <%= render "shared/post_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Jämförelsepunkt</th>
+          <th scope="col">Direkt luft-till-luft-radio</th>
+          <th scope="col">Mobilnät</th>
+          <th scope="col">Radiorelä på marken</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Fördröjning hela vägen</th>
+          <td>&lt; 1&nbsp;s (&le;500&nbsp;ms vid sändning) <strong>[C]</strong></td>
+          <td>2 till 10+&nbsp;s (borttagning 45&nbsp;s) <strong>[C]</strong></td>
+          <td>2 till 10&nbsp;s (kastas &gt; 10&nbsp;s) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Täckning och terräng</th>
+          <td>Fri sikt överallt: dalar, berg, hav</td>
+          <td>Lång räckvidd bakom berg där 4G/5G når; faller i dalar och över 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Lokal bubbla kring station (&ge;10&nbsp;km optimalt); skymd bakom åsar <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Räckvidd över protokoll</th>
+          <td>Endast protokoll som mottagaren ombord avkodar</td>
+          <td>Slår ihop dussintals källor (ADS-B, FLARM via mark, ADS-L, FANET, appar)</td>
+          <td>Slår ihop lokal radio och nätflöden (ADS-B, OGN, Remote ID)</td>
+        </tr>
+        <tr>
+          <th scope="row">Främsta fel och räckvidd</th>
+          <td>Antennskugga, ås eller protokollsilo (lokalt eller per flotta)</td>
+          <td>Täckningsbortfall, mobil-OS/värme, helgtopp eller trasig källa (lokalt till globalt)</td>
+          <td>Ensam mast nere, terrängskugga, Wi-Fi/DB nere (lokal RF kvar) eller full lucka (lokal bubbla)</td>
+        </tr>
+        <tr>
+          <th scope="row">Vad den tillför i paret</th>
+          <td>Lokal trafik under en sekund utan markberoende</td>
+          <td>Överbryggar protokollsilos, åsar och långa avstånd där täckning finns</td>
+          <td>Ger ADS-B, OGN och Remote ID runt flygfältet utan telefon i cockpit</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ingen ensam väg täcker alla rader. Direkt luft-till-luft-radio ger snabbhet och oberoende av marken, medan mobilnät eller flygfältsrelä täcker protokollsilos och terrängskugga. Staplade med visuell utkik ger de flygets klassiska redundans i lager.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gemensamma lager</h2>
+  <h3>GNSS, ström, skärm och pilot finns på varje väg.</h3>
+  <p>Alla arkitekturer delar samma ändpunkter i båda cockpiterna. EASA SIB 2022-02R3 lyfter två GNSS-hot i Europa: störning (<em>jamming</em>), som blockerar satellitband, och vilseledning (<em>spoofing</em>), som matar en falsk men trovärdig position. Att ta emot flera satellitnätverk samtidigt (flerkonstellations-GNSS: GPS, Galileo, GLONASS, BeiDou) och kontrollera hopprimlighet minskar utsattheten för störning av ett band och förfalskade låsningar. Att jämföra tryckhöjd direkt mot GNSS-höjd flyttar också höjdseparationen när QNH avviker från 1013&nbsp;hPa (<%= link_to_page "blog/altitude-references", label: "höjdreferenser" %>).</p>
+  <p>Källbelagda siffror har <strong>[C]</strong>. Övriga sannolikheter är ingenjörsbedömningar: <strong>vardagligt</strong>, <strong>frekvent</strong>, <strong>tillfälligt</strong> och <strong>sällsynt</strong>.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Gemensamt lager</th>
+          <th scope="col">Hur det fallerar</th>
+          <th scope="col">Frekvens</th>
+          <th scope="col">Vad du ser</th>
+          <th scope="col">Räckvidd</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Utrustning eller strömbrytare</th>
+          <td>Det andra luftfartyget saknar utrustning eller har den avstängd</td>
+          <td>Vardagligt</td>
+          <td>Tyst</td>
+          <td>Ett luftfartyg</td>
+        </tr>
+        <tr>
+          <th scope="row">Skymd himmel eller kallstart</th>
+          <td>Metalltak, kolfiberhuv eller kallstart fördröjer eller bryter fixen</td>
+          <td>Tillfälligt</td>
+          <td>Din sida: varning. Deras: tyst</td>
+          <td>Ett luftfartyg</td>
+        </tr>
+        <tr>
+          <th scope="row">Störd GPS / GNSS (jamming)</th>
+          <td>RF-störning blockerar ett eller flera satellitband <strong>[C]</strong></td>
+          <td>Tillfälligt; frekvent i störda regioner</td>
+          <td>Din sida: varning. Deras: tyst</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-vilseledning (spoofing)</th>
+          <td>Förfalskad signal ger trovärdig fel position <strong>[C]</strong></td>
+          <td>Sällsynt; högre i EASA:s riskområden</td>
+          <td>Tyst</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Fel höjdreferens</th>
+          <td>Tryckhöjd jämförd direkt med GNSS-höjd</td>
+          <td>Tillfälligt</td>
+          <td>Tyst</td>
+          <td>Ett par</td>
+        </tr>
+        <tr>
+          <th scope="row">Adress eller eget-filter</th>
+          <td>Fel ICAO-adress, dolt läge eller fel filter döljer trafik eller skapar spökmål</td>
+          <td>Tillfälligt</td>
+          <td>Spökmål syns; dold trafik tyst</td>
+          <td>Ett luftfartyg</td>
+        </tr>
+        <tr>
+          <th scope="row">Ström, länkar och pilot</th>
+          <td>Urladdat batteri, bruten BLE/Wi-Fi, blänk, fryst skärm, lit på tom skärm</td>
+          <td>Vardagligt till tillfälligt</td>
+          <td>Släckt skärm syns; fryst eller övertro tyst</td>
+          <td>Ett luftfartyg</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Fördröjning, tystnad och korrelation</h2>
+  <h3>Fördröjning blir avstånd, tystnad är asymmetrisk och markfel drabbar alla samtidigt.</h3>
+  <p>Två plan som möts rakt fram i 100&nbsp;kt vardera närmar sig med cirka 103&nbsp;m varje sekund. EASA:s och EUROCONTROL:s publikation från maj 2026 anger 5&nbsp;s dataålder (95&nbsp;%) och 2,5&nbsp;s okompenserad latens (95&nbsp;%): en frisk markväg på 2-3&nbsp;s hjälper verkligen vid utkik, men samma dokument föredrar tydligt direkt luft-till-luft utan markberoende. Extrapolering hjälper rakt fram men brister i sväng.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Positionsålder</th>
+          <th scope="col">Närmande (två plan i 100&nbsp;kt mötande)</th>
+          <th scope="col">Typiskt sammanhang</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Max. ADS-L-ålder vid sändning (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Friskt externt flöde från markmottagare <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Övre gräns för normal fördröjning i externt flöde <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1&nbsp;029&nbsp;m</td>
+          <td>Max. ålder på ADS-L-marklänk före bortfall (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Tystnad och korrelation förstorar risken.</strong> Du märker ofta om din egen halva fallerar, nästan aldrig om den andras gör det. Och medan en lös kabel bländar en cockpit bländar en död dal alla renodlade nätanvändare samtidigt, och en lördagstopp på servern träffar alla uppkopplade piloter när det är som tätast.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Serie- och parallelltillförlitlighet</h2>
+  <h3>Länkar i serie multiplicerar risken. Oberoende vägar parallellt sänker den skarpt, upp till det gemensamma taket.</h3>
+  <p>I serie multipliceras tillgängligheten (<code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>): två oberoende 80-procentiga mobillänkar ger 64&nbsp;% före serverfel (i praktiken delar nära plan terräng och master, så värdet ligger mellan <code>p&sup2;</code> och <code>p</code>). Parallellt tappas trafiken bara när båda fallerar samtidigt: <code>1 &minus; (1 &minus; R<sub>luft</sub>)(1 &minus; R<sub>mark</sub>)</code>, vilket lyfter 80&nbsp;% och 64&nbsp;% ihop till 92,8&nbsp;% (~93&nbsp;%).</p>
+  <%= render "shared/parallel_paths" %>
+  <ul>
+    <li><strong>Gemensamma lager sätter taket.</strong> <code>R<sub>totalt</sub> = R<sub>delat</sub> &times; [1 &minus; (1 &minus; R<sub>luft</sub>)(1 &minus; R<sub>mark</sub>)]</code>: når GNSS, ström, skärm och uppmärksamhet 95&nbsp;%, stannar en 93-procentig dubbeltransport vid 88&nbsp;%.</li>
+    <li><strong>Ortogonala par ger verklig oberoende.</strong> Ett radiorelä delar det andra luftfartygets sändare med direktradio. Direkt luft-till-luft-radio plus mobilnät är det mest oberoende paret eftersom huvudfelen är motsatta.</li>
+  </ul>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">I praktiken &middot; skyBlip</h2>
+  <h3>Hur skyBlip mildrar dessa risker, och vad som ligger bortom varje enskild enhet.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Risklager</th>
+          <th scope="col">Allmän motåtgärd</th>
+          <th scope="col">Vad skyBlip gör</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Störd GPS / GNSS</th>
+          <td>Ta emot flera satellitnätverk (flerkonstellation, flerband), varna tydligt vid bortfall och fortsätta ta emot trafik</td>
+          <td>Go följer GPS, BeiDou, GLONASS och QZSS (L76K); Bravo lägger till Galileo och L1/L5 (AG3335). Tydliga larm <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> och <code>NO TX / PPS</code>; intern klocka håller trafikmottagningen igång i 33&nbsp;min (<%= link_to_page "gps", label: "GPS-guide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-spoofing eller ostadig kallstart</th>
+          <td>Avvisa orimliga positionshopp och låta fixen stabiliseras före sändning</td>
+          <td>Go kontrollerar varje mening, avvisar positioner utanför rimligt avstånd från föregående och väntar på tre förutsägelser i rad inom 12&nbsp;m innan sändning startar.</td>
+        </tr>
+        <tr>
+          <th scope="row">Fel höjdreferens</th>
+          <td>Jämföra geometrisk höjd med geometrisk och tryckhöjd med tryckhöjd</td>
+          <td>Jämför först HAE mot HAE (ADS-L, FLARM, ADS-B med geometriskt delta) och därefter 1013&nbsp;hPa mot sin egen barometer som reserv. Blandar aldrig de två.</td>
+        </tr>
+        <tr>
+          <th scope="row">Fel adress eller eget spökmål</th>
+          <td>Ange flygplanets riktiga ICAO-adress och filtrera egna identiteter</td>
+          <td>Filtrerar bort eget radio-ID, flygplanets ICAO-adress (avläst på marken av Bravo) och FLARM-ID så att egna eller reläade sändningar aldrig visas som trafik.</td>
+        </tr>
+        <tr>
+          <th scope="row">Protokoll- och bandsilos</th>
+          <td>Flerprotokolls- och tvåbandsmottagning på gemensamma standarder</td>
+          <td>Go sänder ADS-L och tar emot ADS-L och FLARM på både 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS-B (SIL=3 och SIL=0) samt Mode-S-höjdband.</td>
+        </tr>
+        <tr>
+          <th scope="row">868-MHz-kollisioner och sändningstid</th>
+          <td>Slumpade luckor, Listen Before Talk, kanalväxling och sändningsbudget</td>
+          <td>Slumpad tid varje sekund, 200&nbsp;&mu;s LBT, växling mellan 868,2 och 868,4&nbsp;MHz och firmware-begränsad ~0,6&nbsp;% sändningstid i luften (<%= link_to_page "radio", label: "radioguide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Döda zoner, serveravbrott och latens</th>
+          <td>Direkt luft-till-luft-radio utan markberoende; lokalt relä bara som reserv</td>
+          <td>Direktradio under 1&nbsp;s utan mobilnät, server eller abonnemang. När en markstation (som skyPost på 869,525&nbsp;MHz) hörs föredrar Go direktmottagning först, sedan ADS-B, sist reläet (<%= link_to_page "traffic", label: "trafikguide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Gamla positioner och tysta mål</th>
+          <td>Ta bort tappade mål snabbt och varna bara på färska data</td>
+          <td>Tar bort luftburna mål efter 6 uteblivna rapporter (6&nbsp;s) och larmar bara på positioner mottagna för mindre än 5&nbsp;s sedan.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ombordström och batteri</th>
+          <td>Egen flerdagars batteritid oberoende av elsystemet och tydlig batterivarning</td>
+          <td>Kör på egen laddning oberoende av flygplanets elnät (eller som reserv i kabelläge): ~19&nbsp;h på Go, ~32&nbsp;h på Bravo och ~50&nbsp;h på Go+ (~0,3&nbsp;W över BLE för Go + Bravo, <%= link_to_page "blog/two-boxes-and-ble", label: "batteribudget" %>), med tydlig <code>BATTERY EMPTY</code>-skärm vid avstängning.</td>
+        </tr>
+        <tr>
+          <th scope="row">Blänk, cockpitlänkar och distraktion</th>
+          <td>Solskensläsbar skärm, stabil lokal länk, sparsam varning</td>
+          <td>Solskensläsbart e-papper, parkopplingsfri BLE för upp till två navigeringsappar och en kvadrantvarning som skickar blicken rakt ut igen.</td>
+        </tr>
+        <tr>
+          <th scope="row">Vad ingen box löser ensam</th>
+          <td>Kombinera ortogonala vägar och hålla utkik</td>
+          <td>Outrustade luftfartyg, avstängda enheter, skuggade antenner, bergsryggar utan fri sikt och renodlad mobiltrafik utanför reläräckvidd kräver fortsatt utkik och en parallell nätapp där täckning finns.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">I cockpit</h2>
+  <h3>Kontrollera lagren du styr själv, kombinera ortogonala vägar och lita aldrig på en tom skärm.</h3>
+  <ul>
+    <li><strong>Kombinera direkt radio med ett nätverkslager.</strong> Lokal radio under en sekund plus nätapp eller flygfältsrelä täcker motsatta fel (<%= link_to_page "blog/network-or-radio", label: "nätverk eller radio" %>).</li>
+    <li><strong>Kontrollera delade lager före start.</strong> 3D-GNSS-fix, batterier och kablar, ICAO-adress, eget-filter och ljudvarningar.</li>
+    <li><strong>Sköt de tysta fysiska länkarna.</strong> Antenner borta från kolfiber, metall och störande laddare; trafiktelefon i skugga, på ström och i förgrunden.</li>
+    <li><strong>Läs tystnaden ärligt.</strong> En tom skärm bevisar aldrig en tom himmel: fortsätt spana utåt.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>SKYbrary och ICAO</strong> &middot; <a href="https://skybrary.aero/articles/james-reason-hf-model">James Reason HF Model</a> (ICAO Doc&nbsp;9859 Safety Management Manual).
+      <span class="support">Skiktade barriärer (schweizerostmodellen): olyckor sker när luckor hamnar i linje genom oberoende lager.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/certification-specifications/group/cs-25-large-aeroplanes">CS-25</a> (CS&nbsp;25.1309, Equipment, Systems and Installations).
+      <span class="support">Enkelfelskriterium: inget enskilt fel får orsaka ett katastrofalt tillstånd.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Gränser för oguidad utkik och vinsten med skiktade trafikvarningar.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 och vägledning för markmottagare.
+      <span class="support">Max. 500&nbsp;ms vid sändning, 10&nbsp;s relägräns, 200-450&nbsp;ms upplänkslucka och &ge;10&nbsp;km optimal räckvidd.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, avsnitt&nbsp;3.4, juni 2024.
+      <span class="support">Nedåtlutade mobilantenner, ingen säkerställd förbindelse från 300&nbsp;m AGL / 200&nbsp;km/h och bakgrundsstopp.</span>
+    </li>
+    <li>
+      <strong>EASA och EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, maj 2026.
+      <span class="support">5&nbsp;s dataålder (95&nbsp;%), 2,5&nbsp;s okompenserad latens (95&nbsp;%), preferens för direkt luft-till-luft och markstationer som komplement.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, juli 2024.
+      <span class="support">GNSS-jamming och spoofing i europeisk flygverksamhet.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, mars 2025, tabell&nbsp;4.
+      <span class="support">Band&nbsp;M: 25&nbsp;mW e.r.p. och &le;1&nbsp;% sändningstid eller artig kanalåtkomst.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Cirka 80&nbsp;% sändningsframgång upp till 5&nbsp;000&nbsp;ft AGL, 2 till 3&nbsp;s på externa nätverk och borttagning efter 45&nbsp;s.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Antennskuggning som minskar 10&nbsp;km till 2&nbsp;km medan skärmen ser normal ut.</span>
+    </li>
+  </ul>
+</section>

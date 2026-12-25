@@ -1,0 +1,330 @@
+---
+title: "Verkeersstoringen: lucht-lucht vs grond-lucht"
+nav_title: Faalwijzen
+slug: blog/faalwijzen-lucht-lucht-grond-lucht
+description: "Elke schakel tussen een ander toestel en je scherm kan stil uitvallen. Visuele synthese lucht-lucht vs grond-lucht en losse verdiepingen."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Verkeersstoringen: lucht-lucht vs grond-lucht</h1>
+  <p class="lede">In de luchtvaart rust veiligheid op redundantie, nooit op de verwachting dat één enkele laag feilloos is. Certificeringsregels zoals EASA CS&nbsp;25.1309 verbieden dat één enkel falen catastrofaal uitpakt, en veiligheidsbeheer bouwt op het gelaagde verdedigingsmodel van James Reason (opgenomen in ICAO Doc&nbsp;9859): dubbele ontsteking, reserve-instrumenten en wisselstatic bestaan omdat elke barrière gaten heeft. Botsingspreventie volgt dezelfde regel. De ATSB-studie van 1991 toonde de grenzen van louter naar buiten kijken, en elektronische zichtbaarheid voegt extra lagen toe &mdash; elk een keten van het andere toestel tot je ogen, waarin bijna elke fout aan de andere kant oogt als een lege lucht. Deze synthese vergelijkt de drie architecturen visueel en linkt naar een eigen verdieping per pad.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Drie paden</h2>
+  <h3>Elke architectuur zet een ander aantal schakels in serie.</h3>
+  <p>Een doorlopend blauw vak kan je vaak waarschuwen: je GNSS verliest fix, je accu raakt leeg of je telefoon verliest bereik. Een gestreept oranje vak valt meestal zonder melding uit: het apparaat in het andere toestel, een grondstation of een server. Blauw geeft alleen het normale geval aan: een afgeschermde eigen antenne of vastgelopen scherm faalt alsnog stil.</p>
+  <%= render "shared/failure_chain" %>
+  <p>Elk pad heeft een eigen faalprofiel. Bekijk één architectuur tegelijk:</p>
+  <%= render "shared/post_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Criterium</th>
+          <th scope="col">Directe lucht-luchtradio</th>
+          <th scope="col">Mobiel netwerk</th>
+          <th scope="col">Radiorelais op de grond</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Vertraging eind-tot-eind</th>
+          <td>&lt; 1&nbsp;s (&le;500&nbsp;ms bij zenden) <strong>[C]</strong></td>
+          <td>2 tot 10+&nbsp;s (timeout 45&nbsp;s) <strong>[C]</strong></td>
+          <td>2 tot 10&nbsp;s (vervalt &gt; 10&nbsp;s) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Dekking en terrein</th>
+          <td>Zichtlijn overal: dalen, bergen, zee</td>
+          <td>Groot bereik achter bergkammen bij 4G/5G; valt weg in dalen en boven 300&nbsp;m / 200&nbsp;km/u <strong>[C]</strong></td>
+          <td>Lokale bubbel rond station (&ge;10&nbsp;km optimaal); afgeschermd achter kammen <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">Inter-protocolbereik</th>
+          <td>Alleen protocollen die de boordontvanger decodeert</td>
+          <td>Combineert tientallen feeds (ADS-B, FLARM via grond, ADS-L, FANET, apps)</td>
+          <td>Combineert lokale radio en online feeds (ADS-B, OGN, Remote ID)</td>
+        </tr>
+        <tr>
+          <th scope="row">Hoofdfout en bereik</th>
+          <td>Antenneschaduw, bergkam of protocolsilo (lokaal of per vloot)</td>
+          <td>Geen 4G, OS/hitte telefoon, weekendpiek of kapotte feed (lokaal tot wereldwijd)</td>
+          <td>Enkele mast uit, terreinschaduw, wifi/DB weg (lokale RF blijft) of vol slot (lokale bubbel)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wat het toevoegt in de mix</th>
+          <td>Lokaal verkeer onder een seconde zonder grondafhankelijkheid</td>
+          <td>Overbrugt protocolsilo&rsquo;s, kammen en grote afstand bij bereik</td>
+          <td>Brengt ADS-B, OGN en Remote ID rond het veld zonder telefoon in de cockpit</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Geen enkel pad dekt elke rij. Directe lucht-luchtradio biedt snelheid en onafhankelijkheid van de grond, terwijl een mobiel netwerk of vliegveldrelais protocolsilo&rsquo;s en terreinschaduw overbrugt. Samen met naar buiten kijken vormen zij de gelaagde redundantie van de luchtvaart.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gedeelde lagen</h2>
+  <h3>GNSS, voeding, scherm en piloot zitten in elk pad.</h3>
+  <p>Alle architecturen delen dezelfde eindpunten in beide cockpits. EASA SIB 2022-02R3 wijst op twee GNSS-dreigingen in Europa: <em>jamming</em>, dat satellietbanden blokkeert, en <em>spoofing</em>, dat een valse maar geloofwaardige positie levert. Meerdere satellietnetwerken tegelijk ontvangen (multi-constellatie GNSS: GPS, Galileo, GLONASS, BeiDou) en sprongcontroles beperken enkelband-jamming en vervalste fixes. Drukhoogte direct met GNSS-hoogte vergelijken verschuift ook de verticale separatie zodra QNH afwijkt van 1013&nbsp;hPa (<%= link_to_page "blog/altitude-references", label: "hoogtereferenties" %>).</p>
+  <p>Geciteerde cijfers dragen <strong>[C]</strong>. Overige frequenties zijn technische inschattingen: <strong>alledaags</strong>, <strong>frequent</strong>, <strong>incidenteel</strong> en <strong>zeldzaam</strong>.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Gedeelde laag</th>
+          <th scope="col">Hoe het faalt</th>
+          <th scope="col">Frequentie</th>
+          <th scope="col">Wat je ziet</th>
+          <th scope="col">Reikwijdte</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Uitrusting of schakelaar</th>
+          <td>Ander toestel heeft geen apparaat of liet het uit</td>
+          <td>Alledaags</td>
+          <td>Stil</td>
+          <td>Eén toestel</td>
+        </tr>
+        <tr>
+          <th scope="row">Afgeschermde hemel of koude start</th>
+          <td>Metalen dak, koolstofkap of koude start vertraagt of verliest de fix</td>
+          <td>Incidenteel</td>
+          <td>Jouw kant: melding. Hun kant: stil</td>
+          <td>Eén toestel</td>
+        </tr>
+        <tr>
+          <th scope="row">Gestoorde GPS / GNSS (jamming)</th>
+          <td>RF-jamming blokkeert een of meer satellietbanden <strong>[C]</strong></td>
+          <td>Incidenteel; frequent in gestoorde regio&rsquo;s</td>
+          <td>Jouw kant: melding. Hun kant: stil</td>
+          <td>Regio</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-spoofing</th>
+          <td>Vervalst signaal geeft aannemelijke foute positie <strong>[C]</strong></td>
+          <td>Zeldzaam; hoger in door EASA genoemde regio&rsquo;s</td>
+          <td>Stil</td>
+          <td>Regio</td>
+        </tr>
+        <tr>
+          <th scope="row">Verkeerde hoogtereferentie</th>
+          <td>Drukhoogte direct vergeleken met GNSS-hoogte</td>
+          <td>Incidenteel</td>
+          <td>Stil</td>
+          <td>Eén paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Adres of eigen filter</th>
+          <td>Fout ICAO-adres, privacy-instelling of filter verbergt verkeer of maakt spookdoel</td>
+          <td>Incidenteel</td>
+          <td>Spookdoel zichtbaar; verborgen verkeer stil</td>
+          <td>Eén toestel</td>
+        </tr>
+        <tr>
+          <th scope="row">Voeding, links en piloot</th>
+          <td>Lege accu, verbroken BLE/Wi-Fi, reflectie, vastgelopen scherm, vertrouwen op leeg scherm</td>
+          <td>Alledaags tot incidenteel</td>
+          <td>Donker scherm zichtbaar; vastgelopen of blind vertrouwen stil</td>
+          <td>Eén toestel</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Vertraging, stilte en correlatie</h2>
+  <h3>Vertraging wordt afstand, stilte is asymmetrisch en grondstoringen treffen iedereen tegelijk.</h3>
+  <p>Twee toestellen frontaal op 100&nbsp;kt elk naderen met circa 103&nbsp;m per seconde. De publicatie van EASA en EUROCONTROL uit mei 2026 mikt op 5&nbsp;s dataleeftijd (95&nbsp;%) en 2,5&nbsp;s ongecompenseerde latentie (95&nbsp;%): een gezonde grondroute van 2 tot 3&nbsp;s helpt dus echt bij het uitkijken, maar hetzelfde document kiest duidelijk voor direct lucht-lucht zonder grondafhankelijkheid. Extrapolatie helpt rechtuit maar faalt in bochten.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Positie-leeftijd</th>
+          <th scope="col">Nadering (twee toestellen op 100&nbsp;kt frontaal)</th>
+          <th scope="col">Typische context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Max. ADS-L-leeftijd bij verzending (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Gezonde externe grondontvanger-feed <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Bovengrens normale vertraging externe feed <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1.029&nbsp;m</td>
+          <td>Max. leeftijd op ADS-L-grond-uplink vóór weglaten (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Stilte en correlatie vergroten het risico.</strong> Je eigen helft merk je vaak, die van de ander bijna nooit. En terwijl een losse draad één cockpit verblindt, verblindt een dode vallei alle puur mobiele toestellen tegelijk, en een serverpiek op zaterdag raakt alle verbonden piloten op het drukste uur.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Serie- en parallelbetrouwbaarheid</h2>
+  <h3>Schakels in serie vermenigvuldigen risico. Onafhankelijke paden parallel verlagen het scherp tot het gedeelde plafond.</h3>
+  <p>In serie vermenigvuldigen beschikbaarheden (<code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>): twee onafhankelijke 80-%-mobiele links leveren 64&nbsp;% vóór serverstoringen (in de praktijk delen nabije toestellen masten en terrein, zodat het echte cijfer tussen <code>p&sup2;</code> en <code>p</code> ligt). Parallel gaat verkeer pas verloren als beide tegelijk falen: <code>1 &minus; (1 &minus; R<sub>lucht</sub>)(1 &minus; R<sub>grond</sub>)</code>, waarmee 80&nbsp;% en 64&nbsp;% samen naar 92,8&nbsp;% (~93&nbsp;%) stijgen.</p>
+  <%= render "shared/parallel_paths" %>
+  <ul>
+    <li><strong>Gedeelde lagen bepalen het plafond.</strong> <code>R<sub>totaal</sub> = R<sub>gedeeld</sub> &times; [1 &minus; (1 &minus; R<sub>lucht</sub>)(1 &minus; R<sub>grond</sub>)]</code>: halen GNSS, stroom, scherm en aandacht 95&nbsp;%, dan blijft een 93-%-dubbelpad op 88&nbsp;% steken.</li>
+    <li><strong>Orthogonale paren geven echte onafhankelijkheid.</strong> Een radiorelais deelt de vreemde zender met directe radio. Directe lucht-luchtradio plus mobiel netwerk is onafhankelijker omdat hun hoofdfouten tegengesteld zijn.</li>
+  </ul>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">In de praktijk &middot; skyBlip</h2>
+  <h3>Hoe skyBlip deze risico&rsquo;s beperkt, en wat buiten elk apparaat blijft.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Risicolaag</th>
+          <th scope="col">Algemene maatregel</th>
+          <th scope="col">Wat skyBlip doet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Gestoorde GPS / GNSS</th>
+          <td>Meerdere satellietnetwerken ontvangen (multi-constellatie, multiband), duidelijk waarschuwen bij verlies en verkeer blijven ontvangen</td>
+          <td>Go volgt GPS, BeiDou, GLONASS en QZSS (L76K); Bravo voegt Galileo en L1/L5 toe (AG3335). Duidelijke meldingen <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> en <code>NO TX / PPS</code>; de interne klok houdt verkeersontvangst 33&nbsp;min actief (<%= link_to_page "gps", label: "GPS-gids" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-spoofing of onrustige koude start</th>
+          <td>Onaannemelijke sprongen verwerpen en fix laten stabiliseren vóór uitzenden</td>
+          <td>Go controleert elke zin, verwerpt sprongen buiten redelijk bereik en wacht op drie opeenvolgende voorspellingen binnen 12&nbsp;m voordat hij uitzendt.</td>
+        </tr>
+        <tr>
+          <th scope="row">Verkeerde hoogtereferentie</th>
+          <td>Geometrische hoogte met geometrische vergelijken en druk met druk</td>
+          <td>Vergelijkt eerst HAE met HAE (ADS-L, FLARM, ADS-B met geometrisch verschil), daarna 1013&nbsp;hPa met zijn eigen barometer als terugval. Mengt ze nooit.</td>
+        </tr>
+        <tr>
+          <th scope="row">Fout adres of spookdoel</th>
+          <td>Het echte ICAO-adres instellen en eigen identiteiten filteren</td>
+          <td>Filtert zijn eigen radio-ID, toestel-ICAO-adres (op de grond gedetecteerd door Bravo) en FLARM-ID zodat eigen uitzendingen of relais nooit als verkeer verschijnen.</td>
+        </tr>
+        <tr>
+          <th scope="row">Protocol- en bandgrenzen</th>
+          <td>Multiprotocol- en tweebandsontvangst op open standaarden</td>
+          <td>Go zendt ADS-L uit en ontvangt ADS-L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS-B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</td>
+        </tr>
+        <tr>
+          <th scope="row">868-MHz-botsingen en zendtijd</th>
+          <td>Willekeurige tijdsloten, Listen Before Talk, kanaalwisseling en zendbudget</td>
+          <td>Elke seconde willekeurige timing, 200&nbsp;&mu;s LBT, wissel tussen 868,2 en 868,4&nbsp;MHz en door firmware begrensde ~0,6&nbsp;% duty cycle in vlucht (<%= link_to_page "radio", label: "radiogids" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobiele gaten, serverstoringen en vertraging</th>
+          <td>Directe lucht-luchtradio zonder grondafhankelijkheid; lokaal relais enkel als aanvulling</td>
+          <td>Directe radio onder 1&nbsp;s zonder mobiel netwerk, server of abonnement. Als een grondstation (zoals skyPost op 869,525&nbsp;MHz) hoorbaar is, kiest Go eerst direct, dan ADS-B, dan pas het relais (<%= link_to_page "traffic", label: "verkeersgids" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Verouderde posities en stille doelen</th>
+          <td>Gemiste doelen snel wissen en alleen waarschuwen op verse data</td>
+          <td>Verwijdert doelen in de lucht na 6 gemiste meldingen (6&nbsp;s) en waarschuwt alleen op posities jonger dan 5&nbsp;s.</td>
+        </tr>
+        <tr>
+          <th scope="row">Boordvoeding en accu</th>
+          <td>Onafhankelijke accuduur over meerdere vluchten en duidelijke accu-waarschuwing</td>
+          <td>Werkt op eigen lading, los van het boordnet (of als reserve in kabelmodus): ~19&nbsp;u op Go, ~32&nbsp;u op Bravo en ~50&nbsp;u op Go+ (~0,3&nbsp;W op BLE voor Go + Bravo, <%= link_to_page "blog/two-boxes-and-ble", label: "accubudget" %>), met duidelijke <code>BATTERY EMPTY</code>-melding bij uitschakelen.</td>
+        </tr>
+        <tr>
+          <th scope="row">Reflectie, cockpit-links en afleiding</th>
+          <td>Zonlichtleesbaar scherm, stabiele lokale link, sobere waarschuwing</td>
+          <td>Zonlichtleesbaar e-paper, BLE zonder koppelen voor tot twee navigatie-apps en een kwadrantmelding die je blik direct weer naar buiten stuurt.</td>
+        </tr>
+        <tr>
+          <th scope="row">Wat geen enkel kastje alleen oplost</th>
+          <td>Orthogonale paden combineren en visueel blijven uitkijken</td>
+          <td>Onuitgeruste toestellen, uitgeschakelde apparaten, afgeschermde antennes, bergkammen zonder zichtlijn en puur mobiel verkeer buiten relaisbereik blijven uitkijk en een parallelle netwerkapp vereisen waar dekking is.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">In de cockpit</h2>
+  <h3>Controleer de lagen die je zelf beheert, combineer orthogonale paden en vertrouw nooit op een leeg scherm.</h3>
+  <ul>
+    <li><strong>Combineer directe radio met een netwerklaag.</strong> Lokale radio onder een seconde plus netwerkapp of vliegveldrelais vangen tegengestelde storingen op (<%= link_to_page "blog/network-or-radio", label: "netwerk of radio" %>).</li>
+    <li><strong>Controleer gedeelde lagen vóór vertrek.</strong> 3D-GNSS-fix, accu&rsquo;s en kabels, ICAO-adres, eigen filter en geluidswaarschuwingen.</li>
+    <li><strong>Verzorg stille fysieke schakels.</strong> Antennes vrij van koolstof, metaal en storende voedingen; verkeers-telefoon in de schaduw, op voeding en op de voorgrond.</li>
+    <li><strong>Lees stilte eerlijk.</strong> Een leeg scherm bewijst nooit een lege lucht: blijf naar buiten kijken.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SKYbrary en ICAO</strong> &middot; <a href="https://skybrary.aero/articles/james-reason-hf-model">James Reason HF Model</a> (ICAO Doc&nbsp;9859 Safety Management Manual).
+      <span class="support">Gelaagde verdediging (gatenkaasmodel): ongevallen ontstaan wanneer gaten in onafhankelijke barrières op één lijn vallen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/certification-specifications/group/cs-25-large-aeroplanes">CS-25</a> (CS&nbsp;25.1309, Equipment, Systems and Installations).
+      <span class="support">Enkelvoudig-falencriterium: geen enkele op zichzelf staande fout mag catastrofaal zijn.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Grenzen van ongeleide uitkijk en winst van gelaagde verkeerswaarschuwingen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 en richtlijn voor grondontvangers.
+      <span class="support">Max. 500&nbsp;ms bij verzending, 10&nbsp;s relaisgrens, 200-450&nbsp;ms uplink-slot en &ge;10&nbsp;km optimaal bereik.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, sectie&nbsp;3.4, juni 2024.
+      <span class="support">Omlaag gerichte mobiele antennes, geen gegarandeerde verbinding vanaf 300&nbsp;m AGL / 200&nbsp;km/u en achtergrondblokkades.</span>
+    </li>
+    <li>
+      <strong>EASA en EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, mei 2026.
+      <span class="support">5&nbsp;s dataleeftijd (95&nbsp;%), 2,5&nbsp;s ongecompenseerde latentie (95&nbsp;%), voorkeur voor direct lucht-lucht en grondstations als lokale aanvulling.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, juli 2024.
+      <span class="support">GNSS-jamming en spoofing in de Europese luchtvaart.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, maart 2025, tabel&nbsp;4.
+      <span class="support">Band&nbsp;M: 25&nbsp;mW e.r.p. en &le;1&nbsp;% duty cycle of beleefde kanaaltoegang.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Rond 80&nbsp;% overdracht tot 5.000&nbsp;ft AGL, 2 tot 3&nbsp;s op externe netwerken en verwijderen na 45&nbsp;s.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Rompafscherming die 10&nbsp;km terugbrengt naar 2&nbsp;km terwijl het scherm normaal oogt.</span>
+    </li>
+  </ul>
+</section>

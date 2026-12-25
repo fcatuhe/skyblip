@@ -1,0 +1,138 @@
+---
+title: "Luft-till-luft-radio: var direkt trafik brister"
+nav_title: Felfall luft-till-luft
+slug: blog/felfall-luft-till-luft-radio
+description: "Antennskuggning, terräng, skilda protokoll och trånga 868-MHz-kanaler: varje lager där direkt luft-till-luft-radio kan fallera."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Luft-till-luft-radio: var direkt trafik brister</h1>
+  <p class="lede">Direkt luft-till-luft-radio bantar trafiksynligheten till två enheter och luften emellan, med positioner under en sekund utan mobilnät eller server. Felen är fysiska och språkliga: skrov blockerar vågor, bergsryggar bryter fri sikt och inkompatibla system passerar varandra i tystnad. Denna fördjupning täcker luft-till-luft-lagret i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Fyra sätt att bli blind</h2>
+  <h3>Korta kedjor brister på fysik, spektrum och protokollgränser.</h3>
+  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (klausul G.1.16) kräver att en sänd position är under 500&nbsp;ms gammal vid utsändning, och mottagning plus visning lägger bara till en bråkdel av en sekund. Inget på marken behöver ström eller nät. När direktradio missar ett luftfartyg beror det nästan alltid på en av fyra mekanismer:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Antennskuggning.</strong> Kolfiberhuvar, metallskrov, motorblock och åkande dämpar radiovågor i bestämda sektorer, och vertikala sprötantenner har nollzoner rakt ovanför och under. En avioniktillverkare beskriver hur en skuggad antenn kan sänka räckvidden från 10&nbsp;km till 2&nbsp;km medan skärmen ser helt normal ut.</li>
+    <li><strong>Terräng och räckviddsgräns.</strong> Direktradio går i fri sikt. En bergsrygg blockerar signalen helt tills båda passerar krönet. I fri luft på kort kollisionsavstånd finns nästan alltid siktlinje, men bakom ett krön kommer varningen sent.</li>
+    <li><strong>Skilda system och bortfiltrerade mål.</strong> Det vanligaste felet i luft-till-luft är ingen trasig enhet: FLARM, ADS-L, FANET, 1090ES ADS-B och Mode&nbsp;S utan GPS hör inte varandra utan en mottagare som överbryggar dem. Även på 1090&nbsp;MHz filtrerar certifierad avionik och flygtrafikledning bort ocertifierade <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-mål" %>. Gammal firmware fallerar lika tyst.</li>
+    <li><strong>Upptagen kanal och lokalt brus.</strong> I europeiska band&nbsp;M på 868&nbsp;MHz begränsar ETSI EN&nbsp;300&nbsp;220-2 sändare till 25&nbsp;mW e.r.p. och &le;1&nbsp;% sändningstid eller artig kanalåtkomst (Listen Before Talk). I täta blåsor eller på flygdagar krockar paket eller väntar på ledig kanal, som vår artikel om <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz effekt och trängsel" %> beskriver. På 1090&nbsp;MHz ger tät trafik överlagring. Upprepning varje sekund läker slumpmässigt bortfall snabbt, men en störande USB-laddare eller nära sändare försämrar mottagaren kontinuerligt.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Felfall per lager</h2>
+  <h3>Nästan varje luft-till-luft-fel är tyst på mottagarens skärm.</h3>
+  <p>Källbelagda siffror är märkta <strong>[C]</strong> med länk under Källor. Sannolikheterna är ingenjörsbedömningar: <strong>vardagligt</strong> (flesta flygningar), <strong>frekvent</strong> (plats, höjd eller attityd), <strong>tillfälligt</strong> (topplast eller fel) och <strong>sällsynt</strong> (strukturellt).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Lager och felfall</th>
+          <th scope="col">Hur det fallerar</th>
+          <th scope="col">Frekvens</th>
+          <th scope="col">Vad du ser</th>
+          <th scope="col">Räckvidd</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Inkompatibelt system eller band</th>
+          <td>Annan frekvens, protokoll, kryptering eller SIL=0 bortfiltrerat</td>
+          <td>Vardagligt i blandad trafik</td>
+          <td>Tyst och permanent</td>
+          <td>Hela flottor</td>
+        </tr>
+        <tr>
+          <th scope="row">Antennskuggning</th>
+          <td>Kolfiber, metall, motor eller kropp skymmer en sektor; 10&nbsp;km faller till 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frekvent</td>
+          <td>Tyst</td>
+          <td>Ett luftfartyg, per riktning</td>
+        </tr>
+        <tr>
+          <th scope="row">Terräng eller räckviddsgräns</th>
+          <td>Bergsrygg skymmer siktlinjen eller avståndet överstiger länkbudgeten</td>
+          <td>Frekvent i berg; vardagligt på håll</td>
+          <td>Tyst tills sent</td>
+          <td>Ett par</td>
+        </tr>
+        <tr>
+          <th scope="row">Kanalkollisioner och LBT</th>
+          <td>Paket överlappar i tät trafik eller LBT skjuter upp; band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% eller LBT <strong>[C]</strong></td>
+          <td>Tillfälligt; högre i täta blåsor</td>
+          <td>Tyst en cykel, oftast återhämtad på nästa</td>
+          <td>Lokalt, delat</td>
+        </tr>
+        <tr>
+          <th scope="row">Lokalt RF-brus i cockpit</th>
+          <td>Nära sändare, blixtljus eller DC-omvandlare dämpar mottagaren</td>
+          <td>Tillfälligt</td>
+          <td>Tyst</td>
+          <td>Ett luftfartyg eller lokalt</td>
+        </tr>
+        <tr>
+          <th scope="row">Gammal firmware eller radiofel</th>
+          <td>Protokollavvikelse, missad kanal, fel sammanslagning eller TX/PA-fel</td>
+          <td>Tillfälligt till sällsynt</td>
+          <td>Död enhet syns; delförlust eller TX-fel tyst</td>
+          <td>Ett luftfartyg eller modell</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Se hela åtgärdstabellen i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Motåtgärder</h2>
+  <h3>Bra montering, flerprotokollsmottagning och en parallell nätväg.</h3>
+  <ul>
+    <li><strong>Överbrygga silos.</strong> Använd en mottagare som hör mer än en standard. skyBlip Go sänder ADS-L och tar emot ADS-L och FLARM på 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS-B (SIL=3 och SIL=0) samt Mode-S-höjdband.</li>
+    <li><strong>Respektera delad kanal.</strong> Slumpade tider varje sekund, 200&nbsp;&mu;s Listen Before Talk, kanalväxling och firmware-begränsad sändningstid (~0,6&nbsp;% i luften på Go) håller kollisioner korta och sällsynta (<%= link_to_page "radio", label: "radioguide" %>).</li>
+    <li><strong>Kontrollera antenn och räckvidd.</strong> Placera antenner fritt från kolfiber, metallramar och störande laddare, och kontrollera verklig räckvidd ibland via markloggar.</li>
+    <li><strong>Täck berg och silos parallellt.</strong> Direktradio ser inte genom berg och avkodar inte främmande protokoll. Att kombinera den med en <%= link_to_page "blog/failure-modes-mobile-network", label: "mobilnätsapp" %> eller ett <%= link_to_page "blog/failure-modes-radio-relay", label: "radiorelä på marken" %> täcker de döda vinklarna utan att ge upp lokal trafik under en sekund.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
+      <span class="support">Högst 500&nbsp;ms positionsålder vid sändning.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, mars 2025, tabell&nbsp;4.
+      <span class="support">Gränser för band&nbsp;M (868,0 till 868,6&nbsp;MHz): 25&nbsp;mW e.r.p. och &le;1&nbsp;% sändningstid eller artig kanalåtkomst.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Tillverkarens redogörelse för antennskuggning som sänker räckvidden från 10&nbsp;km till 2&nbsp;km medan skärmen ser normal ut.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "När trafiken faller bort: luft mot mark" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz och trängsel" %> och <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 och SIL=3" %>.
+      <span class="support">Huvudsammanfattning av felfall, 868-MHz-regler och Europas två trafikskikt.</span>
+    </li>
+  </ul>
+</section>

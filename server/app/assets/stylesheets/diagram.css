@@ -89,6 +89,7 @@
   .diagram .diagram-note--missed { fill: var(--blip-text); font-weight: 700; }
 
   .diagram-silent { fill: var(--blip-soft); stroke: var(--blip-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .diagram-lost { fill: none; stroke: var(--blip-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .diagram-combined { fill: var(--sky-deep); }
 
   .diagram-panel { fill: var(--sky-soft); stroke: var(--card-border); stroke-width: 1; }

@@ -1,0 +1,137 @@
+---
+title: "Air-to-air radio: where direct traffic fails"
+nav_title: Air-to-air failures
+description: "Airframe shadowing, ridges, incompatible protocols and busy 868 MHz channels: every layer where direct air-to-air traffic radio can fail."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 December 2026</p>
+  <h1>Air-to-air radio: where direct traffic fails</h1>
+  <p class="lede">Direct air-to-air radio strips traffic awareness down to two devices and the air between them, delivering positions in under a second with no mobile network or server. Its failures are physical and linguistic: airframes block waves, ridges cut line of sight, and incompatible systems pass each other in complete silence. This note details the air-to-air layer of our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air failure analysis" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Four ways direct radio goes blind</h2>
+  <h3>Short chains fail on physics, spectrum and protocol boundaries.</h3>
+  <p>EASA&rsquo;s ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.1.16) requires a transmitted position to be less than 500&nbsp;ms old at the moment it leaves the antenna, and reception plus display add only a small fraction of a second. Nothing on the ground needs power or connectivity. When direct radio misses an aircraft, one of four mechanisms is almost always responsible:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Antenna shadowing.</strong> Carbon-fibre canopies, metal fuselages, engine blocks and passengers absorb RF in specific directions, and vertical whip antennas have nulls directly above and below. One avionics maker notes that a shadowed antenna can cut range from 10&nbsp;km to 2&nbsp;km while the cockpit display looks entirely normal.</li>
+    <li><strong>Terrain and range limits.</strong> Direct radio travels in line of sight. A mountain ridge blocks signals completely until both aircraft crest it. In open air at close collision range, two converging aircraft almost always have line of sight, but behind a ridge or hill the warning comes late.</li>
+    <li><strong>Separate systems and filtered targets.</strong> The most common air-to-air failure is not a broken radio at all: FLARM, ADS-L, FANET, 1090ES ADS-B and Mode&nbsp;S without GPS cannot hear one another unless a receiver bridges them. Even on 1090&nbsp;MHz, certified avionics and air traffic control filter out uncertified <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 targets" %>. Outdated firmware fails just as silently.</li>
+    <li><strong>Busy channels and local noise.</strong> On the European 868&nbsp;MHz band&nbsp;M, ETSI EN&nbsp;300&nbsp;220-2 caps transmitters at 25&nbsp;mW e.r.p. with &le;1&nbsp;% duty cycle or polite spectrum access (Listen Before Talk). In a dense thermal or busy fly-in, packets collide or wait for a clear channel, as detailed in our post on <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz power and crowding" %>. On 1090&nbsp;MHz, dense traffic causes garbling. Repeating every second recovers random packet loss quickly, whereas a noisy USB charger or nearby transmitter can desensitise a receiver continuously.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Failure modes by layer</h2>
+  <h3>Almost every air-to-air failure is silent on the receiving screen.</h3>
+  <p>Cited figures are marked <strong>[C]</strong> and linked under Sources. Likelihood bands reflect engineering judgement: <strong>routine</strong> (most flights), <strong>frequent</strong> (place, height or attitude), <strong>occasional</strong> (peak load or fault) and <strong>rare</strong> (structural).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Incompatible system or band</th>
+          <td>Different frequency, protocol, encryption, or SIL=0 filtered out</td>
+          <td>Routine in mixed traffic</td>
+          <td>Silent and permanent</td>
+          <td>Whole fleets</td>
+        </tr>
+        <tr>
+          <th scope="row">Antenna shadowing</th>
+          <td>Carbon, metal, engine or body blocks one sector; 10&nbsp;km can drop to 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Silent</td>
+          <td>One aircraft, by direction</td>
+        </tr>
+        <tr>
+          <th scope="row">Terrain or range limit</th>
+          <td>Ridge blocks line of sight, or distance exceeds radio link budget</td>
+          <td>Frequent in mountains; routine far out</td>
+          <td>Silent until late</td>
+          <td>One pair</td>
+        </tr>
+        <tr>
+          <th scope="row">Channel collisions and LBT</th>
+          <td>Packets overlap in dense gaggles, or polite access defers TX; band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% or LBT <strong>[C]</strong></td>
+          <td>Occasional; higher in busy thermals</td>
+          <td>Silent for one update; usually recovered on the next</td>
+          <td>Local, shared</td>
+        </tr>
+        <tr>
+          <th scope="row">Cockpit or local RF noise</th>
+          <td>Nearby transmitter, strobe or DC converter desensitises the receiver</td>
+          <td>Occasional</td>
+          <td>Silent</td>
+          <td>One aircraft or local</td>
+        </tr>
+        <tr>
+          <th scope="row">Outdated firmware or receiver fault</th>
+          <td>Protocol drift, missed channel, bad track merge or TX/PA hardware fault</td>
+          <td>Occasional to rare</td>
+          <td>Dead box visible; partial loss or TX fault silent</td>
+          <td>One aircraft or model</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">See the full mitigation table in our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air synthesis", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitigations</h2>
+  <h3>Good mounting, multi-protocol reception and a parallel network path.</h3>
+  <ul>
+    <li><strong>Bridge the silos.</strong> Carry a receiver that listens to more than one standard. skyBlip Go transmits ADS-L and receives ADS-L and FLARM on both 868.2 and 868.4&nbsp;MHz; paired with Bravo (Tango), it adds 1090&nbsp;MHz ADS-B (SIL=3 and SIL=0) and Mode&nbsp;S altitude bands.</li>
+    <li><strong>Respect the shared channel.</strong> Randomised per-second transmission slots, 200&nbsp;&mu;s Listen Before Talk, dual-channel alternation and a firmware-enforced duty cycle (~0.6&nbsp;% airborne on Go) keep packet collisions short and rare (<%= link_to_page "radio", label: "radio guide" %>).</li>
+    <li><strong>Check antenna placement and range.</strong> Keep antennas clear of carbon, metal frames and noisy DC converters, and verify real-world range occasionally from ground-station reception logs.</li>
+    <li><strong>Cover ridges and silos in parallel.</strong> Direct radio cannot see through a mountain or decode an unshared protocol. Pairing it with a <%= link_to_page "blog/failure-modes-mobile-network", label: "mobile network app" %> or a <%= link_to_page "blog/failure-modes-radio-relay", label: "ground radio relay" %> covers those blind spots without giving up sub-second local traffic.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 December 2025), G.1.16.
+      <span class="support">Maximum 500&nbsp;ms position age at transmission.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, March 2025, Table&nbsp;4.
+      <span class="support">Band&nbsp;M (868.0 to 868.6&nbsp;MHz) limits: 25&nbsp;mW e.r.p. and &le;1&nbsp;% duty cycle or polite spectrum access.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Vendor account of airframe antenna shadowing cutting range from 10&nbsp;km to 2&nbsp;km while the display looks normal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "When traffic fails" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz power and crowding" %> and <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 and SIL=3" %>.
+      <span class="support">Parent failure-modes synthesis, 868&nbsp;MHz spectrum rules and Europe&rsquo;s two traffic layers.</span>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,138 @@
+---
+title: "Radio aire-aire: dónde falla el tráfico directo"
+nav_title: Fallos aire-aire
+slug: blog/fallos-radio-aire-aire
+description: "Apantallamiento de antena, relieve, protocolos incompatibles y canales de 868 MHz ocupados: cada capa donde puede fallar la radio directa aire-aire."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 de diciembre de 2026</p>
+  <h1>Radio aire-aire: dónde falla el tráfico directo</h1>
+  <p class="lede">La radio directa aire-aire reduce la visibilidad electrónica a dos equipos y el aire entre ambos, entregando posiciones en menos de un segundo sin red móvil ni servidores. Sus fallos son físicos y de protocolo: las células absorben ondas, las crestas cortan la vista directa y los sistemas incompatibles se cruzan en silencio. Esta ficha desarrolla la capa aire-aire de nuestra <%= link_to_page "blog/failure-modes-air-and-ground", label: "síntesis aire-aire frente a tierra-aire" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Cuatro formas de quedar a ciegas</h2>
+  <h3>Las cadenas cortas fallan por física, espectro y barreras de protocolo.</h3>
+  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.1.16) exige que la posición emitida tenga menos de 500&nbsp;ms al salir de la antena, y la recepción más la pantalla añaden solo una pequeña fracción de segundo. Nada en tierra requiere energía ni internet. Cuando la radio directa pierde una aeronave, casi siempre actúa uno de cuatro mecanismos:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Apantallamiento de antena.</strong> Cúpulas de carbono, fuselajes metálicos, motores y ocupantes absorben señal en sectores concretos, y las antenas verticales tienen nulos justo encima y debajo. Un fabricante de aviónica señala que una antena apantallada puede recortar el alcance de 10&nbsp;km a 2&nbsp;km mientras la pantalla parece normal.</li>
+    <li><strong>Relieve y límite de alcance.</strong> La radio directa funciona en línea de vista. Una cresta bloquea por completo la señal hasta que ambas aeronaves la superan. En aire abierto a distancia de colisión casi siempre hay vista directa, pero tras una loma el aviso llega tarde.</li>
+    <li><strong>Sistemas separados y objetivos filtrados.</strong> El fallo aire-aire más común no es una avería: FLARM, ADS-L, FANET, 1090ES ADS-B y Modo&nbsp;S sin GPS no se escuchan entre sí sin un receptor que haga de puente. Incluso en 1090&nbsp;MHz, la aviónica certificada y el control aéreo filtran los objetivos <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> no certificados. Un firmware antiguo falla con el mismo silencio.</li>
+    <li><strong>Canal ocupado y ruido local.</strong> En la banda&nbsp;M europea de 868&nbsp;MHz, ETSI EN&nbsp;300&nbsp;220-2 limita los transmisores a 25&nbsp;mW p.r.a. con ciclo de trabajo &le;1&nbsp;% o acceso cortés al espectro (Listen Before Talk). En térmicas densas o concentraciones, los paquetes colisionan o esperan canal libre, como detalla nuestro artículo sobre <%= link_to_page "blog/868-mhz-power-and-crowding", label: "potencia y congestión en 868 MHz" %>. En 1090&nbsp;MHz, la densidad produce solapamientos. Repetir cada segundo recupera rápido las pérdidas aleatorias, pero un cargador USB ruidoso o un transmisor cercano desensibiliza el receptor de forma continua.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Modos de fallo por capa</h2>
+  <h3>Casi todo fallo aire-aire es silencioso en la pantalla receptora.</h3>
+  <p>Las cifras citadas llevan <strong>[C]</strong> y enlazan en Fuentes. Los niveles de frecuencia son criterio técnico: <strong>habitual</strong> (mayoría de vuelos), <strong>frecuente</strong> (lugar, altura o actitud), <strong>ocasional</strong> (pico de carga o avería) y <strong>raro</strong> (estructural).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sistema o banda incompatible</th>
+          <td>Frecuencia, protocolo o cifrado diferente, o SIL=0 filtrado</td>
+          <td>Habitual en tráfico mixto</td>
+          <td>Silencioso y permanente</td>
+          <td>Flotas enteras</td>
+        </tr>
+        <tr>
+          <th scope="row">Apantallamiento de antena</th>
+          <td>Carbono, metal, motor o cuerpo bloquea un sector; 10&nbsp;km bajan a 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frecuente</td>
+          <td>Silencioso</td>
+          <td>Una aeronave, por sector</td>
+        </tr>
+        <tr>
+          <th scope="row">Terreno o límite de alcance</th>
+          <td>Una cresta corta la vista directa o la distancia supera el presupuesto de enlace</td>
+          <td>Frecuente en montaña; habitual a distancia</td>
+          <td>Silencioso hasta tarde</td>
+          <td>Un par</td>
+        </tr>
+        <tr>
+          <th scope="row">Colisiones y LBT</th>
+          <td>Paquetes solapados en concentraciones o espera LBT; banda&nbsp;M 25&nbsp;mW, &le;1&nbsp;% o LBT <strong>[C]</strong></td>
+          <td>Ocasional; mayor en térmicas densas</td>
+          <td>Silencioso en un ciclo, recuperado en el siguiente</td>
+          <td>Local, compartido</td>
+        </tr>
+        <tr>
+          <th scope="row">Ruido RF local o de cabina</th>
+          <td>Transmisor cercano, estrobo o convertidor DC desensibiliza el receptor</td>
+          <td>Ocasional</td>
+          <td>Silencioso</td>
+          <td>Una aeronave o local</td>
+        </tr>
+        <tr>
+          <th scope="row">Firmware antiguo o avería radio</th>
+          <td>Deriva de protocolo, canal perdido, mala fusión o fallo de TX/PA</td>
+          <td>Ocasional a raro</td>
+          <td>Equipo muerto visible; pérdida parcial o fallo TX silencioso</td>
+          <td>Una aeronave o modelo</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Consulta la tabla completa de mitigaciones en nuestra <%= link_to_page "blog/failure-modes-air-and-ground", label: "síntesis aire-aire frente a tierra-aire", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitigaciones</h2>
+  <h3>Buen montaje, recepción multiprotocolo y un camino de red en paralelo.</h3>
+  <ul>
+    <li><strong>Superar los silos.</strong> Lleva un receptor capaz de escuchar más de un estándar. skyBlip Go emite ADS-L y recibe ADS-L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) añade ADS-B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</li>
+    <li><strong>Respetar el canal compartido.</strong> Ranuras aleatorias cada segundo, escucha previa LBT de 200&nbsp;&mu;s, alternancia de canal y ciclo de trabajo limitado por firmware (~0,6&nbsp;% en vuelo en Go) mantienen las colisiones breves y raras (<%= link_to_page "radio", label: "guía de radio" %>).</li>
+    <li><strong>Cuidar antena y alcance.</strong> Coloca las antenas lejos de carbono, marcos metálicos y cargadores ruidosos, y comprueba de vez en cuando tu alcance real en registros de recepción en tierra.</li>
+    <li><strong>Cubrir crestas y silos en paralelo.</strong> La radio directa no atraviesa montañas ni decodifica protocolos ajenos. Combinarla con una <%= link_to_page "blog/failure-modes-mobile-network", label: "app de red móvil" %> o un <%= link_to_page "blog/failure-modes-radio-relay", label: "relé de radio en tierra" %> tapa esos puntos ciegos sin renunciar al tráfico local bajo el segundo.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), G.1.16.
+      <span class="support">Edad máxima de 500&nbsp;ms al emitir.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, marzo de 2025, tabla&nbsp;4.
+      <span class="support">Límites en banda&nbsp;M (868,0 a 868,6&nbsp;MHz): 25&nbsp;mW p.r.a. y ciclo de trabajo &le;1&nbsp;% o acceso cortés al espectro.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Descripción del fabricante sobre el apantallamiento de antena que reduce el alcance de 10&nbsp;km a 2&nbsp;km mientras la pantalla parece normal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Fallos de tráfico: aire-aire vs. tierra-aire" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz y congestión" %> y <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 y SIL=3" %>.
+      <span class="support">Síntesis principal de modos de fallo, normas de 868&nbsp;MHz y las dos capas de tráfico en Europa.</span>
+    </li>
+  </ul>
+</section>
