@@ -50,6 +50,10 @@ Rails.application.routes.draw do
     resources :units, only: %i[index show]
     resource :activation_cap, only: %i[edit update]
     resources :captures, only: %i[index show]
+    scope :presentations, as: :presentation, module: :presentations do
+      resource :style, only: %i[edit update]
+    end
+    resources :presentations
     resources :unit_keys, only: [] do
       scope module: :unit_keys do
         resource :promotion, only: :create
@@ -122,6 +126,9 @@ Rails.application.routes.draw do
     resource :comparison, only: :show
     resource :ownship, only: :show
   end
+
+  get "presentations/:slug/:token", to: "presentations#show", as: :presentation
+  get "presentations(/:slug)", to: "presentations#show"
 
   scope "(:locale)", locale: /#{I18n.available_locales.without(I18n.default_locale).join("|")}/ do
     scope module: :content, as: :content, format: false do

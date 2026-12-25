@@ -1,0 +1,22 @@
+<header class="admin-header">
+  <h1>Shared presentation CSS</h1>
+</header>
+
+<p>This CSS loads on every presentation after the 1920x1080 stage shell and before any per-presentation CSS. It defines the skyBlip presentation colors, typography and layout helpers.</p>
+
+<%= form_with model: @style, url: admin_presentation_style_path, class: "admin-form admin-form--wide" do |form| %>
+  <% if @style.errors.any? %>
+    <ul class="admin-flash admin-flash--alert" role="alert">
+      <% @style.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form.label :css, "CSS" %>
+  <%= form.text_area :css, rows: 28, spellcheck: false %>
+
+  <%= form.submit "Save", class: "button button--primary button--small" %>
+<% end %>
+
+<p><%= link_to "All presentations", admin_presentations_path %></p>

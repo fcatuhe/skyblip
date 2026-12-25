@@ -1,0 +1,66 @@
+@layer components {
+  .admin-form--wide {
+    max-inline-size: 64rem;
+  }
+
+  .admin-form textarea {
+    padding: var(--space-xs) var(--space-inline-s);
+    border: 1px solid var(--card-border);
+    border-radius: 0.5ch;
+    background: var(--card-bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .admin-field-hint {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--quiet-text);
+  }
+
+  .admin-share-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-inline-s);
+  }
+
+  .admin-share-link code {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .admin-copy-button .admin-copy-done {
+    display: none;
+  }
+
+  .admin-copy-button.is-copied .admin-copy-label {
+    display: none;
+  }
+
+  .admin-copy-button.is-copied .admin-copy-done {
+    display: inline;
+  }
+
+  .admin-presentation-preview {
+    max-inline-size: 64rem;
+    margin-block: var(--space-l);
+    border: 1px solid var(--card-border);
+    border-radius: 0.5ch;
+    overflow: hidden;
+    background: var(--ink);
+    aspect-ratio: 16 / 9;
+  }
+
+  .admin-presentation-preview iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+}

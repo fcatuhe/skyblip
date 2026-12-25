@@ -77,7 +77,7 @@ class Content::Sitemap
     end
 
     def robots_content
-      "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\n" \
+      "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /presentations\n\n" \
         "Sitemap: #{sitemap_url}\n"
     end
 end

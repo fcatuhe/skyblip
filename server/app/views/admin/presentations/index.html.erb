@@ -1,0 +1,38 @@
+<header class="admin-header">
+  <h1>Presentations</h1>
+  <div class="admin-header-actions">
+    <%= link_to "Shared CSS", edit_admin_presentation_style_path, class: "button button--small" %>
+    <%= link_to "New presentation", new_admin_presentation_path, class: "button button--primary button--small" %>
+  </div>
+</header>
+
+<% if @presentations.any? %>
+  <div class="table-scroll admin-table admin-table--stack">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th class="admin-number">Slides</th>
+          <th>Share link</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @presentations.each do |presentation| %>
+          <tr>
+            <th><%= link_to presentation.title, admin_presentation_path(presentation) %></th>
+            <td class="admin-number" data-label="Slides"><%= presentation.slides_count %></td>
+            <td data-label="Share link">
+              <%= link_to "Open", presentation_path(presentation.slug, presentation.token), target: "_blank", rel: "noopener" %>
+              &middot;
+              <%= link_to "Edit", edit_admin_presentation_path(presentation) %>
+            </td>
+            <td data-label="Updated"><%= admin_time presentation.updated_at %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="note">No presentations yet.</p>
+<% end %>

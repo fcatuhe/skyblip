@@ -35,9 +35,10 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
       mcp "tools/list", token: connect(client_id:, redirect_uri:).fetch("access_token")
 
       tools = response.parsed_body.dig("result", "tools")
-      assert_equal %w[get_insights list_events list_errors resolve_error get_unit get_capture get_analytics list_visitors get_visitor list_outbound_clicks],
+      assert_equal %w[get_insights list_events list_errors resolve_error get_unit get_capture get_analytics list_visitors get_visitor list_outbound_clicks list_presentations get_presentation create_presentation update_presentation delete_presentation get_presentation_style update_presentation_style],
         tools.pluck("name"), client_id
-      assert_equal %w[resolve_error], tools.reject { it.dig("annotations", "readOnlyHint") }.pluck("name")
+      assert_equal %w[resolve_error create_presentation update_presentation delete_presentation update_presentation_style],
+        tools.reject { it.dig("annotations", "readOnlyHint") }.pluck("name")
     end
     assert_equal "tools/list", Event.where(name: "mcp.answered").last.payload["method"]
   end
@@ -211,6 +212,60 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     activations = JSON.parse(call_tool("get_visitor", { visitor_token: "pilot" }, token:))["activations"]
     assert_equal [ [ units(:bound).slug, "5G3GRZ31" ] ], activations.map { it.values_at("device", "support_code") }
     assert_equal [ "pilot" ], JSON.parse(call_tool("get_unit", { device: units(:bound).slug }, token:)).sole["activated_by"]
+  end
+
+  test "presentation tools create, read, update, delete presentations and manage shared CSS" do
+    token = connect(client_id: CLAUDE_CODE).fetch("access_token")
+
+    style = JSON.parse(call_tool("get_presentation_style", {}, token:))
+    assert_includes style["css"], "--blip: #FF4F1F;"
+
+    updated_style = JSON.parse(call_tool("update_presentation_style", { css: "#{style["css"]}\n.slide .partner { color: #236FEA; }" }, token:))
+    assert_includes updated_style["css"], ".slide .partner"
+    assert_equal({ "by_id" => users(:francois).id }, Event.where(name: "presentation_style.updated").last.payload)
+
+    created = JSON.parse(call_tool("create_presentation", {
+      title: "Partner deck",
+      body: %(<section class="slide title"><h1>Partner</h1></section>),
+      css: ".slide h1 { letter-spacing: -0.02em; }"
+    }, token:))
+    assert_equal "Partner deck", created["title"]
+    assert_equal 1, created["slides_count"]
+    assert_match %r{\Ahttps://skyblip\.eu/presentations/partner-deck/[A-Za-z0-9]+\z}, created["url"]
+    assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
+      Event.where(name: "presentation.created").last.payload)
+
+    listed = JSON.parse(call_tool("list_presentations", {}, token:))
+    assert_includes listed.pluck("id"), created["id"]
+
+    fetched = JSON.parse(call_tool("get_presentation", { id: created["id"] }, token:))
+    assert_equal ".slide h1 { letter-spacing: -0.02em; }", fetched["css"]
+
+    updated = JSON.parse(call_tool("update_presentation", {
+      id: created["id"],
+      body: %(<section class="slide"><h1>One</h1></section><section class="slide"><h1>Two</h1></section>)
+    }, token:))
+    assert_equal 2, updated["slides_count"]
+    assert_equal "Partner deck", updated["title"]
+    assert_equal ".slide h1 { letter-spacing: -0.02em; }", updated["css"]
+    assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
+      Event.where(name: "presentation.updated").last.payload)
+
+    get URI(updated["url"]).path
+    assert_response :success
+    assert_select ".deck-stage > section.slide h1", text: "One"
+    assert_includes response.body, ".slide .partner"
+
+    call_tool("update_presentation", { id: created["id"] }, token:)
+    assert response.parsed_body.dig("result", "isError")
+
+    deleted = JSON.parse(call_tool("delete_presentation", { id: created["id"] }, token:))
+    assert_equal({ "deleted" => true, "id" => created["id"], "title" => "Partner deck" }, deleted)
+    assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
+      Event.where(name: "presentation.destroyed").last.payload)
+
+    call_tool("get_presentation", { id: created["id"] }, token:)
+    assert response.parsed_body.dig("result", "isError")
   end
 
   test "an agent whose admin was demoted is disconnected for good" do

@@ -83,7 +83,7 @@ class Content::SitemapTest < ActiveSupport::TestCase
       robots = File.read(File.join(directory, "robots.txt"))
       assert_includes robots, "Sitemap: https://skyblip.eu/sitemap.xml\n"
       assert_not_includes robots, "sitemap.xml.gz"
-      assert_includes robots, "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n"
+      assert_includes robots, "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /presentations\n"
 
       File.write(File.join(directory, "sitemap.xml"), "outdated")
 

@@ -1,0 +1,22 @@
+<%= form_with model: [ :admin, presentation ], class: "admin-form admin-form--wide" do |form| %>
+  <% if presentation.errors.any? %>
+    <ul class="admin-flash admin-flash--alert" role="alert">
+      <% presentation.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form.label :title %>
+  <%= form.text_field :title, required: true, autocomplete: "off" %>
+
+  <%= form.label :body, "Slides HTML" %>
+  <p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
+  <%= form.text_area :body, rows: 22, spellcheck: false %>
+
+  <%= form.label :css, "Presentation CSS (optional)" %>
+  <p class="admin-field-hint">Loaded after the <%= link_to "shared CSS", edit_admin_presentation_style_path %> for this presentation only.</p>
+  <%= form.text_area :css, rows: 10, spellcheck: false %>
+
+  <%= form.submit class: "button button--primary button--small" %>
+<% end %>

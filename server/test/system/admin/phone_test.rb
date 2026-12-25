@@ -21,7 +21,7 @@ class Admin::PhoneTest < ApplicationSystemTestCase
   teardown { page.current_window.resize_to(*ApplicationSystemTestCase::SCREEN_SIZE) }
 
   test "on a phone every tab, pill and filter label stays on one line" do
-    [ admin_errors_path, admin_insights_path, admin_analytics_path, admin_analytics_visitors_path, admin_events_path, admin_units_path ].each do |path|
+    [ admin_errors_path, admin_insights_path, admin_analytics_path, admin_analytics_visitors_path, admin_events_path, admin_units_path, admin_presentations_path ].each do |path|
       visit path
       assert_selector ".admin-nav a", text: "Analytics"
       assert_empty page.evaluate_script(LABELS_ON_MORE_THAN_ONE_LINE), "Labels broken over lines on #{path}"
