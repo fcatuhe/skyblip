@@ -110,9 +110,10 @@ export default class extends Controller {
     if (unit.slug === this.currentValue || (this.currentValue === "activate" && unit.slug.startsWith("activate-"))) link.setAttribute("aria-current", "page")
     slot("name").textContent = shortName(unit)
     slot("facts").textContent = this.#facts(unit)
-    const news = newsOf(unit)
+    const updating = ["asking", "confirming", "uploading", "installing", "rebooting"].includes(unit.state?.phase)
+    const news = updating ? null : newsOf(unit)
     slot("news").hidden = !news
-    slot("attention").hidden = !this.#news(unit)
+    slot("attention").hidden = !this.#news(unit) || updating
     slot("news").textContent = news ? say("words.firmware_out", { version: news }) : ""
     const connect = slot("connect")
     connect.hidden = !bluetooth || unit.linked || unit.slug.startsWith("activate-")
@@ -122,9 +123,11 @@ export default class extends Controller {
       row.classList.add("has-partners")
       slot("partners").replaceChildren(...partners.map(partner => this.#row(partner, bluetooth)))
       const pairActions = slot("pairActions")
-      if (this.variantValue === "home" && bluetooth) {
+      const partner = partners[0]
+      const unitCurrent = unit.linked && unit.state?.upgrade === false && !unit.state?.motionSensorWithoutFirmware
+      const partnerCurrent = partner.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware
+      if (this.variantValue === "home" && bluetooth && !unitCurrent && !partnerCurrent) {
         const updateBoth = slot("updateBoth")
-        const partner = partners[0]
         const hasUpdate = Boolean(newsOf(unit) || newsOf(partner))
         pairActions.hidden = false
         updateBoth.dataset.go = unit.slug

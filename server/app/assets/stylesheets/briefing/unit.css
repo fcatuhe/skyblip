@@ -315,6 +315,8 @@
   .unit-row-value { margin-inline-start: auto; font-size: var(--text-s); font-weight: 400; color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: end; }
 
   .firmware { display: grid; gap: var(--space-m); }
+  .firmware-unit-name { margin: 0; font-size: var(--text-m); }
+  .firmware--extras > .unit-label { margin-block-end: calc(-1 * var(--space-xs)); }
   .firmware-partner {
     display: grid;
     gap: var(--space-s);

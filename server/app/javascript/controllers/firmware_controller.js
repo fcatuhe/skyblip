@@ -18,13 +18,14 @@ const WORKING = new Set(["asking", "confirming", "uploading", "installing", "reb
 const UNSAID = new Set(["needs_full", "low_power"])
 
 const busy = state => Boolean(state) && (WORKING.has(state.phase) || state.image?.state === "probation" || state.image?.imu === "writing")
+const preview = () => document.documentElement.hasAttribute("data-turbo-preview")
 const doneOf = state => Boolean(state?.attempt?.restarted) && state.running === state.attempt.version && state.image?.state === "confirmed" && state.image.imu !== "writing" && !state.motionSensorWithoutFirmware
 const restoresImu = state => Boolean(state?.motionSensorWithoutFirmware && state.file?.full && state.file.version === state.running)
 const needsUpdate = state => Boolean(state?.file) && (state.upgrade === true || restoresImu(state))
 
 export default class extends DeviceController {
   static targets = [
-    "channel", "channelValue", "cable", "cableRelease", "panel", "extras", "status", "progress", "bar", "progressText",
+    "channel", "channelValue", "cable", "cableRelease", "panel", "primaryName", "doneActions", "extras", "extrasTitle", "status", "progress", "bar", "progressText",
     "message", "report", "changes", "changeList", "installBoth", "install", "back", "other", "file", "release", "recovery", "recover",
     "partner", "partnerLink", "partnerFacts", "partnerStatus", "partnerProgress", "partnerBar", "partnerProgressText",
     "partnerMessage", "partnerReport", "partnerActions", "partnerConnect", "partnerReconnect", "partnerInstall", "partnerCable", "partnerCableRelease",
@@ -33,6 +34,7 @@ export default class extends DeviceController {
   static outlets = ["glass"]
 
   connect() {
+    this.preview = preview()
     this.pairUpdate = sharedPairUpdate()
     this.estimates = new WeakMap()
     this.shelfFailed = new WeakMap()
@@ -48,7 +50,7 @@ export default class extends DeviceController {
   disconnect() {
     clearTimeout(this.recheck)
     clearTimeout(this.partnerRecheck)
-    this.pairUpdate.clear()
+    if (!this.preview && !location.pathname.endsWith("/firmware")) this.pairUpdate.clear()
     this.element.removeEventListener("turbo:frame-load", this.framed)
     this.element.removeEventListener("turbo:fetch-request-error", this.framed)
     super.disconnect()
@@ -149,18 +151,33 @@ export default class extends DeviceController {
 
     this.panelTarget.hidden = !shown
     this.extrasTarget.hidden = !shown || busy(state)
+    this.extrasTitleTarget.hidden = !partnerSlug
+    if (partnerSlug && unit) this.extrasTitleTarget.textContent = shortName(unit)
     clearTimeout(this.recheck)
     clearTimeout(this.partnerRecheck)
 
     if (shown) this.#renderPrimary(unit, state, partnerSlug, partner)
     this.#renderPartner(unit, partnerSlug, partner)
+    this.#renderDone(shown, state, partnerSlug, partner)
     this.#autoInstall(unit, partner)
     this.#glass(unit, partner)
+  }
+
+  #renderDone(shown, state, partnerSlug, partner) {
+    const showBack = shown && doneOf(state) && !busy(partner?.state)
+    this.doneActionsTarget.hidden = !showBack
+    this.backTarget.hidden = !showBack
+    if (!showBack) return
+    const partnerState = partner?.state ?? null
+    const partnerSettled = !partnerSlug || doneOf(partnerState) || Boolean(partner?.linked && partnerState?.upgrade === false && !partnerState.motionSensorWithoutFirmware)
+    this.backTarget.classList.toggle("button-app--quiet", !partnerSettled)
   }
 
   #renderPrimary(unit, state, partnerSlug, partner) {
     const idle = state.phase === "ready" && state.status?.flight !== "airborne"
     const asks = idle && !state.refusedOnDevice
+    this.primaryNameTarget.hidden = !partnerSlug || state.phase === "confirming"
+    if (partnerSlug) this.primaryNameTarget.textContent = shortName(unit)
     if (unit.linked) offerNewest(unit, this.shelf, this.betas)?.then(() => this.render())
     this.#upgradeToFull(unit, state)
     this.#offer(unit, state, idle)
@@ -173,7 +190,6 @@ export default class extends DeviceController {
     const done = doneOf(state)
     this.statusTarget.textContent = this.#status(unit, state, { planned: this.planned, cablePicked: this.cablePicked, showOffer: false })
     this.statusTarget.classList.toggle("is-good", done)
-    this.backTarget.hidden = !done || busy(partner?.state)
     this.fileTarget.disabled = !idle || Boolean(taken(unit))
     this.#progress(unit, state, { container: this.progressTarget, bar: this.barTarget, text: this.progressTextTarget })
     this.#message(unit, state, { message: this.messageTarget, report: this.reportTarget, drawnKey: "drawnMessage", includeNotes: false })
@@ -207,7 +223,11 @@ export default class extends DeviceController {
     const armed = this.pairUpdate.isArmed(partnerSlug)
 
     if (active) {
-      this.partnerStatusTarget.textContent = this.#status(partner, state, { planned, cablePicked: false, showOffer: true })
+      this.partnerStatusTarget.textContent = state.phase === "confirming" && state.task === "dfu"
+        ? say("words.partner_press")
+        : armed && state.phase === "ready" && needsUpdate(state)
+          ? say("words.partner_next")
+          : this.#status(partner, state, { planned, cablePicked: false, showOffer: true })
       this.partnerStatusTarget.classList.toggle("is-good", done)
       this.#progress(partner, state, { container: this.partnerProgressTarget, bar: this.partnerBarTarget, text: this.partnerProgressTextTarget })
       this.#message(partner, state, { message: this.partnerMessageTarget, report: this.partnerReportTarget, drawnKey: "partnerDrawnMessage", includeNotes: true, failure: this.partnerFailure })
@@ -228,7 +248,9 @@ export default class extends DeviceController {
     const canConnect = bluetoothReadiness().ready && !linked && state?.phase !== "rebooting"
     this.partnerConnectTarget.hidden = !canConnect
     this.partnerConnectTarget.disabled = Boolean(partner?.busy)
-    this.partnerConnectTarget.textContent = partner?.busy ? say("words.connecting") : say("tango.connect", { partner: label })
+    this.partnerConnectTarget.textContent = partner?.busy
+      ? say("words.connecting")
+      : say(hasOfflineNotice ? "words.reconnect_partner" : "tango.connect", { partner: label })
     this.partnerConnectTarget.classList.toggle("button-app--quiet", !armed && !primaryBusy && !hasOfflineNotice)
 
     this.partnerReconnectTarget.hidden = !state?.refusedOnDevice && !(linked && inNotes(state?.notice))
@@ -270,6 +292,7 @@ export default class extends DeviceController {
   }
 
   #autoInstall(unit, partner) {
+    if (this.preview || preview()) return
     const units = [unit, partner].filter(Boolean)
     if (units.length === 0) return
     const ready = this.pairUpdate.readyToInstall(units, {
@@ -351,6 +374,7 @@ export default class extends DeviceController {
     this.installBothTarget.hidden = !showBoth
     this.installBothTarget.disabled = this.installTarget.disabled
     this.installTarget.classList.toggle("button-app--quiet", showBoth)
+    if (showBoth) this.installTarget.textContent = say("words.product_only", { product: productWord(unit) })
   }
 
   #shelfSettled() {

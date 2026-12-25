@@ -250,7 +250,7 @@ de:
       title: Firmware
       back: "Zurück zu %{name}"
       install: Installieren
-      update_both: Beide aktualisieren
+      update_both: Go und Bravo aktualisieren
       other: Andere Firmware
       file: Oder eine Datei mit der Endung .signed.bin
       release: Versionshinweise und .uf2-Datei
@@ -499,7 +499,11 @@ de:
       protocols: "Funkprotokolle: %{protocols}"
       not_connected: Nicht verbunden
       partner_away: "Verbinden Sie %{partner}, um es zu prüfen und zu aktualisieren."
-      partner_connect_updating: "Verbinden Sie %{partner}, um auch dessen Update zu starten."
+      partner_connect_updating: "Das Update startet nach dem Verbinden."
+      partner_next: "Sein Update folgt als Nächstes."
+      partner_press: "Drücken Sie seine Taste zum Starten."
+      product_only: "Nur %{product}"
+      reconnect_partner: "%{partner} erneut verbinden"
       connecting: Verbindung wird hergestellt
       restarting: Gerät startet neu
       not_activated: Nicht aktiviert

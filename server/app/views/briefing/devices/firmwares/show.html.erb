@@ -8,6 +8,7 @@
       }
     } do %>
   <section class="firmware" data-firmware-target="panel" hidden>
+    <h2 class="firmware-unit-name" data-firmware-target="primaryName" hidden></h2>
     <p class="firmware-status" id="firmware-status" role="status" data-firmware-target="status" data-loading="<%= t("firmwares.loading") %>"></p>
 
     <div class="firmware-progress" data-firmware-target="progress" hidden>
@@ -32,7 +33,6 @@
       <button type="button" class="button-app" data-firmware-target="install" data-action="firmware#install" data-label="<%= t("briefing.firmware.install") %>" disabled><%= t("briefing.firmware.install") %></button>
       <%= link_to t("briefing.channel.to_cable"), briefing_setup_path(channel: "development"), class: "button-app", hidden: true, data: { firmware_target: "cable" } %>
       <%= link_to t("briefing.channel.to_cable_release"), briefing_setup_path, class: "button-app button-app--quiet", hidden: true, data: { firmware_target: "cableRelease" } %>
-      <%= link_to t("briefing.words.back_to_settings"), briefing_device_path(slug: @slug), class: "button-app", hidden: true, data: { firmware_target: "back" } %>
     </div>
   </section>
 
@@ -66,7 +66,12 @@
     </div>
   </section>
 
+  <div class="app-actions" data-firmware-target="doneActions" hidden>
+    <%= link_to t("briefing.words.back_to_settings"), briefing_device_path(slug: @slug), class: "button-app", hidden: true, data: { firmware_target: "back" } %>
+  </div>
+
   <section class="firmware firmware--extras" data-firmware-target="extras" hidden>
+    <h2 class="unit-label" data-firmware-target="extrasTitle" hidden></h2>
     <details class="firmware-other" data-firmware-target="other">
       <summary><%= t("briefing.firmware.other") %></summary>
       <%= render "briefing/shelf", slug: @slug %>

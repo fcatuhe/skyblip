@@ -201,15 +201,12 @@ export default class extends DeviceController {
     const motionSensor = linked && unit.state.motionSensorWithoutFirmware
     const shown = Boolean(news || motionSensor) && !quiet
     this.bannerTarget.hidden = !shown
-    this.bannerActionTarget.hidden = !linked
     const partnerSlug = linked ? partnerSlugOf(unit, this.fleet.units) : null
     const partner = partnerSlug ? this.fleet.unit(partnerSlug) : null
     const partnerCurrent = Boolean(partner?.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware)
     const showBoth = linked && Boolean(partnerSlug) && bluetoothReadiness().ready && !partnerCurrent
-    if (this.hasBannerBothTarget) {
-      this.bannerBothTarget.hidden = !showBoth
-      this.bannerActionTarget.classList.toggle("button-app--quiet", showBoth)
-    }
+    if (this.hasBannerBothTarget) this.bannerBothTarget.hidden = !showBoth
+    this.bannerActionTarget.hidden = !linked || showBoth
     const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)
     if (shown) this.bannerTextTarget.textContent = motionSensor ? say("words.motion_sensor_banner", { running }) : say("words.update_banner", { version: news, running })
   }
