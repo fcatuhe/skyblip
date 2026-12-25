@@ -43,6 +43,7 @@ const std::map<std::string, int64_t> kNarrowerThanTheirType = {
     {"peer_claim.latitude_1e7", -900000000},
     {"peer_claim.longitude_1e7", -1800000000},
     {"peer_claim.aircraft_address", 0xFFFFFF},
+    {"peer_claim.backlight_permille", 1000},
 };
 
 const std::map<std::string, std::string> kWidestText = {
@@ -60,8 +61,8 @@ const std::map<std::string, std::string> kPeerFramesAtTheirWidest = {
      "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
      "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f5"},
     {"peer_claim",
-     "b200181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff"
-     "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f5"},
+     "b300181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff"
+     "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f518181903e8"},
 };
 
 const std::map<std::string, int64_t> kWidestAGoReads = {

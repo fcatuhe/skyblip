@@ -17,7 +17,7 @@ Signal SignPlayer::update(uint32_t now_ms) {
     if (elapsed < sign_->lead_ms) return Signal{};
     const uint32_t period = static_cast<uint32_t>(sign_->pulse_ms) + sign_->gap_ms;
     const bool pulsing = (elapsed - sign_->lead_ms) % period < sign_->pulse_ms;
-    return Signal{pulsing ? sign_->lamp : Colour::None, pulsing};
+    return Signal{pulsing ? sign_->lamp : Colour::None, sign_->tier, pulsing};
 }
 
 }

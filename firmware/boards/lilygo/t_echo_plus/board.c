@@ -24,7 +24,7 @@ BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(epd_mosi_gpio)) ==
 BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(buzzer_sense_gpio)) ==
 	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm0_default), group1), 0));
 BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(epd_backlight_gpio)) ==
-	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm1_default), group1), 0));
+	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm2_default), group1), 0));
 
 static const struct gpio_dt_spec board_power_pins[] = {
 	GPIO_DT_SPEC_GET(DT_ALIAS(peripheral_rail), gpios),

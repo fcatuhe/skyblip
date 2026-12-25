@@ -555,6 +555,7 @@ enum : uint32_t {
     kAnnouncement = 21,
     kUndismissed = 22,
     kPowerOff = 23,
+    kBacklightPermille = 24,
 };
 }
 
@@ -766,7 +767,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Ownship:
             return 0x1F;
         case Command::PeerClaim:
-            return 0xFC0FFF;
+            return 0x1FC0FFF;
         case Command::TrustBrowser:
             return 0xF;
     }
