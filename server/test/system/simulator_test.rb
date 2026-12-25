@@ -250,6 +250,16 @@ class SimulatorTest < ApplicationSystemTestCase
 
     assert_equal "+3.0 °/s", find("[data-simulator-target=turnReadout]").text
     assert_equal "+500 fpm", find("[data-simulator-target=climbReadout]").text
+
+    page.execute_script(<<~JS)
+      const controller = Stimulus.getControllerForElementAndIdentifier(document.querySelector(".simulator"), "simulator")
+      controller.sim.advance(controller.sim.elapsedMs() + 10000)
+    JS
+    page.document.synchronize(4) do
+      track_readout = find("[data-simulator-target=trackReadout]").text.to_i
+      track_value = find("[data-axis=track]").value.to_i
+      raise Capybara::ExpectationNotMet, "Expected TRK slider (#{track_value}) to follow flown track (#{track_readout})" unless track_readout != 225 && track_value == track_readout
+    end
   ensure
     clear_touch_emulation
   end
