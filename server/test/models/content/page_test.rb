@@ -78,7 +78,7 @@ class Content::PageTest < ActiveSupport::TestCase
   test "guides read in the order the guides index lists them" do
     radar = Content::Page.find("radar", locale: :en)
 
-    assert_equal %w[mount go-first-steps bravo-first-steps radar instruments displays controls power phone radio timing gps traffic], radar.reading_order.map(&:base_slug)
+    assert_equal %w[mount go-first-steps bravo-first-steps radar instruments displays controls power phone updates radio timing gps traffic], radar.reading_order.map(&:base_slug)
     assert_equal 4, radar.reading_position
     assert_equal "bravo-first-steps", radar.previous_page.base_slug
     assert_equal "instruments", radar.next_page.base_slug

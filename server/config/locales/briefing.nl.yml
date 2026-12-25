@@ -250,6 +250,7 @@ nl:
       title: Firmware
       back: "Terug naar %{name}"
       install: Installeren
+      update_both: Go en Bravo bijwerken
       other: Een andere image
       file: Of een bestand dat eindigt op .signed.bin
       release: Release-opmerkingen en de .uf2
@@ -497,6 +498,12 @@ nl:
       connected: Verbonden
       protocols: "Radioprotocollen: %{protocols}"
       not_connected: Niet verbonden
+      partner_away: "Verbind %{partner} om het te controleren en bij te werken."
+      partner_connect_updating: "De update start zodra het verbindt."
+      partner_next: "De update volgt hierna."
+      partner_press: "Druk op de knop om te starten."
+      product_only: "Alleen %{product}"
+      reconnect_partner: "%{partner} opnieuw verbinden"
       connecting: Verbinden
       restarting: Opnieuw opstarten
       not_activated: Niet geactiveerd
