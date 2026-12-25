@@ -6,7 +6,11 @@
 
 #include "boards/heltec/wifi_lora_32_v4/profile.h"
 #include "boards/lilygo/t_beam_supreme/profile.h"
+#include "core/comms/identity_frames.h"
+#include "core/dfu/image.h"
+#include "core/dfu/product_check.h"
 #include "core/settings/address.h"
+#include "core/util/cbor.h"
 #include "doctest/doctest.h"
 #include "products/skypost/minute_count.h"
 #include "products/skypost/product.h"
@@ -15,6 +19,8 @@
 #include "products/skypost/settings.h"
 #include "products/skypost/state.h"
 #include "protocols/adsl/uplink.h"
+#include "protocols/common/little_endian.h"
+#include "test/support/dfu_tlv.h"
 #include "test/support/skypost_rig.h"
 
 using namespace skyblip;
@@ -29,6 +35,8 @@ constexpr uint32_t kDayS = 86400;
 constexpr ports::ImageVersion kNewer{0, 5, 0, 120};
 constexpr ports::ImageVersion kOlder{0, 3, 9, 90};
 constexpr uint32_t kQuarterHourMs = 900000;
+constexpr dfu::ImageClass kGoClass{0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
+                                   0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11};
 
 skypost::StationSnapshot relaying_snapshot() {
     skypost::StationSnapshot snapshot{};
@@ -387,6 +395,106 @@ TEST_CASE("skypost activation: an unlocked station stays activated and relays af
     CHECK_FALSE(rebooted.on_air.empty());
 }
 
+TEST_CASE(
+    "skypost activation: CBOR link frames carry skypost deck through challenge, register, unlock "
+    "and attest" *
+    doctest::test_suite("main")) {
+    TBeamRig rig{std::nullopt};
+    rig.dfu.release = true;
+    rig.bring_up();
+
+    uint8_t request[200];
+    uint8_t reply[200];
+    const auto send = [&](const auto& build) {
+        cbor::Writer writer(request, static_cast<int>(sizeof(request)));
+        build(writer);
+        const int length = writer.finish();
+        REQUIRE(length > 0);
+        const int replied =
+            rig.product.handle_identity_frame(ConstByteSpan(request, static_cast<size_t>(length)),
+                                              rig.now_ms, ByteSpan(reply, sizeof(reply)));
+        REQUIRE(replied > 0);
+        return cbor::Reader(ConstByteSpan(reply, static_cast<size_t>(replied)));
+    };
+
+    const cbor::Reader id =
+        send([](cbor::Writer& w) { w.add_code(link::kCommandKey, link::Command::Identity); });
+    REQUIRE(id.valid());
+    CHECK(id.read_unsigned(link::kCommandKey).value() ==
+          static_cast<uint32_t>(link::Command::Identity));
+    CHECK(id.read_unsigned(link::identity_key::kProduct).value() ==
+          static_cast<uint32_t>(dfu::Product::Skypost));
+    CHECK(id.read_unsigned(link::identity_key::kVariant).value() ==
+          static_cast<uint32_t>(identity::Variant::Deck));
+
+    const cbor::Reader ch =
+        send([](cbor::Writer& w) { w.add_code(link::kCommandKey, link::Command::Challenge); });
+    REQUIRE(ch.valid());
+    identity::Nonce unit_nonce{};
+    REQUIRE(ch.read_bytes(link::challenge_key::kNonce, ByteSpan(unit_nonce)) == Status::Ok);
+
+    const identity::Nonce server_nonce{9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 6};
+    const crypto::Ed25519::Signature register_sig =
+        crypto::Ed25519::sign(platform::host::Identity::kTestServerSeed,
+                              identity::register_message(unit_nonce, server_nonce).bytes());
+    const cbor::Reader reg = send([&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Register);
+        w.add_bytes(link::register_key::kServerNonce, ConstByteSpan(server_nonce));
+        w.add_bytes(link::register_key::kSignature, ConstByteSpan(register_sig));
+    });
+    REQUIRE(reg.valid());
+    CHECK(reg.read_unsigned(link::kCommandKey).value() ==
+          static_cast<uint32_t>(link::Command::Registration));
+    CHECK(reg.read_unsigned(link::registration_key::kProduct).value() ==
+          static_cast<uint32_t>(dfu::Product::Skypost));
+    CHECK(reg.read_unsigned(link::registration_key::kVariant).value() ==
+          static_cast<uint32_t>(identity::Variant::Deck));
+
+    const identity::UnlockCode code = platform::host::Identity::unlock_code_for(0x0042, unit_nonce);
+    const cbor::Reader ack = send([&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Unlock);
+        w.add_unsigned(link::unlock_key::kSerial, code.serial);
+        w.add_bytes(link::unlock_key::kSignature, ConstByteSpan(code.signature));
+    });
+    REQUIRE(ack.valid());
+    CHECK(ack.read_boolean(link::acknowledgement_key::kAcknowledge).value());
+    CHECK(ack.read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::Unlock));
+    CHECK(rig.snapshot().station.activated);
+    CHECK(std::strcmp(rig.snapshot().station.slug, "post-000042") == 0);
+
+    const cbor::Reader att = send([&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Attest);
+        w.add_bytes(link::attest_key::kServerNonce, ConstByteSpan(server_nonce));
+    });
+    REQUIRE(att.valid());
+    CHECK(att.read_unsigned(link::kCommandKey).value() ==
+          static_cast<uint32_t>(link::Command::Attestation));
+    CHECK(att.read_unsigned(link::attestation_key::kProduct).value() ==
+          static_cast<uint32_t>(dfu::Product::Skypost));
+    CHECK(att.read_unsigned(link::attestation_key::kVariant).value() ==
+          static_cast<uint32_t>(identity::Variant::Deck));
+
+    const cbor::Reader aliased = send([](cbor::Writer& w) {
+        w.add_unsigned(link::kCommandKey, 256u + static_cast<uint32_t>(link::Command::Challenge));
+    });
+    REQUIRE(aliased.valid());
+    CHECK(aliased.read_unsigned(link::kCommandKey).value() ==
+          static_cast<uint32_t>(link::Command::Acknowledgement));
+    CHECK(aliased.read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::UnknownCommand));
+
+    const cbor::Reader extra_key = send([](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Challenge);
+        w.add_unsigned(9, 1);
+    });
+    REQUIRE(extra_key.valid());
+    CHECK(extra_key.read_unsigned(link::kCommandKey).value() ==
+          static_cast<uint32_t>(link::Command::Acknowledgement));
+    CHECK(extra_key.read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::Invalid));
+}
+
 TEST_CASE("skypost uplink: a radio that does not answer is retried until it does") {
     TBeamRig rig;
     rig.chip.busy_stuck = true;
@@ -721,6 +829,66 @@ TEST_CASE("skypost update: a rolled-back image or an unhealthy station never tri
     CHECK(reverted.dfu.triggered == 1);
 }
 
+TEST_CASE(
+    "skypost update: ProductCheck accepts a skyPost image class and refuses another product or "
+    "unreadable slot" *
+    doctest::test_suite("main")) {
+    TBeamRig unreadable_slot;
+    unreadable_slot.dfu.running_slot.clear();
+    unreadable_slot.offer(kNewer);
+    unreadable_slot.bring_up();
+    unreadable_slot.rest(kQuarterHourMs + 60000);
+    CHECK(unreadable_slot.snapshot().update.stage == UpdateStage::Failed);
+    CHECK(unreadable_slot.dfu.swap_requests == 0);
+    CHECK(unreadable_slot.dfu.triggered == 0);
+
+    TBeamRig wrong_product;
+    const std::vector<uint8_t> go_image = mcuboot_image(kGoClass);
+    wrong_product.server.offer(kNewer, go_image);
+    wrong_product.server.offered->image_sha256 = Sha256::of(go_image.data(), go_image.size());
+    wrong_product.bring_up();
+    wrong_product.rest(kQuarterHourMs + 60000);
+    CHECK(wrong_product.snapshot().update.stage == UpdateStage::Failed);
+    CHECK(wrong_product.dfu.swap_requests == 0);
+    CHECK(wrong_product.dfu.triggered == 0);
+
+    TBeamRig transient_damage;
+    transient_damage.offer(kNewer);
+    transient_damage.server.image[0] ^= 1;
+    transient_damage.bring_up();
+    transient_damage.rest(kQuarterHourMs + 60000);
+    CHECK(transient_damage.snapshot().update.stage == UpdateStage::Failed);
+    CHECK(transient_damage.dfu.triggered == 0);
+    transient_damage.server.image[0] ^= 1;
+    transient_damage.rest(skypost::UpdateService::kUpdateCheckPeriodMs + kQuarterHourMs);
+    CHECK(transient_damage.dfu.triggered == 1);
+}
+
+TEST_CASE(
+    "skypost update: UpdateRecord and InstallReport persist before reboot and diagnose a revert" *
+    doctest::test_suite("main")) {
+    TBeamRig installer;
+    installer.offer(kNewer);
+    installer.bring_up();
+    installer.rest(kQuarterHourMs + 60000);
+    REQUIRE(installer.dfu.triggered == 1);
+    CHECK(installer.key_value.writes_of("update") == 1);
+    CHECK(installer.key_value.writes_of("report") == 1);
+
+    TBeamRig reverted;
+    reverted.key_value = installer.key_value;
+    reverted.dfu.staged_version_valid = true;
+    reverted.dfu.staged_image_version = kNewer;
+    reverted.clock.set_milliseconds(reverted.now_ms);
+    REQUIRE(reverted.product.apply(reverted.settings));
+    reverted.product.begin(reverted.now_ms, power::ResetReason::Watchdog);
+    CHECK(reverted.product.update().image_state() == dfu::ImageState::Reverted);
+    CHECK(reverted.product.update().refused_version() == kNewer);
+    REQUIRE(reverted.product.update().install_report().has_value());
+    CHECK(reverted.product.update().install_report()->boots == 1);
+    CHECK(reverted.product.update().install_report()->reset == power::ResetReason::Watchdog);
+}
+
 TEST_CASE("skypost update: a new image confirms on a quiet night, with no aircraft to relay" *
           doctest::test_suite("main")) {
     TBeamRig rig;
@@ -821,20 +989,31 @@ TEST_CASE("skypost minute count: a count leaves 60 s after it came") {
     CHECK(count.per_min(500000) == 0);
 }
 
-TEST_CASE("skypost gnss: one late solution does not move the station's second") {
+TEST_CASE("skypost gnss: one late, early or unfixed solution does not move the station's second") {
     skypost::GnssService gnss;
-    const auto edge = [&gnss](uint32_t edge_s, uint32_t utc_offset_s) {
+    const auto edge = [&gnss](uint32_t edge_s, uint32_t utc_offset_s, bool fix_valid = true) {
         gnss.take_pps({true, uint64_t{edge_s} * 1000000}, uint64_t{edge_s} * 1000000 + 100000);
-        gnss.apply(timed_fix({.utc_offset_s = utc_offset_s, .sentences = edge_s}),
-                   edge_s * 1000 + 100);
+        gnss::GnssSolution solution =
+            timed_fix({.utc_offset_s = utc_offset_s, .sentences = edge_s});
+        solution.fix_valid = fix_valid;
+        gnss.apply(solution, edge_s * 1000 + 100);
     };
+    edge(9, 0, false);
+    CHECK_FALSE(gnss.state().pps_locked);
     edge(10, 0);
     edge(11, 0);
     CHECK(gnss.utc_at(11000000)->utc_s == kBaseUtcS + 1);
     edge(12, 2);
     CHECK(gnss.utc_at(12500000)->utc_s == kBaseUtcS + 2);
     CHECK(gnss.utc_at(12500000)->into_ms == 500);
-    edge(13, 7);
-    edge(14, 8);
-    CHECK(gnss.utc_at(14000000)->utc_s == kBaseUtcS + 8);
+    edge(13, 4);
+    CHECK(gnss.utc_at(13000000)->utc_s == kBaseUtcS + 3);
+    edge(14, 4);
+    CHECK(gnss.utc_at(14000000)->utc_s == kBaseUtcS + 4);
+    edge(15, 9, false);
+    CHECK(gnss.utc_at(15000000)->utc_s == kBaseUtcS + 5);
+    edge(16, 10);
+    CHECK(gnss.utc_at(16000000)->utc_s == kBaseUtcS + 6);
+    edge(17, 11);
+    CHECK(gnss.utc_at(17000000)->utc_s == kBaseUtcS + 11);
 }

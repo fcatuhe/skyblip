@@ -15,7 +15,7 @@ Station::Station(const StationPorts& station_ports, StationBus& station_bus,
       feed_({ports_.wifi, ports_.ogn, ports_.adsbfi, ports_.server},
             ports_.identity.trusted_server_key(), table_),
       uplink_(ports_.rf, ports_.random, table_, figures.radio_ceiling_dbm),
-      update_(ports_.server, ports_.dfu, ports_.staging),
+      update_(ports_.server, ports_.dfu, ports_.staging, ports_.key_value),
       screen_(ports_.display, canvas) {}
 
 bool Station::apply(const Settings& settings) {
@@ -33,7 +33,7 @@ void Station::begin(uint32_t now_ms, power::ResetReason reset_reason,
     activation_.begin();
     uplink_.set_activation(activation_.address());
     (void)power_.begin(now_ms);
-    update_.begin(now_ms, rolled_back);
+    update_.begin(now_ms, reset_reason_, rolled_back);
     screen_.begin(now_ms);
     if (!power_.state().battery_flat) uplink_.begin(now_ms);
     describe_station();
@@ -48,6 +48,16 @@ Status Station::unlock(uint32_t now_ms, uint16_t serial,
         describe_station();
     }
     return status;
+}
+
+int Station::handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply) {
+    const std::optional<uint16_t> before = activation_.serial();
+    const int bytes = activation_.handle_frame(request, now_ms, power_.may_write_settings(), reply);
+    if (activation_.serial() != before) {
+        uplink_.set_activation(activation_.address());
+        describe_station();
+    }
+    return bytes;
 }
 
 void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {

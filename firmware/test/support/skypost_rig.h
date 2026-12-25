@@ -11,6 +11,7 @@
 #include "boards/lilygo/t_beam_supreme/glass.h"
 #include "boards/lilygo/t_beam_supreme/profile.h"
 #include "core/crypto/ed25519.h"
+#include "core/dfu/image.h"
 #include "core/util/sha256.h"
 #include "hardware/parts/sh1106/model.h"
 #include "hardware/parts/sh1106/sh1106.h"
@@ -19,6 +20,8 @@
 #include "hardware/platform/host/power_manager.h"
 #include "hardware/platform/host/station_network.h"
 #include "products/skypost/product.h"
+#include "protocols/common/little_endian.h"
+#include "test/support/dfu_tlv.h"
 #include "test/support/timed_fix.h"
 
 namespace skyblip {
@@ -26,6 +29,27 @@ namespace skyblip {
 inline constexpr uint16_t kStationSerial = 0x0012;
 inline constexpr const char* kStationSsid = "Clubhouse";
 inline constexpr const char* kStationPassphrase = "gliders2026";
+inline constexpr dfu::ImageClass kSkypostImageClass{0x53, 0x4b, 0x50, 0x53, 0x54, 0x01, 0x02, 0x03,
+                                                    0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b};
+
+inline std::vector<uint8_t> mcuboot_image(const dfu::ImageClass& image_class,
+                                          size_t body_bytes = 2500) {
+    std::vector<uint8_t> protected_entries;
+    put_tlv(protected_entries, 0x75, image_class.data(), image_class.size());
+    const std::vector<uint8_t> guarded = tlv_area(0x6908, protected_entries);
+    std::vector<uint8_t> out(dfu::kImageHeaderBytes, 0);
+    wire::put_uint32(out.data(), 0x96f3b83d);
+    wire::put_uint16(out.data() + 8, dfu::kImageHeaderBytes);
+    wire::put_uint16(out.data() + 10, static_cast<uint16_t>(guarded.size()));
+    wire::put_uint32(out.data() + 12, static_cast<uint32_t>(body_bytes));
+    for (size_t i = 0; i < body_bytes; i++) out.push_back(static_cast<uint8_t>(i * 31 + i / 251));
+    out.insert(out.end(), guarded.begin(), guarded.end());
+    std::vector<uint8_t> signature;
+    put_tlv(signature, 0x10, 0xaa, 32);
+    const std::vector<uint8_t> unprotected = tlv_area(0x6907, signature);
+    out.insert(out.end(), unprotected.begin(), unprotected.end());
+    return out;
+}
 
 inline std::vector<uint8_t> signed_not_tracked_list(uint32_t generated_utc_s,
                                                     const std::vector<uint32_t>& entries) {
@@ -99,6 +123,7 @@ struct SkypostRig {
     platform::host::Dfu dfu{watchdog};
     platform::host::Identity identity{kStationSerial};
     platform::host::FlashRegion staging{16};
+    platform::host::KeyValueStore key_value{};
     platform::host::PowerManager power{};
     platform::host::WifiLink wifi{};
     platform::host::FeedTransport ogn{};
@@ -114,7 +139,7 @@ struct SkypostRig {
     skypost::Settings settings{};
     skypost::Product<BoardProfile> product{
         skypost::StationPorts{clock, random, rf, power, wifi, ogn, &adsbfi, server, dfu, staging,
-                              &glass, identity},
+                              key_value, &glass, identity},
         bus};
 
     uint32_t now_ms{kBootMs};
@@ -131,6 +156,7 @@ struct SkypostRig {
         wifi.accepted_passphrase = kStationPassphrase;
         dfu.running_version_valid = true;
         dfu.running_image_version = {0, 4, 1, 100};
+        dfu.running_slot = mcuboot_image(kSkypostImageClass);
         power.external_power = true;
         server.not_tracked = signed_not_tracked_list(utc_s(), {});
         (void)panel.begin();
@@ -223,8 +249,9 @@ struct SkypostRig {
     }
 
     void offer(const ports::ImageVersion& version, size_t bytes = 5000) {
-        std::vector<uint8_t> image(bytes);
-        for (size_t i = 0; i < bytes; i++) image[i] = static_cast<uint8_t>(i * 31 + i / 251);
+        const size_t overhead = mcuboot_image(kSkypostImageClass, 0).size();
+        const size_t body = bytes > overhead ? bytes - overhead : 0;
+        const std::vector<uint8_t> image = mcuboot_image(kSkypostImageClass, body);
         server.offer(version, image);
         server.offered->image_sha256 = Sha256::of(image.data(), image.size());
     }

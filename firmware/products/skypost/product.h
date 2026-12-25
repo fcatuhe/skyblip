@@ -14,6 +14,7 @@
 #include "ports/display.h"
 #include "ports/flash_region.h"
 #include "ports/identity.h"
+#include "ports/kvstore.h"
 #include "ports/power_manager.h"
 #include "ports/random.h"
 #include "ports/rf.h"
@@ -49,6 +50,7 @@ struct StationPorts {
     ports::OtaTransport& server;
     ports::Dfu& dfu;
     ports::FlashRegion& staging;
+    ports::KeyValueStore& key_value;
     ports::Display* display;
     ports::Identity& identity;
 };
@@ -91,7 +93,10 @@ class Station {
     Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
         return activation_.attest(server_nonce, out);
     }
+    Status identity(IdentityReply& out) const { return activation_.identity(out); }
+    int handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply);
     const ActivationService& activation() const { return activation_; }
+    const UpdateService& update() const { return update_; }
 
     const StationSnapshot& snapshot() const { return snapshot_; }
     RelayStatusReason status() const { return relay_status(snapshot_); }
@@ -155,7 +160,12 @@ class Product {
     Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
         return station_.attest(server_nonce, out);
     }
+    Status identity(IdentityReply& out) const { return station_.identity(out); }
+    int handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply) {
+        return station_.handle_identity_frame(request, now_ms, reply);
+    }
     const ActivationService& activation() const { return station_.activation(); }
+    const UpdateService& update() const { return station_.update(); }
     const StationSnapshot& snapshot() const { return station_.snapshot(); }
     RelayStatusReason status() const { return station_.status(); }
     const ScreenService& screen() const { return station_.screen(); }
