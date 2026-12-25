@@ -504,6 +504,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/aktualisieren</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/anleitungen</loc>
     <lastmod>2026-12-06</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
@@ -1279,6 +1292,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/over-skyblip"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/o-skyblip"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/actualizaciones</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/ads-l</loc>
@@ -2634,6 +2660,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/mises-a-jour</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/radar</loc>
     <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
@@ -2840,6 +2879,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/aggiornamenti</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/alimentazione</loc>
@@ -3615,6 +3667,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/nl/bijwerken</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/nl/blog</loc>
     <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
@@ -4350,6 +4415,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/aktualizacje</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/aplikacje-nawigacyjne</loc>
@@ -5865,6 +5943,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/sv/uppdateringar</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/tango</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
@@ -5915,5 +6006,18 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/proberen"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/wyprobuj"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/updates</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/updates"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mises-a-jour"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/aktualisieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/aggiornamenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/actualizaciones"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/uppdateringar"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/bijwerken"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/aktualizacje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/updates"/>
   </url>
 </urlset>

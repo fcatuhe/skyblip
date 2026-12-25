@@ -1,0 +1,84 @@
+---
+title: "skyBlip Go und Bravo per Bluetooth aktualisieren"
+nav_title: Aktualisieren
+slug: aktualisieren
+description: "Aktualisieren Sie Go, Go+ und Bravo per Bluetooth in Briefing, einzeln oder parallel. Vertrauenswürdige Browser, Kanäle, Selbsttest und USB-Rettung."
+parent: guides
+share_image: radar
+updated_on: "2026-12-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go und Bravo aktualisieren</h1>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> aktualisiert Go, Go+ und Bravo per Bluetooth in Chrome oder Edge auf dem Computer oder einem Android-Smartphone, ohne Kabel und ohne Konto.
+  </p>
+</section>
+
+<section>
+  <h3 id="one-device">Ein Gerät <span class="highlight">per Bluetooth</span> aktualisieren.</h3>
+  <p class="lede">
+    Schalten Sie das Gerät ein und öffnen Sie <%= link_to "Briefing", briefing_root_path %> in Chrome oder Edge unter Windows, macOS, Linux oder Android. Ein iPhone kann sich in Briefing nicht verbinden, da iOS-Browser kein Web Bluetooth unterstützen.
+  </p>
+  <p class="lede">
+    Verbinden Sie das Gerät und wählen Sie das Update-Banner oder <strong>Firmware</strong> unter Gerät. Briefing wählt die passende signierte Firmware für Ihre Hardware und zeigt die Änderungen seit Ihrer Version. Auf einem Go+ wählt Briefing automatisch das vollständige Image, wenn auch die Firmware des Bewegungssensors aktualisiert wird.
+  </p>
+  <p class="lede">
+    Lassen Sie den Bildschirm offen und das Gerät in der Nähe. Ein Tippen auf das Touchfeld des Go oder ein Druck auf den Bravo stoppt die Übertragung. Bricht Bluetooth zwischendurch ab, setzt das erneute Verbinden genau dort fort.
+  </p>
+
+  <h3 id="both">Go und Bravo <span class="highlight">parallel aktualisieren</span>.</h3>
+  <p class="lede">
+    Sind Go und Bravo gekoppelt, gruppiert Briefing beide Geräte und zeigt <strong>Go und Bravo aktualisieren</strong> in der Startliste, im Update-Banner und auf der Firmware-Seite.
+  </p>
+  <ul class="points">
+    <li><strong>Beide verbunden (oder bereits freigegeben):</strong> ein Klick startet beide Übertragungen gleichzeitig</li>
+    <li><strong>Eines verbunden, Partner offline:</strong> ein Klick startet das verbundene Gerät und öffnet die Bluetooth-Auswahl für das andere, das sofort nach dem Verbinden parallel startet</li>
+    <li><strong>Beide offline:</strong> klicken Sie auf <strong>Go und Bravo aktualisieren</strong>, um Go auszuwählen (startet sofort), und dann während des Uploads auf <strong>Bravo verbinden</strong> für den parallelen Upload</li>
+    <li><strong>Teil-Updates und Abbrüche:</strong> ein aktuelles Gerät wird übersprungen; bricht eine Verbindung ab, beendet das andere Gerät regulär und <strong>Erneut verbinden</strong> setzt das abgebrochene Gerät fort</li>
+  </ul>
+  <p class="lede">
+    Für ein einzelnes Gerät nutzen Sie auf der Firmware-Seite <strong>Nur Go</strong> oder <strong>Nur Bravo</strong> neben der Hauptschaltfläche.
+  </p>
+
+  <h3 id="trust">Tastendrücke und <span class="highlight">vertrauenswürdige Browser</span>.</h3>
+  <p class="lede">
+    Eine Bluetooth-Verbindung allein startet nie ein Update. Beim ersten Update oder Einstellungswechsel verlangt das Gerät am Boden eine Bestätigung binnen dreißig Sekunden. Auf dem Go drücken Sie die Taste <span class="mono">ACCEPT</span> (Tippen lehnt ab). Auf dem Bravo drücken Sie die Taste, während die LED schnell grün blinkt.
+  </p>
+  <p class="lede">
+    Bei einem noch nicht vertrauenswürdigen Browser fragt zuerst der Go, während Bravo wartet. Sobald Go bestätigt ist und lädt, blinkt Bravo grün für seine Bestätigung.
+  </p>
+  <p class="lede">
+    Mit einer Bestätigung merkt sich das Gerät den Browser als vertrauenswürdig. Der Browser der USB-Erstinstallation ist von Anfang an vertrauenswürdig. Spätere Updates starten dann ohne Tastendruck. Unter <strong>Vertrauenswürdige Browser</strong> können Sie diese Liste prüfen oder löschen. Im Flug oder bei zu niedrigem Akku startet kein Update.
+  </p>
+
+  <h3 id="channels">Selbsttest, Rückkehr <span class="highlight">und Kanäle</span>.</h3>
+  <p class="lede">
+    Nach der Übertragung installiert das Gerät das Image und startet neu (etwa dreißig Sekunden). Vor der Bestätigung prüft es Funk, Satellitenempfänger und (beim Go) das Display. Schlägt ein Test fehl, kehrt es automatisch zur vorigen Firmware und den Einstellungen zurück.
+  </p>
+  <p class="lede">
+    Unter <strong>Kanal</strong> auf der Firmware-Seite wählen Sie zwischen <strong>Release</strong> (getestet für den Flug), <strong>Beta</strong> (nächste Version vorab) und <strong>Development</strong> (jeder Stand auf main, erfordert einmalig den Entwicklungs-Bootloader per USB). Produktions-Bootloader lehnen ältere Versionen ab; der Wechsel von Beta zurück auf Release erfolgt mit dem nächsten Release oder direkt per USB.
+  </p>
+
+  <h3 id="recovery">Wenn kein Update gelingt: <span class="highlight">USB-Wiederherstellung</span>.</h3>
+  <p class="lede">
+    Wenn Bluetooth-Updates fehlschlagen, öffnen Sie <strong>Firmware lässt sich nicht installieren?</strong> auf der Firmware-Seite oder starten Sie das USB-Laufwerk manuell und kopieren Sie die <span class="mono">.uf2</span>-Datei von der <%= link_to "skyBlip-Releases-Seite", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Im Wiederherstellungsmodus sendet das Gerät nichts.
+  </p>
+  <ul class="points">
+    <li><strong>Go oder Go+:</strong> per USB verbinden und <span class="mono">RESET</span> zweimal schnell drücken, um das Laufwerk <span class="mono">TECHOBOOT</span> zu öffnen</li>
+    <li><strong>Bravo:</strong> abstecken, Taste halten, an den Computer anschließen und loslassen, sobald die LED dauerhaft weiß leuchtet, um das Laufwerk <span class="mono">X1</span> zu öffnen</li>
+  </ul>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Go-Wiederherstellungsbildschirm mit TECHOBOOT und COPY A .UF2 FILE TO IT" %>
+    <figcaption>Go bereit für die USB-Wiederherstellung</figcaption>
+  </figure>
+
+  <%= render "shared/device", device: :bravo, id: "bravo-recovery", label: "skyBlip Bravo mit markierter Taste, USB-C-Anschluss und weißer LED", marks: { button: t("devices.hold"), usb: t("devices.plug"), led: t("devices.led") }, lamp: %i[white], caption: "Bravo öffnet das USB-Laufwerk X1, sobald die LED weiß leuchtet." %>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

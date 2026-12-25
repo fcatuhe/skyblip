@@ -1,0 +1,84 @@
+---
+title: "Uppdatera skyBlip Go och Bravo via Bluetooth"
+nav_title: Uppdateringar
+slug: uppdateringar
+description: "Uppdatera Go, Go+ och Bravo via Bluetooth i Briefing, var för sig eller parallellt. Betrodda webbläsare, kanaler, självkontroll och USB-återställning."
+parent: guides
+share_image: radar
+updated_on: "2026-12-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Uppdatera din Go och Bravo</h1>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> uppdaterar Go, Go+ och Bravo via Bluetooth i Chrome eller Edge på dator eller Android-telefon, utan kabel och utan konto.
+  </p>
+</section>
+
+<section>
+  <h3 id="one-device">Uppdatera en enhet <span class="highlight">via Bluetooth</span>.</h3>
+  <p class="lede">
+    Slå på enheten och öppna <%= link_to "Briefing", briefing_root_path %> i Chrome eller Edge på Windows, macOS, Linux eller Android. En iPhone kan inte ansluta i Briefing eftersom webbläsare på iOS inte stöder Web Bluetooth.
+  </p>
+  <p class="lede">
+    Anslut enheten och klicka på uppdateringsbannern eller öppna <strong>Firmware</strong> under Enhet. Briefing väljer rätt signerad firmware för din hårdvara och visar vad som ändrats sedan din version. På en Go+ väljs full avbildning automatiskt när även rörelsesensorns firmware behöver uppdateras.
+  </p>
+  <p class="lede">
+    Håll skärmen öppen och enheten nära under överföringen. Ett tryck på Gos pekplatta eller ett knapptryck på Bravo stoppar överföringen. Om Bluetooth bryts mitt i fortsätter återanslutning där den stannade.
+  </p>
+
+  <h3 id="both">Uppdatera Go och Bravo <span class="highlight">parallellt</span>.</h3>
+  <p class="lede">
+    När Go och Bravo är parkopplade grupperar Briefing dem i listan och visar <strong>Uppdatera Go och Bravo</strong> på startsidan, i uppdateringsbannern och på Firmware-sidan.
+  </p>
+  <ul class="points">
+    <li><strong>Båda anslutna (eller tidigare godkända):</strong> ett klick startar båda överföringarna samtidigt</li>
+    <li><strong>En ansluten, partner offline:</strong> ett klick startar den anslutna enheten och öppnar Bluetooth-väljaren för den andra, som startar parallellt så snart den ansluter</li>
+    <li><strong>Båda offline:</strong> klicka på <strong>Uppdatera Go och Bravo</strong> för att välja Go (startar direkt) och klicka sedan på <strong>Anslut Bravo</strong> på Firmware-sidan medan Go laddar upp så att Bravo uppdateras parallellt</li>
+    <li><strong>Delvisa uppdateringar och avbrott:</strong> en enhet som redan är uppdaterad hoppas över; om en länk bryts slutför den andra normalt och <strong>Återanslut</strong> återupptar den avbrutna sidan</li>
+  </ul>
+  <p class="lede">
+    För att uppdatera bara en enhet på en parkopplad Firmware-sida använder du <strong>Endast Go</strong> eller <strong>Endast Bravo</strong> bredvid huvudknappen.
+  </p>
+
+  <h3 id="trust">Knapptryck och <span class="highlight">betrodda webbläsare</span>.</h3>
+  <p class="lede">
+    En Bluetooth-anslutning startar aldrig en uppdatering på egen hand. Första gången en webbläsare ber om en uppdatering eller inställningsändring begär enheten bekräftelse på marken med trettio sekunders nedräkning. På Go trycker du på knappen <span class="mono">ACCEPT</span> (pekplattan avböjer). På Bravo trycker du på knappen medan lysdioden blinkar snabbt grönt.
+  </p>
+  <p class="lede">
+    När båda enheterna uppdateras från en webbläsare som ännu inte är betrodd frågar Go först medan Bravo väntar. Så snart Go godkänts och börjar ladda upp blinkar Bravo grönt för sitt knapptryck.
+  </p>
+  <p class="lede">
+    Att godkänna en begäran lägger till webbläsaren i enhetens lista över betrodda webbläsare. Webbläsaren som installerade skyBlip via USB är betrodd från första starten. Senare uppdateringar från en betrodd webbläsare startar utan knapptryck. Du kan granska eller ta bort dem under <strong>Betrodda webbläsare</strong>. Uppdateringar startar inte i luften eller vid för låg batterinivå.
+  </p>
+
+  <h3 id="channels">Självkontroll, återgång <span class="highlight">och kanaler</span>.</h3>
+  <p class="lede">
+    När överföringen är klar installerar enheten avbildningen och startar om (cirka trettio sekunder). Innan den behåller ny firmware kontrollerar den radio, satellitmottagare och (på Go) skärm. Om någon kontroll misslyckas återgår enheten automatiskt till föregående firmware och inställningar.
+  </p>
+  <p class="lede">
+    Under <strong>Kanal</strong> på Firmware-sidan väljer du mellan <strong>Release</strong> (testat för flygning), <strong>Beta</strong> (nästa version i förväg) och <strong>Development</strong> (varje ändring på main, kräver utvecklingsbootloader installerad en gång via USB). Produktionsbootloaders nekar äldre versioner, så byte från Beta tillbaka till Release sker vid nästa release eller via USB.
+  </p>
+
+  <h3 id="recovery">Om en uppdatering inte går in: <span class="highlight">USB-återställning</span>.</h3>
+  <p class="lede">
+    Om Bluetooth-uppdateringar misslyckas öppnar du <strong>Vill inte firmwaren installeras?</strong> på Firmware-sidan för att starta om enheten som USB-enhet, eller öppnar enheten manuellt och kopierar <span class="mono">.uf2</span>-filen från <%= link_to "skyBlips versionssida", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Inget sänds i återställningsläge.
+  </p>
+  <ul class="points">
+    <li><strong>Go eller Go+:</strong> koppla in i datorn och tryck två gånger snabbt på <span class="mono">RESET</span> för att öppna enheten <span class="mono">TECHOBOOT</span></li>
+    <li><strong>Bravo:</strong> koppla ur, håll in knappen, koppla in i datorn och släpp när lysdioden lyser fast vitt för att öppna enheten <span class="mono">X1</span></li>
+  </ul>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Gos återställningsskärm med TECHOBOOT och COPY A .UF2 FILE TO IT" %>
+    <figcaption>Go redo för USB-återställning</figcaption>
+  </figure>
+
+  <%= render "shared/device", device: :bravo, id: "bravo-recovery", label: "skyBlip Bravo med knappen intryckt, USB-C-porten inkopplad och vit lysdiod", marks: { button: t("devices.hold"), usb: t("devices.plug"), led: t("devices.led") }, lamp: %i[white], caption: "Bravo öppnar USB-enheten X1 när lysdioden lyser vitt." %>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

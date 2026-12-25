@@ -1,0 +1,83 @@
+---
+title: "Update skyBlip Go and Bravo over Bluetooth"
+nav_title: Updates
+description: "Update Go, Go+ and Bravo in Briefing over Bluetooth, one device or both in parallel. Trusted browsers, channels, self-check and USB recovery."
+parent: guides
+share_image: radar
+updated_on: "2026-12-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Update your Go and Bravo</h1>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> updates Go, Go+ and Bravo over Bluetooth in Chrome or Edge on a computer or an Android phone. No USB cable and no account are needed.
+  </p>
+</section>
+
+<section>
+  <h3 id="one-device">Update a device <span class="highlight">over Bluetooth</span>.</h3>
+  <p class="lede">
+    Switch the device on and open <%= link_to "Briefing", briefing_root_path %> in Chrome or Edge on Windows, macOS, Linux or Android. An iPhone cannot connect in Briefing because iOS browsers do not support Web Bluetooth.
+  </p>
+  <p class="lede">
+    Connect the device, then click the update banner or open <strong>Firmware</strong> under Device. Briefing selects the signed firmware for your hardware and lists what changed since the version you run. On a Go+, Briefing automatically selects the full image whenever the motion sensor firmware needs an update too.
+  </p>
+  <p class="lede">
+    Keep the browser open and the device close during the transfer. A tap on Go's pad or one press on Bravo stops an upload in progress. If the Bluetooth link drops mid-upload, reconnecting resumes from where it stopped.
+  </p>
+
+  <h3 id="both">Update Go and Bravo <span class="highlight">in parallel</span>.</h3>
+  <p class="lede">
+    When a Go and a Bravo are paired, Briefing groups them in the device list and shows <strong>Update Go and Bravo</strong> on the home list, on the update banner and on the Firmware page.
+  </p>
+  <ul class="points">
+    <li><strong>Both connected (or previously granted):</strong> one click starts both uploads at the same time</li>
+    <li><strong>One connected, partner offline:</strong> one click starts the connected device and opens the Bluetooth picker for the other, which starts uploading in parallel as soon as it connects</li>
+    <li><strong>Both offline:</strong> click <strong>Update Go and Bravo</strong> to pick Go, which starts updating right away, then click <strong>Connect Bravo</strong> on the Firmware page while Go uploads so Bravo updates in parallel</li>
+    <li><strong>Partial updates and drops:</strong> an already current device is skipped, and if one connection drops mid-upload, the other device finishes normally while <strong>Reconnect</strong> resumes the interrupted side</li>
+  </ul>
+  <p class="lede">
+    To update only one device from a paired Firmware page, use <strong>Go only</strong> or <strong>Bravo only</strong> beside the main button.
+  </p>
+
+  <h3 id="trust">Button presses and <span class="highlight">trusted browsers</span>.</h3>
+  <p class="lede">
+    A Bluetooth connection alone never starts an update. The first time a browser requests an update or a setting change, the device asks for confirmation on the ground with a 30-second countdown. On Go, press the button labelled <span class="mono">ACCEPT</span> (tapping the pad refuses). On Bravo, press the button while its LED blinks green fast.
+  </p>
+  <p class="lede">
+    When updating both devices from a browser that is not trusted yet, Go asks first while Bravo waits. As soon as Go is accepted and begins uploading, Bravo blinks green for its press.
+  </p>
+  <p class="lede">
+    Allowing one request adds that browser to the device's trusted list. The browser that installed skyBlip over USB is trusted from the first boot. Later updates from a trusted browser start without a button press. You can review or revoke trusted browsers under <strong>Trusted browsers</strong> on the device's page. Updates cannot start in flight or when the battery is too low.
+  </p>
+
+  <h3 id="channels">Self-check, rollback <span class="highlight">and channels</span>.</h3>
+  <p class="lede">
+    Once the transfer finishes, the device installs the image and restarts, taking about thirty seconds. Before keeping the new firmware, it checks its radio, satellite receiver and (on Go) screen. If any check fails, the device automatically returns to its previous firmware and settings, and Briefing reconnects and reports what happened.
+  </p>
+  <p class="lede">
+    Under <strong>Channel</strong> on the Firmware page, you can choose between <strong>Release</strong> (tested builds for flying), <strong>Beta</strong> (the next release early) and <strong>Development</strong> (every change on main, which requires the development bootloader installed once over USB). Production bootloaders refuse older versions, so moving from Beta back to Release happens on the next release unless you install Release over USB.
+  </p>
+
+  <h3 id="recovery">If an update will not take: <span class="highlight">USB recovery</span>.</h3>
+  <p class="lede">
+    If Bluetooth updates fail repeatedly, open <strong>Firmware will not take?</strong> on the Firmware page to restart the device into its USB drive, or open the drive by hand and copy the <span class="mono">.uf2</span> file from the <%= link_to "skyBlip releases page", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Nothing transmits in recovery mode.
+  </p>
+  <ul class="points">
+    <li><strong>Go or Go+:</strong> plug into a computer and press <span class="mono">RESET</span> twice within half a second to open the <span class="mono">TECHOBOOT</span> drive</li>
+    <li><strong>Bravo:</strong> unplug, hold its button, plug into a computer and release once the LED turns steady white to open the <span class="mono">X1</span> drive</li>
+  </ul>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Go recovery screen showing TECHOBOOT and COPY A .UF2 FILE TO IT" %>
+    <figcaption>Go ready for USB recovery</figcaption>
+  </figure>
+
+  <%= render "shared/device", device: :bravo, id: "bravo-recovery", label: "skyBlip Bravo with its button marked hold, USB-C port marked plug in, and LED lit white", marks: { button: t("devices.hold"), usb: t("devices.plug"), led: t("devices.led") }, lamp: %i[white], caption: "Bravo enters USB drive X1 when the LED turns white." %>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,84 @@
+---
+title: "Mettre à jour skyBlip Go et Bravo en Bluetooth"
+nav_title: Mises à jour
+slug: mises-a-jour
+description: "Mettez à jour Go, Go+ et Bravo en Bluetooth dans le Briefing, seuls ou en parallèle. Navigateurs de confiance, canaux, contrôle et récupération USB."
+parent: guides
+share_image: radar
+updated_on: "2026-12-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Mettre à jour votre Go et votre Bravo</h1>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> met à jour Go, Go+ et Bravo en Bluetooth dans Chrome ou Edge sur ordinateur ou téléphone Android, sans câble USB et sans compte.
+  </p>
+</section>
+
+<section>
+  <h3 id="one-device">Mettre à jour un appareil <span class="highlight">en Bluetooth</span>.</h3>
+  <p class="lede">
+    Allumez l'appareil et ouvrez <%= link_to "Briefing", briefing_root_path %> dans Chrome ou Edge sur Windows, macOS, Linux ou Android. Un iPhone ne peut pas s'y connecter car les navigateurs iOS ne prennent pas en charge Web Bluetooth.
+  </p>
+  <p class="lede">
+    Connectez l'appareil, puis cliquez sur le bandeau de mise à jour ou ouvrez <strong>Firmware</strong> sous Appareil. Briefing choisit l'image signée adaptée à votre matériel et affiche les changements depuis votre version. Sur Go+, il choisit automatiquement l'image complète lorsque le firmware du capteur de mouvement évolue aussi.
+  </p>
+  <p class="lede">
+    Gardez l'écran ouvert et l'appareil proche pendant l'envoi. Un effleurement sur le pavé du Go ou un appui sur le Bravo interrompt l'envoi. Si la liaison Bluetooth coupe en cours de transfert, la reconnexion reprend là où elle s'est arrêtée.
+  </p>
+
+  <h3 id="both">Mettre à jour Go et Bravo <span class="highlight">en parallèle</span>.</h3>
+  <p class="lede">
+    Quand un Go et un Bravo sont appairés, Briefing les regroupe dans la liste et affiche <strong>Mettre à jour Go et Bravo</strong> sur l'accueil, dans le bandeau de mise à jour et sur la page Firmware.
+  </p>
+  <ul class="points">
+    <li><strong>Les deux connectés (ou déjà autorisés) :</strong> un seul clic lance les deux envois en parallèle</li>
+    <li><strong>Un connecté, l'autre hors ligne :</strong> un clic lance l'appareil connecté et ouvre la liste Bluetooth pour l'autre, dont l'envoi démarre en parallèle dès qu'il se connecte</li>
+    <li><strong>Les deux hors ligne :</strong> cliquez sur <strong>Mettre à jour Go et Bravo</strong> pour choisir le Go (sa mise à jour démarre aussitôt), puis cliquez sur <strong>Connecter Bravo</strong> sur la page Firmware pendant que le Go téléverse afin de mettre à jour les deux en parallèle</li>
+    <li><strong>Mises à jour partielles et coupures :</strong> un appareil déjà à jour est ignoré ; si une liaison coupe pendant l'envoi, l'autre appareil termine normalement et <strong>Reconnecter</strong> reprend celui qui a été interrompu</li>
+  </ul>
+  <p class="lede">
+    Pour ne mettre à jour qu'un seul appareil depuis une page Firmware appairée, utilisez <strong>Go seul</strong> ou <strong>Bravo seul</strong> à côté du bouton principal.
+  </p>
+
+  <h3 id="trust">Appuis bouton et <span class="highlight">navigateurs de confiance</span>.</h3>
+  <p class="lede">
+    Une connexion Bluetooth seule ne suffit jamais à lancer une mise à jour. La première fois qu'un navigateur demande une mise à jour ou un réglage, l'appareil demande confirmation au sol pendant trente secondes. Sur Go, appuyez sur le bouton <span class="mono">ACCEPT</span> (effleurer le pavé refuse). Sur Bravo, appuyez sur le bouton pendant que sa LED clignote vite en vert.
+  </p>
+  <p class="lede">
+    Si le navigateur n'est pas encore de confiance lors d'une mise à jour des deux appareils, Go demande en premier pendant que Bravo attend. Dès que Go est accepté et commence l'envoi, Bravo clignote en vert pour son appui.
+  </p>
+  <p class="lede">
+    Accepter une demande ajoute ce navigateur à la liste de confiance de l'appareil. Le navigateur qui a installé skyBlip en USB est de confiance dès le premier démarrage. Les mises à jour suivantes depuis un navigateur de confiance démarrent sans appui. Vous pouvez consulter ou oublier ces navigateurs sous <strong>Navigateurs de confiance</strong>. Aucune mise à jour ne démarre en vol ni sur batterie trop faible.
+  </p>
+
+  <h3 id="channels">Autocontrôle, retour arrière <span class="highlight">et canaux</span>.</h3>
+  <p class="lede">
+    Une fois l'envoi terminé, l'appareil installe l'image et redémarre (environ trente secondes). Avant de conserver le nouveau firmware, il vérifie sa radio, son récepteur GPS et (sur Go) son écran. En cas d'échec, il revient automatiquement à la version et aux réglages précédents, puis Briefing se reconnecte et signale la cause.
+  </p>
+  <p class="lede">
+    Sous <strong>Canal</strong> sur la page Firmware, vous pouvez choisir <strong>Version stable</strong> (pour voler), <strong>Bêta</strong> (la prochaine version en avance) ou <strong>Développement</strong> (chaque changement sur main, nécessitant le chargeur de développement installé une fois par USB). Le chargeur de production refuse les versions plus anciennes : le retour de Bêta vers Version stable se fait donc à la version stable suivante, sauf réinstallation en USB.
+  </p>
+
+  <h3 id="recovery">Si la mise à jour échoue : <span class="highlight">récupération USB</span>.</h3>
+  <p class="lede">
+    Si les mises à jour Bluetooth ne passent pas, ouvrez <strong>Le firmware ne s'installe pas ?</strong> sur la page Firmware pour redémarrer l'appareil en disque USB, ou ouvrez le disque à la main et copiez le fichier <span class="mono">.uf2</span> depuis la <%= link_to "page des versions skyBlip", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Rien n'émet en mode récupération.
+  </p>
+  <ul class="points">
+    <li><strong>Go ou Go+ :</strong> branchez-le sur un ordinateur et appuyez deux fois vite sur <span class="mono">RESET</span> pour ouvrir le disque <span class="mono">TECHOBOOT</span></li>
+    <li><strong>Bravo :</strong> débranchez-le, maintenez son bouton, rebranchez-le et relâchez dès que la LED passe au blanc fixe pour ouvrir le disque <span class="mono">X1</span></li>
+  </ul>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Écran de récupération du Go indiquant TECHOBOOT et COPY A .UF2 FILE TO IT" %>
+    <figcaption>Go prêt pour la récupération USB</figcaption>
+  </figure>
+
+  <%= render "shared/device", device: :bravo, id: "bravo-recovery", label: "skyBlip Bravo avec son bouton marqué maintenir, port USB-C marqué brancher et LED blanche", marks: { button: t("devices.hold"), usb: t("devices.plug"), led: t("devices.led") }, lamp: %i[white], caption: "Bravo passe en disque USB X1 dès que la LED devient blanche." %>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

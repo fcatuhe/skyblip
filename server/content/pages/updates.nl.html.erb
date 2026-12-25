@@ -1,0 +1,84 @@
+---
+title: "skyBlip Go en Bravo bijwerken via Bluetooth"
+nav_title: Bijwerken
+slug: bijwerken
+description: "Werk Go, Go+ en Bravo via Bluetooth bij in Briefing, los of tegelijk. Vertrouwde browsers, kanalen, zelfcontrole en USB-herstel."
+parent: guides
+share_image: radar
+updated_on: "2026-12-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Je Go en Bravo bijwerken</h1>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> werkt Go, Go+ en Bravo bij via Bluetooth in Chrome of Edge op een computer of Android-telefoon, zonder kabel en zonder account.
+  </p>
+</section>
+
+<section>
+  <h3 id="one-device">Een apparaat bijwerken <span class="highlight">via Bluetooth</span>.</h3>
+  <p class="lede">
+    Zet het apparaat aan en open <%= link_to "Briefing", briefing_root_path %> in Chrome of Edge op Windows, macOS, Linux of Android. Een iPhone kan niet verbinden in Briefing omdat iOS-browsers geen Web Bluetooth ondersteunen.
+  </p>
+  <p class="lede">
+    Verbind het apparaat en klik op de updatebanner of open <strong>Firmware</strong> onder Apparaat. Briefing kiest de juiste ondertekende firmware voor je model en toont de wijzigingen sinds jouw versie. Op een Go+ kiest Briefing automatisch de volledige image wanneer ook de firmware van de bewegingssensor verandert.
+  </p>
+  <p class="lede">
+    Houd het scherm open en het apparaat dichtbij tijdens het versturen. Een tik op het aanraakvlak van Go of een druk op Bravo stopt de overdracht. Valt Bluetooth tussendoor weg, dan gaat opnieuw verbinden verder waar het stopte.
+  </p>
+
+  <h3 id="both">Go en Bravo <span class="highlight">tegelijk bijwerken</span>.</h3>
+  <p class="lede">
+    Wanneer Go en Bravo gekoppeld zijn, groepeert Briefing ze in de lijst en toont <strong>Go en Bravo bijwerken</strong> op de startpagina, op de updatebanner en op de Firmware-pagina.
+  </p>
+  <ul class="points">
+    <li><strong>Beide verbonden (of al toegestaan):</strong> een klik start beide uploads tegelijk</li>
+    <li><strong>Een verbonden, partner offline:</strong> een klik start het verbonden apparaat en opent de Bluetooth-kiezer voor het andere, dat direct parallel start zodra het verbindt</li>
+    <li><strong>Beide offline:</strong> klik op <strong>Go en Bravo bijwerken</strong> om Go te kiezen (start meteen) en klik daarna tijdens het uploaden op <strong>Bravo verbinden</strong> zodat Bravo parallel meeloopt</li>
+    <li><strong>Gedeeltelijke updates en onderbrekingen:</strong> een apparaat dat al bij is wordt overgeslagen; valt een verbinding weg, dan maakt de ander af en hervat <strong>Opnieuw verbinden</strong> het afgebroken apparaat</li>
+  </ul>
+  <p class="lede">
+    Wil je maar een apparaat bijwerken vanaf een gekoppelde Firmware-pagina, gebruik dan <strong>Alleen Go</strong> of <strong>Alleen Bravo</strong> naast de hoofdknop.
+  </p>
+
+  <h3 id="trust">Knopdrukken en <span class="highlight">vertrouwde browsers</span>.</h3>
+  <p class="lede">
+    Een Bluetooth-verbinding alleen start nooit een update. De eerste keer dat een browser om een update of instellingswijziging vraagt, vraagt het apparaat op de grond dertig seconden om bevestiging. Druk op Go op de knop <span class="mono">ACCEPT</span> (tikken op het vlak weigert). Druk op Bravo op de knop terwijl de led snel groen knippert.
+  </p>
+  <p class="lede">
+    Bij het bijwerken van beide apparaten vanuit een nog niet vertrouwde browser vraagt Go eerst terwijl Bravo wacht. Zodra Go is bevestigd en begint te uploaden, knippert Bravo groen voor zijn druk.
+  </p>
+  <p class="lede">
+    Een verzoek goedkeuren voegt die browser toe aan de lijst van vertrouwde browsers. De browser waarmee skyBlip via USB is geinstalleerd wordt vanaf de eerste start vertrouwd. Latere updates vanaf een vertrouwde browser starten zonder knopdruk. Je beheert de lijst onder <strong>Vertrouwde browsers</strong>. Updates starten niet in de vlucht en niet bij een te lege accu.
+  </p>
+
+  <h3 id="channels">Zelfcontrole, terugrollen <span class="highlight">en kanalen</span>.</h3>
+  <p class="lede">
+    Na het versturen installeert het apparaat de image en start het opnieuw op (ongeveer dertig seconden). Voordat het de nieuwe firmware behoudt, controleert het de radio, satellietontvanger en (op Go) het scherm. Faalt een controle, dan keert het automatisch terug naar de vorige firmware en instellingen.
+  </p>
+  <p class="lede">
+    Onder <strong>Kanaal</strong> op de Firmware-pagina kies je tussen <strong>Release</strong> (getest om mee te vliegen), <strong>Beta</strong> (de volgende release vroeg) en <strong>Development</strong> (elke wijziging op main, vereist eenmalig de development-bootloader via USB). Productiebootloaders weigeren oudere versies, dus terugkeren van Beta naar Release gebeurt bij de volgende release of via USB.
+  </p>
+
+  <h3 id="recovery">Als een update niet lukt: <span class="highlight">USB-herstel</span>.</h3>
+  <p class="lede">
+    Lukken Bluetooth-updates niet, open dan <strong>Wil de firmware niet installeren?</strong> op de Firmware-pagina om het apparaat als USB-schijf te herstarten, of open de schijf handmatig en kopieer het <span class="mono">.uf2</span>-bestand van de <%= link_to "skyBlip-releasespagina", "#{Rails.configuration.x.repository_url}/releases/latest" %>. In herstelmodus wordt niets uitgezonden.
+  </p>
+  <ul class="points">
+    <li><strong>Go of Go+:</strong> sluit aan op een computer en druk twee keer snel op <span class="mono">RESET</span> voor de schijf <span class="mono">TECHOBOOT</span></li>
+    <li><strong>Bravo:</strong> koppel los, houd de knop ingedrukt, sluit aan op een computer en laat los zodra de led constant wit brandt voor de schijf <span class="mono">X1</span></li>
+  </ul>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Herstelscherm van Go met TECHOBOOT en COPY A .UF2 FILE TO IT" %>
+    <figcaption>Go klaar voor USB-herstel</figcaption>
+  </figure>
+
+  <%= render "shared/device", device: :bravo, id: "bravo-recovery", label: "skyBlip Bravo met ingedrukte knop, aangesloten USB-C-poort en witte led", marks: { button: t("devices.hold"), usb: t("devices.plug"), led: t("devices.led") }, lamp: %i[white], caption: "Bravo opent USB-schijf X1 zodra de led wit brandt." %>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>
