@@ -1,0 +1,24 @@
+safesky:
+  title: SafeSky partnership
+  token: SafeSkyToken1234567890ab
+  body: |
+    <section class="slide title">
+      <p class="kicker">Partnership</p>
+      <h1 class="h-big">skyBlip and SafeSky</h1>
+      <p class="sub">Direct radio meets network traffic.</p>
+    </section>
+    <section class="slide">
+      <h1 class="h-slide">Two layers</h1>
+      <div class="cards cols-2">
+        <div class="card accent-blip">
+          <h3>Radio</h3>
+          <p>ADS-L and FLARM direct.</p>
+        </div>
+        <div class="card accent-signal">
+          <h3>Network</h3>
+          <p>Cellular traffic feed.</p>
+        </div>
+      </div>
+    </section>
+  css: |
+    .slide .custom-accent { color: #FF4F1F; }

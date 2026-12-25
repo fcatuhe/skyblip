@@ -1,0 +1,7 @@
+<header class="admin-header">
+  <h1>Edit <%= @presentation.title %></h1>
+</header>
+
+<%= render "form", presentation: @presentation %>
+
+<p><%= link_to "Back to #{@presentation.title}", admin_presentation_path(@presentation) %></p>

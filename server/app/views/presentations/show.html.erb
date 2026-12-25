@@ -1,0 +1,57 @@
+<div class="deck-viewport"
+     data-controller="presentation"
+     data-action="click->presentation#handleStageClick keydown@window->presentation#handleKeydown resize@window->presentation#fit fullscreenchange@document->presentation#syncFullscreen hashchange@window->presentation#syncHash touchstart->presentation#handleTouchStart touchend->presentation#handleTouchEnd">
+  <div class="deck-stage" data-presentation-target="stage">
+    <% if @presentation.slides_count > 0 %>
+      <%= presentation_body_html @presentation %>
+    <% else %>
+      <section class="slide title">
+        <p class="kicker">Presentation</p>
+        <h1 class="h-big"><%= @presentation.title %></h1>
+        <p class="sub">No slides yet.</p>
+      </section>
+    <% end %>
+  </div>
+
+  <nav class="deck-overlay" aria-label="Presentation controls" data-presentation-target="overlay">
+    <button type="button"
+            class="deck-control"
+            data-presentation-target="prevButton"
+            data-action="click->presentation#prev"
+            aria-label="Previous slide"
+            title="Previous slide">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <span class="deck-counter" data-presentation-target="counter" aria-live="polite">1 / 1</span>
+
+    <button type="button"
+            class="deck-control"
+            data-presentation-target="nextButton"
+            data-action="click->presentation#next"
+            aria-label="Next slide"
+            title="Next slide">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <span class="deck-divider" aria-hidden="true"></span>
+
+    <button type="button"
+            class="deck-control"
+            data-presentation-target="fullscreenButton"
+            data-action="click->presentation#toggleFullscreen"
+            aria-label="Enter fullscreen"
+            title="Fullscreen (F)">
+      <svg class="deck-icon-enter" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3.5 7.5V3.5h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <svg class="deck-icon-exit" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </nav>
+</div>

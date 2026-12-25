@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_063224) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_140802) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -93,6 +93,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_063224) do
     t.index ["digest"], name: "index_oauth_tokens_on_digest", unique: true
     t.index ["expires_at"], name: "index_oauth_tokens_on_expires_at"
     t.index ["grant_id"], name: "index_oauth_tokens_on_grant_id"
+  end
+
+  create_table "presentation_styles", force: :cascade do |t|
+    t.text "css", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "presentations", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "token", null: false
+    t.text "body", default: "", null: false
+    t.text "css", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_presentations_on_token", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|

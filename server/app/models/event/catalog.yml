@@ -275,6 +275,22 @@ user.destroyed:
   group: Admins
   says: An admin, `by_id`, deleted a user, `person_id`.
   answers: Who lost access and by whom.
+presentation.created:
+  group: Admins
+  says: An admin, `by_id`, created a presentation, `presentation_id`, with its `title`.
+  answers: Which presentations were created in admin or through an agent, and when.
+presentation.updated:
+  group: Admins
+  says: An admin, `by_id`, updated a presentation, `presentation_id`, with its `title`.
+  answers: When a presentation was edited, and by whom.
+presentation.destroyed:
+  group: Admins
+  says: An admin, `by_id`, deleted a presentation, `presentation_id`, with its `title`.
+  answers: When a presentation was removed, and by whom.
+presentation_style.updated:
+  group: Admins
+  says: An admin, `by_id`, updated the shared presentation CSS.
+  answers: When the shared presentation stylesheet changed, and by whom.
 oauth_grant.approved:
   group: Agents
   says: An admin connected a coding agent to the MCP server, or connected it again, `renewed`.
