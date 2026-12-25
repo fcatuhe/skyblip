@@ -12,7 +12,6 @@ class Admin::Presentations::TranslationsController < Admin::ApplicationControlle
     @translation = @presentation.translations.build(create_params)
 
     if @translation.save
-      notify_presentation_updated
       redirect_to admin_presentation_path(@presentation, locale: @translation.locale), notice: "Language added."
     else
       render :new, status: :unprocessable_content
@@ -24,7 +23,6 @@ class Admin::Presentations::TranslationsController < Admin::ApplicationControlle
 
   def update
     if @translation.update(update_params)
-      notify_presentation_updated
       redirect_to admin_presentation_path(@presentation, locale: @translation.locale), notice: "Presentation updated."
     else
       render :edit, status: :unprocessable_content
@@ -33,7 +31,6 @@ class Admin::Presentations::TranslationsController < Admin::ApplicationControlle
 
   def destroy
     if @translation.destroy
-      notify_presentation_updated
       redirect_to admin_presentation_path(@presentation), notice: "Language removed.", status: :see_other
     else
       redirect_to admin_presentation_path(@presentation, locale: @translation.locale),
@@ -56,9 +53,5 @@ class Admin::Presentations::TranslationsController < Admin::ApplicationControlle
 
     def update_params
       params.expect(presentation_translation: %i[title body])
-    end
-
-    def notify_presentation_updated
-      Rails.event.notify "presentation.updated", presentation_id: @presentation.id, title: @presentation.reload.title, by_id: Current.user&.id
     end
 end

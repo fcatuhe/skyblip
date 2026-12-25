@@ -240,17 +240,28 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     listed = JSON.parse(call_tool("list_presentations", {}, token:))
     assert_includes listed.pluck("id"), created["id"]
 
-    with_french = JSON.parse(call_tool("update_presentation", {
-      id: created["id"],
-      locale: "fr",
-      title: "Presentation partenaire",
-      body: %(<section class="slide"><h1>Un</h1></section><section class="slide"><h1>Deux</h1></section>)
-    }, token:))
+    with_french = nil
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      with_french = JSON.parse(call_tool("update_presentation", {
+        id: created["id"],
+        locale: "fr",
+        title: "Presentation partenaire",
+        body: %(<section class="slide"><h1>Un</h1></section><section class="slide"><h1>Deux</h1></section>)
+      }, token:))
+    end
     assert_equal %w[en fr], with_french["locales"]
     assert_equal({ "en" => 1, "fr" => 2 }, with_french["slides_count"])
     assert_match %r{\Ahttps://skyblip\.eu/fr/presentations/presentation-partenaire\?key=[A-Za-z0-9]+\z}, with_french.dig("urls", "fr")
     assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
       Event.where(name: "presentation.updated").last.payload)
+
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      call_tool("update_presentation", {
+        id: created["id"],
+        locale: "fr",
+        body: %(<section class="slide"><h1>Un</h1></section><section class="slide"><h1>Deux v2</h1></section>)
+      }, token:)
+    end
 
     fetched_fr = JSON.parse(call_tool("get_presentation", { id: created["id"], locale: "fr" }, token:))
     assert_equal [ "fr" ], fetched_fr["translations"].pluck("locale")

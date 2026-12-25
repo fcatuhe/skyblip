@@ -18,26 +18,32 @@ class Admin::Presentations::TranslationsControllerTest < ActionDispatch::Integra
     get new_admin_presentation_translation_path(presentation, locale: "de")
     assert_response :success
 
-    post admin_presentation_translations_path(presentation), params: {
-      presentation_translation: {
-        locale: "de",
-        title: "SafeSky Partnerschaft",
-        body: %(<section class="slide"><h1>Hallo</h1></section>)
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      post admin_presentation_translations_path(presentation), params: {
+        presentation_translation: {
+          locale: "de",
+          title: "SafeSky Partnerschaft",
+          body: %(<section class="slide"><h1>Hallo</h1></section>)
+        }
       }
-    }
+    end
     assert_redirected_to admin_presentation_path(presentation, locale: "de")
     assert_equal %w[en fr de], presentation.reload.locales
 
-    patch admin_presentation_translation_path(presentation, "de"), params: {
-      presentation_translation: {
-        title: "SafeSky DE",
-        body: %(<section class="slide"><h1>Eins</h1></section><section class="slide"><h1>Zwei</h1></section>)
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      patch admin_presentation_translation_path(presentation, "de"), params: {
+        presentation_translation: {
+          title: "SafeSky DE",
+          body: %(<section class="slide"><h1>Eins</h1></section><section class="slide"><h1>Zwei</h1></section>)
+        }
       }
-    }
+    end
     assert_redirected_to admin_presentation_path(presentation, locale: "de")
     assert_equal 2, presentation.reload.translation_for(:de).slides_count
 
-    delete admin_presentation_translation_path(presentation, "de")
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      delete admin_presentation_translation_path(presentation, "de")
+    end
     assert_redirected_to admin_presentation_path(presentation)
     assert_equal %w[en fr], presentation.reload.locales
 

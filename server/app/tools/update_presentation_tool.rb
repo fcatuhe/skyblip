@@ -47,9 +47,6 @@ class UpdatePresentationTool < ApplicationTool
         if error
           refused error
         else
-          if css.nil?
-            Rails.event.notify "presentation.updated", presentation_id: presentation.id, title: presentation.reload.title, by_id: actor.id
-          end
           json presentation.reload.to_h
         end
       end
