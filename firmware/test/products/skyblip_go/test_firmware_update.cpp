@@ -126,6 +126,31 @@ TEST_CASE("product: an upload that lands parks the device and paints the glass b
     CHECK(record.to == kStaged);
 }
 
+TEST_CASE("product: an install waits for a slow glass park to paint and sleep before the swap") {
+    Rig rig;
+    stage_versions(rig);
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    rig.run_for(3000);
+    REQUIRE(reads_heading(rig.platform.chips().epd.framebuffer(), go::kReceivingTitle,
+                          go::Heading::Interrupt));
+
+    rig.platform.chips().epd.cold_table_ms_per_celsius = 40;
+    rig.platform.chips().epd.sensed_celsius = 0;
+
+    land_upload(rig);
+    rig.run_for(power::kParkSettleMs + power::kReleaseSettleMs + 200);
+    REQUIRE(rig.product.screen().parking());
+    CHECK(rig.platform.dfu().triggered == 0);
+
+    rig.run_for(6000);
+    CHECK_FALSE(rig.product.screen().parking());
+    CHECK(rig.platform.dfu().triggered == 1);
+    CHECK(reads_heading(rig.platform.chips().epd.framebuffer(), go::kInstallingTitle,
+                        go::Heading::Interrupt));
+    CHECK_FALSE(rig.platform.chips().epd.powered);
+}
+
 TEST_CASE("product: with no watchdog running a recovery paints the bootloader page, then reboots") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
