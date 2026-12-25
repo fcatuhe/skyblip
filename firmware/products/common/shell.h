@@ -106,6 +106,7 @@ class Shell {
             product_.settle_glass(now_ms);
             await_radio_park(now_ms, ready_but_for_radio());
         }
+        install_once_parked();
         enter_recovery_once_parked();
     }
 
@@ -218,10 +219,6 @@ class Shell {
         const power::ShutdownPhase phase = shutdown_.phase();
         if (phase == acted_phase_) return;
         acted_phase_ = phase;
-        if (phase == power::ShutdownPhase::Off && installing()) {
-            product_.config_link_.install();
-            return;
-        }
         if (phase != power::ShutdownPhase::Parking) return;
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
             product_.platform_.system_power().set_underway(power::Underway::SwitchingOff);
@@ -267,6 +264,13 @@ class Shell {
                (!recovering() || recovery_taken_ == ports::RecoveryPath::PowerOffToFinish);
     }
 
+    void install_once_parked() {
+        if (!installing() || install_taken_ || !shutdown_.ready_to_power_off()) return;
+        if (product_.glass_parking()) return;
+        install_taken_ = true;
+        product_.config_link_.install();
+    }
+
     void enter_recovery_once_parked() {
         if (!recovering() || recovery_taken_ || !shutdown_.ready_to_power_off()) return;
         if (product_.glass_parking()) return;
@@ -286,6 +290,7 @@ class Shell {
     std::optional<ports::RecoveryPath> recovery_taken_{};
     std::optional<uint32_t> radio_waited_since_ms_{};
     bool flyable_{false};
+    bool install_taken_{false};
     bool parked_off_cable_{false};
     bool woke_from_charge_{false};
 };
