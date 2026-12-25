@@ -1,0 +1,47 @@
+safesky_en:
+  presentation: safesky
+  locale: en
+  title: SafeSky partnership
+  body: |
+    <section class="slide title">
+      <p class="kicker">Partnership</p>
+      <h1 class="h-big">skyBlip and SafeSky</h1>
+      <p class="sub">Direct radio meets network traffic.</p>
+    </section>
+    <section class="slide">
+      <h1 class="h-slide">Two layers</h1>
+      <div class="cards cols-2">
+        <div class="card accent-blip">
+          <h3>Radio</h3>
+          <p>ADS-L and FLARM direct.</p>
+        </div>
+        <div class="card accent-signal">
+          <h3>Network</h3>
+          <p>Cellular traffic feed.</p>
+        </div>
+      </div>
+    </section>
+
+safesky_fr:
+  presentation: safesky
+  locale: fr
+  title: Partenariat SafeSky
+  body: |
+    <section class="slide title">
+      <p class="kicker">Partenariat</p>
+      <h1 class="h-big">skyBlip et SafeSky</h1>
+      <p class="sub">La radio directe rejoint le trafic reseau.</p>
+    </section>
+    <section class="slide">
+      <h1 class="h-slide">Deux couches</h1>
+      <div class="cards cols-2">
+        <div class="card accent-blip">
+          <h3>Radio</h3>
+          <p>ADS-L et FLARM en direct.</p>
+        </div>
+        <div class="card accent-signal">
+          <h3>Reseau</h3>
+          <p>Flux trafic cellulaire.</p>
+        </div>
+      </div>
+    </section>

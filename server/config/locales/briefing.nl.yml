@@ -28,11 +28,13 @@ nl:
       first_title: Jouw skyBlip
       first_hint: "Nieuw apparaat? Stel het in via USB. Draait het al op skyBlip? Zet het aan en maak verbinding."
       connect_new: Apparaat verbinden
+      use_usb: "Verbinden met een USB-kabel"
       set_up: Apparaat instellen
       no_bluetooth: "Deze browser kan geen verbinding maken met Bluetooth-apparaten. Chrome en Edge ondersteunen Bluetooth op Android, Windows, macOS en Linux."
       copy_link: Link kopiëren
       copied: Gekopieerd
     bluetooth_check:
+      collapsed_summary: "Liever verbinden via Bluetooth?"
       title: Schakel Bluetooth in deze browser in
       hint: "Briefing bereikt je apparaten via Bluetooth om ze te verbinden, in te stellen en te updaten. Elke regel toont Klaar zodra die werkt."
       ok: Klaar
@@ -52,6 +54,8 @@ nl:
     unit:
       menu: Loskoppelen of vergeten
       connect: Verbinden
+      old_usb_firmware: "Deze firmware ondersteunt nog geen USB-verbinding. Werk bij via USB in Instellen of schakel Bluetooth in."
+      update_over_usb: "Bijwerken via USB"
       reconnect: Opnieuw verbinden
       disconnect: Loskoppelen
       forget: Dit apparaat vergeten
@@ -302,6 +306,7 @@ nl:
       clear: Wissen
       tape: Bluetooth-frames
       opened: verbinding open
+      usb_note: "USB (Config-, Log- en updateframes verschijnen tijdens opdrachten)"
       closed: verbinding gesloten
       failed: mislukt
     activation:
@@ -318,12 +323,13 @@ nl:
         connect: Verbinden
         aircraft: Jouw luchtvaartuig
       start: "Sluit je Go of Bravo met een USB-kabel aan op deze computer. Briefing installeert skyBlip erop en maakt daarna verbinding."
-      phone_ahead: "Bluetooth staat uit of ontbreekt op deze computer. Installeer toch vanaf hier. De laatste stap toont een code waarmee je verdergaat op je telefoon."
+      phone_ahead: "Bluetooth staat uit of ontbreekt op deze computer. Je kunt vanaf hier installeren en daarna afronden op een Android-telefoon met de code bij de laatste stap."
       linux:
-        title: Op Linux, voordat je begint
+        title: "Op Linux? Poort- en schijfrechten"
         bluetooth_first: "Schakel eerst Web Bluetooth in met de stappen op deze pagina. Chrome start opnieuw op om dit toe te passen en de laatste stap verbindt via Bluetooth."
-        dialout: "Geef je gebruiker toegang tot de USB-poort van het apparaat en log daarna uit en weer in:"
-        dialout_note: "Al gedaan op deze computer? Sla dit over. Op Arch Linux heet de groep uucp."
+        dialout: "Kan de browser de USB-poort niet openen, voeg je gebruiker dan toe aan de seriële groep en log daarna uit en weer in:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Gebruik je Chromium uit de Snap Store? Geef toegang tot USB-schijven:"
         drive: "Niet te zien in het venster? Open de schijf eenmaal in je bestandsbeheer zodat Linux haar aankoppelt en kies haar daarna in het zijpaneel."
       install: Installeren
@@ -347,19 +353,20 @@ nl:
       writing: "skyBlip %{version} wordt geïnstalleerd op %{name}."
       keep_plugged: Laat aangesloten. Dit duurt enkele seconden.
       verify_written: "De USB-stap is klaar. Verbind met %{name} via Bluetooth om de firmware te controleren."
+      verify_choose: "skyBlip is gekopieerd naar %{name}. Kies waar je de installatie wilt afronden."
       verify_trusted: "De USB-stap is klaar. Verbind met %{name} om de firmware te controleren. Als het vertrouwensbewijs is opgeslagen, hoef je de knop niet in te drukken om te activeren."
       connect_after_flag: "Of schakel Web Bluetooth in met de stappen op deze pagina. Zodra Chrome opnieuw is opgestart, open je Jouw apparaten en verbind je vanaf daar."
       connect_after_adapter: "Of schakel Bluetooth in met de stappen op deze pagina, dan verschijnt %{action} hier."
-      verify_no_bluetooth: "Deze computer kan %{name} niet via Bluetooth bereiken. Controleer de firmware en rond de installatie af op je telefoon."
+      verify_no_bluetooth: "Deze computer kan geen verbinding maken met %{name}. Rond de installatie af op een Android-telefoon."
       resumed: "skyBlip is geïnstalleerd op %{name}. Verbind vanaf deze telefoon om de installatie af te ronden."
-      resumed_no_bluetooth: "skyBlip is geïnstalleerd op %{name}, maar deze browser kan niet via Bluetooth verbinden. Open deze pagina in Chrome op een Android-telefoon, of op een computer met Bluetooth."
+      resumed_choose: "skyBlip is geïnstalleerd op %{name}. Kies waar je de installatie wilt afronden."
+      resumed_no_bluetooth: "skyBlip is geïnstalleerd op %{name}, maar deze browser kan geen verbinding maken. Open deze pagina in Chrome op een Android-telefoon of ga terug naar de computer waarop je het installeerde."
       another: "Nog een apparaat installeren"
       install_again: "Opnieuw installeren"
       handoff:
         use_phone: "Doorgaan op een Android-telefoon"
         activation: "Briefing heeft deze browser losgekoppeld. Scan deze code met een Android-telefoon, open de link in Chrome en verbind met je Go."
         code: "Code die deze installatie op je telefoon opent"
-        scan: "Scan deze code met de camera van een Android-telefoon en open de link in Chrome. Briefing opent op deze stap: kies %{name} in de lijst."
         type: "Geen camera? Open skyblip.eu/setup in Chrome op de telefoon."
       phone:
         installed: "skyBlip vanaf een computer geïnstalleerd? Zet het apparaat aan en verbind het vanaf deze telefoon om de installatie af te ronden."
@@ -370,6 +377,21 @@ nl:
       connect: Verbinden
       verify: "Verbinden om te controleren"
       choose_in_list: "Kies %{name} in de lijst."
+      usb_restarting: "Het apparaat start opnieuw op. Is de lijst leeg, wacht dan een paar seconden en probeer opnieuw."
+      choices:
+        android_title: "Android-telefoon"
+        android_body: "Scan deze code en open de link in Chrome. Je kunt daarna op het vliegveld instellingen vanaf deze telefoon wijzigen."
+        android_note: "Kies %{name} in de lijst."
+        android_note_go: "Kies %{name} in de lijst. Een nieuwe Go vraagt om één druk op de knop."
+        usb_title: "iPhone of geen Android-telefoon"
+        usb_body: "Een iPhone kan geen verbinding maken met Briefing. Rond af op deze computer en laat de kabel zitten."
+      done_phone:
+        title: "Gebruik je Android-telefoon op het vliegveld"
+        body: "Wijzig instellingen vanuit Chrome op je telefoon. %{name} accepteert instellingen van één browser tegelijk, dus deze computer verbreekt eerst de verbinding."
+        disconnect: "Verbinding verbreken en code tonen"
+        code: "Code die dit apparaat op je telefoon opent"
+        scan: "Deze computer is losgekoppeld. Scan deze code, open de link in Chrome, tik op Verbinden en kies %{name}."
+        first_press: "Je eerste wijziging vraagt om één druk op het apparaat."
       activating: "%{name} wordt geactiveerd."
       confirm_activation: Druk op de knop van de Go om hem te activeren.
       the_device: het apparaat
@@ -394,7 +416,7 @@ nl:
       open: "%{name} openen"
       images_unavailable: De skyBlip-images konden niet worden geladen. Controleer de verbinding en herlaad de pagina.
     setup_notices:
-      port_closed: "Niets in de lijst? Zet het apparaat aan en probeer een andere kabel: veel USB-C-kabels laden alleen op. Een apparaat waarop skyBlip al draait toont geen USB-poort: verbind via Bluetooth."
+      port_closed: "Niets in de lijst? Zet het apparaat aan en probeer een andere kabel: veel USB-C-kabels laden alleen op. Een apparaat met oudere skyBlip-firmware verbindt via Bluetooth."
       port_failed: "De USB-poort kon niet worden geopend:"
       port_busy: "Een ander programma gebruikt het apparaat. Sluit dat en klik opnieuw op Installeren."
       port_busy_linux: "Een ander programma gebruikt het apparaat, of Linux staat deze browser niet toe de poort te openen. Sluit programma's die het gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en klik opnieuw op Installeren."
@@ -414,6 +436,7 @@ nl:
       write_failed: "De schijf weigerde het bestand. Koppel het apparaat los, sluit het weer aan en probeer het opnieuw:"
       not_verified: "Briefing kon de nieuwe firmware niet bevestigen. Controleer of je het juiste apparaat hebt gekozen en probeer het opnieuw."
       not_listed: "Niet in de lijst? Wacht enkele seconden en verbind opnieuw. Ontbreekt het nog steeds, dan is de nieuwe firmware niet gestart. Installeer opnieuw via USB."
+      not_listed_usb: "Niets in de lijst? Controleer de kabel, wacht een paar seconden en probeer opnieuw. Ontbreekt het nog steeds, dan is de nieuwe firmware niet gestart. Installeer opnieuw."
       failed: "Er is iets misgegaan:"
       save_dropped: "De verbinding viel weg voordat het apparaat dit toepaste. Er is niets gewijzigd. Stel het luchtvaartuig later in op de pagina van het apparaat."
     tango:
@@ -571,6 +594,7 @@ nl:
       firmware: "Firmware"
       activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
       connected: Verbonden
+      usb: USB
       protocols: "Radioprotocollen: %{protocols}"
       not_connected: Niet verbonden
       partner_away: "Verbind %{partner} om het te controleren en bij te werken."
@@ -631,6 +655,7 @@ nl:
       left: "ongeveer %{minutes} min resterend"
       estimating: resterende tijd berekenen
       keep_close: "Houd dit scherm open en de %{product} dichtbij."
+      keep_plugged_in: "Houd dit scherm open en de kabel aangesloten."
       stops: "Eén druk op de %{product} stopt het uploaden."
       stops_with_pad: "Een tik op het aanraakvlak van de %{product} stopt het uploaden."
       installing: Het apparaat installeert de firmware en start opnieuw op. Dit duurt ongeveer dertig seconden.
@@ -643,13 +668,24 @@ nl:
       no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
       not_skyblip: Dit apparaat heeft geen skyBlip-updateservice. Het is geen skyBlip.
       link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw.
+      usb_link_lost: "De USB-kabel is losgeraakt. Sluit deze weer aan en verbind opnieuw."
       upload_lost: De verbinding viel weg tijdens het uploaden. Breng het apparaat dichterbij en verbind opnieuw. Het uploaden gaat verder waar het stopte.
+      usb_upload_lost: "De USB-kabel is tijdens het uploaden losgeraakt. Sluit deze weer aan om verder te gaan."
       unreachable: Het apparaat antwoordde niet. Controleer of het aan staat, dichtbij is en niet ergens anders verbonden of gekoppeld is in de Bluetooth-instellingen, en verbind opnieuw.
+      usb_unreachable: De USB-poort kon niet worden geopend. Controleer of de kabel is aangesloten en geen ander programma het apparaat gebruikt, en verbind opnieuw.
+      usb_unreachable_linux: "De USB-poort kon niet worden geopend. Sluit programma's die het apparaat gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en verbind opnieuw."
+      other_tab_busy: "Een ander Briefing-tabblad is bezig met een apparaat. Ga terug naar dat tabblad."
+      other_tab_usb: "Een ander Briefing-tabblad is verbonden via USB. Sluit of verbreek dat tabblad en verbind opnieuw."
+      not_listed: "Niet in de lijst? Controleer of het apparaat aan en dichtbij is, of stel het in."
+      not_listed_usb: "Niets in de lijst? Controleer de kabel en of het apparaat recente skyBlip-firmware draait."
+      not_listed_phone: "Niet in de lijst? Controleer of het apparaat aan en dichtbij is. Een nieuw apparaat stel je in op een computer."
+      wrong_device: "%{picked} verbonden in plaats van %{expected}. Verbind %{expected} opnieuw."
       not_back: Het apparaat kwam niet terug na het opnieuw opstarten. Verbind het opnieuw.
       timeout: Het apparaat stopte met antwoorden. Verbind opnieuw en probeer het nog eens.
       no_params: Het apparaat meldde niet hoeveel gegevens het tegelijk kan ontvangen. Verbind opnieuw.
       claimed: Een andere app beheert de instellingen van dit apparaat. Sluit die app en verbind opnieuw.
       small_mtu: Deze telefoon of browser gebruikt het kleinste Bluetooth-pakket. Dat is te klein voor het antwoord. Verbind opnieuw. Gebeurt het opnieuw, update dan de browser of gebruik een andere telefoon of een computer.
+      small_mtu_usb: "Deze browser gebruikt het kleinste Bluetooth-pakket. Verbind opnieuw met een USB-kabel of probeer een andere telefoon of computer."
       in_flight: Het apparaat is in de lucht. Installeer zodra het is geland.
       low_power: De accu is te leeg om te installeren. Laad hem eerst op.
       expired: Niemand drukte binnen dertig seconden. Probeer het opnieuw.
@@ -731,12 +767,16 @@ nl:
       no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
       not_skyblip: Dat apparaat heeft geen skyBlip-instellingenservice. Het is geen skyBlip.
       link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw. Activeer opnieuw.
+      usb_link_lost: "De USB-kabel is losgeraakt. Sluit deze weer aan, verbind opnieuw en activeer nogmaals."
+      not_a_go: "%{name} is een Bravo en hoeft niet te worden geactiveerd."
+      already_activated: "%{name} is al geactiveerd."
       failed: "Er is iets misgegaan:"
       refused: "Het apparaat weigerde:"
       keyless: Het apparaat kon zijn eigen sleutel niet lezen of aanmaken. Start het opnieuw op en activeer nog eens.
       no_session: Het apparaat heeft het nummer niet meer waarmee deze activatie begon. Activeer opnieuw.
       bad_signature: Het apparaat herkende niet wat skyblip.eu ondertekende. Activeer opnieuw. Gebeurt het tweemaal, vertel ons dan welke firmware erop draait.
       small_mtu: "De Bluetooth-verbinding kan de gegevens voor activatie niet dragen. Verbind eenmaal opnieuw. Gebeurt het weer, ga dan verder op een Android-telefoon of probeer een andere computer."
+      small_mtu_usb: "De Bluetooth-verbinding is te klein voor activering. Verbind met een USB-kabel of ga verder op een Android-telefoon."
       in_flight: Dit apparaat is al geactiveerd. Het is in de lucht. Activeer het opnieuw zodra het is geland.
       low_power: De accu is te leeg om het serienummer op te slaan. Laad hem op en activeer daarna.
       flash: Het apparaat kon zijn serienummer niet opslaan. Activeer opnieuw. Gebeurt het weer, laat het ons weten.

@@ -12,6 +12,7 @@
       <thead>
         <tr>
           <th>Title</th>
+          <th>Languages</th>
           <th class="admin-number">Slides</th>
           <th>Share link</th>
           <th>Updated</th>
@@ -19,13 +20,21 @@
       </thead>
       <tbody>
         <% @presentations.each do |presentation| %>
+          <% primary = presentation.default_translation %>
           <tr>
-            <th><%= link_to presentation.title, admin_presentation_path(presentation) %></th>
-            <td class="admin-number" data-label="Slides"><%= presentation.slides_count %></td>
+            <th><%= link_to primary.title, admin_presentation_path(presentation) %></th>
+            <td data-label="Languages">
+              <span class="admin-locale-pills">
+                <% presentation.ordered_translations.each do |translation| %>
+                  <%= link_to translation.locale.upcase, admin_presentation_path(presentation, locale: translation.locale), class: "admin-status admin-status--muted" %>
+                <% end %>
+              </span>
+            </td>
+            <td class="admin-number" data-label="Slides"><%= primary.slides_count %></td>
             <td data-label="Share link">
-              <%= link_to "Open", presentation_path(presentation.slug, presentation.token), target: "_blank", rel: "noopener" %>
+              <%= link_to "Open", presentation_share_path(primary), target: "_blank", rel: "noopener" %>
               &middot;
-              <%= link_to "Edit", edit_admin_presentation_path(presentation) %>
+              <%= link_to "Edit", edit_admin_presentation_translation_path(presentation, primary.locale) %>
             </td>
             <td data-label="Updated"><%= admin_time presentation.updated_at %></td>
           </tr>

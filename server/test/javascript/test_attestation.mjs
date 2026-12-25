@@ -98,3 +98,24 @@ test('a statement the active key did not sign is refused by the server and recor
   assert.deepEqual(server.requests, ['attestation_challenge', 'attestation']);
   assert.deepEqual(server.firmwares, []);
 });
+
+test('an older unit refusing attest with unknown_command does not abort a firmware install started in parallel', async () => {
+  const server = knowing(new FakeServer());
+  server.hold();
+  const { unit, updater, until } = await connected({ server });
+  await updater.choose(signedImage(NEWER, 6000), 'skyblip_go-0.2.0+15.signed.bin');
+  const replyAttest = Promise.withResolvers();
+  unit.attest = () => {
+    replyAttest.promise.then(() => unit.acknowledge(false, 'unknown_command'));
+  };
+  server.release();
+  for (let turn = 0; turn < 20 && !unit.commands.includes('attest'); turn++) await new Promise(resolve => setImmediate(resolve));
+  assert.ok(unit.commands.includes('attest'));
+  updater.install();
+  await until(state => state.phase === 'confirming');
+  replyAttest.resolve();
+  await turns();
+  assert.equal(updater.state.phase, 'confirming');
+  assert.equal(updater.state.task, 'dfu');
+  assert.equal(updater.state.notice, null);
+});

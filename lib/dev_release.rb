@@ -62,7 +62,7 @@ class DevRelease
         "",
         "Radio protocols: #{RadioProtocols.new(File.join(source, "firmware")).of(slug.tr("-", "_"))}.",
         "",
-        "- `.signed.bin` installs over Bluetooth only on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/#{repository}/tree/main/firmware/keys)), older builds included.",
+        "- `.signed.bin` installs over #{usb_link?(slug, source) ? "Bluetooth or USB" : "Bluetooth only"} on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/#{repository}/tree/main/firmware/keys)), older builds included.",
         ("- `.full.signed.bin` is the same image with the sensor hub's firmware, for a unit the update page asks it for." if files.hub_image?(slug)),
         "- `.uf2` installs on any unit by drag-and-drop, and moves it to the development key."
       ].compact.join("\n")
@@ -88,6 +88,20 @@ class DevRelease
     def version = files.version
     def build = version.split("+", 2).fetch(1)
     def product_name(slug) = "skyBlip #{slug.delete_prefix("skyblip-").capitalize}"
+
+    def usb_link?(slug, source)
+      enabled = false
+      %W[firmware/products/common/prj.conf firmware/products/#{slug.tr("-", "_")}/prj.conf].each do |relative|
+        path = File.join(source, relative)
+        next unless File.file?(path)
+
+        File.readlines(path, chomp: true).each do |line|
+          enabled = true if line == "CONFIG_USB_DEVICE_STACK_NEXT=y"
+          enabled = false if line == "CONFIG_USB_DEVICE_STACK_NEXT=n"
+        end
+      end
+      enabled
+    end
 
     def own_tags(tags) = tags.grep(/\Adev-/)
 

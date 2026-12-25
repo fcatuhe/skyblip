@@ -71,7 +71,7 @@ export function factsOf(unit, betas = []) {
   const phase = unit.state?.phase
   if (unit.linked) {
     const { status, running: version } = unit.state
-    return [say("words.connected"), noTxMark(status), battery(status), flight(status), running(version, trackOf(unit.state, betas))].filter(Boolean)
+    return [say("words.connected"), unit.transport === "usb" ? say("words.usb") : null, noTxMark(status), battery(status), flight(status), running(version, trackOf(unit.state, betas))].filter(Boolean)
   }
   if (phase === "rebooting") return [say("words.restarting")]
   if (phase === "connecting") return [say("words.connecting")]

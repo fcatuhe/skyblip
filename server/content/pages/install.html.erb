@@ -1,13 +1,13 @@
 ---
 title: "Install skyBlip from your browser"
 nav_title: Install
-description: "Install skyBlip on Go or Bravo. Use a computer, Chrome or Edge and a USB-C cable. Connect over Bluetooth from that computer or an Android phone."
-updated_on: "2026-11-25"
+description: "Install skyBlip on Go or Bravo. Use a computer, Chrome or Edge and a USB-C cable. Connect over Bluetooth, over the USB cable, or from an Android phone."
+updated_on: "2026-12-25"
 ---
 
 <header class="page-hero">
   <h1>Install skyBlip from your browser</h1>
-  <p class="page-hero-subtitle">Computer, Chrome or Edge, USB-C cable. Bluetooth on the computer or an Android phone.</p>
+  <p class="page-hero-subtitle">Computer, Chrome or Edge, USB-C cable. Bluetooth is optional.</p>
 </header>
 
 <section id="steps" class="band band--tint">
@@ -24,7 +24,7 @@ updated_on: "2026-11-25"
       </li>
       <li>
         <h3>Connect</h3>
-        <p>Over Bluetooth, from your computer or an Android phone with Chrome.</p>
+        <p>Over Bluetooth, over the USB cable, or from an Android phone. Briefing shows what your computer can do.</p>
       </li>
       <li>
         <h3>Fly</h3>
@@ -38,9 +38,10 @@ updated_on: "2026-11-25"
 <section id="connected" class="band">
   <h2 class="section-title">Good to know</h2>
   <p>A new Go activates in Briefing, with no account. Bravo needs no activation.</p>
-  <p>No Bluetooth on your computer? Install over USB, then scan the code with an Android phone and open the link in Chrome to finish the setup. On the phone, a new Go asks you to press its button once to activate it.</p>
-  <p>For a Tango, install both devices, then pair them in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-  <p>Already on skyBlip? <%= link_to "Connect it in Briefing", briefing_root_path(locale: I18n.locale) %> for settings and updates.</p>
+  <p>If your computer has Bluetooth, Briefing connects over Bluetooth. Once the device is ready, Briefing also offers a code (disconnecting the computer first) so you can open it in Chrome on an Android phone for settings changes at the airfield.</p>
+  <p>No Bluetooth on your computer? After the install, Briefing shows two choices with skyBlip 0.8.6 or later: scan the code with an Android phone and open the link in Chrome so you can change settings on the go (a new Go asks for one press on its button), or if you have an iPhone or no Android phone, finish on the computer over the USB cable.</p>
+  <p>For a Tango, install both devices, then pair them in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Without Bluetooth on the computer, plug in both devices at the same time to pair them.</p>
+  <p>Already on skyBlip? <%= link_to "Connect it in Briefing", briefing_root_path(locale: I18n.locale) %> for settings and updates. Updates install over Bluetooth, or over the USB cable from a computer with skyBlip 0.8.6 or later (with an older version and no Bluetooth, install again from <%= link_to "Setup", briefing_setup_path(locale: I18n.locale) %>).</p>
 </section>
 
 <section id="si-quelque-chose-bloque" class="band band--tint">
@@ -49,11 +50,11 @@ updated_on: "2026-11-25"
     <h3 id="not-found">The device doesn&rsquo;t show up</h3>
     <p>Turn it on and try a USB-C cable that carries data. Use Chrome or Edge on a computer for guided USB installation. If you can&rsquo;t use it, copy the software by hand.</p>
     <h3 id="no-bluetooth">Your computer has no Bluetooth</h3>
-    <p>Install over USB first. Then scan the code with the camera of an Android phone and open the link in Chrome. Without a camera, open skyblip.eu/setup in Chrome on that phone and tap &quot;Connect it&quot;. You can also plug a USB Bluetooth adapter into the computer and connect from there. An iPhone cannot connect to the device in Briefing.</p>
+    <p>Install over USB first. With skyBlip 0.8.6 or later, Briefing then shows two choices. With an Android phone, scan the code with the camera and open the link in Chrome (without a camera, open skyblip.eu/setup in Chrome on that phone and tap &quot;Connect it&quot;). With an iPhone or no Android phone, click &quot;Connect with a USB cable&quot; to finish on the computer (an iPhone cannot connect to the device in Briefing). You can also plug a USB Bluetooth adapter into the computer. If the USB connection fails, use the Android code or click &quot;Install again&quot;.</p>
     <h3 id="manual">Install the software by hand</h3>
     <p>Download the <code>.uf2</code> file for your device from the <%= link_to "skyBlip releases page", "#{Rails.configuration.x.repository_url}/releases/latest" %>.</p>
     <ul>
-      <li><strong>Go or Go+:</strong> Plug in the device and quickly press RESET twice. It&rsquo;s near the top on the left side. Copy the Go file to the <strong>TECHOBOOT</strong> drive. For a new Go, <%= link_to "activate it over Bluetooth", briefing_activation_path(locale: I18n.locale) %> in Chrome or Edge on a computer or Android. Follow the request on Go&rsquo;s screen.</li>
+      <li><strong>Go or Go+:</strong> Plug in the device and quickly press RESET twice. It&rsquo;s near the top on the left side. Copy the Go file to the <strong>TECHOBOOT</strong> drive. For a new Go, <%= link_to "activate it in Briefing", briefing_activation_path(locale: I18n.locale) %> over Bluetooth (or over USB with skyBlip 0.8.6 or later) in Chrome or Edge on a computer, or over Bluetooth on Android. Follow the request on Go&rsquo;s screen.</li>
       <li><strong>Bravo:</strong> Unplug the device. Hold its button down as you plug it back in. Release it when the light turns white. Copy the skyBlip Bravo file to the <strong>X1</strong> drive.</li>
     </ul>
     <h3 id="transponder">Your own transponder shows up as traffic</h3>

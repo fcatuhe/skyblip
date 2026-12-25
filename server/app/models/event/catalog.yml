@@ -1,8 +1,8 @@
 browser.opened:
   group: Browser
   from: browser
-  keys: [bluetooth, standalone, online, storage, mobile, browser_name, browser_major, os_name, language]
-  says: A page of the briefing app loaded, with what the browser can do there, whether it has Web Bluetooth, runs as the installed app, is online and keeps site data, and which browser, version, system and language it is.
+  keys: [bluetooth, serial, standalone, online, storage, mobile, browser_name, browser_major, os_name, language]
+  says: A page of the briefing app loaded, with what the browser can do there, whether it has Web Bluetooth and Web Serial, runs as the installed app, is online and keeps site data, and which browser, version, system and language it is.
   answers: How many pilots reach the app on a browser that cannot reach a device at all, such as Safari on an iPhone, and on which browsers the app runs.
 browser.viewed:
   group: Browser
@@ -40,18 +40,36 @@ bluetooth.chooser_failed:
   keys: [filter, error, detail, lasted_ms]
   says: The browser refused to open the device chooser, with the error's name and message, such as a permission policy or a missing user gesture, and how long the attempt lasted.
   answers: Which browsers cannot even ask for a device, and why.
+usb.chooser_picked:
+  group: USB
+  from: browser
+  keys: [filter, lasted_ms, known]
+  says: The pilot picked a USB serial port in the browser's chooser, with the `filter` (`new`, `activation`, `installed` or `named`), how long the chooser stayed open and whether the port matched skyBlip's USB identifier.
+  answers: How often pilots connect a running skyBlip over USB and how long they wait for the port to appear.
+usb.chooser_closed:
+  group: USB
+  from: browser
+  keys: [filter, error, detail, lasted_ms]
+  says: The browser's USB serial chooser closed with no port picked, with the `filter`, the browser's message and how long the chooser stayed open.
+  answers: How often a pilot opens the USB chooser and does not find a skyBlip port.
+usb.chooser_failed:
+  group: USB
+  from: browser
+  keys: [filter, error, detail, lasted_ms]
+  says: The browser refused to open the USB serial chooser, with the error's name and message and how long the attempt lasted.
+  answers: Which browsers fail to open the USB chooser, and why.
 device.connected:
   group: Devices
   from: browser
-  keys: [connect_ms, returned]
-  says: The app linked to a device and proved its browser, with how long it took, and `returned` when it was the device coming back after an install restarted it.
-  answers: How many devices connect, how long it takes, and how often a device comes back after an install.
+  keys: [connect_ms, returned, transport]
+  says: The app linked to a device and proved its browser, with how long it took, `returned` when it was the device coming back after an install restarted it, and `transport` (`ble` or `usb`).
+  answers: How many devices connect, over Bluetooth or USB, how long it takes, and how often a device comes back after an install.
 device.disconnected:
   group: Devices
   from: browser
-  keys: [phase, expected, linked_ms]
-  says: The link to a device closed, in which phase, whether the app expected it, as for an install, a recovery or a disconnect the pilot asked for, and how long the link lasted.
-  answers: How often links drop in the middle of something, which is where Bluetooth hurts pilots most.
+  keys: [phase, expected, linked_ms, transport]
+  says: The link to a device closed, in which phase, whether the app expected it, as for an install, a recovery or a disconnect the pilot asked for, how long the link lasted, and `transport` (`ble` or `usb`).
+  answers: How often links drop in the middle of something, on Bluetooth versus USB.
 device.drop_reported:
   group: Devices
   from: browser
@@ -79,8 +97,8 @@ device.channel_chosen:
 device.noticed:
   group: Devices
   from: browser
-  keys: [key, during, detail, stage, connect_ms, phase, task]
-  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`, with the connection `stage` (`gatt`, `config`, `log`, `smp` or `trust`) and `connect_ms` when a connection failed.
+  keys: [key, during, detail, stage, transport, connect_ms, phase, task]
+  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth or USB error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`, with the connection `stage` (`gatt`, `serial`, `config`, `log`, `smp` or `trust`), `transport` (`ble` or `usb`), and `connect_ms` when a connection failed.
   answers: What the pilot read on the screen, every refusal and failure the app words, which Bluetooth step failed and how long it took, the list to work down to keep pilots from being stranded.
 device.task_started:
   group: Devices
@@ -151,7 +169,7 @@ installer.port_chosen:
   group: Installer
   from: browser
   keys: [usb_vendor, usb_product, firmware]
-  says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `softrf` or `unknown`.
+  says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `softrf`, `skyblip` or `unknown`.
   answers: What new units arrive running, and which USB ids the table that reads them is missing.
 installer.port_lost:
   group: Installer
@@ -193,8 +211,8 @@ installer.handed_off:
   group: Installer
   from: browser
   keys: [product, cause]
-  says: Briefing showed a code that opens setup on a phone. The cause is `adapter`, `flag`, `browser` or `small_mtu` after a reconnect did not give activation enough Bluetooth capacity.
-  answers: How many setups have to move from the computer to a phone, and why.
+  says: Briefing showed a code that opens setup or the device page on an Android phone. The cause is `adapter`, `flag`, `browser`, `settings` after finishing setup on a computer, or a connect or link failure key (`not_listed`, `not_listed_usb`, `not_verified`, `claimed`, `small_mtu`, `unreachable`, `usb_unreachable`, `usb_unreachable_linux`, `link_lost`, `usb_link_lost`, `failed`).
+  answers: How many setups move from the computer to a phone, and why.
 installer.resumed:
   group: Installer
   from: browser
@@ -291,6 +309,10 @@ presentation_style.updated:
   group: Admins
   says: An admin, `by_id`, updated the shared presentation CSS.
   answers: When the shared presentation stylesheet changed, and by whom.
+presentation.access_refused:
+  group: Admins
+  says: A request under `/presentations` was refused for `missing_key` or `invalid_key`, with the `path` it asked for and never the key.
+  answers: Whether a recipient received a broken or truncated presentation link, or someone is probing presentation URLs.
 oauth_grant.approved:
   group: Agents
   says: An admin connected a coding agent to the MCP server, or connected it again, `renewed`.

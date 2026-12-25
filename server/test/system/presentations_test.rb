@@ -4,7 +4,9 @@ class PresentationsTest < ApplicationSystemTestCase
   include AdminSystemTestHelper
 
   test "navigating slides with arrows, overlay controls, click zones and URL hash" do
-    presentation = Presentation.create!(
+    presentation = Presentation.new
+    presentation.translations.build(
+      locale: "en",
       title: "Flight deck",
       body: <<~HTML
         <section class="slide title">
@@ -23,8 +25,9 @@ class PresentationsTest < ApplicationSystemTestCase
         </section>
       HTML
     )
+    presentation.save!
 
-    visit presentation_path(presentation.slug, presentation.token)
+    visit presentation_path(slug: "flight-deck", key: presentation.token)
 
     assert_selector ".deck-overlay .deck-counter", text: "1 / 3"
     assert_selector ".deck-stage > section[data-active] h1", text: "Slide One"
@@ -51,12 +54,76 @@ class PresentationsTest < ApplicationSystemTestCase
     page.driver.browser.mouse.click(x: 80, y: 400)
     assert_selector ".deck-overlay .deck-counter", text: "2 / 3"
 
-    visit "#{presentation_path(presentation.slug, presentation.token)}#3"
+    visit "#{presentation_path(slug: "flight-deck", key: presentation.token)}#3"
     assert_selector ".deck-overlay .deck-counter", text: "3 / 3"
     assert_selector ".deck-stage > section[data-active] h1", text: "Slide Three"
   end
 
-  test "admin creates a presentation and updates shared CSS" do
+  test "resolves language like briefing with translated slug, cookie persistence and hash preservation" do
+    presentation = presentations(:safesky)
+
+    speak "fr-FR"
+    visit "#{presentation_path(slug: "safesky-partnership", key: presentation.token)}#2"
+    assert_selector "html[lang=fr]"
+    assert_selector ".deck-stage > section[data-active] h1", text: "Deux couches"
+    assert_selector ".deck-overlay .deck-counter", text: "2 / 2"
+    assert_equal "/presentations/partenariat-safesky", page.evaluate_script("window.location.pathname")
+    assert_equal "#2", page.evaluate_script("window.location.hash")
+
+    within(".deck-locale-switcher") do
+      find("summary").click
+      click_link "English"
+    end
+    assert_selector "html[lang=en]"
+    assert_selector ".deck-stage > section[data-active] h1", text: "Two layers"
+    assert_selector ".deck-overlay .deck-counter", text: "2 / 2"
+    assert_equal "/presentations/safesky-partnership", page.evaluate_script("window.location.pathname")
+
+    visit presentation_path(slug: "partenariat-safesky", key: presentation.token)
+    assert_selector "html[lang=en]"
+    assert_selector ".deck-stage > section[data-active] h1", text: "skyBlip and SafeSky"
+    assert_equal "/presentations/safesky-partnership", page.evaluate_script("window.location.pathname")
+  end
+
+  test "tracks presentation views, slides, print and language switches in the presentations analytics section without leaking key" do
+    presentation = presentations(:safesky)
+    Ahoy.api_only = false
+
+    visit presentation_path(slug: "safesky-partnership", key: presentation.token)
+    assert_selector ".deck-overlay .deck-counter", text: "1 / 2"
+
+    find("button[aria-label='Next slide']").click
+    assert_selector ".deck-overlay .deck-counter", text: "2 / 2"
+
+    page.execute_script("window.dispatchEvent(new Event('beforeprint'))")
+
+    within(".deck-locale-switcher") do
+      find("summary").click
+      click_link "Français"
+    end
+    assert_selector "html[lang=fr]"
+
+    page.document.synchronize do
+      names = Ahoy::Event.order(:id).pluck(:name)
+      raise Capybara::ExpectationNotMet, "events: #{names}" unless (%w[$view $slide $print $language] - names).empty?
+      slides = Ahoy::Event.where(name: "$slide").order(:id).map { it.props.slice(:slide, :via, :from) }
+      raise Capybara::ExpectationNotMet, "slides: #{slides}" unless slides.any? { it[:via] == "init" } && slides.any? { it[:via] == "button" && it[:from] == 1 }
+    end
+
+    Ahoy::Visit.find_each do |visit|
+      assert_not_includes visit.landing_page.to_s, presentation.token
+      Analytics::Visit.compute_now(visit)
+    end
+    Ahoy::Event.find_each do |event|
+      assert_not_includes event.properties.to_json, presentation.token
+    end
+
+    assert_equal [ "presentations" ], Analytics::Visit.pluck(:entry_section).uniq
+  ensure
+    Ahoy.api_only = true
+  end
+
+  test "admin creates a presentation, adds a language and updates shared CSS" do
     sign_in_on_the_page
 
     visit admin_presentations_path
@@ -71,9 +138,23 @@ class PresentationsTest < ApplicationSystemTestCase
     click_on "Create Presentation"
 
     assert_text "Presentation created."
-    presentation = Presentation.find_by!(title: "Launch brief")
-    visit presentation_path(presentation.slug, presentation.token)
+    find(".admin-add-locale summary").click
+    within(".admin-add-locale") { click_link "Français" }
+    fill_in "Title", with: "Note de lancement"
+    fill_in "Slides HTML", with: %(<section class="slide"><h1 class="deck-marker">Pret</h1></section>)
+    click_on "Add language"
+
+    assert_text "Language added."
+    assert_selector "h1", text: "Note de lancement"
+
+    presentation = Presentation::Translation.find_by!(title: "Launch brief").presentation
+    visit presentation_path(slug: "launch-brief", key: presentation.token)
     assert_selector ".deck-stage > section[data-active] h1", text: "Ready"
     assert_equal "rgb(25, 195, 125)", page.evaluate_script("getComputedStyle(document.querySelector('.deck-marker')).color")
   end
+
+  private
+    def speak(language)
+      page.driver.browser.page.command("Emulation.setUserAgentOverride", userAgent: page.driver.browser.default_user_agent, acceptLanguage: language)
+    end
 end

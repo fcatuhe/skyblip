@@ -214,7 +214,7 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "pilot" ], JSON.parse(call_tool("get_unit", { device: units(:bound).slug }, token:)).sole["activated_by"]
   end
 
-  test "presentation tools create, read, update, delete presentations and manage shared CSS" do
+  test "presentation tools create, read, update, translate, delete presentations and manage shared CSS" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
 
     style = JSON.parse(call_tool("get_presentation_style", {}, token:))
@@ -226,35 +226,59 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
 
     created = JSON.parse(call_tool("create_presentation", {
       title: "Partner deck",
+      locale: "en",
       body: %(<section class="slide title"><h1>Partner</h1></section>),
       css: ".slide h1 { letter-spacing: -0.02em; }"
     }, token:))
     assert_equal "Partner deck", created["title"]
-    assert_equal 1, created["slides_count"]
-    assert_match %r{\Ahttps://skyblip\.eu/presentations/partner-deck/[A-Za-z0-9]+\z}, created["url"]
+    assert_equal %w[en], created["locales"]
+    assert_equal({ "en" => 1 }, created["slides_count"])
+    assert_match %r{\Ahttps://skyblip\.eu/presentations/partner-deck\?key=[A-Za-z0-9]+\z}, created.dig("urls", "en")
     assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
       Event.where(name: "presentation.created").last.payload)
 
     listed = JSON.parse(call_tool("list_presentations", {}, token:))
     assert_includes listed.pluck("id"), created["id"]
 
-    fetched = JSON.parse(call_tool("get_presentation", { id: created["id"] }, token:))
-    assert_equal ".slide h1 { letter-spacing: -0.02em; }", fetched["css"]
-
-    updated = JSON.parse(call_tool("update_presentation", {
-      id: created["id"],
-      body: %(<section class="slide"><h1>One</h1></section><section class="slide"><h1>Two</h1></section>)
-    }, token:))
-    assert_equal 2, updated["slides_count"]
-    assert_equal "Partner deck", updated["title"]
-    assert_equal ".slide h1 { letter-spacing: -0.02em; }", updated["css"]
+    with_french = nil
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      with_french = JSON.parse(call_tool("update_presentation", {
+        id: created["id"],
+        locale: "fr",
+        title: "Presentation partenaire",
+        body: %(<section class="slide"><h1>Un</h1></section><section class="slide"><h1>Deux</h1></section>)
+      }, token:))
+    end
+    assert_equal %w[en fr], with_french["locales"]
+    assert_equal({ "en" => 1, "fr" => 2 }, with_french["slides_count"])
+    assert_match %r{\Ahttps://skyblip\.eu/presentations/presentation-partenaire\?key=[A-Za-z0-9]+\z}, with_french.dig("urls", "fr")
     assert_equal({ "presentation_id" => created["id"], "title" => "Partner deck", "by_id" => users(:francois).id },
       Event.where(name: "presentation.updated").last.payload)
 
-    get URI(updated["url"]).path
+    assert_difference -> { Event.where(name: "presentation.updated").count }, 1 do
+      call_tool("update_presentation", {
+        id: created["id"],
+        locale: "fr",
+        body: %(<section class="slide"><h1>Un</h1></section><section class="slide"><h1>Deux v2</h1></section>)
+      }, token:)
+    end
+
+    fetched_fr = JSON.parse(call_tool("get_presentation", { id: created["id"], locale: "fr" }, token:))
+    assert_equal [ "fr" ], fetched_fr["translations"].pluck("locale")
+    assert_equal ".slide h1 { letter-spacing: -0.02em; }", fetched_fr["css"]
+
+    uri = URI(with_french.dig("urls", "fr"))
+    get "#{uri.path}?#{uri.query}"
     assert_response :success
-    assert_select ".deck-stage > section.slide h1", text: "One"
+    assert_select "html[lang=fr]"
+    assert_select ".deck-stage > section.slide h1", text: "Un"
     assert_includes response.body, ".slide .partner"
+
+    after_remove = JSON.parse(call_tool("update_presentation", { id: created["id"], remove_locale: "fr" }, token:))
+    assert_equal %w[en], after_remove["locales"]
+
+    call_tool("update_presentation", { id: created["id"], remove_locale: "en" }, token:)
+    assert response.parsed_body.dig("result", "isError")
 
     call_tool("update_presentation", { id: created["id"] }, token:)
     assert response.parsed_body.dig("result", "isError")

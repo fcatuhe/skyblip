@@ -15,16 +15,27 @@ export function onChromium(navigator) {
   return Boolean(navigator?.userAgentData?.brands?.some(({ brand }) => brand === 'Chromium'));
 }
 
+function isMobile(scope = globalThis) {
+  const agent = scope.navigator?.userAgentData;
+  const userAgent = scope.navigator?.userAgent ?? '';
+  const ipad = /Macintosh/.test(userAgent) && scope.navigator?.maxTouchPoints > 1;
+  return Boolean(agent?.mobile) || ['Android', 'iOS'].includes(agent?.platform) || /Android|iPhone|iPad/.test(userAgent) || ipad;
+}
+
+export function hasWebSerial(scope = globalThis) {
+  return Boolean(scope?.navigator?.serial);
+}
+
+export function hasUsbLink(scope = globalThis) {
+  return !isMobile(scope) && hasWebSerial(scope);
+}
+
 function hasUsbInstall(scope = globalThis) {
   return Boolean(scope.navigator?.serial && typeof scope.showDirectoryPicker === 'function');
 }
 
 export function browserSupport(scope = globalThis) {
-  const agent = scope.navigator?.userAgentData;
-  const userAgent = scope.navigator?.userAgent ?? '';
-  const ipad = /Macintosh/.test(userAgent) && scope.navigator?.maxTouchPoints > 1;
-  const mobile = Boolean(agent?.mobile) || ['Android', 'iOS'].includes(agent?.platform) || /Android|iPhone|iPad/.test(userAgent) || ipad;
-  if (mobile) return 'phone';
+  if (isMobile(scope)) return 'phone';
   return hasUsbInstall(scope) ? 'usb' : 'other';
 }
 

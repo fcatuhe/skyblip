@@ -6,6 +6,7 @@ import { FakeServer, FakeUnit, REGISTRATION_FRAME_BYTES, VECTORS, keyPair, messa
 import { ATT_HEADER_BYTES } from './fake_skyblip.mjs';
 import { Activator, PROMPT_CEILING_MS } from '#skyblip/activation';
 import { addressOf } from '#skyblip/ble';
+import { usbHandleFor } from '#skyblip/usb_link';
 
 const CHROME_MTU = 498;
 
@@ -228,4 +229,41 @@ test('activating ends on the unlock, reading the address back and writing nothin
   assert.equal(done.notice.key, 'activated');
   assert.equal(done.phase, 'ready');
   assert.deepEqual(unit.commands, ['get', 'challenge', 'register', 'unlock', 'get']);
+});
+
+test('an Activator works over USB without Web Bluetooth', async () => {
+  const unit = new FakeUnit();
+  const port = unit.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [port] } },
+    configurable: true,
+    writable: true,
+  });
+  const server = new FakeServer();
+  const watchers = [];
+  const activator = new Activator({
+    server,
+    device: usbHandleFor(port),
+    onChange: state => {
+      for (const watcher of watchers.splice(0)) {
+        if (watcher.until(state)) watcher.resolve(state);
+        else watchers.push(watcher);
+      }
+    },
+  });
+  const until = predicate =>
+    new Promise(resolve => {
+      if (predicate(activator.state)) resolve(activator.state);
+      else watchers.push({ until: predicate, resolve });
+    });
+
+  await activator.connect();
+  await until(state => state.read);
+  activator.activate();
+  await until(confirming);
+  unit.press();
+  const done = await until(state => state.address);
+  assert.equal(done.address, '000001');
+  assert.equal(done.notice.key, 'activated');
+  activator.disconnect();
 });

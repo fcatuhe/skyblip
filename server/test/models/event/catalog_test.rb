@@ -2,7 +2,7 @@ require "test_helper"
 
 class Event::CatalogTest < ActiveSupport::TestCase
   NOTIFIED = /(?:Rails\.event\.notify|record_now)[ (]"([a-z_.]+)"/
-  RECORDED = /["']((?:browser|bluetooth|device|activation|installer)\.[a-z_]+)["']/
+  RECORDED = /["']((?:browser|bluetooth|usb|device|activation|installer)\.[a-z_]+)["']/
   RAISED_ELSEWHERE = %w[Traces].freeze
 
   test "every event the app emits is in the catalog, and every entry is still emitted" do

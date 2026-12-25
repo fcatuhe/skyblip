@@ -45,6 +45,7 @@ struct IdentityFrame {
     bool release{false};
     identity::DeviceId device_id{};
     uint16_t bluetooth_tag{0};
+    bool usb_link{false};
 };
 
 void write_challenge(cbor::Writer& writer, const ChallengeFrame& fields);

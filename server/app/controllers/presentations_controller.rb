@@ -1,7 +1,5 @@
 class PresentationsController < ApplicationController
   allow_unauthenticated_access
-  skip_around_action :switch_locale
-  skip_after_action :track_action
 
   layout "presentation"
 
@@ -20,11 +18,15 @@ class PresentationsController < ApplicationController
   end
 
   def show
-    @presentation = Presentation.find_by(token: params[:token]) if params[:token].present?
+    @presentation = Presentation.includes(:translations).find_by(token: params[:key]) if params[:key].present?
 
     if @presentation
+      @preview = params[:preview].presence
+      @translation = resolve_translation(@presentation)
       @presentation_style = Presentation::Style.current
+      I18n.locale = @translation.locale
     else
+      Rails.event.notify "presentation.access_refused", path: request.path, reason: params[:key].present? ? "invalid_key" : "missing_key"
       render :forbidden, status: :forbidden
     end
   end
@@ -39,4 +41,29 @@ class PresentationsController < ApplicationController
     def allow_inline_slide_styles
       request.content_security_policy_nonce_directives = %w[script-src]
     end
+
+    def track_action
+      return if @preview || @presentation.nil?
+
+      ahoy.track "presentations#show", controller: "presentations", action: "show",
+        presentation_id: @presentation.id, locale: @translation.locale, slug: @translation.slug
+    end
+
+    def resolve_translation(presentation)
+      if @preview && (previewed = presentation.translation_for(@preview))
+        return previewed
+      end
+
+      preferred = [ cookies[:locale], *browser_locales ].compact.uniq
+      preferred.lazy.filter_map { presentation.translation_for(it) }.first ||
+        translation_for_slug(presentation) ||
+        presentation.default_translation
+    end
+
+    def translation_for_slug(presentation)
+      slug = params[:slug].presence
+      presentation.ordered_translations.find { it.slug == slug } if slug
+    end
+
+    def default_url_options = {}
 end

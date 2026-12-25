@@ -3,14 +3,16 @@ module Analytics
     class Section
       CONTROLLER_PATTERNS = {
         admin: /\A(admin\/|mission_control\/|sessions\z)/,
-        briefing: /\Abriefing\//
+        briefing: /\Abriefing\//,
+        presentations: /\Apresentations\z/
       }.freeze
 
       EMBEDDED_CONTROLLERS = %w[briefing/simulator_builds].freeze
 
       PATH_PATTERNS = {
         admin: /\A\/(admin|session)(\/|\z)/,
-        briefing: /\A(\/[a-z]{2})?\/briefing(\/|\z)/
+        briefing: /\A(\/[a-z]{2})?\/briefing(\/|\z)/,
+        presentations: /\A\/presentations(\/|\z)/
       }.freeze
 
       def initialize(events)

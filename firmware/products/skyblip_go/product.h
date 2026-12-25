@@ -50,6 +50,7 @@ class Product {
     explicit Product(Platform& platform)
         : platform_(platform), board_(platform, bus_, kSolutionRate) {
         config_link_.config().serve_captures();
+        config_link_.config().serve_usb_link();
         config_link_.config().set_radio_protocols(kRadioProtocols);
     }
 

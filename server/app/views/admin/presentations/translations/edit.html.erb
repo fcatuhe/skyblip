@@ -1,0 +1,24 @@
+<header class="admin-header">
+  <h1>Edit <%= @translation.title %> (<%= t("language_name", locale: @translation.locale) %>)</h1>
+</header>
+
+<%= form_with model: @translation, url: admin_presentation_translation_path(@presentation, @translation.locale), class: "admin-form admin-form--wide" do |form| %>
+  <% if @translation.errors.any? %>
+    <ul class="admin-flash admin-flash--alert" role="alert">
+      <% @translation.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form.label :title %>
+  <%= form.text_field :title, required: true, autocomplete: "off" %>
+
+  <%= form.label :body, "Slides HTML" %>
+  <p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
+  <%= form.text_area :body, rows: 24, spellcheck: false %>
+
+  <%= form.submit "Save slides", class: "button button--primary button--small" %>
+<% end %>
+
+<p><%= link_to "Back to #{@translation.title}", admin_presentation_path(@presentation, locale: @translation.locale) %></p>

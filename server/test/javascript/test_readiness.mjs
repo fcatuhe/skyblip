@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BluetoothReadiness, browserSupport, onAndroid, onDesktopLinux } from '#skyblip/readiness';
+import { BluetoothReadiness, browserSupport, hasUsbLink, hasWebSerial, onAndroid, onDesktopLinux } from '#skyblip/readiness';
 
 const CHROME = [{ brand: 'Chromium', version: '142' }, { brand: 'Google Chrome', version: '142' }];
 
@@ -106,4 +106,14 @@ test('an iPad, whose Safari says it is a Mac, is a tablet by its touch points, a
   const safari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
   assert.equal(browserSupport({ navigator: { userAgent: safari, maxTouchPoints: 5 } }), 'phone');
   assert.equal(browserSupport({ navigator: { userAgent: safari, maxTouchPoints: 0 } }), 'other');
+});
+
+test('hasUsbLink is true on desktop with Web Serial and false on phones, tablets, or without Web Serial', () => {
+  assert.equal(hasWebSerial({ navigator: { serial: {} } }), true);
+  assert.equal(hasWebSerial({ navigator: {} }), false);
+  assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Linux', mobile: false } } }), true);
+  assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Windows', mobile: false } } }), true);
+  assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Android', mobile: false } } }), false);
+  assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Android', mobile: true } } }), false);
+  assert.equal(hasUsbLink({ navigator: { userAgentData: { platform: 'Linux', mobile: false } } }), false);
 });

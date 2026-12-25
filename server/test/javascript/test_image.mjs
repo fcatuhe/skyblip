@@ -33,6 +33,13 @@ test('the image class names the product an image is for', () => {
   assert.equal(readImage(signedImage(VERSION, IMAGE_BYTES, { product: 'skyblip_tango' })).product, 'unknown');
 });
 
+test('the protected USB link TLV declares USB support independently of version or build number', () => {
+  const without = readImage(signedImage({ major: 0, minor: 8, revision: 5, build: 3828 }, IMAGE_BYTES));
+  const wired = readImage(signedImage({ major: 0, minor: 8, revision: 5, build: 3828 }, IMAGE_BYTES, { usbLink: true }));
+  assert.equal(without.usbLink, false);
+  assert.equal(wired.usbLink, true);
+});
+
 test('a protected area cut short or with an entry overrunning it reads as no pin, never throws', () => {
   const bytes = signedImage(VERSION, IMAGE_BYTES, { imu: { pin: BLOB_PIN, full: false } });
   assert.deepEqual(readImage(bytes.subarray(0, bytes.length - 50)).imu, { pin: null, full: null });

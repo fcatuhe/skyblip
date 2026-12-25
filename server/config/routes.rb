@@ -53,7 +53,9 @@ Rails.application.routes.draw do
     scope :presentations, as: :presentation, module: :presentations do
       resource :style, only: %i[edit update]
     end
-    resources :presentations
+    resources :presentations do
+      resources :translations, only: %i[new create edit update destroy], module: :presentations, param: :locale
+    end
     resources :unit_keys, only: [] do
       scope module: :unit_keys do
         resource :promotion, only: :create
@@ -109,6 +111,7 @@ Rails.application.routes.draw do
       resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
+      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }
       resources :captures, only: :create, module: :devices
     end
     resource :activation, only: :show, path: "activate"
@@ -135,8 +138,8 @@ Rails.application.routes.draw do
     end
   end
 
-  get "presentations/:slug/:token", to: "presentations#show", as: :presentation
-  get "presentations(/:slug)", to: "presentations#show"
+  get "presentations/:slug", to: "presentations#show", as: :presentation
+  get "presentations", to: "presentations#show"
 
   scope "(:locale)", locale: /#{I18n.available_locales.without(I18n.default_locale).join("|")}/ do
     scope module: :content, as: :content, format: false do

@@ -1,24 +1,46 @@
 require "test_helper"
 
 class PresentationTest < ActiveSupport::TestCase
-  test "generates an unguessable token and counts top-level slides" do
-    presentation = Presentation.create!(
+  test "generates an unguessable key and builds localized share URLs" do
+    presentation = Presentation.new
+    presentation.translations.build(
+      locale: "en",
       title: "  Quarterly review  ",
       body: %(<section class="slide"><h1>One</h1></section><section><h1>Two</h1></section>)
     )
+    presentation.translations.build(
+      locale: "fr",
+      title: "Bilan trimestriel",
+      body: %(<section class="slide"><h1>Un</h1></section>)
+    )
+    presentation.save!
+
+    en = presentation.translation_for(:en)
+    fr = presentation.translation_for(:fr)
 
     assert_equal "Quarterly review", presentation.title
-    assert_equal "quarterly-review", presentation.slug
+    assert_equal %w[en fr], presentation.locales
     assert_operator presentation.token.length, :>=, 24
-    assert_equal 2, presentation.slides_count
-    assert_equal "https://skyblip.eu/presentations/quarterly-review/#{presentation.token}", presentation.share_url
+    assert_equal 2, en.slides_count
+    assert_equal 1, fr.slides_count
+    assert_equal "https://skyblip.eu/presentations/quarterly-review?key=#{presentation.token}", en.share_url
+    assert_equal "https://skyblip.eu/presentations/bilan-trimestriel?key=#{presentation.token}", fr.share_url
   end
 
-  test "requires a title" do
-    presentation = Presentation.new(title: "   ")
+  test "requires at least one valid website language with a title and blocks removing the last language" do
+    empty = Presentation.new
+    assert_not empty.valid?
+    assert_includes empty.errors[:base], "Add at least one language"
 
+    presentation = Presentation.new
+    presentation.translations.build(locale: "xx", title: "Invalid locale")
     assert_not presentation.valid?
-    assert_includes presentation.errors[:title], "can't be blank"
+
+    sole = Presentation.new
+    sole.translations.build(locale: "de", title: "Deutsch")
+    sole.save!
+    assert_not sole.translation_for(:de).destroy
+    assert_includes sole.translation_for(:de).errors[:base], "A presentation must keep at least one language"
   end
 
   test "sanitizes HTML while preserving slides, inline styles and SVG" do

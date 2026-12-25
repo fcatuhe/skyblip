@@ -74,6 +74,7 @@ void write_identity(cbor::Writer& writer, const IdentityFrame& fields) {
     add_bytes<link::identity_bytes::kDeviceId>(writer, link::identity_key::kDeviceId,
                                                fields.device_id);
     writer.add_unsigned(link::identity_key::kBluetoothTag, fields.bluetooth_tag);
+    if (fields.usb_link) writer.add_boolean(link::identity_key::kUsbLink, true);
 }
 
 int encode_challenge(const ChallengeFrame& fields, uint8_t* out, int capacity) {

@@ -6,6 +6,7 @@ import {
 } from './fake_skyblip.mjs';
 import { GATT_WRITE_BYTES } from '#skyblip/ble';
 import { Updater, productOf } from '#skyblip/update';
+import { usbHandleFor } from '#skyblip/usb_link';
 
 import {
   NEWER, IMAGE_BYTES, session, READS, asking, installing, settled, connected, chosen, unexchanged,
@@ -436,7 +437,7 @@ test('a release bootloader refuses a development image before the window opens',
 test('a unit names its product, variant, firmware, chip and tag in its identity frame', async () => {
   const { updater } = await connected({ product: 'go', variant: 'plus', bluetoothTag: 0x3f2a });
   assert.deepEqual(updater.state.identity,
-    { product: 'go', variant: 'plus', version: '0.1.0+12', release: true, deviceId: '8f3a1c2e9b7d4f60', bluetoothTag: 0x3f2a });
+    { product: 'go', variant: 'plus', version: '0.1.0+12', release: true, deviceId: '8f3a1c2e9b7d4f60', bluetoothTag: 0x3f2a, usbLink: false });
   assert.equal(productOf(updater.state), 'go');
 });
 
@@ -652,5 +653,119 @@ test('a browser with no Web Bluetooth says so before any picker', async () => {
   await updater.connect();
   assert.equal(updater.state.phase, 'offline');
   assert.equal(updater.state.notice.key, 'no_bluetooth');
+});
+
+test('an Updater over USB connects without Web Bluetooth, skips ATT echo probing, uploads full 2475 B SMP packets, and reconnects after reboot', async () => {
+  const fake = new FakeSkyblip({ running: '0.1.0.12', bufSize: 2475, echo: false });
+  const firstPort = fake.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [firstPort],
+    getPorts: async () => [...serial.ports],
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial }, configurable: true, writable: true });
+
+  const handle = usbHandleFor(firstPort);
+  const { updater, until } = session({ device: handle, returnEveryMs: 5 });
+  await updater.connect();
+  await until(state => state.phase === 'ready' && state.running && state.settings);
+  assert.equal(updater.state.transport, 'usb');
+  assert.equal(updater.state.running, '0.1.0+12');
+
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES), 'skyblip-go-0.2.0+15.signed.bin');
+  updater.install();
+  await until(asking('dfu'));
+  fake.press();
+  await until(state => state.phase === 'rebooting');
+  assert.deepEqual(fake.slot, signedImage(NEWER, IMAGE_BYTES));
+  assert.ok(fake.longestPacket > 495);
+
+  firstPort.unplug();
+  fake.running = '0.2.0.15';
+  const returningPort = fake.usbPort();
+  serial.ports = [returningPort];
+
+  const back = await until(state => state.phase === 'ready' && state.running);
+  assert.equal(back.running, '0.2.0+15');
+  assert.equal(back.transport, 'usb');
+  assert.equal(handle.port, returningPort);
+  updater.disconnect();
+});
+
+test('a USB port that fails to open reports usb_unreachable off Linux and usb_unreachable_linux on desktop Linux', async () => {
+  const failingPort = () => {
+    const port = new EventTarget();
+    port.connected = true;
+    port.getInfo = () => ({ usbVendorId: 0x1209, usbProductId: 0x5afe });
+    port.open = async () => {
+      throw Object.assign(new Error('Failed to open serial port.'), { name: 'NetworkError' });
+    };
+    return port;
+  };
+  const previousTimings = globalThis.__skyblipTestTimings;
+  globalThis.__skyblipTestTimings = { usbOpenRetryMs: 0, usbOpenIntervalMs: 5 };
+  try {
+    const winPort = failingPort();
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { serial: { getPorts: async () => [winPort] }, userAgentData: { platform: 'Windows', mobile: false } },
+      configurable: true,
+      writable: true,
+    });
+    const win = session({ device: usbHandleFor(winPort) });
+    await win.updater.connect();
+    assert.equal(win.updater.state.phase, 'offline');
+    assert.equal(win.updater.state.notice.key, 'usb_unreachable');
+
+    const linuxPort = failingPort();
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { serial: { getPorts: async () => [linuxPort] }, userAgentData: { platform: 'Linux', mobile: false } },
+      configurable: true,
+      writable: true,
+    });
+    const linux = session({ device: usbHandleFor(linuxPort) });
+    await linux.updater.connect();
+    assert.equal(linux.updater.state.phase, 'offline');
+    assert.equal(linux.updater.state.notice.key, 'usb_unreachable_linux');
+  } finally {
+    globalThis.__skyblipTestTimings = previousTimings;
+  }
+});
+
+test('unplugging a USB cable mid-upload reports usb_upload_lost instead of Bluetooth copy', async () => {
+  const device = new FakeSkyblip({ bufSize: 512 });
+  device.dropAfterPackets = 1;
+  const port = device.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [port] } },
+    configurable: true,
+    writable: true,
+  });
+  const { updater, until } = session({ device: usbHandleFor(port), returnEveryMs: 5 });
+  await updater.connect();
+  await until(state => state.phase === 'ready' && state.running && state.settings);
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES), 'skyblip-go-0.2.0+15.signed.bin');
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  const dropped = await until(state => state.phase === 'offline' && state.notice);
+  assert.equal(dropped.notice.key, 'usb_upload_lost');
+});
+
+test('releaseHasUsbLink ignores build numbers and returns true only from 0.8.6 onward', async () => {
+  const { releaseHasUsbLink } = await import('#skyblip/image');
+  assert.equal(releaseHasUsbLink('0.8.5'), false);
+  assert.equal(releaseHasUsbLink('0.8.5+3828'), false);
+  assert.equal(releaseHasUsbLink('0.8.6'), true);
+  assert.equal(releaseHasUsbLink('0.8.6+1'), true);
+  assert.equal(releaseHasUsbLink(null), false);
+});
+
+test('identity usb_link flag is read from the frame rather than inferred from the build number', async () => {
+  const without = await connected({ running: '0.8.5.3828', usbLink: false });
+  const stateA = await without.until(state => state.phase === 'ready' && state.identity);
+  assert.equal(stateA.identity.usbLink, false);
+
+  const wired = await connected({ running: '0.8.5.3828', usbLink: true });
+  const stateB = await wired.until(state => state.phase === 'ready' && state.identity);
+  assert.equal(stateB.identity.usbLink, true);
 });
 

@@ -681,6 +681,7 @@ enum : uint32_t {
     kRelease = 4,
     kDeviceId = 5,
     kBluetoothTag = 6,
+    kUsbLink = 7,
 };
 }
 

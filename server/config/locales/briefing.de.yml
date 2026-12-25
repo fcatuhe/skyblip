@@ -28,11 +28,13 @@ de:
       first_title: Ihr skyBlip
       first_hint: "Neues Gerät? Richten Sie es per USB ein. Läuft darauf schon skyBlip? Schalten Sie es ein und verbinden Sie es."
       connect_new: Gerät verbinden
+      use_usb: "Mit USB-Kabel verbinden"
       set_up: Gerät einrichten
       no_bluetooth: "Dieser Browser kann keine Bluetooth-Geräte verbinden. Chrome und Edge unterstützen Bluetooth unter Android, Windows, macOS und Linux."
       copy_link: Link kopieren
       copied: Kopiert
     bluetooth_check:
+      collapsed_summary: "Lieber über Bluetooth verbinden?"
       title: Bluetooth in diesem Browser einschalten
       hint: "Briefing erreicht Ihre Geräte über Bluetooth, um sie zu verbinden, einzurichten und zu aktualisieren. Jede Zeile zeigt Erledigt, sobald sie funktioniert."
       ok: Erledigt
@@ -52,6 +54,8 @@ de:
     unit:
       menu: Trennen oder entfernen
       connect: Verbinden
+      old_usb_firmware: "Diese Firmware unterstützt noch keine USB-Verbindung. Aktualisiere sie per USB im Setup oder schalte Bluetooth ein."
+      update_over_usb: "Per USB aktualisieren"
       reconnect: Erneut verbinden
       disconnect: Trennen
       forget: Gerät entfernen
@@ -302,6 +306,7 @@ de:
       clear: Leeren
       tape: Bluetooth-Frames
       opened: Verbindung offen
+      usb_note: "USB (Config-, Log- und Update-Frames erscheinen bei Befehlen)"
       closed: Verbindung geschlossen
       failed: fehlgeschlagen
     activation:
@@ -318,12 +323,13 @@ de:
         connect: Verbinden
         aircraft: Ihr Luftfahrzeug
       start: "Schließen Sie Go oder Bravo per USB an diesen Computer an. Briefing installiert skyBlip und verbindet sich dann mit dem Gerät."
-      phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Installieren Sie trotzdem von hier. Der letzte Schritt zeigt einen Code, der die Einrichtung auf Ihrem Smartphone fortsetzt."
+      phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Sie können von hier installieren und dann auf einem Android-Smartphone mit dem im letzten Schritt gezeigten Code abschließen."
       linux:
-        title: Unter Linux, bevor Sie beginnen
+        title: "Unter Linux? Port- und Laufwerksrechte"
         bluetooth_first: "Schalten Sie zuerst Web Bluetooth mit den Schritten auf dieser Seite ein. Chrome startet neu, um es zu übernehmen, und der letzte Schritt verbindet per Bluetooth."
-        dialout: "Erlauben Sie Ihrem Benutzer, den USB-Anschluss des Geräts zu öffnen, und melden Sie sich dann ab und wieder an:"
-        dialout_note: "Auf diesem Computer schon erledigt? Dann überspringen Sie es. Unter Arch Linux heißt die Gruppe uucp."
+        dialout: "Kann der Browser den USB-Anschluss nicht öffnen, fügen Sie Ihren Benutzer der seriellen Gruppe hinzu und melden Sie sich ab und wieder an:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Nutzen Sie Chromium aus dem Snap Store? Erlauben Sie ihm, USB-Laufwerke zu sehen:"
         drive: "Nicht im Fenster? Öffnen Sie das Laufwerk einmal im Dateimanager, damit Linux es einbindet, und wählen Sie es dann in der Seitenleiste."
       install: Installieren
@@ -347,19 +353,20 @@ de:
       writing: "skyBlip %{version} wird auf %{name} installiert."
       keep_plugged: Lassen Sie das Gerät angeschlossen. Das dauert einige Sekunden.
       verify_written: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name} per Bluetooth, um die Firmware zu prüfen."
+      verify_choose: "skyBlip wurde auf %{name} kopiert. Wählen Sie, wo Sie die Einrichtung abschließen möchten."
       verify_trusted: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name}, um die Firmware zu prüfen. Wenn das Gerät diesem Browser vertraut, ist zur Aktivierung kein Tastendruck nötig."
       connect_after_flag: "Oder schalten Sie Web Bluetooth mit den Schritten auf dieser Seite ein. Öffnen Sie nach dem Neustart von Chrome Ihre Geräte und verbinden Sie es dort."
       connect_after_adapter: "Oder schalten Sie Bluetooth mit den Schritten auf dieser Seite ein, dann erscheint hier %{action}."
-      verify_no_bluetooth: "Dieser Computer kann %{name} nicht per Bluetooth erreichen. Prüfen Sie die Firmware und schließen Sie die Einrichtung auf Ihrem Smartphone ab."
+      verify_no_bluetooth: "Dieser Computer kann sich nicht mit %{name} verbinden. Schließen Sie die Einrichtung auf einem Android-Smartphone ab."
       resumed: "skyBlip ist auf %{name} installiert. Verbinden Sie das Gerät mit diesem Smartphone, um die Einrichtung abzuschließen."
-      resumed_no_bluetooth: "skyBlip ist auf %{name} installiert, aber dieser Browser kann sich nicht per Bluetooth verbinden. Öffnen Sie diese Seite in Chrome auf einem Android-Smartphone oder auf einem Computer mit Bluetooth."
+      resumed_choose: "skyBlip ist auf %{name} installiert. Wählen Sie, wo Sie die Einrichtung abschließen möchten."
+      resumed_no_bluetooth: "skyBlip ist auf %{name} installiert, aber dieser Browser kann sich nicht verbinden. Öffnen Sie diese Seite in Chrome auf einem Android-Smartphone oder kehren Sie zu dem Computer zurück, der es installiert hat."
       another: "Weiteres Gerät installieren"
       install_again: "Erneut installieren"
       handoff:
         use_phone: "Auf einem Android-Smartphone fortfahren"
         activation: "Briefing hat die Verbindung zu diesem Browser getrennt. Scannen Sie den Code mit einem Android-Smartphone, öffnen Sie den Link in Chrome und verbinden Sie Ihren Go."
         code: "Code, der diese Einrichtung auf Ihrem Smartphone öffnet"
-        scan: "Scannen Sie diesen Code mit der Kamera eines Android-Smartphones und öffnen Sie den Link in Chrome. Briefing öffnet sich bei diesem Schritt: Wählen Sie %{name} aus der Liste."
         type: "Keine Kamera? Öffnen Sie skyblip.eu/setup in Chrome auf dem Smartphone."
       phone:
         installed: "skyBlip schon auf einem Computer installiert? Schalten Sie das Gerät ein und verbinden Sie es mit diesem Smartphone, um die Einrichtung abzuschließen."
@@ -370,6 +377,21 @@ de:
       connect: Verbinden
       verify: "Zur Prüfung verbinden"
       choose_in_list: "Wählen Sie %{name} aus der Liste."
+      usb_restarting: "Das Gerät startet neu. Wenn die Liste leer ist, warten Sie einige Sekunden und versuchen Sie es erneut."
+      choices:
+        android_title: "Android-Smartphone"
+        android_body: "Scannen Sie diesen Code und öffnen Sie den Link in Chrome. Danach können Sie Einstellungen auf dem Flugplatz direkt vom Smartphone ändern."
+        android_note: "Wählen Sie %{name} in der Liste."
+        android_note_go: "Wählen Sie %{name} in der Liste. Ein neuer Go verlangt einen Tastendruck."
+        usb_title: "iPhone oder kein Android-Smartphone"
+        usb_body: "Ein iPhone kann sich nicht mit Briefing verbinden. Schließen Sie auf diesem Computer ab und lassen Sie das Kabel eingesteckt."
+      done_phone:
+        title: "Ihr Android-Smartphone am Flugplatz nutzen"
+        body: "Ändern Sie Einstellungen in Chrome auf Ihrem Smartphone. %{name} nimmt Einstellungen nur von einem Browser gleichzeitig an, daher trennt dieser Computer zuerst die Verbindung."
+        disconnect: "Trennen und Code anzeigen"
+        code: "Code zum Öffnen dieses Geräts auf Ihrem Smartphone"
+        scan: "Dieser Computer ist getrennt. Scannen Sie diesen Code, öffnen Sie den Link in Chrome, tippen Sie auf Verbinden und wählen Sie %{name}."
+        first_press: "Ihre erste Änderung verlangt einen Tastendruck am Gerät."
       activating: "%{name} wird aktiviert."
       confirm_activation: Drücken Sie die Taste am Go, um ihn zu aktivieren.
       the_device: das Gerät
@@ -394,7 +416,7 @@ de:
       open: "%{name} öffnen"
       images_unavailable: Die skyBlip-Firmwaredateien konnten nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite neu.
     setup_notices:
-      port_closed: "Die Liste ist leer? Schalten Sie das Gerät ein und versuchen Sie es mit einem anderen Kabel. Viele USB-C-Kabel laden nur. Läuft auf dem Gerät schon skyBlip, zeigt es keinen USB-Anschluss an. Verbinden Sie es per Bluetooth."
+      port_closed: "Nichts in der Liste? Schalte das Gerät ein und probiere ein anderes Kabel: viele USB-C-Kabel laden nur. Ein Gerät mit älterer skyBlip-Firmware verbindet sich über Bluetooth."
       port_failed: "Der USB-Anschluss ließ sich nicht öffnen:"
       port_busy: "Ein anderes Programm nutzt das Gerät. Schließen Sie es und klicken Sie erneut auf Installieren."
       port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und klicken Sie erneut auf Installieren."
@@ -414,6 +436,7 @@ de:
       write_failed: "Das Laufwerk hat die Datei abgelehnt. Ziehen Sie das Kabel ab, schließen Sie es wieder an und versuchen Sie es erneut:"
       not_verified: "Briefing konnte die neue Firmware nicht bestätigen. Prüfen Sie, ob Sie das richtige Gerät ausgewählt haben, und versuchen Sie es erneut."
       not_listed: "Nicht in der Liste? Warten Sie einige Sekunden und versuchen Sie es erneut. Fehlt es weiterhin, ist die neue Firmware nicht gestartet. Installieren Sie sie erneut über USB."
+      not_listed_usb: "Nichts in der Liste? Prüfen Sie das Kabel, warten Sie einige Sekunden und versuchen Sie es erneut. Fehlt es weiterhin, ist die neue Firmware nicht gestartet. Installieren Sie sie erneut."
       failed: "Ein Fehler ist aufgetreten:"
       save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät die Einstellung übernommen hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
     tango:
@@ -571,6 +594,7 @@ de:
       firmware: "Firmware"
       activated: "Aktiviert: %{name}. Das Funkmodul ist eingeschaltet. Geben Sie Rufzeichen und Luftfahrzeugtyp ein."
       connected: Verbunden
+      usb: USB
       protocols: "Funkprotokolle: %{protocols}"
       not_connected: Nicht verbunden
       partner_away: "Verbinden Sie %{partner}, um es zu prüfen und zu aktualisieren."
@@ -631,6 +655,7 @@ de:
       left: "noch etwa %{minutes} min"
       estimating: Restzeit wird berechnet
       keep_close: "Lassen Sie diese Ansicht offen und halten Sie %{product} in der Nähe."
+      keep_plugged_in: "Lassen Sie diese Ansicht offen und das Kabel eingesteckt."
       stops: "Ein Tastendruck an %{product} beendet die Übertragung."
       stops_with_pad: "Ein Tippen auf das Touchfeld von %{product} beendet die Übertragung."
       installing: Das Gerät installiert die Firmware und startet neu. Das dauert etwa dreißig Sekunden.
@@ -643,13 +668,24 @@ de:
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Updates. Es ist kein skyBlip.
       link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut.
+      usb_link_lost: "Das USB-Kabel wurde getrennt. Stecke es wieder ein und verbinde erneut."
       upload_lost: Die Verbindung ist während der Übertragung abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Die Übertragung wird an derselben Stelle fortgesetzt.
+      usb_upload_lost: "Das USB-Kabel wurde beim Übertragen getrennt. Stecke es wieder ein, um fortzufahren."
       unreachable: Das Gerät hat nicht geantwortet. Prüfen Sie, ob es eingeschaltet, in der Nähe und nicht anderswo verbunden oder in den Bluetooth-Einstellungen gekoppelt ist, und verbinden Sie es dann erneut.
+      usb_unreachable: Der USB-Anschluss konnte nicht geöffnet werden. Prüfen Sie, ob das Kabel angeschlossen ist und kein anderes Programm das Gerät nutzt, und verbinden Sie es dann erneut.
+      usb_unreachable_linux: "Der USB-Anschluss konnte nicht geöffnet werden. Schließen Sie jedes Programm, das das Gerät nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und verbinden Sie es dann erneut."
+      other_tab_busy: "Ein anderer Briefing-Tab arbeitet gerade mit einem Gerät. Wechseln Sie zu diesem Tab."
+      other_tab_usb: "Ein anderer Briefing-Tab ist per USB verbunden. Schließen oder trennen Sie diesen Tab und verbinden Sie erneut."
+      not_listed: "Nicht in der Liste? Prüfe, ob das Gerät eingeschaltet und nahe ist, oder richte es ein."
+      not_listed_usb: "Nichts in der Liste? Prüfe das Kabel und ob auf dem Gerät eine aktuelle skyBlip-Firmware läuft."
+      not_listed_phone: "Nicht in der Liste? Prüfe, ob das Gerät eingeschaltet und nahe ist. Ein neues Gerät wird am Computer eingerichtet."
+      wrong_device: "%{picked} statt %{expected} verbunden. Verbinde %{expected} erneut."
       not_back: Das Gerät hat sich nach dem Neustart nicht wieder verbunden. Verbinden Sie es erneut.
       timeout: Das Gerät antwortet nicht mehr. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.
       no_params: Das Gerät hat nicht gemeldet, wie viele Daten es auf einmal empfangen kann. Verbinden Sie es erneut.
       claimed: Eine andere App steuert die Einstellungen dieses Geräts. Schließen Sie die App und verbinden Sie das Gerät erneut.
       small_mtu: Dieses Smartphone oder dieser Browser nutzt die kleinste Bluetooth-Paketgröße. Sie reicht für die Antwort nicht aus. Verbinden Sie das Gerät erneut. Passiert es wieder, aktualisieren Sie den Browser oder nutzen Sie ein anderes Smartphone oder einen Computer.
+      small_mtu_usb: "Dieser Browser nutzt das kleinste Bluetooth-Paket. Verbinde mit einem USB-Kabel oder nutze ein anderes Telefon oder einen anderen Computer."
       in_flight: Das Gerät ist im Flug. Installieren Sie erst nach der Landung.
       low_power: Der Akkustand ist für die Installation zu niedrig. Laden Sie den Akku zuerst.
       expired: Innerhalb von dreißig Sekunden wurde keine Taste gedrückt. Versuchen Sie es erneut.
@@ -731,12 +767,16 @@ de:
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Einstellungen. Es ist kein skyBlip.
       link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Aktivieren Sie es nochmals.
+      usb_link_lost: "Das USB-Kabel wurde getrennt. Stecke es wieder ein, verbinde erneut und aktiviere noch einmal."
+      not_a_go: "%{name} ist ein Bravo und braucht keine Aktivierung."
+      already_activated: "%{name} ist bereits aktiviert."
       failed: "Ein Fehler ist aufgetreten:"
       refused: "Das Gerät hat die Anfrage abgelehnt:"
       keyless: Das Gerät konnte seinen Schlüssel nicht lesen oder erstellen. Starten Sie es neu und aktivieren Sie es erneut.
       no_session: Das Gerät hat die Nummer nicht mehr, mit der diese Aktivierung begann. Aktivieren Sie es erneut.
       bad_signature: Das Gerät hat die Signatur von skyblip.eu nicht erkannt. Aktivieren Sie es erneut. Passiert es zweimal, nennen Sie uns die Firmwareversion.
       small_mtu: "Über diese Bluetooth-Verbindung passen die zur Aktivierung nötigen Daten nicht. Verbinden Sie das Gerät einmal neu. Tritt das Problem erneut auf, fahren Sie auf einem Android-Smartphone oder einem anderen Computer fort."
+      small_mtu_usb: "Die Bluetooth-Verbindung reicht für die Aktivierung nicht aus. Verbinde mit einem USB-Kabel oder fahre auf einem Android-Telefon fort."
       in_flight: Das Gerät ist bereits aktiviert und im Flug. Aktivieren Sie es nach der Landung erneut.
       low_power: Der Akkustand ist zu niedrig, um die Seriennummer zu speichern. Laden Sie den Akku und aktivieren Sie das Gerät dann.
       flash: Das Gerät konnte seine Seriennummer nicht speichern. Aktivieren Sie es erneut. Melden Sie es uns, wenn der Fehler wieder auftritt.

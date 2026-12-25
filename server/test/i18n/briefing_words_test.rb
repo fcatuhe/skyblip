@@ -8,14 +8,14 @@ class BriefingWordsTest < ActiveSupport::TestCase
   NEVER_ASKED = %w[no_command no_version invalid].freeze
   UPDATE_NOTICES = %w[
     claimed window_closed older wrong_key wrong_product unmarked_image too_large not_image flash smp failed refused
-    timeout link_lost upload_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
-    probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated
+    timeout link_lost usb_link_lost upload_lost usb_upload_lost unreachable usb_unreachable usb_unreachable_linux not_listed not_listed_usb not_listed_phone wrong_device not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
+    probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated small_mtu_usb
   ].freeze
   CAPTURE_NOTICES = %w[capture_armed capture_stopped screen_test_armed expired cancelled prompt_pending refused_on_device].freeze
   SET_REFUSALS = %w[aircraft_changed aircraft_full aircraft_taken in_flight low_power expired cancelled prompt_pending refused_on_device small_mtu unknown_command out_of_range not_own_transponder not_own_flarm set_on_go].freeze
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
   SERVER_REFUSALS = %w[invalid unknown_server_key expired bad_signature other_key revoked_key daily_cap network_cap no_serial rate_limited unreachable failed].freeze
-  ACTIVATION_NOTICES = %w[activated no_bluetooth not_skyblip link_lost failed refused].freeze
+  ACTIVATION_NOTICES = %w[activated no_bluetooth not_skyblip link_lost usb_link_lost not_a_go already_activated small_mtu_usb failed refused].freeze
   BROWSER_NOTICES = %w[untrusted invalid].freeze
   PAIR_NEVER_ASKED = %w[untrusted out_of_range].freeze
   PAIR_NOTICES = %w[timeout unlinked_go unlinked_bravo].freeze

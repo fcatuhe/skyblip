@@ -174,10 +174,10 @@ void ConfigService::send_protocols() {
         });
 }
 
-void ConfigService::send_identity() {
+void ConfigService::send_identity(const events::Peer& peer) {
     char version[dfu::kVersionTextBytes] = {0};
     if (!running_version_text(version, sizeof(version))) {
-        refuse(link::Reason::NoVersion);
+        channel_.acknowledge_to(peer, false, link::Reason::NoVersion);
         return;
     }
     const identity::Unit& unit = identity_->unit();
@@ -188,9 +188,11 @@ void ConfigService::send_identity() {
     fields.release = dfu_ != nullptr && dfu_->release_build();
     fields.device_id = unit.device_id();
     fields.bluetooth_tag = unit.activation().bluetooth_tag;
-    reply_cbor<comms::IdentityLink::kIdentityFrameBytes>(
-        link::Command::Identity,
-        [&](cbor::Writer& writer) { comms::write_identity(writer, fields); });
+    fields.usb_link = serves_usb_link_;
+    uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
+    const int bytes = comms::encode_identity(fields, frame, static_cast<int>(sizeof(frame)));
+    if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
+        channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);
 }
 
 bool ConfigService::carries(comms::RadioProtocol protocol) const {

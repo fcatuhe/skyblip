@@ -1,23 +1,52 @@
 <header class="admin-header">
-  <h1><%= @presentation.title %></h1>
+  <h1><%= @translation.title %></h1>
   <div class="admin-header-actions">
-    <%= link_to "Present", presentation_path(@presentation.slug, @presentation.token), target: "_blank", rel: "noopener", class: "button button--primary button--small" %>
-    <%= link_to "Edit", edit_admin_presentation_path(@presentation), class: "button button--small" %>
+    <%= link_to "Present", presentation_share_path(@translation), target: "_blank", rel: "noopener", class: "button button--primary button--small" %>
+    <%= link_to "Edit slides", edit_admin_presentation_translation_path(@presentation, @translation.locale), class: "button button--small" %>
+    <%= link_to "Deck CSS", edit_admin_presentation_path(@presentation), class: "button button--small" %>
     <%= button_to "Delete", admin_presentation_path(@presentation), method: :delete, class: "button button--danger button--small",
-          form: { data: { turbo_confirm: "Delete #{@presentation.title}?" } } %>
+          form: { data: { turbo_confirm: "Delete #{@presentation.title} and all its languages?" } } %>
   </div>
 </header>
+
+<div class="admin-presentation-locales">
+  <nav class="admin-tabs" aria-label="Presentation languages">
+    <% @presentation.ordered_translations.each do |translation| %>
+      <%= link_to admin_presentation_path(@presentation, locale: translation.locale),
+            "aria-current": ("page" if translation.locale == @translation.locale) do %>
+        <%= locale_flag(translation.locale) %>
+        <%= t("language_name", locale: translation.locale) %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% if @presentation.available_new_locales.any? %>
+    <details class="admin-add-locale">
+      <summary class="button button--small">Add language</summary>
+      <ul>
+        <% @presentation.available_new_locales.each do |locale| %>
+          <li>
+            <%= link_to new_admin_presentation_translation_path(@presentation, locale:) do %>
+              <%= locale_flag(locale) %>
+              <%= t("language_name", locale:) %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+</div>
 
 <dl class="admin-details">
   <dt>Share link</dt>
   <dd>
     <div class="admin-share-link">
-      <code><%= presentation_url(@presentation.slug, @presentation.token) %></code>
+      <code><%= presentation_share_url(@translation) %></code>
       <button type="button"
               class="button button--small admin-copy-button"
               data-controller="copy-to-clipboard"
               data-action="copy-to-clipboard#copy"
-              data-copy-to-clipboard-content-value="<%= presentation_url(@presentation.slug, @presentation.token) %>"
+              data-copy-to-clipboard-content-value="<%= presentation_share_url(@translation) %>"
               data-copy-to-clipboard-success-class="is-copied">
         <span class="admin-copy-label">Copy link</span>
         <span class="admin-copy-done">Copied</span>
@@ -25,15 +54,25 @@
     </div>
   </dd>
   <dt>Slides</dt>
-  <dd><%= @presentation.slides_count %></dd>
+  <dd><%= @translation.slides_count %></dd>
   <dt>Created</dt>
   <dd><%= admin_time @presentation.created_at %></dd>
   <dt>Updated</dt>
-  <dd><%= admin_time @presentation.updated_at %></dd>
+  <dd><%= admin_time @translation.updated_at %></dd>
 </dl>
 
+<% if @presentation.ordered_translations.many? %>
+  <p class="admin-under">
+    <%= button_to "Remove #{t('language_name', locale: @translation.locale)}",
+          admin_presentation_translation_path(@presentation, @translation.locale),
+          method: :delete,
+          class: "button button--small",
+          form: { data: { turbo_confirm: "Remove #{t('language_name', locale: @translation.locale)} from this presentation?" } } %>
+  </p>
+<% end %>
+
 <div class="admin-presentation-preview">
-  <iframe src="<%= presentation_path(@presentation.slug, @presentation.token) %>" title="<%= @presentation.title %>" allowfullscreen></iframe>
+  <iframe src="<%= presentation_share_path(@translation, preview: @translation.locale) %>" title="<%= @translation.title %>" allowfullscreen></iframe>
 </div>
 
 <p><%= link_to "All presentations", admin_presentations_path %></p>

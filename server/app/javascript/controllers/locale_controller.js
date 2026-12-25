@@ -8,7 +8,10 @@ export default class extends Controller {
     this.cookie ??= this.#browserLocale()
 
     const url = this.alternatesValue[this.cookie]
-    if (this.cookie !== this.currentValue && url) Turbo.visit(url, { action: "replace" })
+    if (this.cookie !== this.currentValue && url) {
+      const destination = window.location.hash && !url.includes("#") ? `${url}${window.location.hash}` : url
+      Turbo.visit(destination, { action: "replace" })
+    }
   }
 
   choose({ params: { locale } }) {

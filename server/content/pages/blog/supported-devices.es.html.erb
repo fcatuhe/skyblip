@@ -5,7 +5,7 @@ slug: blog/dispositivos-compatibles
 description: "iPhone, iPad, Mac, Android, Windows y Linux: qué funciona con skyBlip en vuelo en cabina y en tierra en Briefing."
 published_on: "2026-12-22"
 parent: blog
-updated_on: "2026-12-22"
+updated_on: "2026-12-25"
 card_screen: pages/skyblip-go/confirm.png
 ---
 
@@ -51,19 +51,19 @@ card_screen: pages/skyblip-go/confirm.png
           <th scope="row">Mac (macOS)</th>
           <td>No apto para cabina.</td>
           <td>Sí, en Chrome o Edge, o copia manual del archivo <span class="mono">.uf2</span> desde Finder.</td>
-          <td>Sí, por Bluetooth en Chrome o Edge (no en Safari ni Firefox).</td>
+          <td>Sí, por Bluetooth o USB (skyBlip 0.8.6+) en Chrome o Edge (no en Safari ni Firefox).</td>
         </tr>
         <tr>
           <th scope="row">PC con Windows</th>
           <td>No apto para cabina.</td>
           <td>Sí, en Chrome o Edge, o copia manual del archivo <span class="mono">.uf2</span> desde el Explorador.</td>
-          <td>Sí, por Bluetooth en Chrome o Edge (no en Firefox). Sin Bluetooth, paso por código QR a Android.</td>
+          <td>Sí, por Bluetooth o USB (skyBlip 0.8.6+) en Chrome o Edge (no en Firefox). Sin Bluetooth, paso por código QR a Android o cable USB.</td>
         </tr>
         <tr>
           <th scope="row">PC con Linux</th>
           <td>No apto para cabina.</td>
           <td>Sí, en Chrome, Chromium o Edge (<span class="mono">dialout</span>/<span class="mono">uucp</span>, acceso USB en Snap), o copia manual del <span class="mono">.uf2</span>.</td>
-          <td>Sí, por Bluetooth en Chrome, Chromium o Edge tras activar Web Bluetooth en <span class="mono">chrome://flags</span> (no en Firefox).</td>
+          <td>Sí, por USB (skyBlip 0.8.6+) o por Bluetooth (Web Bluetooth en <span class="mono">chrome://flags</span>) en Chrome, Chromium o Edge (no en Firefox).</td>
         </tr>
       </tbody>
     </table>
@@ -83,8 +83,8 @@ card_screen: pages/skyblip-go/confirm.png
   <div class="feature">
     <div>
       <h3>Briefing funciona en el navegador, y eso explica el bloqueo en iOS.</h3>
-      <p>Para evitar una aplicación distinta por sistema y cuentas de usuario, <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> utiliza <strong>Web Bluetooth</strong> (activación, ajustes, emparejamiento Tango, actualizaciones y diagnósticos) y <strong>Web Serial</strong> con acceso a unidades USB (instalación guiada por USB&#8209;C). En iPhone e iPad, Apple obliga a todos los navegadores (Safari, Chrome, Edge, Firefox) a usar el motor WebKit de Safari, que no admite ninguna de esas dos interfaces.</p>
-      <p>En Mac, Windows y Linux, Chrome o Edge lo gestiona todo. Briefing muestra automáticamente los comandos necesarios en Linux y ofrece un paso por código QR hacia Chrome en Android si un PC de sobremesa no tiene Bluetooth. En Android, Chrome o Edge cubre todas las funciones Bluetooth tras la instalación USB. Cualquier Mac o PC puede además copiar un archivo <span class="mono">.uf2</span> manualmente en la unidad <span class="mono">TECHOBOOT</span> (Go) o <span class="mono">X1</span> (Bravo): consulta <%= link_to_page "install", label: "Instalar skyBlip" %>.</p>
+      <p>Para evitar una aplicación distinta por sistema y cuentas de usuario, <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> utiliza <strong>Web Bluetooth</strong> (activación, ajustes, emparejamiento Tango, actualizaciones y diagnósticos) y <strong>Web Serial</strong> con acceso a unidades USB (instalación guiada por USB&#8209;C, más las mismas funciones por USB desde skyBlip 0.8.6). En iPhone e iPad, Apple obliga a todos los navegadores (Safari, Chrome, Edge, Firefox) a usar el motor WebKit de Safari, que no admite ninguna de esas dos interfaces.</p>
+      <p>En Mac, Windows y Linux, Chrome o Edge lo gestiona todo. Briefing muestra automáticamente los comandos necesarios en Linux y, si un PC de sobremesa no tiene Bluetooth, ofrece paso por código QR hacia Chrome en Android o, con skyBlip 0.8.6 o posterior, terminar por cable USB. En Android, Chrome o Edge cubre todas las funciones Bluetooth tras la instalación USB. Cualquier Mac o PC puede además copiar un archivo <span class="mono">.uf2</span> manualmente en la unidad <span class="mono">TECHOBOOT</span> (Go) o <span class="mono">X1</span> (Bravo): consulta <%= link_to_page "install", label: "Instalar skyBlip" %>.</p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "Pantalla de confirmación en el Go: SETTINGS, CALLSIGN S-BLIP, CANCELS IN 26 S y los botones ACCEPT y CANCEL" %>

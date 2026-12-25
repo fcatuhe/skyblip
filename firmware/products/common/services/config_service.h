@@ -197,6 +197,7 @@ class ConfigService {
 
     void serve_captures() { serves_captures_ = true; }
     void serve_screen_test() { serves_screen_test_ = true; }
+    void serve_usb_link() { serves_usb_link_ = true; }
     void set_alarm_standing(bool standing) { alarm_standing_ = standing; }
     void set_screen_test(comms::ScreenTestStep step);
     void set_capture(bool available, bool armed, comms::CaptureProfile profile) {
@@ -257,7 +258,7 @@ class ConfigService {
     void send_update();
     void send_install_report();
     void send_protocols();
-    void send_identity();
+    void send_identity(const events::Peer& peer);
     bool carries(comms::RadioProtocol protocol) const;
     void push_update(const events::Peer& peer);
     int format_update(uint8_t* out, int capacity);
@@ -321,6 +322,7 @@ class ConfigService {
     events::Peer log_erase_peer_{0, 0};
     bool serves_captures_{false};
     bool serves_screen_test_{false};
+    bool serves_usb_link_{false};
     bool alarm_standing_{false};
     comms::ScreenTestStep screen_test_{comms::ScreenTestStep::None};
     bool capture_available_{false};

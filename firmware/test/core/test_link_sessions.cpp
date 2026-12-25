@@ -309,3 +309,129 @@ TEST_CASE("link sessions: a slot is kept for a named central already among the c
     for (uint16_t id = 1; id <= LinkSessions::kMaxSessions; id++) REQUIRE(full.connected(id, 244));
     CHECK(full.reserve_peer_for(kGo) == Status::Full);
 }
+
+TEST_CASE(
+    "link sessions: a wired link connects on its dedicated session id and comes down cleanly") {
+    LinkSessions clash;
+    REQUIRE(clash.connected(LinkSessions::kUsbSessionId, 244));
+    CHECK_FALSE(clash.connected_wired(495));
+    CHECK(clash.refused() == 1);
+
+    LinkSessions sessions;
+    REQUIRE(sessions.connected_wired(495));
+    CHECK(sessions.up());
+    CHECK(sessions.up(LinkSessions::kUsbSessionId));
+    CHECK(sessions.count() == 1);
+    CHECK(sessions.phones() == 1);
+    CHECK(sessions.payload_bytes() == 495);
+    CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 495);
+
+    const uint32_t first = sessions.connection(LinkSessions::kUsbSessionId);
+    CHECK(first != 0);
+
+    LinkEvent event{};
+    REQUIRE(sessions.pop(event));
+    CHECK(event.type == LinkEventType::Up);
+    CHECK(event.session_id == LinkSessions::kUsbSessionId);
+    CHECK(event.payload_bytes == 495);
+    CHECK(event.connection == first);
+    CHECK_FALSE(sessions.pop(event));
+
+    REQUIRE(sessions.connected_wired(244));
+    CHECK(sessions.connection(LinkSessions::kUsbSessionId) == first);
+    CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 244);
+    REQUIRE(sessions.pop(event));
+    CHECK(event.type == LinkEventType::Up);
+    CHECK(event.payload_bytes == 244);
+
+    sessions.disconnected(LinkSessions::kUsbSessionId);
+    CHECK_FALSE(sessions.up());
+    CHECK_FALSE(sessions.up(LinkSessions::kUsbSessionId));
+    CHECK(sessions.count() == 0);
+    CHECK(sessions.phones() == 0);
+    CHECK(sessions.connection(LinkSessions::kUsbSessionId) == 0);
+    REQUIRE(sessions.pop(event));
+    CHECK(event.type == LinkEventType::Down);
+    CHECK(event.session_id == LinkSessions::kUsbSessionId);
+    CHECK(event.connection == first);
+
+    REQUIRE(sessions.connected_wired(495));
+    CHECK(sessions.connection(LinkSessions::kUsbSessionId) != first);
+}
+
+TEST_CASE("link sessions: a wired link coexists with three full BLE connections") {
+    LinkSessions sessions;
+    for (uint16_t id = 1; id <= LinkSessions::kMaxSessions; id++)
+        REQUIRE(sessions.connected(id, 244));
+    CHECK_FALSE(sessions.admits());
+    CHECK_FALSE(sessions.connected(99, 244));
+    CHECK(sessions.refused() == 1);
+
+    REQUIRE(sessions.connected_wired(495));
+    CHECK(sessions.count() == static_cast<int>(LinkSessions::kMaxSessions) + 1);
+    CHECK(sessions.phones() == static_cast<int>(LinkSessions::kMaxSessions) + 1);
+    CHECK(sessions.up(LinkSessions::kUsbSessionId));
+    CHECK(sessions.payload_bytes() == 244);
+    CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 495);
+
+    LinkSessions usb_first;
+    REQUIRE(usb_first.connected_wired(495));
+    CHECK(usb_first.admits());
+    CHECK_FALSE(usb_first.connected(LinkSessions::kUsbSessionId, 244));
+    for (uint16_t id = 1; id <= LinkSessions::kMaxSessions; id++)
+        REQUIRE(usb_first.connected(id, 182));
+    CHECK_FALSE(usb_first.admits());
+    CHECK(usb_first.count() == static_cast<int>(LinkSessions::kMaxSessions) + 1);
+    CHECK(usb_first.payload_bytes() == 182);
+
+    for (uint16_t id = 1; id <= LinkSessions::kMaxSessions; id++) usb_first.disconnected(id);
+    CHECK(usb_first.up());
+    CHECK(usb_first.count() == 1);
+    CHECK(usb_first.payload_bytes() == 495);
+}
+
+TEST_CASE(
+    "link sessions: a wired link never blocks Bravo peer reservation or wears a central address") {
+    constexpr events::BluetoothAddress kGo{1, {0x5B, 0x1C, 0x44, 0x55, 0x66, 0xD7}};
+    LinkSessions sessions;
+    REQUIRE(sessions.connected_wired(495));
+    REQUIRE(sessions.connected(1, 244));
+    REQUIRE(sessions.connected(2, 244));
+
+    CHECK(sessions.reserve_peer(true) == Status::Ok);
+    CHECK(sessions.phone_ceiling() == static_cast<int>(LinkSessions::kMaxSessions) - 1);
+    CHECK_FALSE(sessions.admits());
+    CHECK(sessions.count() == 3);
+    CHECK(sessions.phones() == 3);
+
+    CHECK(sessions.reserve_peer_for(kGo) == Status::Ok);
+    CHECK(sessions.admits());
+    CHECK_FALSE(sessions.connected(3, 244));
+    CHECK(sessions.connected(3, 244, kGo));
+    CHECK_FALSE(sessions.admits());
+    CHECK(sessions.count() == 4);
+    CHECK(sessions.phones() == 3);
+
+    events::BluetoothAddress central{};
+    CHECK_FALSE(sessions.central(
+        {LinkSessions::kUsbSessionId, sessions.connection(LinkSessions::kUsbSessionId)}, central));
+    CHECK(sessions.central({3, sessions.connection(3)}, central));
+    CHECK(central == kGo);
+}
+
+TEST_CASE(
+    "link sessions: a wired payload below the floor is clamped and lifts when BLE disconnects") {
+    LinkSessions sessions;
+    REQUIRE(sessions.connected_wired(0));
+    CHECK(sessions.payload_bytes() == ports::kMinimumLinkPayloadBytes);
+    CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == ports::kMinimumLinkPayloadBytes);
+
+    sessions.payload_changed(LinkSessions::kUsbSessionId, 495);
+    CHECK(sessions.payload_bytes() == 495);
+    CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 495);
+
+    REQUIRE(sessions.connected(1, 182));
+    CHECK(sessions.payload_bytes() == 182);
+    sessions.disconnected(1);
+    CHECK(sessions.payload_bytes() == 495);
+}

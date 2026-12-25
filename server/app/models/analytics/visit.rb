@@ -13,7 +13,7 @@ module Analytics
 
     enum :segment, %w[non_user user internal].index_by(&:itself)
     enum :channel, %w[direct search social email referral].index_by(&:itself)
-    enum :entry_section, %w[public briefing admin].index_by(&:itself), prefix: :section
+    enum :entry_section, %w[public briefing presentations admin].index_by(&:itself), prefix: :section
 
     scope :filter_by_segment, ->(value) { where(segment: value) }
     scope :filter_by_channel, ->(value) { where(channel: value) }

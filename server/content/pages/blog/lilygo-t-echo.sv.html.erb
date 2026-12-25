@@ -5,7 +5,7 @@ slug: blog/lilygo-t-echo-flyg
 description: "Gör en LilyGO T-Echo 868 MHz med BME280-barometer till en ADS-L- och FLARM-mottagare med skyBlip Go: rätt variant, installation i webbläsaren och gränser."
 published_on: "2026-12-23"
 parent: blog
-updated_on: "2026-12-23"
+updated_on: "2026-12-25"
 card_photo: pages/index/skyblip-go-techo.avif
 ---
 
@@ -92,8 +92,8 @@ card_photo: pages/index/skyblip-go-techo.avif
 <section>
   <h2 class="kicker">Installation och inställning</h2>
   <h3>Installeras på några minuter i webbläsaren, utan lödning och utan konto.</h3>
-  <p>Anslut T-Echo till en Mac, Windows- eller Linux-dator med en USB&#8209;C-datakabel och öppna <%= link_to "Briefing", briefing_setup_path(locale: I18n.locale) %> i Chrome eller Edge. Briefing lägger in firmware via USB och guidar genom Bluetooth-aktivering och luftfartygsinställning, utan Arduino, utan kommandorad och utan användarkonto. Du kan också kopiera <span class="mono">.uf2</span>-filen manuellt till enheten <span class="mono">TECHOBOOT</span> efter två snabba tryck på RESET: se <%= link_to_page "install", label: "Installera skyBlip" %>.</p>
-  <p>Saknar datorn Bluetooth skickar Briefing över aktiveringen via QR-kod till Chrome på Android. På iPhone och iPad blockerar Safaris motor Web Bluetooth i Briefing, men vardagsinställningar (8&nbsp;luftfartygsprofiler, anropssignal, ADS&#8209;B ICAO-adress, FLARM-ID, räckvidd, larm och kabelläge) sköts <%= link_to_page "controls", label: "direkt i Go-menyerna" %>: se <%= link_to_page "blog/supported-devices", label: "kompatibla enheter" %>.</p>
+  <p>Anslut T-Echo till en Mac, Windows- eller Linux-dator med en USB&#8209;C-datakabel och öppna <%= link_to "Briefing", briefing_setup_path(locale: I18n.locale) %> i Chrome eller Edge. Briefing lägger in firmware via USB och guidar genom aktivering och luftfartygsinställning via Bluetooth eller USB, utan Arduino, utan kommandorad och utan användarkonto. Du kan också kopiera <span class="mono">.uf2</span>-filen manuellt till enheten <span class="mono">TECHOBOOT</span> efter två snabba tryck på RESET: se <%= link_to_page "install", label: "Installera skyBlip" %>.</p>
+  <p>Saknar datorn Bluetooth erbjuder Briefing från skyBlip 0.8.6 två val: lämna över via QR-kod till Chrome på en Android-telefon (praktiskt för inställningar på flygfältet) eller slutföra på datorn via USB-kabeln om du har iPhone eller saknar Android-telefon. Från skyBlip 0.8.6 fungerar inställningar och uppdateringar även via USB-kabeln på en dator. På iPhone och iPad blockerar Safaris motor Web Bluetooth i Briefing, men vardagsinställningar (8&nbsp;luftfartygsprofiler, anropssignal, ADS&#8209;B ICAO-adress, FLARM-ID, räckvidd, larm och kabelläge) sköts <%= link_to_page "controls", label: "direkt i Go-menyerna" %>: se <%= link_to_page "blog/supported-devices", label: "kompatibla enheter" %>.</p>
   <p><strong>Skillnaden mot SoftRF på samma kort.</strong> SoftRF är en välkänd öppen firmware som också körs på T-Echo. Den använder dock bara ett protokoll i taget (valt i inställningarna) och kräver att du själv letar upp rätt fil, går in i uppdateringsläge och konfigurerar enheten med en separat app eller ett webbverktyg. skyBlip är skrivet från grunden och inte en fork av SoftRF: det installeras i webbläsaren, sänder ADS&#8209;L medan det tar emot både ADS&#8209;L och FLARM, och testar varje implementerad punkt i ADS&#8209;L Issue&nbsp;2 automatiskt. Läs mer i <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF och Stratux" %>.</p>
 </section>
 
