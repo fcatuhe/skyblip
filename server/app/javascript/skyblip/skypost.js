@@ -1,0 +1,413 @@
+import { ActivationExchange, ServerRefusal } from '#skyblip/activation';
+import { GATT_WRITE_BYTES, addressOf } from '#skyblip/ble';
+import { imageProductRefusal, readImage, sha256, versionText } from '#skyblip/image';
+import { LINK_REGISTRY } from '#skyblip/link_registry';
+import { SmpClient, measureWriteBytes, packetBudget, runningVersion, uploadImage } from '#skyblip/smp';
+import { canConnect, connect, isUsbHandle } from '#skyblip/transport';
+import { identityOf, noticeOf } from '#skyblip/update';
+
+export const SKYPOST_SETTING_KEYS = Object.freeze(
+  LINK_REGISTRY.frames
+    .find(frame => frame.command === 'config')
+    .keys
+    .filter(key => key.product === 'skypost' && !key.write_only)
+    .map(key => key.name),
+);
+
+const BUSY_PHASES = new Set(['connecting', 'learning', 'asking', 'confirming', 'registering', 'unlocking', 'uploading']);
+const ACTION_PHASES = new Set(['asking', 'confirming', 'registering', 'unlocking', 'uploading']);
+
+export function stationSettingsOf(reply) {
+  const held = SKYPOST_SETTING_KEYS.filter(key => key in reply);
+  return Object.fromEntries(held.map(key => [key, reply[key]]));
+}
+
+export function stationChanges(stored, values) {
+  const changes = {};
+  for (const key of SKYPOST_SETTING_KEYS) {
+    if (key in values && values[key] !== undefined && stored?.[key] !== values[key]) {
+      changes[key] = values[key];
+    }
+  }
+  if (values.clear_wifi_passphrase) {
+    changes.wifi_passphrase = '';
+  } else if (typeof values.wifi_passphrase === 'string' && values.wifi_passphrase.length > 0) {
+    changes.wifi_passphrase = values.wifi_passphrase;
+  }
+  return changes;
+}
+
+export function stationSlugOf(address) {
+  return address ? `post-${address.toLowerCase()}` : null;
+}
+
+function statusOf(reply) {
+  return {
+    upload: reply.upload === true,
+    batteryPercent: reply.battery_percent ?? null,
+    charging: reply.charging === true,
+    powerLevel: reply.power_level ?? null,
+  };
+}
+
+function initialStationState(overrides = {}) {
+  return {
+    phase: 'offline',
+    task: null,
+    transport: null,
+    deviceName: null,
+    hasSmp: false,
+    identity: null,
+    address: null,
+    settings: null,
+    status: null,
+    running: null,
+    progress: null,
+    notice: null,
+    wrongProduct: false,
+    wrongStation: false,
+    activatedSlug: null,
+    busy: false,
+    canSave: false,
+    canActivate: false,
+    canInstall: false,
+    ...overrides,
+  };
+}
+
+export class SkypostLink {
+  #onChange;
+  #expectedSlug;
+  #conn = null;
+  #leaving = false;
+  #learnFinished = false;
+  #awaitingActivatedSlug = false;
+  #exchange = null;
+  #pendingUpload = null;
+  #packetBytes = null;
+  #writeBytes = GATT_WRITE_BYTES;
+  #probed = false;
+  #smp = new SmpClient(async bytes => {
+    if (!this.#conn) throw new Error('The station link dropped.');
+    return this.#conn.sendSmp(bytes, this.#writeBytes);
+  });
+  #state = initialStationState();
+
+  constructor({ onChange, expectedSlug = null }) {
+    this.#onChange = onChange;
+    this.#expectedSlug = expectedSlug || null;
+  }
+
+  get state() {
+    return this.#state;
+  }
+
+  get linked() {
+    return this.#conn !== null;
+  }
+
+  async connect(device = null) {
+    if (!canConnect(device)) return this.#set({ notice: { key: 'no_bluetooth' } });
+    if (this.#conn) this.disconnect();
+    this.#leaving = false;
+    this.#learnFinished = false;
+    this.#awaitingActivatedSlug = false;
+    this.#exchange = null;
+    this.#pendingUpload = null;
+    this.#packetBytes = null;
+    const transport = isUsbHandle(device) ? 'usb' : 'ble';
+    this.#set(initialStationState({ phase: 'connecting', transport }));
+    let conn;
+    try {
+      conn = await connect({
+        device,
+        onReply: reply => this.#receive(reply),
+        onSmp: bytes => this.#smp.receive(bytes),
+        onClose: () => this.#closed(),
+      });
+    } catch (error) {
+      return this.#set(initialStationState({
+        notice: error.name === 'NotFoundError' ? null : { key: 'failed', detail: error.message },
+      }));
+    }
+    if (!conn.hasConfig) {
+      this.#leaving = true;
+      conn.disconnect();
+      return this.#set(initialStationState({ notice: { key: 'not_skypost' } }));
+    }
+    this.#conn = conn;
+    this.#probed = false;
+    this.#writeBytes = conn.writeBytes ?? GATT_WRITE_BYTES;
+    this.#set({
+      phase: 'learning',
+      transport: conn.kind === 'usb' ? 'usb' : 'ble',
+      deviceName: conn.name,
+      hasSmp: Boolean(conn.hasSmp),
+    });
+    await this.#learn();
+  }
+
+  disconnect() {
+    this.#leaving = true;
+    this.#conn?.disconnect();
+  }
+
+  async saveSettings(values) {
+    if (!this.#state.canSave) return false;
+    const changes = stationChanges(this.#state.settings, values);
+    if (Object.keys(changes).length === 0) return false;
+    this.#set({ phase: 'asking', task: 'set', notice: null });
+    return this.#send({ command: 'set', ...changes });
+  }
+
+  async activate(server) {
+    if (!this.#state.canActivate) return false;
+    this.#exchange = new ActivationExchange(server);
+    this.#awaitingActivatedSlug = false;
+    this.#set({ phase: 'asking', task: 'activate', notice: null, activatedSlug: null });
+    return this.#send({ command: 'challenge' });
+  }
+
+  async installFirmware(bytes) {
+    if (!this.#state.canInstall) return false;
+    const parsed = readImage(bytes);
+    if (!parsed) {
+      this.#set({ notice: { key: 'not_image', during: 'dfu' } });
+      return false;
+    }
+    const refusal = imageProductRefusal(parsed.product, this.#state.identity?.product);
+    if (refusal) {
+      this.#set({ notice: { key: refusal, during: 'dfu' } });
+      return false;
+    }
+    const sha = await sha256(bytes);
+    const version = versionText(parsed.version);
+    this.#pendingUpload = { bytes, sha };
+    this.#set({ phase: 'asking', task: 'dfu', notice: null, progress: null });
+    return this.#send({ command: 'dfu', version });
+  }
+
+  async #learn() {
+    for (const command of ['identity', 'get', 'status']) {
+      if (!this.#conn) return;
+      await this.#send({ command });
+    }
+    if (!this.#conn) return;
+    if (this.#conn.hasSmp) {
+      try {
+        this.#packetBytes = await packetBudget(this.#smp);
+        const running = await runningVersion(this.#smp);
+        if (this.#conn) this.#set({ running });
+      } catch (error) {
+        if (this.#conn && !this.#leaving) this.#set({ notice: noticeOf(error) });
+      }
+    }
+    if (!this.#conn) return;
+    this.#learnFinished = true;
+    this.#maybeReady();
+  }
+
+  #maybeReady() {
+    if (!this.#conn || this.#state.phase !== 'learning' || !this.#learnFinished) return;
+    if (!this.#state.identity) return;
+    if (this.#state.identity.product !== 'skypost' || this.#state.settings) {
+      this.#set({ phase: 'ready' });
+    }
+  }
+
+  async #send(command) {
+    if (!this.#conn) return false;
+    try {
+      await this.#conn.sendConfig(command);
+      return true;
+    } catch (error) {
+      if (!this.#leaving) {
+        this.#set({
+          phase: this.#conn ? 'ready' : 'offline',
+          task: null,
+          notice: { key: 'failed', detail: error.message },
+        });
+      }
+      return false;
+    }
+  }
+
+  #receive(reply) {
+    if (!reply) return;
+    if (reply.command === 'identity') {
+      this.#set({ identity: identityOf(reply), running: this.#state.running ?? reply.version });
+      this.#maybeReady();
+    } else if (reply.command === 'config') {
+      const address = addressOf(reply);
+      const patch = { settings: stationSettingsOf(reply), address };
+      if (this.#awaitingActivatedSlug && address) {
+        this.#awaitingActivatedSlug = false;
+        patch.activatedSlug = stationSlugOf(address);
+      }
+      this.#set(patch);
+      this.#maybeReady();
+    } else if (reply.command === 'status') {
+      this.#set({ status: statusOf(reply) });
+    } else if (reply.command === 'challenge' && this.#state.task === 'activate') {
+      this.#challenge(reply);
+    } else if (reply.command === 'registration' && this.#state.task === 'activate') {
+      this.#register(reply);
+    } else if (reply.command === 'acknowledgement') {
+      this.#acked(reply);
+    }
+  }
+
+  #acked(reply) {
+    const { phase, task } = this.#state;
+    if (reply.reason === 'claimed') {
+      return this.#set({ phase: 'ready', task: null, notice: { key: 'claimed', during: task } });
+    }
+    if (reply.reason === 'small_mtu') {
+      return this.#set({ phase: 'ready', task: null, notice: { key: 'small_mtu', during: task } });
+    }
+    if (!ACTION_PHASES.has(phase)) return;
+    if (reply.pending) return this.#set({ phase: 'confirming', notice: { key: reply.reason } });
+    if (reply.acknowledge && task === 'set' && !reply.reason) {
+      this.#set({ phase: 'ready', task: null, notice: { key: 'saved', during: 'set' } });
+      return this.#send({ command: 'get' });
+    }
+    if (reply.acknowledge && task === 'activate' && reply.reason === 'unlock') {
+      this.#awaitingActivatedSlug = true;
+      this.#set({ phase: 'ready', task: null, notice: { key: 'activated', during: 'activate' } });
+      this.#send({ command: 'identity' });
+      return this.#send({ command: 'get' });
+    }
+    if (reply.acknowledge && task === 'dfu' && reply.reason === 'dfu') {
+      return this.#upload();
+    }
+    if (reply.acknowledge && task === 'install' && reply.reason === 'install') {
+      this.#pendingUpload = null;
+      return this.#set({ phase: 'installing', task: null, progress: null, notice: null });
+    }
+    this.#awaitingActivatedSlug = false;
+    this.#set({
+      phase: 'ready',
+      task: null,
+      progress: null,
+      notice: { key: reply.reason || 'refused', during: task },
+    });
+  }
+
+  async #challenge(reply) {
+    const conn = this.#conn;
+    const command = await this.#askServer(conn, () => this.#exchange.answerChallenge(reply));
+    if (!command) return;
+    await this.#send(command);
+  }
+
+  async #register(reply) {
+    const conn = this.#conn;
+    this.#set({ phase: 'registering' });
+    const command = await this.#askServer(conn, () => this.#exchange.answerRegistration(reply));
+    if (!command) return;
+    this.#set({ phase: 'unlocking' });
+    await this.#send(command);
+  }
+
+  async #askServer(conn, request) {
+    try {
+      const answer = await request();
+      return this.#conn === conn ? answer : null;
+    } catch (error) {
+      if (!(error instanceof ServerRefusal)) throw error;
+      if (this.#conn === conn) {
+        this.#set({
+          phase: 'ready',
+          task: null,
+          notice: { key: `server_${error.key}`, detail: error.detail, during: 'activate' },
+        });
+      }
+      return null;
+    }
+  }
+
+  async #upload() {
+    const pending = this.#pendingUpload;
+    if (!pending || !this.#packetBytes) {
+      return this.#set({ phase: 'ready', task: null, notice: { key: 'no_params', during: 'dfu' } });
+    }
+    const total = pending.bytes.length;
+    this.#set({ phase: 'uploading', task: 'install', progress: { sent: 0, total } });
+    try {
+      await this.#measureWrites();
+      await this.#sendImage(pending, total);
+    } catch (error) {
+      if (this.#state.phase === 'uploading') {
+        this.#set({
+          phase: this.#conn ? 'ready' : 'offline',
+          task: null,
+          progress: null,
+          notice: { ...noticeOf(error), during: 'dfu' },
+        });
+      }
+      return;
+    }
+    if (this.#state.phase === 'uploading') this.#set({ phase: 'asking', task: 'install' });
+  }
+
+  async #measureWrites() {
+    if (this.#probed) return;
+    this.#writeBytes = await measureWriteBytes({
+      smp: this.#smp,
+      packetBytes: this.#packetBytes,
+      fixedWriteBytes: this.#conn?.writeBytes ?? null,
+      fallbackWriteBytes: GATT_WRITE_BYTES,
+    });
+    this.#probed = true;
+  }
+
+  async #sendImage(pending, total) {
+    return uploadImage({
+      smp: this.#smp,
+      bytes: pending.bytes,
+      sha: pending.sha,
+      packetBytes: this.#packetBytes,
+      writeBytes: this.#writeBytes,
+      fixedWriteBytes: this.#conn?.writeBytes ?? null,
+      fallbackWriteBytes: GATT_WRITE_BYTES,
+      connected: () => Boolean(this.#conn),
+      onWriteBytes: size => {
+        this.#writeBytes = size;
+      },
+      onProgress: sent => this.#set({ progress: { sent, total } }),
+    });
+  }
+
+  #closed() {
+    const lostKey = this.#state.transport === 'usb' ? 'usb_link_lost' : 'link_lost';
+    const expected = this.#leaving || this.#state.phase === 'installing';
+    const notice = !expected && ACTION_PHASES.has(this.#state.phase) ? { key: lostKey } : this.#state.notice;
+    this.#conn = null;
+    this.#learnFinished = false;
+    this.#awaitingActivatedSlug = false;
+    this.#exchange = null;
+    this.#pendingUpload = null;
+    this.#packetBytes = null;
+    this.#smp.close(new Error('The station link dropped.'));
+    this.#set(initialStationState({ notice }));
+  }
+
+  #set(patch) {
+    const next = { ...this.#state, ...patch };
+    const linked = this.#conn !== null;
+    const wrongProduct = Boolean(linked && next.identity && next.identity.product !== 'skypost');
+    const liveSlug = stationSlugOf(next.address);
+    const wrongStation = Boolean(linked && this.#expectedSlug && liveSlug && liveSlug !== this.#expectedSlug);
+    const ready = linked && next.phase === 'ready' && !wrongProduct && !wrongStation && next.identity?.product === 'skypost' && Boolean(next.settings);
+    this.#state = {
+      ...next,
+      wrongProduct,
+      wrongStation,
+      busy: BUSY_PHASES.has(next.phase),
+      canSave: ready,
+      canActivate: ready && !next.address,
+      canInstall: ready && next.hasSmp && Boolean(this.#packetBytes),
+    };
+    this.#onChange(this.#state);
+  }
+}

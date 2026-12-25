@@ -165,6 +165,17 @@ enum : uint32_t {
     kUseAircraft = 28,
     kDeleteAircraft = 29,
     kAircraftUsedBefore = 30,
+    kStationName = 31,
+    kWifiSsid = 32,
+    kWifiPassphrase = 33,
+    kRelayMode = 34,
+    kFeedSource = 35,
+    kOgnHost = 36,
+    kOgnPort = 37,
+    kAdsbfiHost = 38,
+    kAdsbfiPort = 39,
+    kAntennaGainCentiDbd = 40,
+    kCableLossCentiDb = 41,
 };
 }
 
@@ -750,7 +761,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Aircraft:
             return 0x1;
         case Command::Set:
-            return 0x7FFFFF9F;
+            return 0x3FFFFFFFF9F;
         case Command::Dfu:
         case Command::Erase:
         case Command::Capture:
@@ -774,6 +785,8 @@ constexpr uint64_t host_keys(Command command) {
     }
     return 0;
 }
+
+constexpr uint64_t kSkypostConfigKeys = 0x3FF80000000;
 
 }
 

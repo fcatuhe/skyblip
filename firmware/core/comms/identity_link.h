@@ -31,6 +31,7 @@ class IdentityLink {
         open_ = true;
         return true;
     }
+    bool has_session() const { return open_; }
     bool live(const events::Peer& peer, uint32_t now_ms) const {
         return open_ && peer_ == peer && now_ms - opened_ms_ < kNonceForgetMs;
     }

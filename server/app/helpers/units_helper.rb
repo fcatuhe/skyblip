@@ -5,7 +5,7 @@ module UnitsHelper
   KEY_STATUS_TONES = { "active" => :ok, "pending" => :warn, "revoked" => :muted }.freeze
   CHANNEL_SOURCES = { "unit" => "held by the unit", "browser" => "chosen in a browser", "track" => "the track it runs" }.freeze
   PAIRING_SOURCES = { "read" => "read from the unit", "inferred" => "inferred from events" }.freeze
-  MODELS = { "go" => "Go", "bravo" => "Bravo" }.freeze
+  MODELS = { "go" => "Go", "bravo" => "Bravo", "skypost" => "skyPost" }.freeze
 
   def unit_build(record)
     case record
@@ -26,14 +26,20 @@ module UnitsHelper
 
   def unit_model(unit)
     if (model = MODELS[unit.product])
-      unit.go? && unit.plus? ? "#{model}+" : model
+      if unit.go? && unit.plus?
+        "#{model}+"
+      elsif unit.skypost? && unit.deck?
+        "#{model} Deck"
+      else
+        model
+      end
     end
   end
 
   def unit_activation(unit)
     if unit.activated?
       admin_status("activated", :ok)
-    elsif unit.go? || unit.product.nil?
+    elsif unit.go? || unit.skypost? || unit.product.nil?
       admin_status("not activated", :muted)
     end
   end

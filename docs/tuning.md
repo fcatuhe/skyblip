@@ -147,6 +147,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kLongPressHoldMs` | 2000 (2 s) | milliseconds | Hold |
 | `kParkSettleMs` | 3000 (3 s) | milliseconds | Settle |
 | `kReleaseSettleMs` | 100 | milliseconds | Settle |
+| `kStationTempStaleCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
 
 ## `firmware/core/protocol`
 
@@ -266,6 +267,16 @@ period are four different things that all read as "a delay" in conversation:
 | `kAdsbRangeCeilingM` | 1115000 | metres | Ceiling |
 | `kTurnMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
 | `kStatusForgetS` | `3 * adsl::kStatusPeriodS` = 60 | seconds | Forget |
+
+## `firmware/core/uplink`
+
+| Constant | Value | Unit | Mechanism |
+|---|---|---|---|
+| `kNormalRadiusM` | 30000 | metres | - |
+| `kNormalCeilingM` | 3000 | metres | Ceiling |
+| `kWideRadiusM` | 100000 | metres | - |
+| `kWideCeilingM` | 10000 | metres | Ceiling |
+| `kResendPeriodMs` | 2000 (2 s) | milliseconds | Period |
 
 ## `firmware/products/common`
 
@@ -402,6 +413,51 @@ period are four different things that all read as "a delay" in conversation:
 | `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
 | `kHoldCeilingMs` | `10 * 60 * 1000` = 600000 (10 min) | milliseconds | Ceiling |
 
+## `firmware/products/skypost`
+
+| Constant | Value | Unit | Mechanism |
+|---|---|---|---|
+| `kRebootSettleMs` | 500 | milliseconds | Settle |
+
+## `firmware/products/skypost/services`
+
+| Constant | Value | Unit | Mechanism |
+|---|---|---|---|
+| `kNonceForgetMs` | `comms::IdentityLink::kNonceForgetMs` | milliseconds | Forget |
+| `kKeepalivePeriodMs` | 600000 (10 min) | milliseconds | Period |
+| `kReconnectPeriodMs` | 10000 (10 s) | milliseconds | Period |
+| `kSilenceCeilingMs` | 60000 (1 min) | milliseconds | Ceiling |
+| `kFilterMoveCeilingM` | 1000 | metres | Ceiling |
+| `kAdsbFiPeriodMs` | 5000 (5 s) | milliseconds | Period |
+| `kAdsbFiAnswerCeilingMs` | 10000 (10 s) | milliseconds | Ceiling |
+| `kAdsbFiLiveCeilingMs` | 15000 (15 s) | milliseconds | Ceiling |
+| `kListRefreshPeriodMs` | 86400000 (1440 min) | milliseconds | Period |
+| `kListRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
+| `kUtcCarryMaxAgeUs` | `uint64_t{timing::kPpsHoldoverMs} * 1000` | microseconds | MaxAge |
+| `kFixStaleMs` | 5000 (5 s) | milliseconds | Stale |
+| `kPromptCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
+| `kUploadWindowMs` | 600000 (10 min) | milliseconds | Window |
+| `kAdvertiseRetryPeriodMs` | 2000 (2 s) | milliseconds | Period |
+| `kReadPeriodMs` | `power::kBatteryPeriodMs` = 1000 (1 s) | milliseconds | Period |
+| `kScreenDimSettleMs` | 120000 (2 min) | milliseconds | Settle |
+| `kScreenSleepSettleMs` | 600000 (10 min) | milliseconds | Settle |
+| `kRedrawPeriodMs` | 1000 (1 s) | milliseconds | Period |
+| `kUpdateCheckPeriodMs` | 21600000 (360 min) | milliseconds | Period |
+| `kUpdateRetryPeriodMs` | 600000 (10 min) | milliseconds | Period |
+| `kIdleBeforeInstallMs` | 900000 (15 min) | milliseconds | - |
+| `kConfirmCeilingMs` | 600000 (10 min) | milliseconds | Ceiling |
+| `kFullAirMs` | `(adsl::kUplinkBurstUs + 999) / 1000` | milliseconds | - |
+| `kBackoffUnitUs` | 1000 (1 ms) | microseconds | - |
+| `kRadioRetryPeriodMs` | 10000 (10 s) | milliseconds | Period |
+| `kFirstJitterUs` | 10000 (10 ms) | microseconds | - |
+| `kArmFloorUs` | 8000 (8 ms) | microseconds | Floor |
+| `kArmCeilingUs` | 25000 (25 ms) | microseconds | Ceiling |
+| `kDwellLeadUs` | 3000 (3 ms) | microseconds | - |
+| `kDwellTailUs` | 5000 (5 ms) | microseconds | - |
+| `kKeyLatenessUs` | 2000 (2 ms) | microseconds | - |
+| `kReportCeilingUs` | 50000 (50 ms) | microseconds | Ceiling |
+| `kAgeSamples` | 64 | samples | Samples |
+
 ## `firmware/protocols/adsb`
 
 | Constant | Value | Unit | Mechanism |
@@ -419,6 +475,13 @@ period are four different things that all read as "a delay" in conversation:
 | `kHeightDifferenceMaxAgeMs` | 10000 (10 s) | milliseconds | MaxAge |
 | `kAdsbAircraftForgetMs` | 250000 (4.16667 min) | milliseconds | Forget |
 | `kClimbStepFpm` | 64 | feet per minute | - |
+
+## `firmware/protocols/adsbfi`
+
+| Constant | Value | Unit | Mechanism |
+|---|---|---|---|
+| `kClimbCeilingFpm` | 100000 | feet per minute | Ceiling |
+| `kUtcCeilingMs` | `int64_t{UINT32_MAX} * 1000` | milliseconds | Ceiling |
 
 ## `firmware/protocols/adsl`
 

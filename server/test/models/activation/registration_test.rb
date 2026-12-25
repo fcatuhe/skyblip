@@ -30,6 +30,7 @@ class Activation::RegistrationTest < ActiveSupport::TestCase
     %i[product variant bluetooth_tag].each do |left_out|
       assert_not Activation::Registration.new(signed_registration(@challenge).except(left_out)).valid?, left_out
     end
+    assert Activation::Registration.new(signed_registration(@challenge).merge(product: "skypost", variant: "deck")).valid?
     assert_not Activation::Registration.new(signed_registration(@challenge).merge(product: "glider")).valid?
     assert_not Activation::Registration.new(signed_registration(@challenge).merge(variant: "max")).valid?
   end

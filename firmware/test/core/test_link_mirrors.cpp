@@ -19,10 +19,12 @@
 #include "core/store/sector.h"
 #include "core/timing/transmit_gate.h"
 #include "core/traffic/alarm.h"
+#include "core/uplink/relay_table.h"
 #include "ports/dfu.h"
 #include "ports/display.h"
 #include "ports/gnss.h"
 #include "products/skyblip_go/settings.h"
+#include "products/skypost/settings.h"
 
 #pragma GCC diagnostic error "-Wswitch"
 
@@ -305,6 +307,7 @@ constexpr bool on_the_wire(dfu::Product value) {
     switch (value) {
         case dfu::Product::Go:
         case dfu::Product::Bravo:
+        case dfu::Product::Skypost:
             return true;
     }
     return false;
@@ -314,6 +317,7 @@ constexpr bool on_the_wire(identity::Variant value) {
     switch (value) {
         case identity::Variant::Standard:
         case identity::Variant::Plus:
+        case identity::Variant::Deck:
             return true;
     }
     return false;
@@ -414,6 +418,25 @@ constexpr bool on_the_wire(comms::ScreenTestStep value) {
             return true;
         case comms::ScreenTestStep::None:
             return false;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(uplink::RelayMode value) {
+    switch (value) {
+        case uplink::RelayMode::Normal:
+        case uplink::RelayMode::Wide:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(skypost::FeedSource value) {
+    switch (value) {
+        case skypost::FeedSource::Ogn:
+        case skypost::FeedSource::AdsbFi:
+        case skypost::FeedSource::Both:
+            return true;
     }
     return false;
 }
@@ -570,10 +593,12 @@ static_assert(on_the_wire(model::ClimbSource::Unknown), "climb_source");
 
 static_assert(code(dfu::Product::Go) == 0, "product go");
 static_assert(code(dfu::Product::Bravo) == 1, "product bravo");
+static_assert(code(dfu::Product::Skypost) == 2, "product skypost");
 static_assert(on_the_wire(dfu::Product::Go), "product");
 
 static_assert(code(identity::Variant::Standard) == 0, "variant standard");
 static_assert(code(identity::Variant::Plus) == 1, "variant plus");
+static_assert(code(identity::Variant::Deck) == 2, "variant deck");
 static_assert(on_the_wire(identity::Variant::Standard), "variant");
 
 static_assert(code(store::SectorOwner::Flights) == 1, "log flights");
@@ -633,6 +658,15 @@ static_assert(code(comms::ScreenTestStep::Reink5) == 8, "screen_test reink5");
 static_assert(code(comms::ScreenTestStep::LilygoFast) == 9, "screen_test lilygo_fast");
 static_assert(code(comms::ScreenTestStep::Rested) == 10, "screen_test rested");
 static_assert(on_the_wire(comms::ScreenTestStep::Electrical), "screen_test");
+
+static_assert(code(uplink::RelayMode::Normal) == 0, "relay_mode normal");
+static_assert(code(uplink::RelayMode::Wide) == 1, "relay_mode wide");
+static_assert(on_the_wire(uplink::RelayMode::Normal), "relay_mode");
+
+static_assert(code(skypost::FeedSource::Ogn) == 0, "feed_source ogn");
+static_assert(code(skypost::FeedSource::AdsbFi) == 1, "feed_source adsbfi");
+static_assert(code(skypost::FeedSource::Both) == 2, "feed_source both");
+static_assert(on_the_wire(skypost::FeedSource::Ogn), "feed_source");
 
 }
 }

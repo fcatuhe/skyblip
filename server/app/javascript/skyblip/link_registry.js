@@ -208,6 +208,75 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode",
+          "product": "skypost"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer",
+          "product": "skypost"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer",
+          "product": "skypost"
         }
       ]
     },
@@ -368,6 +437,75 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode",
+          "product": "skypost"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer",
+          "product": "skypost"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer",
+          "product": "skypost"
         }
       ],
       "keys_of": "config"
@@ -529,6 +667,75 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode",
+          "product": "skypost"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text",
+          "product": "skypost"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned",
+          "product": "skypost"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer",
+          "product": "skypost"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer",
+          "product": "skypost"
         }
       ],
       "keys_of": "config"
@@ -4279,6 +4486,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "bravo",
           "code": 1,
           "mirrors": "Bravo"
+        },
+        {
+          "name": "skypost",
+          "code": 2,
+          "mirrors": "Skypost"
         }
       ]
     },
@@ -4297,6 +4509,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "plus",
           "code": 1,
           "mirrors": "Plus"
+        },
+        {
+          "name": "deck",
+          "code": 2,
+          "mirrors": "Deck"
         }
       ]
     },
@@ -4582,6 +4799,47 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "rested",
           "code": 10,
           "mirrors": "Rested"
+        }
+      ]
+    },
+    "relay_mode": {
+      "mirrors": {
+        "type": "uplink::RelayMode",
+        "header": "core/uplink/relay_table.h"
+      },
+      "values": [
+        {
+          "name": "normal",
+          "code": 0,
+          "mirrors": "Normal"
+        },
+        {
+          "name": "wide",
+          "code": 1,
+          "mirrors": "Wide"
+        }
+      ]
+    },
+    "feed_source": {
+      "mirrors": {
+        "type": "skypost::FeedSource",
+        "header": "products/skypost/settings.h"
+      },
+      "values": [
+        {
+          "name": "ogn",
+          "code": 0,
+          "mirrors": "Ogn"
+        },
+        {
+          "name": "adsbfi",
+          "code": 1,
+          "mirrors": "AdsbFi"
+        },
+        {
+          "name": "both",
+          "code": 2,
+          "mirrors": "Both"
         }
       ]
     },

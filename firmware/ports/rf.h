@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 
 #include "core/util/result.h"
 
@@ -31,6 +32,7 @@ struct RfPlan {
     uint64_t tx_at_us{0};
     bool tx_forced{false};
     uint64_t tx_last_key_us{UINT64_MAX};
+    std::optional<int8_t> tx_conducted_dbm{};
 };
 
 struct RfBurst {

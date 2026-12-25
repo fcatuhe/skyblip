@@ -17,6 +17,12 @@ module BriefingHelper
     "#{DEVICE_NAMES.fetch(kind)} #{tag.upcase}"
   end
 
+  def skypost_station_name(slug, variant: nil)
+    tag = slug.to_s.delete_prefix("post-").upcase
+    label = variant == "deck" ? "skyPost Deck" : "skyPost"
+    "#{label} #{tag}"
+  end
+
   def firmware_label(release, file)
     if Release.kind_of(file) == "full"
       "#{release_label(release)}, #{t("firmwares.full")}"

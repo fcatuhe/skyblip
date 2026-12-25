@@ -290,7 +290,6 @@ class ConfigService {
     void refuse_landing(link::Reason reason);
     void open_upload_window();
     void apply_settings(const cbor::Reader& frame, bool remember = true);
-    bool signed_by_trusted_key() const;
     bool in_flight() const { return flight_state_ == flight::FlightState::Airborne; }
     bool activated() const { return identity_ != nullptr && identity_->activated(); }
     bool register_exempt() const { return pending_ == Pending::Register && !activated(); }

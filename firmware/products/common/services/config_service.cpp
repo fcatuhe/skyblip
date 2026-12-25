@@ -199,7 +199,7 @@ void ConfigService::install_received_image() {
         refuse_landing(link::Reason::NothingStaged);
     } else if (staged != approved_version_) {
         refuse_landing(link::Reason::NotApproved);
-    } else if (!signed_by_trusted_key()) {
+    } else if (!dfu::staged_trusted(*dfu_)) {
         refuse_landing(link::Reason::WrongKey);
     } else if (!swap_powered()) {
         acknowledge(false, link::Reason::LowPower);
@@ -210,21 +210,8 @@ void ConfigService::install_received_image() {
 }
 
 void ConfigService::refuse_landing(link::Reason reason) {
-    dfu::Landing landing{dfu_->check_staged()};
-    ports::SigningKeyHash key;
-    if (dfu_->staged_key(key)) landing.staged_key = key;
-    landing_ = landing;
+    landing_ = dfu::landing_of(*dfu_);
     refuse(reason);
-}
-
-bool ConfigService::signed_by_trusted_key() const {
-    ports::SigningKeyHash signer;
-    ports::BootloaderKeys bootloader;
-    if (dfu_->bootloader_keys(bootloader))
-        return dfu_->staged_key(signer) && bootloader.trusts(signer);
-    ports::SigningKeyHash trusted;
-    if (!dfu_->running_key(trusted)) return true;
-    return dfu_->staged_key(signer) && signer == trusted;
 }
 
 void ConfigService::on_rx(const events::RxFrame& frame) {
@@ -256,7 +243,10 @@ void ConfigService::on_rx(const events::RxFrame& frame) {
         acknowledge(false, link::Reason::UnknownCommand);
         return;
     }
-    if (!reader.keys_within(link::host_keys(command))) {
+    const uint64_t allowed_keys = command == link::Command::Set
+                                      ? link::host_keys(command) & ~link::kSkypostConfigKeys
+                                      : link::host_keys(command);
+    if (!reader.keys_within(allowed_keys)) {
         acknowledge(false, link::Reason::Invalid);
         return;
     }

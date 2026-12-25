@@ -35,8 +35,8 @@
         "release": {"$ref": "#/definitions/release"},
         "server_nonce": {"$ref": "#/definitions/nonce"},
         "signature": {"$ref": "#/definitions/signature"},
-        "product": {"enum": ["go", "bravo"]},
-        "variant": {"enum": ["standard", "plus"]},
+        "product": {"enum": ["go", "bravo", "skypost"]},
+        "variant": {"enum": ["standard", "plus", "deck"]},
         "bluetooth_tag": {"type": "integer", "minimum": 0, "maximum": 65535}
       }
     },
@@ -56,8 +56,8 @@
     "http_statement_request": {
       "type": "object", "required": ["product", "variant", "version", "release", "device_id", "server_nonce", "signature"],
       "properties": {
-        "product": {"enum": ["go", "bravo"]},
-        "variant": {"enum": ["standard", "plus"]},
+        "product": {"enum": ["go", "bravo", "skypost"]},
+        "variant": {"enum": ["standard", "plus", "deck"]},
         "device_id": {"$ref": "#/definitions/device_id"},
         "version": {"type": "string", "pattern": "^[0-9A-Za-z.+-]{1,23}$"},
         "release": {"$ref": "#/definitions/release"},
@@ -69,7 +69,7 @@
       "type": "object", "required": ["version", "release", "variant"],
       "properties": {
         "version": {"type": "string"},
-        "variant": {"enum": ["standard", "plus"]},
+        "variant": {"enum": ["standard", "plus", "deck"]},
         "release": {"$ref": "#/definitions/release"}
       }
     }

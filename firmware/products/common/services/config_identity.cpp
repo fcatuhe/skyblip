@@ -1,24 +1,11 @@
+#include <cstring>
+
+#include "core/comms/identity_frames.h"
 #include "core/dfu/update.h"
 #include "core/util/cbor.h"
 #include "products/common/services/config_service.h"
 
 namespace skyblip::common {
-
-namespace {
-constexpr uint32_t kSerialCeiling = 0xFFFF;
-
-template <size_t Width, size_t Bytes>
-bool read_bytes(const cbor::Reader& frame, uint32_t key, std::array<uint8_t, Bytes>& out) {
-    static_assert(Width == Bytes, "the registry fixes the width the identity type holds");
-    return frame.read_bytes(key, ByteSpan(out.data(), Bytes)) == Status::Ok;
-}
-
-template <size_t Width, size_t Bytes>
-void add_bytes(cbor::Writer& writer, uint32_t key, const std::array<uint8_t, Bytes>& bytes) {
-    static_assert(Width == Bytes, "the registry fixes the width the identity type holds");
-    writer.add_bytes(key, ConstByteSpan(bytes.data(), Bytes));
-}
-}
 
 bool ConfigService::running_version_text(char* out, size_t capacity) const {
     ports::ImageVersion running;
@@ -40,13 +27,10 @@ void ConfigService::challenge() {
         refuse(link::Reason::Keyless);
         return;
     }
+    const comms::ChallengeFrame fields{identity_->unit_nonce(), identity_->unit().server_key_id()};
     reply_cbor<comms::IdentityLink::kChallengeFrameBytes>(
-        link::Command::Challenge, [this](cbor::Writer& writer) {
-            add_bytes<link::challenge_bytes::kNonce>(writer, link::challenge_key::kNonce,
-                                                     identity_->unit_nonce());
-            add_bytes<link::challenge_bytes::kServerKeyId>(
-                writer, link::challenge_key::kServerKeyId, identity_->unit().server_key_id());
-        });
+        link::Command::Challenge,
+        [&](cbor::Writer& writer) { comms::write_challenge(writer, fields); });
 }
 
 void ConfigService::register_unit(const cbor::Reader& frame) {
@@ -67,10 +51,7 @@ void ConfigService::register_unit(const cbor::Reader& frame) {
     }
     identity::Nonce server_nonce{};
     crypto::Ed25519::Signature signature{};
-    if (!read_bytes<link::register_bytes::kServerNonce>(frame, link::register_key::kServerNonce,
-                                                        server_nonce) ||
-        !read_bytes<link::register_bytes::kSignature>(frame, link::register_key::kSignature,
-                                                      signature) ||
+    if (!comms::decode_register(frame, server_nonce, signature) ||
         !identity_->unit().registers(identity_->unit_nonce(), server_nonce, signature)) {
         refuse(link::Reason::BadSignature);
         return;
@@ -89,47 +70,25 @@ void ConfigService::send_registration() {
         refuse(link::Reason::NoSession);
         return;
     }
-    identity::Unit& unit = identity_->unit();
-    char version[dfu::kVersionTextBytes] = {0};
-    if (!running_version_text(version, sizeof(version))) {
-        refuse(link::Reason::Keyless);
-        return;
-    }
-    const bool release = dfu_ != nullptr && dfu_->release_build();
-    const std::optional<crypto::Ed25519::Signature> signature = unit.sign(
-        identity::registration_message(
-            unit.device_id(), unit.public_key(), identity_->unit_nonce(), identity_->server_nonce(),
-            unit.server_key_id(), release, static_cast<uint8_t>(product_),
-            static_cast<uint8_t>(variant_), unit.activation().bluetooth_tag, version)
-            .bytes());
-    if (!signature) {
+    comms::FirmwareIdentity firmware{};
+    comms::RegistrationFrame fields{};
+    if (!comms::read_firmware_identity(dfu_, product_, variant_, firmware) ||
+        !comms::make_registration_frame(identity_->unit(), identity_->unit_nonce(),
+                                        identity_->server_nonce(), firmware, fields)) {
         refuse(link::Reason::Keyless);
         return;
     }
     reply_cbor<comms::IdentityLink::kRegistrationFrameBytes>(
-        link::Command::Registration, [&](cbor::Writer& writer) {
-            add_bytes<link::registration_bytes::kDeviceId>(
-                writer, link::registration_key::kDeviceId, unit.device_id());
-            add_bytes<link::registration_bytes::kPublicKey>(
-                writer, link::registration_key::kPublicKey, unit.public_key());
-            writer.add_text(link::registration_key::kVersion, version);
-            add_bytes<link::registration_bytes::kServerKeyId>(
-                writer, link::registration_key::kServerKeyId, unit.server_key_id());
-            writer.add_boolean(link::registration_key::kRelease, release);
-            add_bytes<link::registration_bytes::kSignature>(
-                writer, link::registration_key::kSignature, *signature);
-            writer.add_code(link::registration_key::kProduct, product_);
-            writer.add_code(link::registration_key::kVariant, variant_);
-            writer.add_unsigned(link::registration_key::kBluetoothTag,
-                                unit.activation().bluetooth_tag);
-        });
+        link::Command::Registration,
+        [&](cbor::Writer& writer) { comms::write_registration(writer, fields); });
 }
 
 void ConfigService::attest(const cbor::Reader& frame) {
     if (identity_refused_in_flight()) return;
-    identity::Unit& unit = identity_->unit();
-    char version[dfu::kVersionTextBytes] = {0};
-    if (!unit.key_provisioned() || !running_version_text(version, sizeof(version))) {
+    const identity::Unit& unit = identity_->unit();
+    comms::FirmwareIdentity firmware{};
+    if (!unit.key_provisioned() ||
+        !comms::read_firmware_identity(dfu_, product_, variant_, firmware)) {
         refuse(link::Reason::Keyless);
         return;
     }
@@ -139,32 +98,18 @@ void ConfigService::attest(const cbor::Reader& frame) {
         return;
     }
     identity::Nonce server_nonce{};
-    if (!read_bytes<link::attest_bytes::kServerNonce>(frame, link::attest_key::kServerNonce,
-                                                      server_nonce)) {
+    if (!comms::decode_attest(frame, server_nonce)) {
         acknowledge(false, link::Reason::Invalid);
         return;
     }
-    const bool release = dfu_ != nullptr && dfu_->release_build();
-    const std::optional<crypto::Ed25519::Signature> signature =
-        unit.sign(identity::attestation_message(unit.device_id(), unit.public_key(), server_nonce,
-                                                release, static_cast<uint8_t>(product_),
-                                                static_cast<uint8_t>(variant_), version)
-                      .bytes());
-    if (!signature) {
+    comms::AttestationFrame fields{};
+    if (!comms::make_attestation_frame(unit, server_nonce, firmware, fields)) {
         refuse(link::Reason::Keyless);
         return;
     }
     reply_cbor<comms::IdentityLink::kAttestationFrameBytes>(
-        link::Command::Attestation, [&](cbor::Writer& writer) {
-            writer.add_code(link::attestation_key::kProduct, product_);
-            writer.add_code(link::attestation_key::kVariant, variant_);
-            writer.add_text(link::attestation_key::kVersion, version);
-            writer.add_boolean(link::attestation_key::kRelease, release);
-            add_bytes<link::attestation_bytes::kDeviceId>(writer, link::attestation_key::kDeviceId,
-                                                          unit.device_id());
-            add_bytes<link::attestation_bytes::kSignature>(
-                writer, link::attestation_key::kSignature, *signature);
-        });
+        link::Command::Attestation,
+        [&](cbor::Writer& writer) { comms::write_attestation(writer, fields); });
 }
 
 void ConfigService::unlock(const cbor::Reader& frame) {
@@ -180,15 +125,10 @@ void ConfigService::unlock(const cbor::Reader& frame) {
     identity::UnlockCode code{};
     code.nonce = identity_->unit_nonce();
     identity_->close();
-    const Result<uint32_t> serial = frame.read_unsigned(link::unlock_key::kSerial);
-    if (!serial.ok() || serial.value() < identity::kFirstSerial ||
-        serial.value() > kSerialCeiling ||
-        !read_bytes<link::unlock_bytes::kSignature>(frame, link::unlock_key::kSignature,
-                                                    code.signature)) {
+    if (!comms::decode_unlock(frame, code.serial, code.signature)) {
         refuse(link::Reason::BadSignature);
         return;
     }
-    code.serial = static_cast<uint16_t>(serial.value());
     if (!identity_->unit().unlocks(code)) {
         refuse(link::Reason::BadSignature);
         return;

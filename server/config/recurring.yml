@@ -35,6 +35,10 @@ production:
     class: Analytics::Visit::PurgeNonBrowserVisitsJob
     schedule: every day at 2am
 
+  refresh_skypost_not_tracked_list:
+    class: Skypost::RefreshNotTrackedListJob
+    schedule: every day at 3:15am
+
 <% if Rails.application.credentials.maxmind %>
   update_geolite_database:
     class: Maxmind::UpdateGeoliteCityDatabaseJob

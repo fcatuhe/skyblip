@@ -124,8 +124,25 @@ def firmware_header(registry):
         if "keys_of" in frame:
             lines += ["namespace %s_key = %s_key;" % (frame["command"], frame["keys_of"]), ""]
     lines += host_keys(registry["frames"])
+    lines += product_key_masks(registry["frames"])
     lines += ["}", "", "#endif"]
     return "\n".join(lines) + "\n"
+
+
+def product_key_masks(frames):
+    lines = []
+    for frame in frames:
+        if "keys_of" in frame:
+            continue
+        by_product = {}
+        for key in frame["keys"]:
+            product = key.get("product")
+            if product:
+                by_product[product] = by_product.get(product, 0) | (1 << key["number"])
+        for product, bits in sorted(by_product.items()):
+            lines.append("constexpr uint64_t k%s%sKeys = 0x%X;" % (
+                pascal(product), pascal(frame["command"]), bits))
+    return lines + [""] if lines else []
 
 
 def host_keys(frames):
@@ -160,7 +177,8 @@ def names_header(registry):
              "struct Value {", "    const char* name;", "    uint32_t code;", "};", "",
              "struct Enumeration {", "    const Value* values;", "    int count;", "};", "",
              "struct Key {", "    const char* name;", "    uint32_t number;", "    Type type;",
-             "    const Enumeration* enumeration;", "    int bytes;", "    bool required;", "};", "",
+             "    const Enumeration* enumeration;", "    int bytes;", "    bool required;",
+             "    const char* product;", "};", "",
              "struct Frame {", "    const char* command;", "    uint32_t code;",
              "    events::Endpoint endpoint;", "    Sender sender;", "    const Key* keys;",
              "    int count;", "};", ""]
@@ -176,9 +194,10 @@ def names_header(registry):
         lines.append("inline constexpr Key k%sKeys[] = {" % pascal(frame["command"]))
         for key in frame["keys"]:
             enumeration = "&k%s" % pascal(key["enum"]) if key["type"] == "enum" else "nullptr"
-            lines.append("    {\"%s\", %d, Type::%s, %s, %d, %s}," % (
+            product = "\"%s\"" % key["product"] if key.get("product") else "nullptr"
+            lines.append("    {\"%s\", %d, Type::%s, %s, %d, %s, %s}," % (
                 key["name"], key["number"], CPP_TYPES[key["type"]], enumeration,
-                key.get("bytes", 0), "true" if key.get("required") else "false"))
+                key.get("bytes", 0), "true" if key.get("required") else "false", product))
         lines += ["};", ""]
     lines.append("inline constexpr Frame kFrames[] = {")
     for frame in registry["frames"]:

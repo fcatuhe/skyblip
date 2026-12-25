@@ -11,7 +11,7 @@ namespace skyblip::dfu {
 
 enum class ImageState : uint8_t { Confirmed = 0, Probation = 1, Reverted = 2, Refused = 3 };
 
-enum class Product : uint8_t { Go = 0, Bravo = 1 };
+enum class Product : uint8_t { Go = 0, Bravo = 1, Skypost = 2 };
 
 enum class Proof : uint8_t {
     None = 0,

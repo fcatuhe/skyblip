@@ -27,6 +27,8 @@ AREAS = {
     "protocols/adsb": "protocols/adsb - the ADS-B stack",
     "protocols/adsb/conformance": "protocols/adsb conformance - DO-260B draft 4.2, the component read clause by clause",
     "protocols/alptas": "protocols/alptas - the ALP-TAS stack",
+    "protocols/ogn_aprs": "protocols/ogn_aprs - the aircraft lines of OGN's APRS stream",
+    "protocols/adsbfi": "protocols/adsbfi - the aircraft records of adsb.fi's JSON",
     "core": "core - the logic the radio and the screen are built on",
     "disciplines": "disciplines - what a way of flying adds to the alarm, one pack per discipline",
     "ui": "ui - screens, widgets and input",
@@ -37,10 +39,11 @@ AREAS = {
     "products": "products - a SKU end to end, and the committed scenarios",
     "pages": "pages - the Go's glass, one page at a time, from a snapshot to pixels",
     "bravo": "bravo - skyBlip Bravo, the ADS-B receiver, end to end",
+    "skypost": "skypost - skyPost Deck, the ground station, end to end",
     "simulator": "simulator - the world the host build flies in",
 }
 
-PRODUCT_AREAS = {"skyblip_go/pages": "pages", "skyblip_bravo": "bravo"}
+PRODUCT_AREAS = {"skyblip_go/pages": "pages", "skyblip_bravo": "bravo", "skypost": "skypost"}
 
 Case = namedtuple("Case", "path line name suite")
 MARKER = "<!-- Written by scripts/behavior_index.py, which owns this file. -->"

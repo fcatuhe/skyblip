@@ -504,6 +504,98 @@ sv:
       simulator_hint: Firmwaren i din webbläsare, med en redigerbar himmel.
       ownship: Redigerare för egen symbol
       ownship_hint: Luftfartyget i mitten av radarn, en per typ.
+      skypost: skyPost-markstationer
+      skypost_hint: Installera och sköta en station på ett flygfält.
+    skypost:
+      disclaimer: "skyPost är en markstation för ett flygfält. Det är inte en skyBlip och ska inte sitta i ett luftfartyg."
+      app:
+        title: Markstationer
+      menu:
+        stations: Stationer
+        install: Installera en station
+        briefing: Briefing
+      stations:
+        title: skyPost-markstationer
+        back: Tillbaka till skyPost-stationer
+        lede: "Installera och sköt en skyPost-station på ett flygfält eller en mast."
+        install: Installera en station
+        resources: Platsresurser
+        install_hint: WebSerial ESP32-S3
+        manifest_hint: OTA-manifest
+        address_hint: "När den är aktiverad har varje station en egen sida på /briefing/skypost/stations/post-00xxxx."
+      station:
+        site_fact: "Markstation %{slug}"
+        state: Stationsstatus
+        address: ADS-L-adress
+        activation: Aktivering
+        activated: Aktiverad
+        not_seen: Ännu inte sedd på skyblip.eu
+        mast_status: Stationslänk
+        connect_over_usb: Anslut stationen via Bluetooth eller USB för att läsa direkttelemetri
+        connect_bluetooth: Anslut via Bluetooth
+        connect_usb: Anslut via USB
+        disconnect: Koppla från
+        bluetooth: Bluetooth
+        connected_via: "Ansluten via %{transport}"
+        confirm_on_station: Tryck på knappen på stationen för att bekräfta.
+        wrong_product: Den här enheten är inte en skyPost-station.
+        wrong_station: "Ansluten till %{connected}, inte %{expected}."
+        activate_button: Aktivera station
+        update_firmware: Uppdatera firmware (.bin)
+        notices:
+          not_skypost: Den här enheten har ingen skyPost-länktjänst. Det är inte en skyPost-station.
+          activated: Stationen är aktiverad. Radion är redo när Wi-Fi, flöde och PPS är igång.
+          out_of_range: Stationen nekade ett värde utanför tillåtet intervall. Inget ändrades.
+          wrong_product: Den här avbildningen är inte byggd för skyPost. Välj en skyPost-firmwarefil.
+          not_listed_usb: Syns inget i listan? Kontrollera USB-kabeln och att stationen kör skyPost-firmware.
+        settings: Platsinställningar
+        save: Tillämpa på stationen
+        maintenance: Firmware och data
+        firmware: Status för firmwareuppdatering
+        firmware_unknown: Anslut stationen för att kontrollera firmwarestatus
+        not_tracked: OGN-ej-spårad-lista
+        not_tracked_count:
+          one: 1 post
+          other: "%{count} poster"
+        not_tracked_missing: Inte skapad ännu
+        ota_manifest: OTA-manifest för firmware
+        not_tracked_download: Signerad OGN-ej-spårad-lista
+        fields:
+          station_name: Stationsnamn
+          station_name_hint: Identifierar flygfältet eller masten.
+          wifi_ssid: Wi-Fi-nätverk (SSID)
+          wifi_password: Wi-Fi-lösenord
+          open_wifi: Öppet nätverk (inget lösenord)
+          relay_mode: Reläläge
+          relay_mode_hint: "Normal täcker 30 km runt stationen. Bred täcker 100 km och är avsedd för test."
+          relay_modes:
+            normal: Normal (30 km)
+            wide: Bred (100 km, test)
+          feed_source: Datakälla
+          feed_sources:
+            ogn: OGN
+            adsbfi: adsb.fi
+            both: OGN och adsb.fi
+      install:
+        title: Installera en skyPost-station
+        steps:
+          flash: Flasha firmware
+          activate: Aktivera stationen
+          site: Ställ in platsen
+        webserial_title: WebSerial-installation och aktivering
+        lede: "Anslut skyPost Deck-kortet till den här datorn via USB i Chrome eller Edge. WebSerial flashar ESP32-S3-firmware och aktiverar stationen på skyblip.eu för att tilldela adressen post-00xxxx."
+        board_label: Hårdvara
+        board_value: LilyGO T-Beam Supreme eller Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        usb_id_label: USB-tillverkar-ID
+        activation_label: Aktivering
+        activation_value: Tilldelar en markstationsadress post-00xxxx via Ed25519-challenge-response
+        go_warning_title: Anslöt du en skyBlip Go?
+        go_warning_html: "Om en skyBlip Go är ansluten i stället för en skyPost-station, stanna här och gå tillbaka till %{setup}."
+        go_setup_link: installation av skyBlip-enheter
+        endpoints: Stationens slutpunkter
+      attribution:
+        title: Datakälla
+        ogn_html: "Filterdata för ej spårade luftfartyg kommer från %{ogn}-enhetsdatabasen, tillgänglig under %{odbl}."
     words:
       done_setting_up: Klar
       forget_question: "Glöm %{name}?"

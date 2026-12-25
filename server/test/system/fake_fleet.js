@@ -52,8 +52,8 @@
     return 0;
   };
 
-  const PRODUCT_CODES = { go: 0, bravo: 1 };
-  const VARIANT_CODES = { standard: 0, plus: 1 };
+  const PRODUCT_CODES = { go: 0, bravo: 1, skypost: 2 };
+  const VARIANT_CODES = { standard: 0, plus: 1, deck: 2 };
   const deviceIdOf = name => [...name].reduce((hash, char) => (hash * 31n + BigInt(char.charCodeAt(0))) % 2n ** 64n, 7n).toString(16).padStart(16, '0');
 
   class Unit {

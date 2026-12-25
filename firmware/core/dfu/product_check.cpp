@@ -47,4 +47,24 @@ bool ProductCheck::verify() const {
            incoming == *expected_ && end == upload_bytes_;
 }
 
+std::optional<ImageClass> running_image_class(ports::Dfu& dfu) {
+    const uint32_t slot_bytes = dfu.running_slot_bytes();
+    if (slot_bytes < kImageHeaderBytes) return std::nullopt;
+    uint8_t raw_header[kImageHeaderBytes];
+    ImageHeader header{};
+    if (!dfu.read_running_slot(0, raw_header, sizeof(raw_header)) ||
+        !read_header(raw_header, sizeof(raw_header), header))
+        return std::nullopt;
+    if (header.protected_tlv_bytes < kTlvInfoBytes ||
+        header.protected_tlv_bytes > ProductCheck::kProtectedAreaBytes ||
+        uint64_t{header.tlv_offset()} + header.protected_tlv_bytes > slot_bytes)
+        return std::nullopt;
+    uint8_t tlvs[ProductCheck::kProtectedAreaBytes];
+    if (!dfu.read_running_slot(header.tlv_offset(), tlvs, header.protected_tlv_bytes))
+        return std::nullopt;
+    ImageClass found{};
+    if (!find_image_class(tlvs, header.protected_tlv_bytes, found)) return std::nullopt;
+    return found;
+}
+
 }

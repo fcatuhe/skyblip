@@ -504,6 +504,98 @@ en:
       simulator_hint: The firmware in your browser, with an editable sky.
       ownship: Ownship editor
       ownship_hint: The aircraft at the centre of the radar, one per type.
+      skypost: skyPost ground stations
+      skypost_hint: Install and look after a station at an airfield.
+    skypost:
+      disclaimer: "skyPost is a ground station for an airfield. It is not a skyBlip and does not go in an aircraft."
+      app:
+        title: Ground stations
+      menu:
+        stations: Stations
+        install: Install a station
+        briefing: Briefing
+      stations:
+        title: skyPost ground stations
+        back: Back to skyPost stations
+        lede: "Install and look after a skyPost station at an airfield site or mast."
+        install: Install a station
+        resources: Site resources
+        install_hint: WebSerial ESP32-S3
+        manifest_hint: OTA manifest
+        address_hint: "Once activated, each station has its own page at /briefing/skypost/stations/post-00xxxx."
+      station:
+        site_fact: "Ground station %{slug}"
+        state: Station state
+        address: ADS-L address
+        activation: Activation
+        activated: Activated
+        not_seen: Not yet seen on skyblip.eu
+        mast_status: Mast link
+        connect_over_usb: Connect the station over Bluetooth or USB to read live telemetry
+        connect_bluetooth: Connect over Bluetooth
+        connect_usb: Connect over USB
+        disconnect: Disconnect
+        bluetooth: Bluetooth
+        connected_via: "Connected over %{transport}"
+        confirm_on_station: Press the button on the station to confirm.
+        wrong_product: This device is not a skyPost station.
+        wrong_station: "Connected to %{connected}, not %{expected}."
+        activate_button: Activate station
+        update_firmware: Update firmware (.bin)
+        notices:
+          not_skypost: This device has no skyPost link service. It is not a skyPost station.
+          activated: Station activated. Its radio is ready once Wi-Fi, feed, and PPS are up.
+          out_of_range: The station refused a value outside its allowed range. Nothing changed.
+          wrong_product: This image is not built for skyPost. Choose a skyPost firmware file.
+          not_listed_usb: Nothing listed? Check the USB cable and make sure the station runs skyPost firmware.
+        settings: Site settings
+        save: Apply to station
+        maintenance: Firmware and data
+        firmware: Firmware update status
+        firmware_unknown: Connect the station to check firmware status
+        not_tracked: OGN not-tracked list
+        not_tracked_count:
+          one: 1 entry
+          other: "%{count} entries"
+        not_tracked_missing: Not built yet
+        ota_manifest: Firmware OTA manifest
+        not_tracked_download: Signed OGN not-tracked list
+        fields:
+          station_name: Station name
+          station_name_hint: Identifies the airfield site or mast.
+          wifi_ssid: Wi-Fi network (SSID)
+          wifi_password: Wi-Fi password
+          open_wifi: Open network (no password)
+          relay_mode: Relay mode
+          relay_mode_hint: "Normal covers 30 km around the mast. Wide covers 100 km and is for testing."
+          relay_modes:
+            normal: Normal (30 km)
+            wide: Wide (100 km, test)
+          feed_source: Feed source
+          feed_sources:
+            ogn: OGN
+            adsbfi: adsb.fi
+            both: OGN and adsb.fi
+      install:
+        title: Install a skyPost station
+        steps:
+          flash: Flash firmware
+          activate: Activate station
+          site: Set up the site
+        webserial_title: WebSerial install and activation
+        lede: "Plug the skyPost Deck board into this computer over USB in Chrome or Edge. WebSerial flashes the ESP32-S3 firmware and activates the station on skyblip.eu to assign its post-00xxxx address."
+        board_label: Hardware
+        board_value: LilyGO T-Beam Supreme or Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        usb_id_label: USB vendor ID
+        activation_label: Activation
+        activation_value: Assigns a post-00xxxx ground station address via Ed25519 challenge-response
+        go_warning_title: Plugged in a skyBlip Go?
+        go_warning_html: "If a skyBlip Go is plugged in instead of a skyPost mast board, stop here and return to %{setup}."
+        go_setup_link: skyBlip device setup
+        endpoints: Station endpoints
+      attribution:
+        title: Data attribution
+        ogn_html: "Not-tracked filter data is derived from the %{ogn} Devices Database, made available under the %{odbl}."
     words:
       done_setting_up: Done
       forget_question: "Forget %{name}?"

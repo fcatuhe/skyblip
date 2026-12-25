@@ -1,0 +1,36 @@
+<% content_for :stylesheets, area_stylesheet_link_tags("briefing") %>
+<% content_for :noindex, "noindex" %>
+<% content_for :module_preload, "briefing" %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <body class="app" data-briefing-words="<%= briefing_words.merge(skypost: t("briefing.skypost")).to_json %>">
+    <header class="app-bar">
+      <%= link_to briefing_skypost_root_path, class: "app-bar-brand" do %>
+        <%= render "layouts/skypost_wordmark", css: "wordmark-app" %>
+        <span class="app-bar-title"><%= t("briefing.skypost.app.title") %></span>
+      <% end %>
+      <details class="app-menu">
+        <summary><%= t("briefing.menu.open") %></summary>
+        <ul>
+          <li><%= link_to t("briefing.skypost.menu.stations"), briefing_skypost_root_path %></li>
+          <li><%= link_to t("briefing.skypost.menu.install"), briefing_skypost_install_path %></li>
+          <li><%= link_to t("briefing.skypost.menu.briefing"), briefing_root_path %></li>
+          <li><%= link_to t("briefing.menu.site"), site_root_path, data: { turbo: false } %></li>
+        </ul>
+      </details>
+    </header>
+
+    <div class="app-shell">
+      <main class="app-main">
+        <div class="unit">
+          <p class="unit-message" role="note"><%= t("briefing.skypost.disclaimer") %></p>
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

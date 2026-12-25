@@ -504,6 +504,98 @@ de:
       simulator_hint: Die Firmware im Browser mit bearbeitbarem Flugverkehr.
       ownship: Symboleditor
       ownship_hint: Das eigene Luftfahrzeug in der Radarmitte, ein Symbol pro Typ.
+      skypost: skyPost-Bodenstationen
+      skypost_hint: Eine Station an einem Flugplatz installieren und betreuen.
+    skypost:
+      disclaimer: "skyPost ist eine Bodenstation für einen Flugplatz. Es ist kein skyBlip und gehört nicht in ein Luftfahrzeug."
+      app:
+        title: Bodenstationen
+      menu:
+        stations: Stationen
+        install: Station installieren
+        briefing: Briefing
+      stations:
+        title: skyPost-Bodenstationen
+        back: Zurück zu den skyPost-Stationen
+        lede: "Eine skyPost-Station an einem Flugplatz oder Mast installieren und betreuen."
+        install: Station installieren
+        resources: Standort-Ressourcen
+        install_hint: WebSerial ESP32-S3
+        manifest_hint: OTA-Manifest
+        address_hint: "Nach der Aktivierung hat jede Station eine eigene Seite unter /briefing/skypost/stations/post-00xxxx."
+      station:
+        site_fact: "Bodenstation %{slug}"
+        state: Stationsstatus
+        address: ADS-L-Adresse
+        activation: Aktivierung
+        activated: Aktiviert
+        not_seen: Auf skyblip.eu noch nicht gesehen
+        mast_status: Stationsverbindung
+        connect_over_usb: Station per Bluetooth oder USB verbinden, um Live-Telemetrie zu lesen
+        connect_bluetooth: Per Bluetooth verbinden
+        connect_usb: Per USB verbinden
+        disconnect: Trennen
+        bluetooth: Bluetooth
+        connected_via: "Verbunden über %{transport}"
+        confirm_on_station: Taste an der Station drücken, um zu bestätigen.
+        wrong_product: Dieses Gerät ist keine skyPost-Station.
+        wrong_station: "Verbunden mit %{connected}, nicht %{expected}."
+        activate_button: Station aktivieren
+        update_firmware: Firmware aktualisieren (.bin)
+        notices:
+          not_skypost: Dieses Gerät hat keinen skyPost-Verbindungsdienst. Es ist keine skyPost-Station.
+          activated: Station aktiviert. Der Sender ist bereit, sobald WLAN, Feed und PPS laufen.
+          out_of_range: Die Station hat einen Wert außerhalb des zulässigen Bereichs abgelehnt. Nichts wurde geändert.
+          wrong_product: Dieses Abbild ist nicht für skyPost gebaut. Wähle eine skyPost-Firmware-Datei.
+          not_listed_usb: Nichts aufgeführt? Prüfe das USB-Kabel und dass auf der Station skyPost-Firmware läuft.
+        settings: Standorteinstellungen
+        save: Auf Station anwenden
+        maintenance: Firmware und Daten
+        firmware: Status der Firmware-Aktualisierung
+        firmware_unknown: Station verbinden, um den Firmware-Status zu prüfen
+        not_tracked: OGN-Nicht-verfolgen-Liste
+        not_tracked_count:
+          one: 1 Eintrag
+          other: "%{count} Einträge"
+        not_tracked_missing: Noch nicht erstellt
+        ota_manifest: Firmware-OTA-Manifest
+        not_tracked_download: Signierte OGN-Nicht-verfolgen-Liste
+        fields:
+          station_name: Stationsname
+          station_name_hint: Benennt den Flugplatz oder Mast.
+          wifi_ssid: WLAN-Netzwerk (SSID)
+          wifi_password: WLAN-Passwort
+          open_wifi: Offenes Netzwerk (kein Passwort)
+          relay_mode: Weiterleitungsmodus
+          relay_mode_hint: "Normal deckt 30 km um die Station ab. Breit deckt 100 km ab und dient zum Testen."
+          relay_modes:
+            normal: Normal (30 km)
+            wide: Breit (100 km, Test)
+          feed_source: Datenquelle
+          feed_sources:
+            ogn: OGN
+            adsbfi: adsb.fi
+            both: OGN und adsb.fi
+      install:
+        title: Eine skyPost-Station installieren
+        steps:
+          flash: Firmware flashen
+          activate: Station aktivieren
+          site: Standort einrichten
+        webserial_title: WebSerial-Installation und Aktivierung
+        lede: "Das skyPost-Deck-Board per USB in Chrome oder Edge an diesen Computer anschließen. WebSerial flasht die ESP32-S3-Firmware und aktiviert die Station auf skyblip.eu, um ihre Adresse post-00xxxx zuzuweisen."
+        board_label: Hardware
+        board_value: LilyGO T-Beam Supreme oder Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        usb_id_label: USB-Hersteller-ID
+        activation_label: Aktivierung
+        activation_value: Weist eine Bodenstationsadresse post-00xxxx per Ed25519-Challenge-Response zu
+        go_warning_title: Ein skyBlip Go angeschlossen?
+        go_warning_html: "Wenn statt einer skyPost-Station ein skyBlip Go angeschlossen ist, hier anhalten und zurückgehen zu %{setup}."
+        go_setup_link: skyBlip-Geräteeinrichtung
+        endpoints: Stations-Endpunkte
+      attribution:
+        title: Datenherkunft
+        ogn_html: "Die Daten des Nicht-verfolgen-Filters stammen aus der %{ogn}-Gerätedatenbank, bereitgestellt unter der %{odbl}."
     words:
       done_setting_up: Fertig
       forget_question: "%{name} entfernen?"

@@ -10,8 +10,8 @@ const PKCS8_ED25519 = Buffer.from('302e020100300506032b657004220420', 'hex');
 const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
 export const REGISTRATION_FRAME_BYTES = 146;
 export const ATTESTATION_FRAME_BYTES = 102;
-const PRODUCT_CODES = { go: 0, bravo: 1 };
-const VARIANT_CODES = { standard: 0, plus: 1 };
+const PRODUCT_CODES = { go: 0, bravo: 1, skypost: 2 };
+const VARIANT_CODES = { standard: 0, plus: 1, deck: 2 };
 const UNIT_COMMANDS = ['challenge', 'register', 'unlock', 'attest'];
 
 const bytes = (...hex) => Buffer.from(hex.join(''), 'hex');

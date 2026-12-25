@@ -11,9 +11,10 @@ module Unit::Activating
   end
 
   class_methods do
-    def register(device_id:, public_key:, ip_address: nil, **seen)
+    def register(device_id:, public_key:, ip_address: nil, product: nil, **seen)
       transaction do
         unit = find_or_initialize_by(device_id:)
+        unit.product = product if unit.new_record? && product.present?
         unit.activate(network_of(ip_address)) unless unit.activated?
         unit.bind(public_key, **seen)
       end

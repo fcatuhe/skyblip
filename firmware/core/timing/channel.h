@@ -79,18 +79,24 @@ class AirTime {
     static constexpr uint32_t kLimitPermille = en300220::kBandMDutyCyclePermille;
     static constexpr uint32_t kBudgetMs = kWindowMs / 1000 * kLimitPermille;
 
+    explicit AirTime(uint32_t limit_permille = kLimitPermille) : limit_permille_(limit_permille) {}
+
+    uint32_t limit_permille() const { return limit_permille_; }
+    uint32_t budget_ms() const { return kWindowMs / 1000 * limit_permille_; }
+
     void spend(uint32_t now_ms, uint32_t air_ms);
 
     uint32_t window_ms(uint32_t now_ms) const;
     uint32_t permille(uint32_t now_ms) const { return window_ms(now_ms) * 1000u / kWindowMs; }
     bool may_spend(uint32_t now_ms, uint32_t air_ms) const {
-        return window_ms(now_ms) + air_ms <= kBudgetMs;
+        return window_ms(now_ms) + air_ms <= budget_ms();
     }
 
     uint32_t bursts() const { return bursts_; }
     uint32_t total_ms() const { return total_ms_; }
 
    private:
+    uint32_t limit_permille_;
     uint32_t bucket_ms_[kBuckets]{};
     uint32_t head_start_ms_{0};
     uint8_t head_{0};

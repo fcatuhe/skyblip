@@ -30,6 +30,8 @@ class ProductCheck {
     uint8_t area_[kProtectedAreaBytes + kTlvInfoBytes]{};
 };
 
+std::optional<ImageClass> running_image_class(ports::Dfu& dfu);
+
 }
 
 #endif
