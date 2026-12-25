@@ -101,7 +101,7 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
       assert_response :forbidden
       assert_equal "noindex, nofollow, noarchive", response.headers["X-Robots-Tag"]
       assert_select ".deck-forbidden h1", text: "This presentation requires a full share link"
-      assert_select ".deck-forbidden", text: /access token is missing or invalid/
+      assert_select ".deck-forbidden", text: /access key is missing or invalid/
     end
   end
 end
