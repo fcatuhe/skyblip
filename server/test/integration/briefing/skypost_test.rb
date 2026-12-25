@@ -11,7 +11,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
 
   test "every skyPost page uses the skyPost wordmark, opens on the disclaimer, and has no inline styles or scripts" do
     %w[/briefing/skypost /briefing/skypost/install /briefing/skypost/stations/post-00012a].each do |path|
-      get path
+      vcr("github/releases") { get path }
 
       assert_response :success, path
       assert_select "header.app-bar .wordmark[aria-label='skyPost']", 1, path
@@ -62,8 +62,24 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "setup links to the T-Beam installer before and during drive selection" do
+    get briefing_setup_path
+
+    assert_response :success
+    %w[start drive].each do |panel|
+      assert_select "section[data-panel=#{panel}] a[href=?]", briefing_skypost_install_path, text: /T-Beam Supreme/
+    end
+  end
+
   test "the install page explains WebSerial ESP32-S3 0x303A install and activation and warns when a skyBlip Go is plugged in" do
-    get briefing_skypost_install_path
+    vcr("github/unavailable") { get briefing_skypost_install_path }
+
+    assert_select "button[data-action='skypost-install#latest']", 0
+    assert_select "button[data-action='skypost-install#local']"
+    assert_select "input[type='file'][accept='.bin']"
+    assert_select "progress[max='100']"
+    assert_select "details", text: /Hold BOOT, tap RESET, release BOOT/
+    assert_select "button[data-action='skypost-station#connectUsb']"
 
     assert_response :success
     assert_select "main", text: /WebSerial/
@@ -131,6 +147,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
         "body" => "",
         "assets" => [
           { "name" => "skyblip-go-0.9.0.signed.bin", "size" => 400000, "digest" => "sha256:#{"0" * 64}" },
+          { "name" => "skypost-deck-0.9.0.factory.bin", "size" => 650000, "digest" => "sha256:#{"1" * 64}" },
           { "name" => "skypost-deck-0.9.0.signed.bin", "size" => 500000, "digest" => "sha256:#{prod_sha}" }
         ]
       }
@@ -156,6 +173,17 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     assert_equal 510000, body.dig("latest", "development", "size")
     assert_equal dev_sha, body.dig("latest", "development", "sha256")
     assert_equal 3, body["releases"].size
+    production = body.dig("latest", "production")
+    assert_equal "skypost-deck-0.9.0.factory.bin", production["factory_file"]
+    assert_equal 650000, production["factory_size"]
+    assert_equal "1" * 64, production["factory_sha256"]
+    assert_equal "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.factory.bin", production["factory_url"]
+    assert_not body.dig("latest", "development").key?("factory_file")
+
+    get briefing_skypost_install_path
+    assert_response :success
+    assert_select "button[data-action='skypost-install#latest']", text: "Flash T-Beam Supreme over USB"
+    assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
   end
 
   test "station routes reject Go and Bravo slugs, and Briefing device routes reject post slugs" do

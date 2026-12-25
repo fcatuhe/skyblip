@@ -56,7 +56,7 @@ function tlvArea(magic, entries) {
 }
 
 export function imageClass(product) {
-  return uuid5(uuid5(fromHex(DNS_NAMESPACE), 'skyblip.eu'), `skyblip_${product}`);
+  return uuid5(uuid5(fromHex(DNS_NAMESPACE), 'skyblip.eu'), ["go", "bravo"].includes(product) ? `skyblip_${product}` : product);
 }
 
 function uuid5(namespace, name) {

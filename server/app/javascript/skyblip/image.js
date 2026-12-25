@@ -17,7 +17,7 @@ const CLASS_BYTES = 16;
 const PRODUCT_CLASSES = {
   d1d4d6655f2b5695ad59f122902c2120: 'go',
   '46d97790da405396a354779456a09465': 'bravo',
-  fc484e0a87d35809aecb5eda532e340d: 'skypost',
+  '0545ac4c7bfa5292a1b3e0690ec49dda': 'skypost',
 };
 const KEY_HASH_BYTES = 32;
 const KEY_PREFIX_BYTES = 4;

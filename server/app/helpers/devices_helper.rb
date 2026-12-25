@@ -24,7 +24,8 @@ module DevicesHelper
 
   PHOTOS = {
     go: Photo.new(path: "pages/index/skyblip-go-techo.avif", width: 419, height: 933, top: 440, margins: { left: 290, right: 200 }),
-    bravo: Photo.new(path: "pages/skyblip-bravo/seeed-x1.avif", width: 440, height: 356, top: 0, margins: { left: 0, right: 0 })
+    bravo: Photo.new(path: "pages/skyblip-bravo/seeed-x1.avif", width: 440, height: 356, top: 0, margins: { left: 0, right: 0 }),
+    skypost: Photo.new(path: "pages/skypost/t-beam-supreme.avif", width: 400, height: 1000, top: 260, margins: { left: 280, right: 40 })
   }.freeze
 
   SPOTS = {
@@ -39,6 +40,12 @@ module DevicesHelper
       button: Spot.new(x: 257, y: 124, radius: 38, from: [ 160, 56 ], text: [ 150, 52 ], anchor: :end, margin: nil),
       led: Spot.new(x: 291, y: 95, radius: 0, from: [ 350, 37 ], text: [ 354, 30 ], anchor: :start, margin: nil),
       usb: Spot.new(x: 98, y: 263, radius: 22, from: [ 56, 318 ], text: [ 10, 342 ], anchor: :start, margin: nil)
+    },
+    skypost: {
+      boot: Spot.new(x: 56, y: 626, radius: 0, from: [ -50, 626 ], text: [ -60, 636 ], anchor: :end, margin: :left),
+      reset: Spot.new(x: 56, y: 700, radius: 0, from: [ -50, 700 ], text: [ -60, 710 ], anchor: :end, margin: :left),
+      usb: Spot.new(x: 42, y: 790, radius: 0, from: [ -50, 790 ], text: [ -60, 800 ], anchor: :end, margin: :left),
+      power: Spot.new(x: 56, y: 882, radius: 0, from: [ -50, 882 ], text: [ -60, 892 ], anchor: :end, margin: :left)
     }
   }.freeze
 

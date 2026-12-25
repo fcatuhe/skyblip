@@ -493,6 +493,8 @@ sv:
       white: Släpp när lysdioden ovanför knappen lyser vitt.
       bravo_press: En skyBlip Bravo, med den runda knappen märkt tryck och lysdioden strax ovanför märkt.
       blue: Lysdioden ovanför knappen blinkar snabbt blått.
+      skypost_boot: En skyPost Deck (LilyGO T-Beam Supreme) sedd framifrån, med pilar längs vänster kant som pekar på BOOT (Håll in), RST (Tryck) och USB-C-porten.
+      reset_tap: Tryck på RST
     tools:
       back: Tillbaka till dina enheter
       title: Utvecklarverktyg
@@ -582,10 +584,31 @@ sv:
           flash: Flasha firmware
           activate: Aktivera stationen
           site: Ställ in platsen
+        usb:
+          activate: "Aktivera och konfigurera"
+          warning: "Endast för LilyGO T-Beam Supreme. Befintlig firmware ersätts. Låt USB-kabeln sitta kvar."
+          latest: "Flasha T-Beam Supreme via USB"
+          local: "Flasha lokal .factory.bin"
+          connecting: "Ansluter"
+          loading: "Läser firmware"
+          syncing: "Synkroniserar"
+          erasing: "Raderar minnet"
+          flashing: "Skriver firmware"
+          verifying: "Verifierar firmware"
+          rebooting: "Startar om"
+          done: "Installationen är klar. Anslut nedan för att aktivera stationen."
+          no_serial: "Använd Chrome eller Edge på en dator med Web Serial."
+          cancelled: "Avbrutet. Välj USB-porten igen."
+          wrong_chip: "Välj en T-Beam Supreme med ESP32-S3."
+          sync_failed: "Håll BOOT intryckt, tryck kort på RESET, släpp BOOT och försök igen."
+          write_failed: "Skrivningen misslyckades. Kontrollera filen och försök igen."
+          verify_failed: "Verifieringen misslyckades. Flasha igen före aktivering."
+          link_lost: "Stäng andra program som använder serieporten och anslut USB-kabeln igen."
+          invalid: "Välj en giltig skyPost .factory.bin eller hämta filen igen."
         webserial_title: WebSerial-installation och aktivering
         lede: "Anslut skyPost Deck-kortet till den här datorn via USB i Chrome eller Edge. WebSerial flashar ESP32-S3-firmware och aktiverar stationen på skyblip.eu för att tilldela adressen post-00xxxx."
         board_label: Hårdvara
-        board_value: LilyGO T-Beam Supreme eller Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        board_value: LilyGO T-Beam Supreme (ESP32-S3)
         usb_id_label: USB-tillverkar-ID
         activation_label: Aktivering
         activation_value: Tilldelar en markstationsadress post-00xxxx via Ed25519-challenge-response

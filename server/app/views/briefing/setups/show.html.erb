@@ -26,6 +26,7 @@
 
   <section class="setup-step" data-setup-target="panel" data-panel="start">
     <p class="unit-lede"><%= t("briefing.setup.start") %></p>
+    <p class="note"><%= link_to "skyPost Deck (LilyGO T-Beam Supreme)", briefing_skypost_install_path %></p>
     <p class="setup-ahead" data-setup-target="phoneAhead" hidden><%= t("briefing.setup.phone_ahead") %></p>
     <details class="setup-linux" data-setup-target="linux" hidden>
       <summary><%= t("briefing.setup.linux.title") %></summary>
@@ -60,6 +61,11 @@
         <p><%= t("briefing.setup.by_hand.bravo") %></p>
         <%= render "shared/device", device: :bravo, label: t("briefing.figures.bravo_hold"),
               marks: { button: t("briefing.figures.hold"), led: t("devices.led"), usb: t("briefing.figures.plug") }, lamp: %i[white steady], caption: t("briefing.figures.white") %>
+      </li>
+      <li data-product="skypost">
+        <p><%= link_to "skyPost Deck (LilyGO T-Beam Supreme)", briefing_skypost_install_path %>. <%= t("briefing.skypost.install.usb.sync_failed") %></p>
+        <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_boot"),
+              marks: { boot: t("briefing.figures.hold"), reset: t("briefing.figures.reset_tap"), usb: t("briefing.figures.plug") } %>
       </li>
     </ul>
     <p class="note" data-setup-target="linux" hidden><%= t("briefing.setup.linux.drive") %></p>

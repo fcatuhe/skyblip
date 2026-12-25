@@ -493,6 +493,8 @@ en:
       white: Release once the LED above the button turns white.
       bravo_press: A skyBlip Bravo, its round button marked press and the LED just above it marked.
       blue: The LED above the button blinks blue fast.
+      skypost_boot: A skyPost Deck (LilyGO T-Beam Supreme) seen from the front, with arrows on its left edge pointing at BOOT (hold), RST (tap), and its USB-C port.
+      reset_tap: Tap RST
     tools:
       back: Back to your devices
       title: Developer tools
@@ -582,10 +584,31 @@ en:
           flash: Flash firmware
           activate: Activate station
           site: Set up the site
+        usb:
+          activate: "Activate and configure"
+          warning: "Only use a LilyGO T-Beam Supreme. Flashing replaces its firmware. Keep USB connected."
+          latest: "Flash T-Beam Supreme over USB"
+          local: "Flash local .factory.bin"
+          connecting: "Connecting"
+          loading: "Reading firmware"
+          syncing: "Synchronizing"
+          erasing: "Erasing flash"
+          flashing: "Writing firmware"
+          verifying: "Checking firmware"
+          rebooting: "Restarting"
+          done: "Flash complete. Connect below to activate."
+          no_serial: "Use Chrome or Edge on a computer with Web Serial."
+          cancelled: "Cancelled. Select the USB port to retry."
+          wrong_chip: "Select an ESP32-S3 T-Beam Supreme."
+          sync_failed: "Hold BOOT, tap RESET, release BOOT and retry."
+          write_failed: "Write failed. Check the file and retry."
+          verify_failed: "Verification failed. Flash again before activation."
+          link_lost: "Close other serial apps and reconnect the USB cable."
+          invalid: "Select a valid skyPost .factory.bin or retry the download."
         webserial_title: WebSerial install and activation
         lede: "Plug the skyPost Deck board into this computer over USB in Chrome or Edge. WebSerial flashes the ESP32-S3 firmware and activates the station on skyblip.eu to assign its post-00xxxx address."
         board_label: Hardware
-        board_value: LilyGO T-Beam Supreme or Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        board_value: LilyGO T-Beam Supreme (ESP32-S3)
         usb_id_label: USB vendor ID
         activation_label: Activation
         activation_value: Assigns a post-00xxxx ground station address via Ed25519 challenge-response
