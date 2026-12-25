@@ -68,9 +68,7 @@ class LinkService {
     uint32_t link_drops() const { return link_drops_; }
 
    private:
-    static constexpr bool is_usb(const events::Peer& peer) {
-        return peer.session_id == comms::LinkSessions::kUsbSessionId;
-    }
+    bool is_usb(const events::Peer& peer) const { return channel_.is_wired(peer); }
 
     static bool answers(link::Command command);
     bool parse_settings(const cbor::Reader& frame, Settings& out, link::Reason& refusal) const;

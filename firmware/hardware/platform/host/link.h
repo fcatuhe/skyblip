@@ -40,10 +40,10 @@ class Link : public ports::Link {
         live_.push_back(session_id);
         last_session_id_ = session_id;
     }
+    void raise_wired_link() { raise_usb_link(declared_payload_bytes_); }
     void raise_usb_link(uint16_t payload_bytes = comms::kWireMaxPayloadBytes) {
-        const bool admitted = sessions_.connected_wired(payload_bytes);
+        sessions_.connected_wired(payload_bytes);
         forward_events();
-        if (!admitted) return;
         if (std::find(live_.begin(), live_.end(), comms::LinkSessions::kUsbSessionId) ==
             live_.end())
             live_.push_back(comms::LinkSessions::kUsbSessionId);
@@ -127,6 +127,8 @@ class Link : public ports::Link {
     bool central_of(const events::Peer& peer, events::BluetoothAddress& out) const override {
         return sessions_.central(peer, out);
     }
+
+    bool is_wired(const events::Peer& peer) const override { return sessions_.is_wired(peer); }
 
     int phones() const override { return sessions_.phones(); }
     int centrals() const override { return sessions_.count(); }

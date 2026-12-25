@@ -349,6 +349,7 @@
         if (this.mtu - 3 < 146) return this.acknowledge(false, 'small_mtu');
         if (!(await this.verifies(fields.signature, join(label('register'), bytes(this.nonce), fields.server_nonce)))) return this.acknowledge(false, 'bad_signature');
         this.serverNonce = hex(fields.server_nonce);
+        if (this.usb) return this.register();
         return this.ask('register', 'confirm_register');
       }
       if (command === 'unlock') return this.unlock(fields);

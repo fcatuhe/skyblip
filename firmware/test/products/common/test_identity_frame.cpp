@@ -143,7 +143,7 @@ TEST_CASE("identity: answered to an unclaimed peer without taking or disturbing 
     REQUIRE(claimed.config.claim().held());
     REQUIRE(claimed.config.claim_holder() == 1);
 
-    claimed.link.raise_link(comms::LinkSessions::kUsbSessionId);
+    claimed.link.raise_wired_link();
     events::RxFrame usb =
         link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId, kAsk);
     usb.connection = claimed.link.connection(comms::LinkSessions::kUsbSessionId);

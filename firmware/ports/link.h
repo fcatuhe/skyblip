@@ -34,6 +34,8 @@ class Link {
 
     virtual bool central_of(const events::Peer& peer, events::BluetoothAddress& out) const = 0;
 
+    virtual bool is_wired(const events::Peer& peer) const = 0;
+
     virtual int phones() const = 0;
 
     virtual int centrals() const = 0;

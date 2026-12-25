@@ -29,6 +29,9 @@ void plot_blips(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track
                 const CornerOverlay& corners);
 void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16,
               const Bounds* keep_outs, int keep_out_count);
+bool traffic_overlaps(const RadarSnapshot& snapshot, int16_t track_angle16,
+                      const CornerOverlay& corners, const Bounds* keep_outs, int keep_out_count,
+                      const Bounds& box);
 
 }
 

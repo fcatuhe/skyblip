@@ -24,6 +24,7 @@ class Link : public ports::Link {
     Status reserve_peer_connection(bool reserved) override;
     Status reserve_peer_connection_for(const events::BluetoothAddress& central) override;
     bool central_of(const events::Peer& peer, events::BluetoothAddress& out) const override;
+    bool is_wired(const events::Peer& peer) const override;
     int phones() const override;
     int centrals() const override;
 
