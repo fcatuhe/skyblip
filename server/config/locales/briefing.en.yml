@@ -321,7 +321,7 @@ en:
         connect: Connect
         aircraft: Your aircraft
       start: "Plug your Go or Bravo into this computer with a USB cable. Briefing installs skyBlip on it, then connects to it."
-      phone_ahead: "Bluetooth is off or missing on this computer. Install from it anyway. The last step shows a code that carries the setup to your phone."
+      phone_ahead: "Bluetooth is off or missing on this computer. You can install from it, then finish on an Android phone with the code shown at the last step."
       linux:
         title: On Linux, before you start
         bluetooth_first: "Turn on Web Bluetooth with the steps on this page first. Chrome restarts to apply it, and the last step connects over Bluetooth."
@@ -350,21 +350,20 @@ en:
       writing: "Installing skyBlip %{version} on %{name}."
       keep_plugged: Keep it plugged in. This takes a few seconds.
       verify_written: "The USB step is done. Connect to %{name} over Bluetooth to verify the firmware."
-      verify_written_usb: "The USB step is done. Connect to %{name} over USB to verify the firmware."
+      verify_choose: "skyBlip is copied to %{name}. Choose where to finish the setup."
       verify_trusted: "The USB step is done. Connect to %{name} to verify the firmware. If the trust record went through, you won't need to press its button to activate."
       connect_after_flag: "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
       connect_after_adapter: "Or turn on Bluetooth with the steps on this page, and %{action} appears here."
-      verify_no_bluetooth: "This computer cannot reach %{name} over Bluetooth. Verify the firmware and finish setup on your phone."
+      verify_no_bluetooth: "This computer cannot connect to %{name}. Finish the setup on an Android phone."
       resumed: "skyBlip is installed on %{name}. Connect it from this phone to finish the setup."
-      resumed_usb: "skyBlip is installed on %{name}. Connect it over USB to finish the setup."
-      resumed_no_bluetooth: "skyBlip is installed on %{name}, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
+      resumed_choose: "skyBlip is installed on %{name}. Choose where to finish the setup."
+      resumed_no_bluetooth: "skyBlip is installed on %{name}, but this browser cannot connect to it. Open this page in Chrome on an Android phone, or go back to the computer that installed it."
       another: "Install another device"
       install_again: "Install again"
       handoff:
         use_phone: "Continue on an Android phone"
         activation: "Briefing disconnected this browser. Scan this code with an Android phone, open the link in Chrome, and connect to your Go."
         code: "Code that opens this setup on your phone"
-        scan: "Scan this code with the camera of an Android phone, and open the link in Chrome. Briefing opens on this step: choose %{name} in the list."
         type: "No camera? Open skyblip.eu/setup in Chrome on the phone."
       phone:
         installed: "Installed skyBlip from a computer? Switch the device on, then connect it from this phone to finish the setup."
@@ -375,7 +374,21 @@ en:
       connect: Connect
       verify: "Connect to verify"
       choose_in_list: "Choose %{name} in the list."
-      usb_restarting: "The device is restarting. Click Connect, then choose it when it appears."
+      usb_restarting: "The device is restarting. If the list is empty, wait a few seconds and try again."
+      choices:
+        android_title: "Android phone"
+        android_body: "Scan this code and open the link in Chrome. You can then change settings from this phone at the airfield."
+        android_note: "Choose %{name} in the list."
+        android_note_go: "Choose %{name} in the list. A new Go asks for one press on its button."
+        usb_title: "iPhone, or no Android phone"
+        usb_body: "An iPhone cannot connect to Briefing. Finish on this computer and leave the cable in."
+      done_phone:
+        title: "Use your Android phone at the airfield"
+        body: "Change settings from Chrome on your phone. %{name} takes settings from one browser at a time, so this computer disconnects first."
+        disconnect: "Disconnect and show the code"
+        code: "Code that opens this device on your phone"
+        scan: "This computer is disconnected. Scan this code, open the link in Chrome, tap Connect, then choose %{name}."
+        first_press: "Your first change asks for one press on the device."
       activating: "Activating %{name}."
       confirm_activation: Press the Go's button to activate it.
       the_device: the device
@@ -420,6 +433,7 @@ en:
       write_failed: "The drive refused the file. Unplug the device, plug it back in, then try again:"
       not_verified: "Briefing could not confirm the new firmware. Check that you chose the right device, then try again."
       not_listed: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
+      not_listed_usb: "Nothing listed? Check the cable, wait a few seconds, then try again. If it is still missing, the new firmware did not start. Install it again."
       failed: "Something failed:"
       save_dropped: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
     tango:

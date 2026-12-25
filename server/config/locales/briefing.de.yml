@@ -321,7 +321,7 @@ de:
         connect: Verbinden
         aircraft: Ihr Luftfahrzeug
       start: "Schließen Sie Go oder Bravo per USB an diesen Computer an. Briefing installiert skyBlip und verbindet sich dann mit dem Gerät."
-      phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Installieren Sie trotzdem von hier. Der letzte Schritt zeigt einen Code, der die Einrichtung auf Ihrem Smartphone fortsetzt."
+      phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Sie können von hier installieren und dann auf einem Android-Smartphone mit dem im letzten Schritt gezeigten Code abschließen."
       linux:
         title: Unter Linux, bevor Sie beginnen
         bluetooth_first: "Schalten Sie zuerst Web Bluetooth mit den Schritten auf dieser Seite ein. Chrome startet neu, um es zu übernehmen, und der letzte Schritt verbindet per Bluetooth."
@@ -350,21 +350,20 @@ de:
       writing: "skyBlip %{version} wird auf %{name} installiert."
       keep_plugged: Lassen Sie das Gerät angeschlossen. Das dauert einige Sekunden.
       verify_written: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name} per Bluetooth, um die Firmware zu prüfen."
-      verify_written_usb: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name} per USB, um die Firmware zu prüfen."
+      verify_choose: "skyBlip wurde auf %{name} kopiert. Wählen Sie, wo Sie die Einrichtung abschließen möchten."
       verify_trusted: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name}, um die Firmware zu prüfen. Wenn das Gerät diesem Browser vertraut, ist zur Aktivierung kein Tastendruck nötig."
       connect_after_flag: "Oder schalten Sie Web Bluetooth mit den Schritten auf dieser Seite ein. Öffnen Sie nach dem Neustart von Chrome Ihre Geräte und verbinden Sie es dort."
       connect_after_adapter: "Oder schalten Sie Bluetooth mit den Schritten auf dieser Seite ein, dann erscheint hier %{action}."
-      verify_no_bluetooth: "Dieser Computer kann %{name} nicht per Bluetooth erreichen. Prüfen Sie die Firmware und schließen Sie die Einrichtung auf Ihrem Smartphone ab."
+      verify_no_bluetooth: "Dieser Computer kann sich nicht mit %{name} verbinden. Schließen Sie die Einrichtung auf einem Android-Smartphone ab."
       resumed: "skyBlip ist auf %{name} installiert. Verbinden Sie das Gerät mit diesem Smartphone, um die Einrichtung abzuschließen."
-      resumed_usb: "skyBlip ist auf %{name} installiert. Verbinden Sie das Gerät per USB, um die Einrichtung abzuschließen."
-      resumed_no_bluetooth: "skyBlip ist auf %{name} installiert, aber dieser Browser kann sich nicht per Bluetooth verbinden. Öffnen Sie diese Seite in Chrome auf einem Android-Smartphone oder auf einem Computer mit Bluetooth."
+      resumed_choose: "skyBlip ist auf %{name} installiert. Wählen Sie, wo Sie die Einrichtung abschließen möchten."
+      resumed_no_bluetooth: "skyBlip ist auf %{name} installiert, aber dieser Browser kann sich nicht verbinden. Öffnen Sie diese Seite in Chrome auf einem Android-Smartphone oder kehren Sie zu dem Computer zurück, der es installiert hat."
       another: "Weiteres Gerät installieren"
       install_again: "Erneut installieren"
       handoff:
         use_phone: "Auf einem Android-Smartphone fortfahren"
         activation: "Briefing hat die Verbindung zu diesem Browser getrennt. Scannen Sie den Code mit einem Android-Smartphone, öffnen Sie den Link in Chrome und verbinden Sie Ihren Go."
         code: "Code, der diese Einrichtung auf Ihrem Smartphone öffnet"
-        scan: "Scannen Sie diesen Code mit der Kamera eines Android-Smartphones und öffnen Sie den Link in Chrome. Briefing öffnet sich bei diesem Schritt: Wählen Sie %{name} aus der Liste."
         type: "Keine Kamera? Öffnen Sie skyblip.eu/setup in Chrome auf dem Smartphone."
       phone:
         installed: "skyBlip schon auf einem Computer installiert? Schalten Sie das Gerät ein und verbinden Sie es mit diesem Smartphone, um die Einrichtung abzuschließen."
@@ -375,7 +374,21 @@ de:
       connect: Verbinden
       verify: "Zur Prüfung verbinden"
       choose_in_list: "Wählen Sie %{name} aus der Liste."
-      usb_restarting: "Das Gerät startet neu. Klicke auf Verbinden und wähle es aus, sobald es erscheint."
+      usb_restarting: "Das Gerät startet neu. Wenn die Liste leer ist, warten Sie einige Sekunden und versuchen Sie es erneut."
+      choices:
+        android_title: "Android-Smartphone"
+        android_body: "Scannen Sie diesen Code und öffnen Sie den Link in Chrome. Danach können Sie Einstellungen auf dem Flugplatz direkt vom Smartphone ändern."
+        android_note: "Wählen Sie %{name} in der Liste."
+        android_note_go: "Wählen Sie %{name} in der Liste. Ein neuer Go verlangt einen Tastendruck."
+        usb_title: "iPhone oder kein Android-Smartphone"
+        usb_body: "Ein iPhone kann sich nicht mit Briefing verbinden. Schließen Sie auf diesem Computer ab und lassen Sie das Kabel eingesteckt."
+      done_phone:
+        title: "Ihr Android-Smartphone am Flugplatz nutzen"
+        body: "Ändern Sie Einstellungen in Chrome auf Ihrem Smartphone. %{name} nimmt Einstellungen nur von einem Browser gleichzeitig an, daher trennt dieser Computer zuerst die Verbindung."
+        disconnect: "Trennen und Code anzeigen"
+        code: "Code zum Öffnen dieses Geräts auf Ihrem Smartphone"
+        scan: "Dieser Computer ist getrennt. Scannen Sie diesen Code, öffnen Sie den Link in Chrome, tippen Sie auf Verbinden und wählen Sie %{name}."
+        first_press: "Ihre erste Änderung verlangt einen Tastendruck am Gerät."
       activating: "%{name} wird aktiviert."
       confirm_activation: Drücken Sie die Taste am Go, um ihn zu aktivieren.
       the_device: das Gerät
@@ -420,6 +433,7 @@ de:
       write_failed: "Das Laufwerk hat die Datei abgelehnt. Ziehen Sie das Kabel ab, schließen Sie es wieder an und versuchen Sie es erneut:"
       not_verified: "Briefing konnte die neue Firmware nicht bestätigen. Prüfen Sie, ob Sie das richtige Gerät ausgewählt haben, und versuchen Sie es erneut."
       not_listed: "Nicht in der Liste? Warten Sie einige Sekunden und versuchen Sie es erneut. Fehlt es weiterhin, ist die neue Firmware nicht gestartet. Installieren Sie sie erneut über USB."
+      not_listed_usb: "Nichts in der Liste? Prüfen Sie das Kabel, warten Sie einige Sekunden und versuchen Sie es erneut. Fehlt es weiterhin, ist die neue Firmware nicht gestartet. Installieren Sie sie erneut."
       failed: "Ein Fehler ist aufgetreten:"
       save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät die Einstellung übernommen hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
     tango:

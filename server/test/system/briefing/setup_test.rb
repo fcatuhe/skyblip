@@ -149,6 +149,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect"
       assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
       assert_no_button "Install again"
+      assert_no_selector ".setup-choices:not([hidden])"
       assert_button "Connect"
     end
   end
@@ -407,7 +408,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
+      assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
       assert_text "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
       assert_no_button "Connect to verify"
     end
@@ -465,13 +466,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
-      assert_text "Bluetooth is off or missing on this computer. Install from it anyway. The last step shows a code that carries the setup to your phone."
+      assert_text "Bluetooth is off or missing on this computer. You can install from it, then finish on an Android phone with the code shown at the last step."
       screen "60-no-bluetooth-start"
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
-      assert_text "Briefing opens on this step: choose activate 3F2A skyBlip in the list."
+      assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
+      assert_text "Choose activate 3F2A skyBlip in the list. A new Go asks for one press on its button."
       assert_selector ".setup-handoff img[src^='/briefing/setup/handoff?installed=go&tag=3f2a&build='][alt='Code that opens this setup on your phone']"
       assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
       assert_no_button "Connect to verify"
@@ -643,7 +644,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     without_web_bluetooth
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a"
-      assert_text "skyBlip is installed on Go 3F2A, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
+      assert_text "skyBlip is installed on Go 3F2A, but this browser cannot connect to it. Open this page in Chrome on an Android phone, or go back to the computer that installed it."
       assert_button "Copy the link"
       assert_no_link "Install it by hand instead"
       assert_no_selector ".setup-steps"

@@ -11,6 +11,8 @@ class Briefing::Handoff
     end
   end
 
+  def self.code(url) = RQRCode::QRCode.new(url).as_svg(module_size: 6, standalone: true, use_path: true, viewbox: true, color: "000", fill: "fff")
+
   def initialize(product:, tag: nil, build: nil)
     @product = product
     @tag = tag
@@ -19,5 +21,5 @@ class Briefing::Handoff
 
   def to_query = { installed: product, tag:, build: }.compact
 
-  def code(url) = RQRCode::QRCode.new(url).as_svg(module_size: 6, standalone: true, use_path: true, viewbox: true, color: "000", fill: "fff")
+  def code(url) = self.class.code(url)
 end

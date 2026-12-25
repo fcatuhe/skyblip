@@ -211,8 +211,8 @@ installer.handed_off:
   group: Installer
   from: browser
   keys: [product, cause]
-  says: Briefing showed a code that opens setup on a phone. The cause is `adapter`, `flag`, `browser` or `small_mtu` after a reconnect did not give activation enough Bluetooth capacity.
-  answers: How many setups have to move from the computer to a phone, and why.
+  says: Briefing showed a code that opens setup or the device page on an Android phone. The cause is `adapter`, `flag`, `browser`, `settings` after finishing setup on a computer, or a connect or link failure key (`not_listed`, `not_listed_usb`, `not_verified`, `claimed`, `small_mtu`, `unreachable`, `usb_unreachable`, `usb_unreachable_linux`, `link_lost`, `usb_link_lost`, `failed`).
+  answers: How many setups move from the computer to a phone, and why.
 installer.resumed:
   group: Installer
   from: browser

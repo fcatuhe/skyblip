@@ -75,16 +75,32 @@
 
   <section class="setup-step" data-setup-target="panel" data-panel="connect" hidden>
     <p class="unit-lede" data-setup-target="connectText"></p>
-    <figure class="setup-handoff" data-setup-target="handoff" hidden>
-      <img data-setup-target="handoffCode" alt="<%= t("briefing.setup.handoff.code") %>" width="176" height="176">
-      <figcaption>
-        <p data-setup-target="handoffText"></p>
-        <p class="note"><%= t("briefing.setup.handoff.type") %></p>
-      </figcaption>
-    </figure>
-    <div class="app-actions">
+    <div class="app-actions" data-setup-target="connectPrimary">
       <button type="button" class="button-app" data-setup-target="connect" data-action="setup#connectInstalled"><%= t("briefing.setup.connect") %></button>
       <button type="button" class="button-app button-app--text" data-setup-target="connectUsb" data-action="setup#connectInstalled" data-setup-via-param="usb" hidden><%= t("briefing.devices.use_usb") %></button>
+    </div>
+    <div class="setup-choices" data-setup-target="choices" hidden>
+      <section class="setup-choice" data-setup-target="androidCard" aria-labelledby="setup-choice-android">
+        <h2 id="setup-choice-android"><%= t("briefing.setup.choices.android_title") %></h2>
+        <figure class="setup-handoff" data-setup-target="handoff">
+          <img data-setup-target="handoffCode" alt="<%= t("briefing.setup.handoff.code") %>" width="176" height="176">
+          <figcaption>
+            <p data-setup-target="handoffText"></p>
+            <p class="note" data-setup-target="handoffNote"></p>
+            <p class="note"><%= t("briefing.setup.handoff.type") %></p>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="setup-choice" data-setup-target="usbCard" aria-labelledby="setup-choice-usb" hidden>
+        <h2 id="setup-choice-usb"><%= t("briefing.setup.choices.usb_title") %></h2>
+        <p><%= t("briefing.setup.choices.usb_body") %></p>
+        <div class="setup-choice-actions">
+          <button type="button" class="button-app" data-setup-target="usbCardConnect" data-action="setup#connectInstalled" data-setup-via-param="usb"><%= t("briefing.devices.use_usb") %></button>
+        </div>
+        <p class="note"><%= t("briefing.setup.usb_restarting") %></p>
+      </section>
+    </div>
+    <div class="setup-choice-actions" data-setup-target="connectSecondary" hidden>
       <button type="button" class="button-app button-app--quiet" data-setup-target="another" data-action="setup#another" hidden><%= t("briefing.setup.another") %></button>
     </div>
     <p class="note" data-setup-target="connectHint"></p>
@@ -112,7 +128,7 @@
       <button type="button" class="button-app" data-setup-target="retry" data-action="setup#retry" hidden><%= t("briefing.setup.try_again") %></button>
       <button type="button" class="button-app" data-setup-target="reconnect" data-action="setup#reconnect" hidden><%= t("briefing.unit.reconnect") %></button>
       <button type="button" class="button-app button-app--quiet" data-setup-target="useUsb" data-action="setup#connectInstalled" data-setup-via-param="usb" hidden><%= t("briefing.devices.use_usb") %></button>
-      <button type="button" class="button-app" data-setup-target="usePhone" data-action="setup#usePhone" hidden><%= t("briefing.setup.handoff.use_phone") %></button>
+      <button type="button" class="button-app button-app--quiet" data-setup-target="usePhone" data-action="setup#usePhone" hidden><%= t("briefing.setup.handoff.use_phone") %></button>
     </div>
     <%= render "briefing/activation_handoff", controller: "setup", target: "activationHandoff", code_target: "activationCode" %>
   </section>
@@ -158,6 +174,22 @@
       <a class="button-app" data-setup-target="open"></a>
       <a class="button-app button-app--quiet" data-setup-target="setUpPartner" hidden></a>
     </div>
+    <section class="setup-choice" data-setup-target="phoneCard" aria-labelledby="setup-done-phone" hidden>
+      <h2 id="setup-done-phone"><%= t("briefing.setup.done_phone.title") %></h2>
+      <div data-setup-target="phoneOffer">
+        <p data-setup-target="phoneOfferText"></p>
+        <div class="setup-choice-actions">
+          <button type="button" class="button-app button-app--quiet" data-setup-target="disconnectForPhone" data-action="setup#handOffDone"><%= t("briefing.setup.done_phone.disconnect") %></button>
+        </div>
+      </div>
+      <figure class="setup-handoff" data-setup-target="phoneHandoff" hidden>
+        <img data-setup-target="doneCode" alt="<%= t("briefing.setup.done_phone.code") %>" width="176" height="176">
+        <figcaption>
+          <p data-setup-target="doneHandoffText"></p>
+          <p class="note"><%= t("briefing.setup.done_phone.first_press") %></p>
+        </figcaption>
+      </figure>
+    </section>
     <ul class="setup-guides" data-setup-target="guides">
       <li data-product="go"><%= link_to_page "go-first-steps", label: t("briefing.setup.guide_go") %></li>
       <li data-product="bravo"><%= link_to_page "bravo-first-steps", label: t("briefing.setup.guide_bravo") %></li>

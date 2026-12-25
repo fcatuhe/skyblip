@@ -321,7 +321,7 @@ it:
         connect: Collega
         aircraft: Il tuo aeromobile
       start: "Collega il tuo Go o Bravo a questo computer con un cavo USB. Briefing ci installa skyBlip, poi si collega al dispositivo."
-      phone_ahead: "Il Bluetooth è spento o assente su questo computer. Installa comunque da qui. L'ultimo passo mostra un codice che continua la configurazione sul tuo telefono."
+      phone_ahead: "Il Bluetooth è spento o assente su questo computer. Puoi installare da qui e poi completare su un telefono Android con il codice mostrato all'ultimo passaggio."
       linux:
         title: Su Linux, prima di iniziare
         bluetooth_first: "Attiva prima Web Bluetooth con i passaggi di questa pagina. Chrome si riavvia per applicarlo, e l'ultimo passaggio si collega via Bluetooth."
@@ -350,21 +350,20 @@ it:
       writing: "Installazione di skyBlip %{version} su %{name}."
       keep_plugged: Lascialo collegato. Ci vogliono pochi secondi.
       verify_written: "Il passaggio USB è terminato. Collega %{name} via Bluetooth per verificare il firmware."
-      verify_written_usb: "Il passaggio USB è terminato. Collega %{name} via USB per verificare il firmware."
+      verify_choose: "skyBlip è stato copiato su %{name}. Scegli dove completare la configurazione."
       verify_trusted: "Il passaggio USB è terminato. Collega %{name} per verificare il firmware. Se il dispositivo riconosce questo browser, non dovrai premere il pulsante per attivarlo."
       connect_after_flag: "Oppure attiva Web Bluetooth con i passaggi di questa pagina. Dopo il riavvio di Chrome, apri I tuoi dispositivi e collegalo da lì."
       connect_after_adapter: "Oppure accendi il Bluetooth con i passaggi di questa pagina, e qui compare %{action}."
-      verify_no_bluetooth: "Questo computer non può collegarsi a %{name} via Bluetooth. Verifica il firmware e completa la configurazione sul telefono."
+      verify_no_bluetooth: "Questo computer non può collegarsi a %{name}. Completa la configurazione su un telefono Android."
       resumed: "skyBlip è installato su %{name}. Collegalo da questo telefono per completare la configurazione."
-      resumed_usb: "skyBlip è installato su %{name}. Collegalo via USB per completare la configurazione."
-      resumed_no_bluetooth: "skyBlip è installato su %{name}, ma questo browser non può collegarsi via Bluetooth. Apri questa pagina in Chrome su un telefono Android, o su un computer con Bluetooth."
+      resumed_choose: "skyBlip è installato su %{name}. Scegli dove completare la configurazione."
+      resumed_no_bluetooth: "skyBlip è installato su %{name}, ma questo browser non può collegarsi. Apri questa pagina in Chrome su un telefono Android oppure torna al computer che lo ha installato."
       another: "Installa un altro dispositivo"
       install_again: "Installa di nuovo"
       handoff:
         use_phone: "Continua su un telefono Android"
         activation: "Briefing ha scollegato questo browser. Scansiona il codice da un telefono Android, apri il link in Chrome e collega il Go."
         code: "Codice che apre questa configurazione sul tuo telefono"
-        scan: "Inquadra questo codice con la fotocamera di un telefono Android e apri il link in Chrome. Briefing si apre su questo passo: scegli %{name} nell'elenco."
         type: "Niente fotocamera? Apri skyblip.eu/setup in Chrome sul telefono."
       phone:
         installed: "Hai installato skyBlip da un computer? Accendi il dispositivo, poi collegalo da questo telefono per completare la configurazione."
@@ -375,7 +374,21 @@ it:
       connect: Collega
       verify: "Collega per verificare"
       choose_in_list: "Scegli %{name} nell'elenco."
-      usb_restarting: "Il dispositivo si sta riavviando. Fai clic su Connetti e sceglilo appena compare."
+      usb_restarting: "Il dispositivo si sta riavviando. Se l'elenco è vuoto, attendi qualche secondo e riprova."
+      choices:
+        android_title: "Telefono Android"
+        android_body: "Inquadra questo codice e apri il link in Chrome. Potrai poi cambiare le impostazioni da questo telefono al campo volo."
+        android_note: "Scegli %{name} nell'elenco."
+        android_note_go: "Scegli %{name} nell'elenco. Un Go nuovo chiede una pressione sul pulsante."
+        usb_title: "iPhone o nessun telefono Android"
+        usb_body: "Un iPhone non può collegarsi a Briefing. Completa su questo computer lasciando il cavo collegato."
+      done_phone:
+        title: "Usare il telefono Android al campo volo"
+        body: "Cambia le impostazioni da Chrome sul telefono. %{name} accetta le impostazioni da un browser alla volta, quindi questo computer si disconnette prima."
+        disconnect: "Disconnetti e mostra il codice"
+        code: "Codice che apre questo dispositivo sul telefono"
+        scan: "Questo computer è disconnesso. Inquadra questo codice, apri il link in Chrome, tocca Collega e scegli %{name}."
+        first_press: "La prima modifica chiede una pressione sul dispositivo."
       activating: "Attivazione di %{name}."
       confirm_activation: Premi il pulsante del Go per attivarlo.
       the_device: il dispositivo
@@ -420,6 +433,7 @@ it:
       write_failed: "L'unità ha rifiutato il file. Scollega il dispositivo, ricollegalo e riprova:"
       not_verified: "Briefing non ha potuto confermare il nuovo firmware. Verifica di aver scelto il dispositivo giusto e riprova."
       not_listed: "Non è nell'elenco? Attendi qualche secondo, poi collegalo di nuovo. Se manca ancora, il nuovo firmware non è partito. Installalo di nuovo via USB."
+      not_listed_usb: "Nulla nell'elenco? Controlla il cavo, attendi qualche secondo e riprova. Se manca ancora, il nuovo firmware non è partito. Installalo di nuovo."
       failed: "Qualcosa non ha funzionato:"
       save_dropped: "Il collegamento si è interrotto prima che il dispositivo applicasse l'impostazione. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
     tango:

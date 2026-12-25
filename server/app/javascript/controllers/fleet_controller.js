@@ -16,12 +16,14 @@ export default class extends Controller {
   connect() {
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
+    this.fleet.setAutoUsb(this.currentValue !== "setup")
     this.#render()
     this.fleet.restore().catch(error => console.warn("The devices this browser granted could not be listed:", error.message))
     this.#openTheOnlyOne()
   }
 
   disconnect() {
+    if (this.currentValue === "setup") this.fleet?.setAutoUsb(true)
     this.session.leave()
   }
 

@@ -1035,3 +1035,23 @@ test('Fleet records usbLink from identity rather than inferring it from build nu
   assert.equal(unit4.record.usbLink, false);
   unit4.disconnect();
 });
+
+test('setAutoUsb(false) stops restore and serial plug-in events from opening permitted USB ports', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, usbLink: true, bufSize: 2475 });
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [goPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  fleet.setAutoUsb(false);
+  await fleet.restore();
+  assert.equal(go.usb.connected, false);
+
+  serial.dispatchEvent(Object.assign(new Event('connect'), { port: goPort }));
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(go.usb.connected, false);
+});

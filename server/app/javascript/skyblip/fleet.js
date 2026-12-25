@@ -307,6 +307,7 @@ export class Fleet {
   #automaticUsb = new WeakSet();
   #deferredUsbPorts = new Set();
   #relearning = new WeakMap();
+  #autoUsb = true;
 
   constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
     this.#storage = storage;
@@ -327,6 +328,11 @@ export class Fleet {
 
   get hasProtectedWork() {
     return this.#anyProtected();
+  }
+
+  setAutoUsb(enabled) {
+    this.#autoUsb = Boolean(enabled);
+    if (!this.#autoUsb) this.#deferredUsbPorts.clear();
   }
 
   get holdsLink() {
@@ -455,9 +461,11 @@ export class Fleet {
 
   async #restore() {
     this.#watchSerial();
-    const usbHandles = await permittedUsbHandles();
-    const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
-    await Promise.allSettled(freshUsb.map(handle => this.connectNewUsb({ port: handle, automatic: true })));
+    if (this.#autoUsb) {
+      const usbHandles = await permittedUsbHandles();
+      const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
+      await Promise.allSettled(freshUsb.map(handle => this.connectNewUsb({ port: handle, automatic: true })));
+    }
     const devices = await permittedDevices();
     const known = devices.filter(device => {
       const unit = this.unit(slugOf(device.name));
@@ -473,6 +481,7 @@ export class Fleet {
     if (typeof serial?.addEventListener !== 'function') return;
     this.#watchingSerial = true;
     serial.addEventListener('connect', event => {
+      if (!this.#autoUsb) return;
       const port = event.port ?? (event.target !== serial ? event.target : null);
       if (!port || !isSkyblipPort(port)) return;
       if (this.#anyProtected()) {
@@ -504,6 +513,10 @@ export class Fleet {
   }
 
   #drainDeferredUsb() {
+    if (!this.#autoUsb) {
+      this.#deferredUsbPorts.clear();
+      return;
+    }
     if (this.#deferredUsbPorts.size === 0 || this.#anyProtected()) return;
     const ports = [...this.#deferredUsbPorts];
     this.#deferredUsbPorts.clear();
