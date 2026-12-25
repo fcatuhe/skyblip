@@ -5,6 +5,7 @@
 #include "products/common/services/ownship.h"
 #include "products/skyblip_go/services/traffic.h"
 #include "test/support/diagnostics_read.h"
+#include "test/support/diagnostics_taps.h"
 #include "test/support/screen_rig.h"
 #include "test/support/timed_fix.h"
 
@@ -18,14 +19,6 @@ std::vector<diagnostics::Record> drained(diagnostics::Recorder& recorder) {
         recorder.commit();
     }
     return out;
-}
-
-template <class T>
-bool last_of(const std::vector<diagnostics::Record>& records, T& out) {
-    bool found = false;
-    for (const diagnostics::Record& record : records)
-        found = diagnostics::read(record, out) || found;
-    return found;
 }
 
 struct ServiceRig {

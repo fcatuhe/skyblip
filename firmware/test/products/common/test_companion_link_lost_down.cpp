@@ -3,12 +3,11 @@
 #include "core/events/link.h"
 #include "doctest/doctest.h"
 #include "test/support/product_rig.h"
+#include "test/support/rig_moves.h"
 
 using namespace skyblip;
 
 namespace {
-void taxi(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 0, 300); }
-
 void connect_two_as_holder_leaves(Rig& rig) {
     auto& link = rig.platform.link();
     link.raise_link(2);

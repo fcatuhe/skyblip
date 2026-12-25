@@ -48,11 +48,6 @@ int own_category_heard(uint8_t type_code, uint8_t emitter) {
     return own.heard()->aircraft_category;
 }
 
-bool glass_reads(Rig& rig, const char* text, int scale) {
-    return reads_in(rig.product.screen().framebuffer(), text, 0, 0, go::kGlassWidth,
-                    go::kGlassHeight, scale);
-}
-
 void paired_on_the_radar(Tango& tango, bool fixed = true) {
     tango.pair_and_store();
     if (fixed) {

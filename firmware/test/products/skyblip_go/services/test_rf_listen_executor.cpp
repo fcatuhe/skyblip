@@ -65,33 +65,17 @@ constexpr int8_t kQuietDbm = -110;
 }
 
 TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one keys it on time") {
-    models::Sx1262 chip;
-    parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
-    platform::host::Clock clock;
-    bus::Queue<events::RfEvent, 8> events;
-    platform::host::Rf rf(radio, clock, events);
-    REQUIRE(rf.begin() == Status::Ok);
+    Executor executor;
+    REQUIRE(executor.rf.begin() == Status::Ok);
 
-    const uint8_t frame[adsl::Packet::kTxBytes] = {0x72, 0x4B};
-    ports::RfPlan plan{};
-    plan.mode = ports::RfMode::RxMBand;
-    plan.frequency_hz = adsl::kMBand0Hz;
-    plan.start_us = 450000;
-    plan.end_us = 795000;
-    plan.tx = frame;
-    plan.tx_bytes = sizeof(frame);
-    plan.tx_at_us = 600000;
-
-    chip.rssi_dbm = -50;
-    REQUIRE(rf.arm(plan) == Status::Ok);
-    for (uint32_t now_ms = 450; now_ms <= 800; now_ms += 5) {
-        clock.set_milliseconds(now_ms);
-        rf.service(now_ms);
-    }
-    CHECK_FALSE(chip.saw_command(parts::sx1262::kSetTx));
+    ports::RfPlan plan = executor.plan(450000, 600000);
+    executor.chip.rssi_dbm = -50;
+    REQUIRE(executor.rf.arm(plan) == Status::Ok);
+    executor.run(450, 800);
+    CHECK_FALSE(executor.keyed());
     events::RfEvent event{};
     int busy = 0;
-    while (events.pop(event)) {
+    while (executor.events.pop(event)) {
         CHECK(event.type != events::RfEventType::Missed);
         if (event.type != events::RfEventType::Busy) continue;
         busy++;
@@ -101,21 +85,21 @@ TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one k
     }
     CHECK(busy == 1);
 
-    chip.rssi_dbm = simulator::Air::kNoiseFloorDbm;
+    executor.chip.rssi_dbm = simulator::Air::kNoiseFloorDbm;
     plan.start_us += 1000000;
     plan.end_us += 1000000;
     plan.tx_at_us += 1000000;
-    REQUIRE(rf.arm(plan) == Status::Ok);
+    REQUIRE(executor.rf.arm(plan) == Status::Ok);
     uint32_t keyed_at_ms = 0;
     for (uint32_t now_ms = 1450; now_ms <= 1800; now_ms += 5) {
-        clock.set_milliseconds(now_ms);
-        rf.service(now_ms);
-        if (chip.tx_pending && keyed_at_ms == 0) keyed_at_ms = now_ms;
+        executor.clock.set_milliseconds(now_ms);
+        executor.rf.service(now_ms);
+        if (executor.chip.tx_pending && keyed_at_ms == 0) keyed_at_ms = now_ms;
     }
     CHECK(keyed_at_ms == 1600);
-    CHECK(radio.mode() == parts::RadioMode::Tx);
-    CHECK(chip.tx_pending);
-    CHECK(chip.tx_timeout_ticks != 0);
+    CHECK(executor.radio.mode() == parts::RadioMode::Tx);
+    CHECK(executor.chip.tx_pending);
+    CHECK(executor.chip.tx_timeout_ticks != 0);
 }
 
 TEST_CASE("rf: a forced burst keys on a held channel at its instant") {
