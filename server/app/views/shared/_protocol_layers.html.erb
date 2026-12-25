@@ -51,7 +51,6 @@
         gap = 8
       %>
 
-      <%# TODAY PANEL %>
       <rect class="diagram-panel" x="4" y="4" width="672" height="202" rx="12"/>
       <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "protocol_layers.today_heading" %></text>
 
@@ -83,11 +82,9 @@
       <% end %>
       <text class="diagram-caption" x="340" y="194"><%= t "protocol_layers.today_caption" %></text>
 
-      <%# TRANSITION %>
       <line class="diagram-step-arrow" x1="340" y1="210" x2="340" y2="238" marker-end="url(#protocol-layers-down)"/>
       <text class="diagram-note diagram-note--start diagram-note--transmit" x="354" y="229"><%= t "protocol_layers.transition" %></text>
 
-      <%# TARGET PANEL %>
       <rect class="diagram-panel diagram-panel--target" x="4" y="246" width="672" height="218" rx="12"/>
       <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="268"><%= t "protocol_layers.target_heading" %></text>
 

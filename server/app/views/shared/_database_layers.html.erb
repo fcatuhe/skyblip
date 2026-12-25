@@ -27,7 +27,6 @@
       cx_list = apps.each_index.map { |i| x0 + i * (col_w + gap) + col_w / 2 }
     %>
 
-    <%# TODAY PANEL %>
     <rect class="diagram-panel" x="4" y="4" width="672" height="256" rx="12"/>
     <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "database_layers.today_heading" %></text>
 
@@ -40,7 +39,6 @@
     <text class="diagram-rail" x="18" y="206"><%= t "database_layers.layer_sources" %></text>
     <text class="diagram-rail-sub" x="18" y="220"><%= t "database_layers.layer_sources_sub" %></text>
 
-    <%# Row 1: Applications %>
     <% apps.each_with_index do |key, i| %>
       <% x = x0 + i * (col_w + gap) %>
       <% cx = cx_list[i] %>
@@ -50,8 +48,6 @@
       <text class="diagram-cell-sub" x="<%= cx %>" y="84"><%= t "database_layers.apps.#{key}.line2" %></text>
     <% end %>
 
-    <%# Middle row: Fragmented hubs / proprietary aggregator vs separate silos %>
-    <%# SafeSky hub spanning first 2 cols, OGN / separate silos for others %>
     <rect class="diagram-silo diagram-silo--hub" x="<%= x0 %>" y="118" width="<%= col_w * 2 + gap %>" height="42" rx="7"/>
     <text class="diagram-cell-title" x="<%= x0 + col_w + gap / 2 %>" y="136"><%= t "database_layers.hub_safesky" %></text>
     <text class="diagram-cell-sub" x="<%= x0 + col_w + gap / 2 %>" y="150"><%= t "database_layers.hub_safesky_sub" %></text>
@@ -72,12 +68,10 @@
     <text class="diagram-cell-title" x="<%= cx_list[5] %>" y="136"><%= t "database_layers.hub_local" %></text>
     <text class="diagram-cell-sub" x="<%= cx_list[5] %>" y="150"><%= t "database_layers.hub_local_sub" %></text>
 
-    <%# App-to-hub connectors %>
     <% cx_list.each do |cx| %>
       <line class="diagram-receive" x1="<%= cx %>" y1="92" x2="<%= cx %>" y2="116" marker-start="url(#database-layers-link)" marker-end="url(#database-layers-link)"/>
     <% end %>
 
-    <%# Bottom sub-row: 30+ fragmented source feeds stitched into SafeSky DB %>
     <% sources.each_with_index do |key, i| %>
       <% x = x0 + i * (col_w + gap) %>
       <% cx = cx_list[i] %>
@@ -85,23 +79,19 @@
       <text class="diagram-cell-title" x="<%= cx %>" y="204"><%= t "database_layers.sources.#{key}.name" %></text>
       <text class="diagram-cell-sub" x="<%= cx %>" y="218"><%= t "database_layers.sources.#{key}.sub" %></text>
 
-      <%# Fan-in lines from every source family into SafeSky's hub (bilateral connectors) %>
       <% target_x = x0 + 18 + i * 28 %>
       <path class="diagram-link" fill="none" d="M<%= cx %>,186 C<%= cx %>,172 <%= target_x %>,174 <%= target_x %>,162" marker-end="url(#database-layers-feed)"/>
     <% end %>
 
-    <%# Direct feed links for Free flight, OGN, USSP, local uplinks %>
     <% [ 2, 3, 4, 5 ].each do |idx| %>
       <line class="diagram-link" x1="<%= cx_list[idx] %>" y1="186" x2="<%= cx_list[idx] %>" y2="162" marker-end="url(#database-layers-feed)"/>
     <% end %>
 
     <text class="diagram-caption" x="340" y="250"><%= t "database_layers.today_caption" %></text>
 
-    <%# TRANSITION %>
     <line class="diagram-step-arrow" x1="340" y1="266" x2="340" y2="294" marker-end="url(#database-layers-down)"/>
     <text class="diagram-note diagram-note--start diagram-note--transmit" x="354" y="285"><%= t "database_layers.transition" %></text>
 
-    <%# TARGET PANEL %>
     <rect class="diagram-panel diagram-panel--target" x="4" y="302" width="672" height="226" rx="12"/>
     <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="324"><%= t "database_layers.target_heading" %></text>
 
