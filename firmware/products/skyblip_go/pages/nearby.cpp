@@ -5,6 +5,7 @@
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/bravo_word.h"
 #include "products/skyblip_go/pages/frame.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pages/page.h"
 #include "protocols/common/geometry.h"
 
@@ -77,8 +78,14 @@ const char* go_word(const NearbySnapshot& snapshot) {
 }
 
 void draw_units(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
-    unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging, false,
-             go_word(snapshot), snapshot.go.satellites, snapshot.go.traffic);
+    if (snapshot.no_tx != timing::NoTx::None) {
+        canvas.draw_text(kNearbyIdX, kNearbyUnitY, "GO", true, kNearbyScale);
+        battery(canvas, kNearbyUnitY, snapshot.go.battery_percent, snapshot.go.charging, false);
+        draw_no_tx_pill(canvas, snapshot.no_tx, kNearbyRelativeAltitudeEnd, kNearbyUnitY + 1);
+    } else {
+        unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging,
+                 false, go_word(snapshot), snapshot.go.satellites, snapshot.go.traffic);
+    }
     const NearbyBravo& bravo = snapshot.bravo;
     if (bravo.state == comms::BravoState::Unpaired) return;
     unit_row(canvas, kNearbyUnitY + kNearbyLineHeight, "B", bravo.battery_percent, bravo.charging,

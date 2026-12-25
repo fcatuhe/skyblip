@@ -8,16 +8,17 @@
 using namespace skyblip;
 using namespace skyblip::go;
 
-TEST_CASE("no tx mark: NO TX over its reason, reversed in the top-left corner") {
+TEST_CASE("no tx mark: NO TX over its reason, reversed in the top-left corner, above y=21") {
     for (const timing::NoTx reason :
          {timing::NoTx::Radio, timing::NoTx::Gnss, timing::NoTx::Fix, timing::NoTx::Utc,
           timing::NoTx::Pps, timing::NoTx::Address}) {
         Glass glass;
         glass.clear(true);
         draw_no_tx(glass, reason);
-        CHECK(reads_at(glass, kNoTxMargin, kNoTxMargin, kNoTxWord, 1, false));
+        CHECK(reads_at(glass, kNoTxMargin, kNoTxTallTextY, kNoTxWord, 1, false));
         CHECK(reads_at(glass, kNoTxMargin, kNoTxReasonY, timing::to_string(reason), 1, false));
-        CHECK(glass.get_pixel(kNoTxMargin - kNoTxPad, kNoTxMargin - kNoTxPad));
+        CHECK(glass.get_pixel(kNoTxMargin - kNoTxPad, kNoTxTallTop));
+        CHECK_FALSE(glass.get_pixel(kNoTxMargin, 20));
         CHECK_FALSE(glass.get_pixel(kGlassWidth / 2, kNoTxMargin));
     }
 }
@@ -36,10 +37,33 @@ TEST_CASE("no tx mark: the widest reason sits whole inside its reversed patch") 
         CHECK(std::string(timing::to_string(reason)).size() <= 7);
 }
 
+TEST_CASE("no tx mark: radar 2x NO TX fits inside 58x18 and leaves the to-scale ring untouched") {
+    for (const timing::NoTx reason :
+         {timing::NoTx::Address, timing::NoTx::Radio, timing::NoTx::Gnss, timing::NoTx::Fix,
+          timing::NoTx::Utc, timing::NoTx::Pps, timing::NoTx::Held}) {
+        Glass glass;
+        glass.clear(true);
+        draw_radar_no_tx(glass, reason);
+        CHECK(reads_at(glass, kNoTxPad, 2, "NO", 2, false));
+        CHECK(reads_at(glass, 34, 2, "TX", 2, false));
+        CHECK(reads_at(glass, kNoTxPad, kRadarNoTxHeight + 1, timing::to_string(reason), 1, false));
+        for (int y = 0; y < kRadarNoTxHeight + kRadarNoTxTierHeight; y++) {
+            for (int x = 0; x < kRadarNoTxWidth; x++) {
+                if (!glass.get_pixel(x, y)) continue;
+                const int64_t half_x = 2 * x + 1 - kGlassWidth;
+                const int64_t half_y = 2 * y + 1 - kGlassWidth;
+                const int64_t d2 = half_x * half_x + half_y * half_y;
+                CHECK(d2 > 4 * 92 * 92);
+            }
+        }
+    }
+}
+
 TEST_CASE("no tx mark: a Go that transmits wears no mark") {
     Glass glass;
     glass.clear(true);
     draw_no_tx(glass, timing::NoTx::None);
-    for (int y = 0; y < 24; y++)
-        for (int x = 0; x < 48; x++) CHECK_FALSE(glass.get_pixel(x, y));
+    draw_radar_no_tx(glass, timing::NoTx::None);
+    for (int y = 0; y < 28; y++)
+        for (int x = 0; x < 64; x++) CHECK_FALSE(glass.get_pixel(x, y));
 }

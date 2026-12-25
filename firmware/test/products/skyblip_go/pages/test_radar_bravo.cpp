@@ -26,16 +26,15 @@ TEST_CASE("radar page: a live Bravo is a B by the traffic count, and the corner 
     CHECK_FALSE(reads_in(radar(unpaired), "BRAVO", 0, 0, 200, 200));
 }
 
-TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits beside TFC") {
+TEST_CASE("radar page: a live Bravo's B stands fixed over the traffic digits on every mode") {
     struct Case {
         RadarPlot plot;
         int heard;
         const char* word;
-        bool over_digits;
     };
     for (const Case each :
-         {Case{RadarPlot::ToScale, 3, "TRAFFIC", false}, Case{RadarPlot::ToScale, 12, "TFC", true},
-          Case{RadarPlot::All, 3, "TRAFFIC", false}, Case{RadarPlot::All, 12, "TRAFFIC", false}}) {
+         {Case{RadarPlot::ToScale, 3, "TRAFFIC"}, Case{RadarPlot::ToScale, 12, "TFC"},
+          Case{RadarPlot::All, 3, "TRAFFIC"}, Case{RadarPlot::All, 12, "TFC"}}) {
         CAPTURE(each.heard);
         CAPTURE(each.word);
         RadarSnapshot unpaired = flying(0);
@@ -46,12 +45,9 @@ TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits 
         const Glass bare = radar(unpaired), marked = radar(live);
 
         const int digits_x = each.heard > 9 ? 163 : 181;
-        const int footer_y = 189, digits_top = 175;
+        const int footer_y = 189;
         CHECK(reads_in(marked, each.word, 100, footer_y, digits_x, kGlassHeight));
-        if (each.over_digits)
-            CHECK(reads_in(marked, "B", digits_x, 150, kGlassWidth, digits_top));
-        else
-            CHECK(reads_in(marked, "B", digits_x - 16, 165, digits_x, footer_y));
+        CHECK(marks_bravo_live(marked));
 
         int left = kGlassWidth, top = kGlassHeight, right = -1, bottom = -1;
         for (int y = 0; y < kGlassHeight; y++)
@@ -62,6 +58,8 @@ TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits 
                     top = y < top ? y : top;
                     bottom = y > bottom ? y : bottom;
                 }
+        CHECK(left == 185);
+        CHECK(top == 160);
         CHECK(right - left + 1 == 11);
         CHECK(bottom - top + 1 == 13);
         int under = 0;
@@ -72,8 +70,7 @@ TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits 
 }
 
 TEST_CASE(
-    "radar page: a Bravo that brings no traffic says BRAVO and why in the corner, reversed "
-    "when lost" *
+    "radar page: a Bravo that brings no traffic says B and why in the corner, solid when lost" *
     doctest::test_suite("main")) {
     struct Case {
         BravoState state;
@@ -82,11 +79,10 @@ TEST_CASE(
     };
     for (const Case each :
          {Case{BravoState::Waiting, "NO LINK", false},
-          Case{BravoState::WaitingUtc, "MOVE OUT", false},
+          Case{BravoState::WaitingUtc, "NO UTC", false},
           Case{BravoState::WaitingGpsOff, "GPS OFF", false},
-          Case{BravoState::FindsFix, "FINDS FIX", false},
-          Case{BravoState::LinkDown, "NO LINK", true}, Case{BravoState::NoUtc, "MOVE OUT", true},
-          Case{BravoState::GpsOff, "GPS OFF", true},
+          Case{BravoState::FindsFix, "NO FIX", false}, Case{BravoState::LinkDown, "NO LINK", true},
+          Case{BravoState::NoUtc, "NO UTC", true}, Case{BravoState::GpsOff, "GPS OFF", true},
           Case{BravoState::ReceiverDown, "RX DOWN", true}}) {
         CAPTURE(each.why);
         CAPTURE(each.lost);
@@ -95,9 +91,9 @@ TEST_CASE(
             snapshot.plot = plot;
             snapshot.bravo = each.state;
             const Glass canvas = radar(snapshot);
-            CHECK(corner_reads(canvas, "BRAVO", !each.lost));
+            CHECK(corner_reads(canvas, "B", true));
             CHECK(corner_reads(canvas, each.why, !each.lost));
-            CHECK_FALSE(corner_reads(canvas, "BRAVO", each.lost));
+            CHECK_FALSE(corner_reads(canvas, each.why, each.lost));
             CHECK_FALSE(marks_bravo_live(canvas));
         }
     }
@@ -134,7 +130,9 @@ TEST_CASE("radar page: a plot on Bravo's fix reads NO FIX over BRAVO GPS, never 
     CHECK_FALSE(reads_in(on_bravo, "GPS OFF", 20, 140, 180, 175));
 }
 
-TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its charge") {
+TEST_CASE(
+    "radar page: a live Bravo on a low cell adds a black cell tab left of its fixed B, and "
+    "Untimed keeps BAT top-right") {
     for (const RadarPlot plot : {RadarPlot::ToScale, RadarPlot::All}) {
         RadarSnapshot low = flying(0);
         low.plot = plot;
@@ -142,37 +140,42 @@ TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its ch
         low.bravo_battery_low = true;
         low.bravo_battery_percent = 9;
         const Glass canvas = radar(low);
-        CHECK(corner_reads(canvas, "BRAVO"));
-        CHECK(corner_reads(canvas, "BAT 9%"));
-        CHECK(marks_bravo_live(canvas));
+        CHECK(marks_bravo_low_cell(canvas));
+        CHECK_FALSE(corner_reads(canvas, "BAT 9%"));
     }
 
-    RadarSnapshot unread = flying(0);
-    unread.bravo = BravoState::CellLow;
-    unread.bravo_battery_low = true;
-    CHECK(corner_reads(radar(unread), "BAT LOW"));
+    RadarSnapshot untimed = flying(0);
+    untimed.bravo = BravoState::Untimed;
+    untimed.bravo_battery_low = true;
+    untimed.bravo_battery_percent = 9;
+    const Glass top_bat = radar(untimed);
+    CHECK(corner_reads(top_bat, "B"));
+    CHECK(corner_reads(top_bat, "BAT 9%"));
+    CHECK_FALSE(marks_bravo_live(top_bat));
 
-    RadarSnapshot both = unread;
+    RadarSnapshot both = flying(0);
+    both.bravo = BravoState::CellLow;
+    both.bravo_battery_low = true;
     both.battery_low = true;
     both.battery_percent = 4;
     const Glass warned = radar(both);
     CHECK(reads_in(warned, "BAT 4%", 40, 120, 160, 160, 2));
-    CHECK(corner_reads(warned, "BAT LOW"));
+    CHECK(marks_bravo_low_cell(warned));
 }
 
-TEST_CASE("radar page: a Bravo on a low cell that brings no traffic says BRAVO, its cell and why") {
+TEST_CASE("radar page: a Bravo on a low cell that brings no traffic shows only the fault") {
     RadarSnapshot snapshot = flying(0);
     snapshot.bravo = BravoState::ReceiverDown;
     snapshot.bravo_battery_low = true;
     snapshot.bravo_battery_percent = 9;
     const Glass canvas = radar(snapshot);
-    CHECK(reads_in(canvas, "BRAVO", 140, 0, kGlassWidth, 12, 1, false));
-    CHECK(reads_in(canvas, "BAT 9%", 140, 11, kGlassWidth, 21, 1, false));
-    CHECK(reads_in(canvas, "RX DOWN", 140, 20, kGlassWidth, 30, 1, false));
+    CHECK(corner_reads(canvas, "B", true));
+    CHECK(corner_reads(canvas, "RX DOWN", false));
+    CHECK_FALSE(corner_reads(canvas, "BAT", false));
     CHECK_FALSE(marks_bravo_live(canvas));
 }
 
-TEST_CASE("radar page: traffic over a lost Bravo's corner still shows, white on black") {
+TEST_CASE("radar page: traffic over a lost Bravo's corner still shows via knock-out") {
     RadarTarget corner_target[1] = {{7085, 6040, 0, skyblip::traffic::Level::None}};
     RadarSnapshot lost = flying(0);
     lost.bravo = BravoState::LinkDown;
@@ -181,8 +184,8 @@ TEST_CASE("radar page: traffic over a lost Bravo's corner still shows, white on 
     lost.targets = corner_target;
     const Glass busy = radar(lost);
     int differ = 0;
-    for (int y = 2; y < 22; y++)
-        for (int x = 150; x < 198; x++)
+    for (int y = 2; y < 14; y++)
+        for (int x = 141; x < 198; x++)
             if (empty.get_pixel(x, y) != busy.get_pixel(x, y)) differ++;
     CHECK(differ > 10);
 }

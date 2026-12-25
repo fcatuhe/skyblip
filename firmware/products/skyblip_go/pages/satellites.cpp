@@ -92,7 +92,7 @@ void draw_counts(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
         written += format_unsigned(text + written, static_cast<uint32_t>(snapshot.sky->count()), 1);
     }
     text[written] = 0;
-    right_aligned(canvas, kRight, kTitleY, text);
+    right_aligned(canvas, kRight, kDopY - 12, text);
 }
 
 void draw_dops(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
@@ -161,7 +161,17 @@ void draw_used_by_system(ui::Canvas& canvas, const SatellitesSnapshot& snapshot)
 }
 
 void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
-    canvas.draw_text(kLeft, kTitleY, "SATELLITES", true, 1);
+    if (snapshot.marks[0].width == 0 && snapshot.marks[1].width == 0) {
+        canvas.draw_text(kLeft, kTitleY, "SATELLITES", true, 1);
+    } else {
+        const int left =
+            snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 1 : kLeft;
+        const int right = snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 1 : kRight;
+        const int avail = right - left;
+        const char* title = text_width("SATELLITES", 1) <= avail ? "SATELLITES" : "SATS";
+        canvas.draw_text(left + (avail - text_width(title, 1)) / 2, kTightMarkTop + kNoTxPad, title,
+                         true, 1);
+    }
     draw_counts(canvas, snapshot);
     canvas.horizontal_line(kLeft, kRuleY, kRight - kLeft, true);
 

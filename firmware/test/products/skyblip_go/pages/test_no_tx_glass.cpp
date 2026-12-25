@@ -16,7 +16,13 @@ using namespace skyblip;
 namespace {
 
 bool wears_no_tx(simulator::Simulator& simulator, const char* reason) {
-    return reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxMargin, go::kNoTxWord, 1, false) &&
+    if (simulator.product().screen().page() == go::Page::Radar)
+        return reads_at(simulator.panel(), go::kNoTxPad, 2, "NO", 2, false) &&
+               reads_at(simulator.panel(), 34, 2, "TX", 2, false) &&
+               reads_at(simulator.panel(), go::kNoTxPad, go::kRadarNoTxHeight + 1, reason, 1,
+                        false);
+    return reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxTallTextY, go::kNoTxWord, 1,
+                    false) &&
            reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxReasonY, reason, 1, false);
 }
 
@@ -275,4 +281,33 @@ TEST_CASE("no tx glass: held positions read TX OFF HELD on status") {
     open_from_nearby(status, now_ms + 10005, go::MenuRow::Status);
     REQUIRE(status.product().screen().page() == go::Page::Status);
     CHECK(reads_in(status.panel(), "TX OFF HELD", 100, 0, go::kGlassWidth, go::kGlassHeight));
+}
+
+TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-pack") {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    simulator.world().set_fix(true);
+    uint32_t now_ms = past_settling(simulator);
+    while (simulator.product().screen().page() != go::Page::GMeter) now_ms = tap(simulator, now_ms);
+    REQUIRE(simulator.product().screen().page() == go::Page::GMeter);
+
+    simulator.world().set_fix(false);
+    run_on(simulator, now_ms, timing::TransmitGate::kNoTxHoldMs + 6000);
+    CHECK(wears_no_tx(simulator, "FIX"));
+    CHECK(reads_in(simulator.panel(), "G METER", 30, 0, 170, 21, 2));
+}
+
+TEST_CASE("no tx glass: nearby shows NO TX inside the GO row and keeps GO intact") {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    simulator.world().set_fix(true);
+    uint32_t now_ms = past_settling(simulator);
+    now_ms = tap(simulator, now_ms);
+    REQUIRE(simulator.product().screen().page() == go::Page::Nearby);
+
+    simulator.world().set_pps_locked(false);
+    run_on(simulator, now_ms, timing::kPpsEdgeMaxAgeMs + timing::TransmitGate::kNoTxHoldMs + 3000);
+    const int row_bottom = go::kNearbyUnitY + go::kNearbyLineHeight;
+    CHECK(reads_at(simulator.panel(), go::kNearbyIdX, go::kNearbyUnitY, "GO", go::kNearbyScale));
+    CHECK(reads_in(simulator.panel(), "NO TX PPS", 80, 0, go::kGlassWidth, row_bottom, 1, false));
 }

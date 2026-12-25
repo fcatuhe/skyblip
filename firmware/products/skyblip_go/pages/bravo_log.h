@@ -6,6 +6,7 @@
 #include "core/comms/peer.h"
 #include "products/skyblip_go/bravo_log.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
@@ -20,6 +21,7 @@ struct BravoLogSnapshot {
     uint32_t unplaced{0};
     int tracked{0};
     const BravoLog* log{nullptr};
+    CornerPatch no_tx_mark{};
 };
 
 void draw_bravo_log(ui::Canvas& canvas, const BravoLogSnapshot& snapshot);

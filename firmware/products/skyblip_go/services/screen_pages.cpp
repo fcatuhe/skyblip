@@ -11,6 +11,7 @@
 #include "core/units/units.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pages/bravo_log.h"
+#include "products/skyblip_go/pages/bravo_word.h"
 #include "products/skyblip_go/pages/installing.h"
 #include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pages/settings_changes.h"
@@ -44,8 +45,15 @@ bool carries_bravo_corner(Page page) {
            page != Page::Bravo;
 }
 
+bool carries_no_tx_overlay(Page page) {
+    return page != Page::Radar && page != Page::Nearby && page != Page::Bravo;
+}
+
 MarkLines marks_lines(Page page) {
-    return page == Page::SixPack ? MarkLines::OneLine : MarkLines::WordAndReason;
+    if (page == Page::SixPack) return MarkLines::OneLine;
+    if (page == Page::Satellites || page == Page::RadioLog || page == Page::BravoLog)
+        return MarkLines::TightOneLine;
+    return MarkLines::WordAndReason;
 }
 }
 
@@ -174,13 +182,21 @@ void ScreenService::render(uint32_t now_ms) {
 
     const model::Ownship& own = context_.state.own;
     const std::optional<model::Ownship> plotted = plotted_own();
+    const bool bravo_fix = plotted && !own.fix_valid;
     const go::Settings& settings = settings_;
+    const timing::NoTx no_tx = no_tx_for(page_, bravo_fix);
+    const MarkLines marks = marks_lines(page_);
+    const BravoCorner corner = bravo_corner();
+    const CornerPatch left_mark =
+        carries_no_tx_overlay(page_) ? no_tx_patch(no_tx, marks) : CornerPatch{};
+    const CornerPatch right_mark =
+        carries_bravo_corner(page_) ? bravo_corner_patch(corner, marks) : CornerPatch{};
 
     switch (page_) {
         case Page::Radar: {
             RadarSnapshot snapshot;
             snapshot.fix_valid = plotted.has_value();
-            snapshot.bravo_fix = plotted && !own.fix_valid;
+            snapshot.bravo_fix = bravo_fix;
             snapshot.stage = context_.state.gnss.stage;
             snapshot.units = settings.units;
             snapshot.range_step = settings.range_step;
@@ -199,11 +215,11 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.battery_percent = context_.state.power.battery.percent;
             snapshot.battery_low = battery_low();
             snapshot.off_in_min = off_in_min();
-            const BravoCorner corner = bravo_corner();
             snapshot.bravo = corner.state;
             snapshot.bravo_battery_low = corner.cell_low;
             snapshot.bravo_battery_percent = corner.cell_percent;
             snapshot.bravo_link = corner.link;
+            snapshot.no_tx = no_tx;
             const traffic::BearinglessRanking bearingless = rank_bearingless(plotted.has_value());
             snapshot.bearingless_count = bearingless.shown;
             snapshot.bearingless_more = bearingless.more;
@@ -270,9 +286,8 @@ void ScreenService::render(uint32_t now_ms) {
                 ports::has(context_.roles.capabilities, ports::Capability::Inclinometer);
             snapshot.lateral_valid = context_.state.slip.valid;
             snapshot.lateral_mg = context_.state.slip.lateral_mg;
-            snapshot.marks[0] =
-                no_tx_patch(context_.state.transmit.shown(), marks_lines(Page::SixPack));
-            snapshot.marks[1] = bravo_corner_patch(bravo_corner(), marks_lines(Page::SixPack));
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
             draw_sixpack(framebuffer_, snapshot);
             break;
         }
@@ -289,6 +304,8 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.solution_phase_valid = context_.state.gnss.solution_phase_valid;
             snapshot.health = context_.roles.gnss.health();
             snapshot.sky = &context_.state.gnss.sky;
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
             draw_satellites(framebuffer_, snapshot);
             break;
         }
@@ -297,7 +314,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.go = nearby_go();
             snapshot.bravo = nearby_bravo();
             snapshot.fix_valid = plotted.has_value();
-            snapshot.bravo_fix = plotted && !own.fix_valid;
+            snapshot.bravo_fix = bravo_fix;
             snapshot.units = settings.units;
             snapshot.row_count =
                 traffic::rank_by_relevance(context_.state.traffic, context_.state.callsigns,
@@ -307,6 +324,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.bearingless_count = bearingless.shown;
             snapshot.bearingless_more = bearingless.more;
             snapshot.bearingless = bearingless_rows_;
+            snapshot.no_tx = no_tx;
             draw_nearby(framebuffer_, snapshot);
             break;
         }
@@ -319,6 +337,8 @@ void ScreenService::render(uint32_t now_ms) {
             now.bravo = context_.state.bravo;
             now.bravo_link = bravo_.link();
             now.bravo_tag = events::bluetooth_tag(settings.bravo);
+            now.marks[0] = left_mark;
+            now.marks[1] = right_mark;
             draw_self_test(framebuffer_, now);
             break;
         }
@@ -330,6 +350,8 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.now = context_.state.gload.now;
             snapshot.most = context_.state.gload.most;
             snapshot.least = context_.state.gload.least;
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
             draw_gmeter(framebuffer_, snapshot);
             break;
         }
@@ -346,6 +368,8 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.noise_dbm = context_.state.rf.noise_dbm;
             snapshot.row_count = context_.state.radio_log.count();
             snapshot.log = &context_.state.radio_log;
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
             draw_radio_log(framebuffer_, snapshot);
             break;
         }
@@ -360,6 +384,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.unplaced = bravo_.unplaced();
             snapshot.tracked = context_.state.traffic.count_of(model::Source::Adsb);
             snapshot.log = &bravo_.log();
+            snapshot.no_tx_mark = left_mark;
             draw_bravo_log(framebuffer_, snapshot);
             break;
         }
@@ -419,18 +444,34 @@ void ScreenService::render(uint32_t now_ms) {
             if (context_.state.barometer.active)
                 snapshot.altitude_standard_mm =
                     flight::pressure_to_altitude_mm(context_.state.barometer.pressure_mpa);
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
             draw_status(framebuffer_, snapshot);
             break;
         }
     }
-    const MarkLines marks = marks_lines(page_);
-    if (carries_bravo_corner(page_)) draw_bravo_corner_over(framebuffer_, bravo_corner(), marks);
-    draw_no_tx(framebuffer_, context_.state.transmit.shown(), marks);
+    if (carries_bravo_corner(page_)) draw_bravo_corner(framebuffer_, corner, marks);
+    if (carries_no_tx_overlay(page_)) draw_no_tx(framebuffer_, no_tx, marks);
+}
+
+timing::NoTx ScreenService::no_tx_for(Page page, bool bravo_fix) const {
+    if (page == Page::Bravo) return timing::NoTx::None;
+    const timing::TransmitGate& gate = context_.state.transmit;
+    if (gate.shown() != timing::NoTx::None) return gate.shown();
+    const timing::NoTx held = gate.held();
+    if (held == timing::NoTx::Utc) return timing::NoTx::Utc;
+    if (held == timing::NoTx::Fix) {
+        if (page == Page::GMeter || page == Page::SixPack || page == Page::BravoLog)
+            return timing::NoTx::Fix;
+        if (page == Page::Radar && (bravo_fix || off_in_min().has_value() || battery_low()))
+            return timing::NoTx::Fix;
+    }
+    return timing::NoTx::None;
 }
 
 const SelfTestPart* ScreenService::self_test_now() {
     const timing::TransmitGate& gate = context_.state.transmit;
-    const timing::NoTx shown = gate.shown();
+    const timing::NoTx shown = no_tx_for(Page::SelfTest, false);
     const int rows = std::min(self_test_.part_count, kSelfTestPartCount);
     for (int i = 0; i < rows; i++) {
         SelfTestPart& row = self_test_rows_[i];
@@ -440,7 +481,8 @@ const SelfTestPart* ScreenService::self_test_now() {
             row.no_tx = shown == timing::NoTx::Radio;
         } else if (kSelfTestParts[i].capability == ports::Capability::Gnss) {
             row.now = receiver_word(gate.met(), context_.roles.gnss.health());
-            row.no_tx = shown == timing::NoTx::Gnss || shown == timing::NoTx::Pps;
+            row.no_tx = shown == timing::NoTx::Gnss || shown == timing::NoTx::Pps ||
+                        shown == timing::NoTx::Utc;
         }
     }
     return self_test_rows_;
@@ -470,7 +512,9 @@ BravoCorner ScreenService::bravo_corner() const {
 }
 
 traffic::BearinglessRanking ScreenService::rank_bearingless(bool plotted) {
-    if (!settings_.mode_s || !plotted || !comms::relaying(context_.state.bravo)) return {};
+    if (!settings_.mode_s || !plotted || !comms::relaying(context_.state.bravo) ||
+        bravo_link_refused(bravo_.link()))
+        return {};
     return traffic::rank_bearingless(context_.state.bearingless, context_.state.traffic,
                                      context_.state.callsigns, context_.state.own,
                                      bearingless_rows_, kBearinglessShown);

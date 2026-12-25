@@ -8,6 +8,7 @@
 #include "core/timing/transmit_gate.h"
 #include "ports/gnss.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
@@ -38,6 +39,7 @@ struct SelfTestSnapshot {
     comms::BravoState bravo{comms::BravoState::Unpaired};
     BravoLink bravo_link{BravoLink::Down};
     uint16_t bravo_tag{0};
+    CornerPatch marks[2]{};
 };
 
 constexpr int kSelfTestRows = 16;

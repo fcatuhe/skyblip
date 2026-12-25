@@ -33,7 +33,12 @@ inline bool corner_reads(const ui::Canvas& canvas, const char* text, bool ink = 
 }
 
 inline bool marks_bravo_live(const ui::Canvas& canvas) {
-    return reads_in(canvas, "B", 140, 150, kGlassWidth, kGlassHeight);
+    return reads_in(canvas, "B", 180, 158, kGlassWidth, 175);
+}
+
+inline bool marks_bravo_low_cell(const ui::Canvas& canvas) {
+    return marks_bravo_live(canvas) && canvas.get_pixel(175, 160) && canvas.get_pixel(184, 172) &&
+           !canvas.get_pixel(176, 163);
 }
 
 }

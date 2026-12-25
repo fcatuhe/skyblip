@@ -169,13 +169,34 @@ void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
     canvas.clear(true);
 
     char text[32];
-
+    char bare_id[16];
+    bare_id[format_air_address(bare_id, snapshot.address)] = 0;
     int written = format_string(text, "ID ");
-    written += format_air_address(text + written, snapshot.address);
+    written += format_string(text + written, bare_id);
     text[written] = 0;
-    canvas.draw_text(kLeft, 3, text, true, 2);
-    if (snapshot.callsign != nullptr && snapshot.callsign[0] != 0)
-        right_aligned(canvas, kGlassWidth - kLeft, 8, snapshot.callsign);
+
+    const bool has_callsign = snapshot.callsign != nullptr && snapshot.callsign[0] != 0;
+    const bool show_callsign = has_callsign && snapshot.marks[1].width == 0;
+    if (snapshot.marks[0].width == 0 && snapshot.marks[1].width == 0) {
+        canvas.draw_text(kLeft, 3, text, true, 2);
+        if (show_callsign) right_aligned(canvas, kGlassWidth - kLeft, 8, snapshot.callsign);
+    } else {
+        const int left =
+            snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 3 : kLeft;
+        const int callsign_left =
+            show_callsign ? kGlassWidth - kLeft - text_cells(snapshot.callsign) * kCellWidth - 3
+                          : kGlassWidth - kLeft;
+        const int right = snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 3 : callsign_left;
+        const int avail = right - left;
+        if (text_width(text, 2) <= avail) {
+            canvas.draw_text(left + (avail - text_width(text, 2)) / 2, 3, text, true, 2);
+        } else if (text_width(bare_id, 2) <= avail) {
+            canvas.draw_text(left + (avail - text_width(bare_id, 2)) / 2, 3, bare_id, true, 2);
+        } else {
+            canvas.draw_text(left + (avail - text_width(text, 1)) / 2, 7, text, true, 1);
+        }
+        if (show_callsign) right_aligned(canvas, kGlassWidth - kLeft, 8, snapshot.callsign);
+    }
     canvas.horizontal_line(kLeft, 21, kGlassWidth - 2 * kLeft, true);
 
     int y = 27;
@@ -235,7 +256,16 @@ void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
         written += format_string(transmit + written, timing::to_string(snapshot.no_tx));
     }
     transmit[written] = 0;
-    text_row(canvas, y, "TFC", count, "", "TX", transmit);
+    if (kMetricUnitX + text_width(transmit, 1) > kGlassWidth - kLeft) {
+        text_row(canvas, y, "TFC", count, "");
+        char full_tx[20];
+        int tx_written = format_string(full_tx, "TX");
+        tx_written += format_string(full_tx + tx_written, transmit);
+        full_tx[tx_written] = 0;
+        right_aligned(canvas, kGlassWidth - kLeft, y, full_tx);
+    } else {
+        text_row(canvas, y, "TFC", count, "", "TX", transmit);
+    }
     y += kLineHeight;
 
     if (snapshot.barometer_valid)

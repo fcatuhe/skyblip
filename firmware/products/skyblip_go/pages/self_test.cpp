@@ -70,7 +70,19 @@ void draw_self_test(ui::Canvas& canvas, const SelfTestSnapshot& snapshot) {
     char text[32];
     int written = format_string(text, "SELF TEST");
     text[written] = 0;
-    canvas.draw_text(kLeft, 3, text, true, 2);
+    if (snapshot.marks[0].width == 0 && snapshot.marks[1].width == 0) {
+        canvas.draw_text(kLeft, 3, text, true, 2);
+    } else {
+        const int left =
+            snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 3 : kLeft;
+        const int right =
+            snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 3 : kGlassWidth - kLeft;
+        const int avail = right - left;
+        if (text_width(text, 2) <= avail)
+            canvas.draw_text(left + (avail - text_width(text, 2)) / 2, 3, text, true, 2);
+        else
+            canvas.draw_text(left + (avail - text_width(text, 1)) / 2, 7, text, true, 1);
+    }
     canvas.horizontal_line(kLeft, 21, kGlassWidth - 2 * kLeft, true);
 
     written = format_string(text, "ID ");

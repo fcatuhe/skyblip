@@ -18,24 +18,25 @@ struct BravoCorner {
     BravoLink link{BravoLink::Down};
 };
 
-constexpr int kBravoCornerMargin = kNoTxMargin;
-constexpr int kBravoCornerPad = kNoTxPad;
-constexpr int kBravoCornerStackGap = kNoTxStackGap;
-constexpr int kBravoCornerLines = 3;
+constexpr int kBravoBadgeHeight = 11;
+constexpr int kBravoBadgeTop = kNoTxMargin - kNoTxPad;
+constexpr int kBravoBadgeTightTop = kTightMarkTop;
+constexpr int kBravoBadgeRight = kGlassWidth - kNoTxPad;
+constexpr int kBravoBadgeTabWidth = 7;
+constexpr int kBravoBadgeTabHeight = 9;
+constexpr int kBravoBadgeDividerOffset = 8;
+constexpr int kBravoBadgeReasonOffset = 12;
+constexpr int kBravoBadgeChrome = 16;
 
 int format_cell(char* out, std::optional<uint8_t> percent);
 const char* bravo_reason(const BravoCorner& corner, char* cell);
-constexpr int kBravoCornerRight = kGlassWidth - kBravoCornerMargin;
 
 CornerPatch bravo_corner_patch(const BravoCorner& corner,
                                MarkLines marks = MarkLines::WordAndReason,
-                               int right = kBravoCornerRight);
+                               int right = kBravoBadgeRight);
 CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner,
                               MarkLines marks = MarkLines::WordAndReason,
-                              int right = kBravoCornerRight);
-void reverse_bravo_corner(ui::Canvas& canvas, const CornerPatch& patch);
-void draw_bravo_corner_over(ui::Canvas& canvas, const BravoCorner& corner,
-                            MarkLines marks = MarkLines::WordAndReason);
+                              int right = kBravoBadgeRight);
 
 }
 

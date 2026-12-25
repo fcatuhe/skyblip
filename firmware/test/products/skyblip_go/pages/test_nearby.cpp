@@ -319,11 +319,10 @@ TEST_CASE(
     for (const Case each :
          {Case{comms::BravoState::Waiting, "NO LINK"}, Case{comms::BravoState::LinkDown, "NO LINK"},
           Case{comms::BravoState::ReceiverDown, "RX DOWN"},
-          Case{comms::BravoState::NoUtc, "MOVE OUT"},
-          Case{comms::BravoState::WaitingUtc, "MOVE OUT"},
+          Case{comms::BravoState::NoUtc, "NO UTC"}, Case{comms::BravoState::WaitingUtc, "NO UTC"},
           Case{comms::BravoState::GpsOff, "GPS OFF"},
           Case{comms::BravoState::WaitingGpsOff, "GPS OFF"},
-          Case{comms::BravoState::FindsFix, "FINDS FIX"}}) {
+          Case{comms::BravoState::FindsFix, "NO FIX"}}) {
         CAPTURE(each.word);
         NearbySnapshot snapshot = paired(nullptr, 0);
         snapshot.bravo.state = each.state;

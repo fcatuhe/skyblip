@@ -7,6 +7,7 @@
 #include "core/gnss/sky.h"
 #include "ports/gnss.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 
 namespace skyblip::go {
 
@@ -22,6 +23,7 @@ struct SatellitesSnapshot {
     bool solution_phase_valid{false};
     ports::GnssHealth health{};
     const gnss::SkyView* sky{nullptr};
+    CornerPatch marks[2]{};
 };
 
 void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot);

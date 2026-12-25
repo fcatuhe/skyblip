@@ -72,8 +72,10 @@ struct Paired {
                         go::kGlassHeight, scale);
     }
     const ui::Canvas& glass() { return simulator.product().screen().framebuffer(); }
-    bool reads_lost() { return go::corner_reads(glass(), "BRAVO", false); }
-    bool reads_waiting() { return go::corner_reads(glass(), "BRAVO"); }
+    bool reads_lost() { return go::corner_reads(glass(), "B", true) && glass().get_pixel(196, 3); }
+    bool reads_waiting() {
+        return go::corner_reads(glass(), "B", true) && !glass().get_pixel(196, 3);
+    }
     bool reads_live() { return go::marks_bravo_live(glass()); }
 
     static uint32_t sounds_of(const platform::host::Annunciator& annunciator) {

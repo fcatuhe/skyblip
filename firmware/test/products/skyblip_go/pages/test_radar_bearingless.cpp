@@ -88,9 +88,9 @@ TEST_CASE("radar page: the transponders past the two shown are a count under the
     CHECK(reads_in(capped, "+99", x - 12, below, x + 12, below + 20));
 }
 
-TEST_CASE("radar page: Bravo's corner moves left of the S and keeps its two lines") {
+TEST_CASE("radar page: Mode S keeps top-right alone while a low-cell Bravo marks beside live B") {
     const traffic::BearinglessRow above{0x3C0001, 200, nullptr};
-    RadarSnapshot snapshot = with_bearingless(&above, 1);
+    RadarSnapshot snapshot = with_bearingless(&above, 1, 0, RadarPlot::ToScale);
     snapshot.bravo = BravoState::CellLow;
     snapshot.bravo_battery_low = true;
     snapshot.bravo_battery_percent = 9;
@@ -99,6 +99,15 @@ TEST_CASE("radar page: Bravo's corner moves left of the S and keeps its two line
     const int letter_left = bearingless_column_x() - ui::blip_beside(ui::Vertical::Above) -
                             kBearinglessMarkGapPx - kLetterSide;
     CHECK(reads_in(canvas, "S", letter_left, 0, letter_left + kLetterSide, 20));
-    CHECK(reads_in(canvas, "BRAVO", 80, 0, letter_left, 12));
-    CHECK(reads_in(canvas, "BAT 9%", 80, 10, letter_left, 22));
+    CHECK_FALSE(reads_in(canvas, "BAT", 80, 0, letter_left, 24));
+    CHECK(marks_bravo_low_cell(canvas));
+}
+
+TEST_CASE("radar page: Mode S clamps S on screen when the first target is below") {
+    const traffic::BearinglessRow below{0x3C0001, -200, nullptr};
+    const Glass canvas = radar(with_bearingless(&below, 1, 0, RadarPlot::ToScale));
+    const int letter_left = bearingless_column_x() - ui::blip_beside(ui::Vertical::Above) -
+                            kBearinglessMarkGapPx - kLetterSide;
+    CHECK(reads_in(canvas, "S", letter_left, 2, letter_left + kLetterSide, 16));
+    CHECK(canvas.get_pixel(letter_left, 2));
 }

@@ -230,12 +230,18 @@ Leader leader_of(const RadarSnapshot& snapshot, const RadarTarget& target, int16
     return {end.right, end.ahead, true};
 }
 
-void line_inside_ring(ui::Canvas& canvas, int x0, int y0, int x1, int y1, int ring) {
+bool in_corner(const CornerOverlay& corners, int x, int y) {
+    return overlaps(corners.no_tx, x, y, 1, 1) || overlaps(corners.bravo, x, y, 1, 1);
+}
+
+void line_clipped(ui::Canvas& canvas, int x0, int y0, int x1, int y1, int ring, bool clip_ring,
+                  const CornerOverlay& corners) {
     const int delta_x = x1 > x0 ? x1 - x0 : x0 - x1, delta_y = y1 > y0 ? y1 - y0 : y0 - y1;
     const int step_x = x0 < x1 ? 1 : -1, step_y = y0 < y1 ? 1 : -1;
     int error = delta_x - delta_y;
     for (;;) {
-        if (pixel_within(x0, y0, ring - kRingWidth)) canvas.set_pixel(x0, y0, true);
+        const bool within = !clip_ring || pixel_within(x0, y0, ring - kRingWidth);
+        if (within && !in_corner(corners, x0, y0)) canvas.set_pixel(x0, y0, true);
         if (x0 == x1 && y0 == y1) return;
         const int doubled_error = 2 * error;
         if (doubled_error > -delta_y) {
@@ -250,7 +256,8 @@ void line_inside_ring(ui::Canvas& canvas, int x0, int y0, int x1, int y1, int ri
 }
 
 void draw_leader(ui::Canvas& canvas, const RadarSnapshot& snapshot, const RadarTarget& target,
-                 int16_t track_angle16, const Plotted& plotted, const Leader& leader) {
+                 int16_t track_angle16, const Plotted& plotted, const Leader& leader,
+                 const CornerOverlay& corners) {
     if (!leader.valid) return;
     flight::Arc arc(
         motion_of(target.speed_mm_s, target.track_cdeg, target.turn_cdps, target.turn_valid),
@@ -260,18 +267,36 @@ void draw_leader(ui::Canvas& canvas, const RadarSnapshot& snapshot, const RadarT
         const HeadingUp at = on_glass_at(arc.advance(), snapshot, track_angle16);
         const int to_x = glass_x_of(plotted.right + at.right),
                   to_y = glass_y_of(plotted.ahead + at.ahead);
-        if (snapshot.plot == RadarPlot::All)
-            line_inside_ring(canvas, from_x, from_y, to_x, to_y, kAllRadius);
-        else
-            canvas.line(from_x, from_y, to_x, to_y, true);
+        line_clipped(canvas, from_x, from_y, to_x, to_y, kAllRadius,
+                     snapshot.plot == RadarPlot::All, corners);
         from_x = to_x;
         from_y = to_y;
     }
 }
 
-void plot_blip(ui::Canvas& canvas, const Plotted& plotted, traffic::Level alarm_level) {
-    ui::draw_blip(canvas, plotted.x, plotted.y, plotted.vertical, plotted.trend,
-                  alarm_level >= traffic::Level::Advisory);
+void plot_blip(ui::Canvas& canvas, const Plotted& plotted, traffic::Level alarm_level,
+               const CornerOverlay& corners) {
+    const bool alarm = alarm_level >= traffic::Level::Advisory;
+    const int beside = ui::blip_beside(plotted.vertical);
+    const int above = ui::blip_above(plotted.vertical, plotted.trend);
+    const int below = ui::blip_below(plotted.vertical, plotted.trend);
+    const int bx = plotted.x - beside;
+    const int by = plotted.y - above;
+    const int bw = 2 * beside + 1;
+    const int bh = above + below + 1;
+    const bool hits_solid = overlaps(corners.no_tx, bx, by, bw, bh) ||
+                            (corners.bravo_lost && overlaps(corners.bravo, bx, by, bw, bh));
+    if (hits_solid) {
+        ui::draw_blip_knockout(canvas, plotted.x, plotted.y, plotted.vertical, plotted.trend, alarm,
+                               false);
+        return;
+    }
+    if (!corners.bravo_lost && overlaps(corners.bravo, bx, by, bw, bh)) {
+        ui::draw_blip_knockout(canvas, plotted.x, plotted.y, plotted.vertical, plotted.trend, alarm,
+                               true);
+        return;
+    }
+    ui::draw_blip(canvas, plotted.x, plotted.y, plotted.vertical, plotted.trend, alarm);
 }
 
 int64_t apart_squared(const Plotted& plotted) {
@@ -339,10 +364,11 @@ Bounds count_box_beside(const RimMark& mark, int along_x, int along_y) {
 }
 
 bool count_fits(const Bounds& box, const RimMark& own, const RimMark* marks, int mark_count,
-                const Bounds& label) {
+                const Bounds* keep_outs, int keep_out_count) {
     if (box.left < 0 || box.top < 0 || box.right >= kGlassWidth || box.bottom >= kGlassHeight)
         return false;
-    if (overlap(box, label)) return false;
+    for (int i = 0; i < keep_out_count; i++)
+        if (overlap(box, keep_outs[i])) return false;
     for (int i = 0; i < mark_count; i++)
         if (&marks[i] != &own && overlap(box, grown(mark_box(marks[i].plotted), kCountClearPx)))
             return false;
@@ -355,7 +381,7 @@ bool abeam(const Plotted& plotted) {
 }
 
 void rim_count(ui::Canvas& canvas, const RimMark& mark, const RimMark* marks, int mark_count,
-               const Bounds& label) {
+               const Bounds* keep_outs, int keep_out_count) {
     const int delta_x = mark.plotted.x - kFar, delta_y = mark.plotted.y - kFar;
     int along_x = -delta_y, along_y = delta_x;
     if ((along_x > 0) != (delta_x >= 0)) {
@@ -371,7 +397,8 @@ void rim_count(ui::Canvas& canvas, const RimMark& mark, const RimMark* marks, in
                             count_box_beside(mark, delta_x, delta_y)};
     const Bounds* box = nullptr;
     for (const Bounds& spot : spots)
-        if (!box && count_fits(spot, mark, marks, mark_count, label)) box = &spot;
+        if (!box && count_fits(spot, mark, marks, mark_count, keep_outs, keep_out_count))
+            box = &spot;
     if (!box) return;
     char digit[2] = {static_cast<char>('0' + (mark.count > 9 ? 9 : mark.count)), 0};
     canvas.draw_text(box->left + 1, box->top + 1, digit, true, 1);
@@ -412,34 +439,76 @@ bool under_the_label(const Plotted& plotted, const Bounds& label) {
            plotted.y - above <= label.bottom;
 }
 
-Plotted clear_of(const Plotted& plotted, const Bounds& label) {
-    if (!under_the_label(plotted, label)) return plotted;
+bool hits_any(const Plotted& plotted, const Bounds* keep_outs, int keep_out_count) {
+    const Bounds box = mark_box(plotted);
+    for (int i = 0; i < keep_out_count; i++)
+        if (overlap(box, keep_outs[i])) return true;
+    return false;
+}
+
+Plotted rotated_on_rim(const Plotted& plotted, int degrees) {
+    const int16_t angle = angle16_of_degrees(degrees);
+    const int32_t cos_a = wire::cosine(angle);
+    const int32_t sin_a = wire::sine(angle);
+    const int32_t rx = plotted.x - kFar;
+    const int32_t ry = plotted.y - kFar;
+    const int32_t nx =
+        static_cast<int32_t>((int64_t{rx} * cos_a - int64_t{ry} * sin_a) / wire::kTrigOne);
+    const int32_t ny =
+        static_cast<int32_t>((int64_t{rx} * sin_a + int64_t{ry} * cos_a) / wire::kTrigOne);
+    const HeadingUp rim = on_the_rim(nx, -ny);
     Plotted moved = plotted;
-    moved.x = slid_x(plotted, label);
-    const int32_t delta_x = moved.x - kFar;
-    moved.y = kFar + wire::square_root<int32_t>(kRimRadius * kRimRadius - delta_x * delta_x);
+    moved.x = glass_x_of(rim.right);
+    moved.y = glass_y_of(rim.ahead);
     return moved;
 }
 
+Plotted clear_of(const Plotted& plotted, const Bounds* keep_outs, int keep_out_count) {
+    if (!hits_any(plotted, keep_outs, keep_out_count)) return plotted;
+    if (keep_out_count > 0 && under_the_label(plotted, keep_outs[0])) {
+        Plotted moved = plotted;
+        moved.x = slid_x(plotted, keep_outs[0]);
+        const int32_t delta_x = moved.x - kFar;
+        if (delta_x * delta_x <= kRimRadius * kRimRadius) {
+            moved.y =
+                kFar + wire::square_root<int32_t>(kRimRadius * kRimRadius - delta_x * delta_x);
+            if (!hits_any(moved, keep_outs, keep_out_count)) return moved;
+        }
+    }
+    for (int step = 4; step <= 60; step += 4) {
+        for (const int delta : {step, -step}) {
+            const Plotted candidate = rotated_on_rim(plotted, delta);
+            const Bounds box = mark_box(candidate);
+            if (box.left < 0 || box.top < 0 || box.right >= kGlassWidth ||
+                box.bottom >= kGlassHeight)
+                continue;
+            if (!hits_any(candidate, keep_outs, keep_out_count)) return candidate;
+        }
+    }
+    return plotted;
 }
 
-void plot_leaders(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16) {
+}
+
+void plot_leaders(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16,
+                  const CornerOverlay& corners) {
     const InView view = in_view(snapshot, track_angle16);
     for (int i = 0; i < view.target_count; i++)
         draw_leader(canvas, snapshot, *view.targets[i], track_angle16, view.shown[i],
-                    leader_of(snapshot, *view.targets[i], track_angle16));
+                    leader_of(snapshot, *view.targets[i], track_angle16), corners);
     if (view.in_ring > 0) own_vector(canvas, snapshot, track_angle16);
 }
 
-void plot_blips(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16) {
+void plot_blips(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16,
+                const CornerOverlay& corners) {
     const InView view = in_view(snapshot, track_angle16);
     for (int i = 0; i < view.target_count; i++)
         if (view.shown[i].in_ring || snapshot.plot == RadarPlot::ToScale)
-            plot_blip(canvas, view.shown[i], view.targets[i]->alarm_level);
+            plot_blip(canvas, view.shown[i], view.targets[i]->alarm_level, corners);
 }
 
 void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16,
-              const Bounds& label) {
+              const Bounds* keep_outs, int keep_out_count) {
     RimMark marks[kMaxRadarTargets];
     int ranked = 0;
     for (int i = 0; i < snapshot.target_count && ranked < kMaxRadarTargets; i++) {
@@ -447,8 +516,8 @@ void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_a
         if (target.in_formation) continue;
         const Plotted plotted = plot_point(snapshot, target, track_angle16);
         if (plotted.in_ring) continue;
-        const RimMark mark{clear_of(plotted, label), target.alarm_level, separation_m(target),
-                           apart_squared(plotted), 1};
+        const RimMark mark{clear_of(plotted, keep_outs, keep_out_count), target.alarm_level,
+                           separation_m(target), apart_squared(plotted), 1};
         int at = ranked++;
         for (; at > 0 && outranks(mark, marks[at - 1]); at--) marks[at] = marks[at - 1];
         marks[at] = mark;
@@ -463,9 +532,11 @@ void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_a
         else
             drawn[shown++] = marks[i];
     }
+    const CornerOverlay empty{};
     for (int i = 0; i < shown; i++)
-        if (drawn[i].count > 1) rim_count(canvas, drawn[i], drawn, shown, label);
-    for (int i = 0; i < shown; i++) plot_blip(canvas, drawn[i].plotted, drawn[i].level);
+        if (drawn[i].count > 1)
+            rim_count(canvas, drawn[i], drawn, shown, keep_outs, keep_out_count);
+    for (int i = 0; i < shown; i++) plot_blip(canvas, drawn[i].plotted, drawn[i].level, empty);
 }
 
 }

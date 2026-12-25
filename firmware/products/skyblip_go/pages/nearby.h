@@ -6,6 +6,7 @@
 
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
+#include "core/timing/transmit_gate.h"
 #include "core/traffic/bearingless.h"
 #include "core/traffic/range.h"
 #include "products/skyblip_go/glass.h"
@@ -45,6 +46,7 @@ struct NearbySnapshot {
     int bearingless_count{0};
     const traffic::BearinglessRow* bearingless{nullptr};
     int bearingless_more{0};
+    timing::NoTx no_tx{timing::NoTx::None};
 };
 
 constexpr int kNearbyScale = 2;
