@@ -424,8 +424,11 @@ it:
       port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi fai di nuovo clic su Installa."
       other_board: "Questa scheda non supporta skyBlip. skyBlip funziona su LilyGO T-Echo o T-Echo Plus e su Seeed MeshTracker X1."
       not_drive: "Non è l'unità giusta. Scegli l'unità chiamata TECHOBOOT o X1."
+      wrong_drive: "Questa unità appartiene a un altro modello skyBlip. Scegli l'unità del dispositivo collegato:"
       downgraded_bootloader: "skyBlip non può avviarsi con questo bootloader, riportato a una versione precedente rispetto a quella di fabbrica (ad esempio per installare SoftRF)."
+      missing_softdevice: "skyBlip non può confermare questo bootloader perché INFO_UF2.TXT non riporta la versione SoftDevice. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità."
       other_softdevice: "skyBlip non si avvia con questo bootloader, che non è quello di fabbrica. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità. L'unità indica SoftDevice"
+      skypost_fixed_channel: "Questa è una stazione di terra skyPost. Il suo canale di aggiornamento è fissato dal bootloader e non può essere cambiato qui. Per installare un'altra build via USB, usa l'installer skyPost."
       drive_closed: "Non hai selezionato alcuna unità. Se non compare, segui le istruzioni qui sotto per tornare alla modalità di installazione USB."
       drive_denied: "Briefing richiede il permesso di salvare sull'unità. Sceglila di nuovo e fai clic su Consenti o Salva modifiche."
       drive_failed: "Impossibile aprire l'unità:"
@@ -544,6 +547,9 @@ it:
         confirm_on_station: Premi il pulsante sulla stazione per confermare.
         wrong_product: Questo dispositivo non è una stazione skyPost.
         wrong_station: "Connessa a %{connected}, non a %{expected}."
+        unassigned_station: "Connessa a una stazione skyPost non attivata, non a %{expected}."
+        setup_unassigned: Configura questa stazione
+        wrong_identity: "L'identità hardware della stazione connessa non corrisponde a %{expected}."
         activate_button: Attiva stazione
         update_firmware: Aggiorna firmware (.bin)
         update_to: "Aggiorna a %{version}"
@@ -593,6 +599,9 @@ it:
           warning: "Solo per LilyGO T-Beam Supreme. Il firmware verrà sostituito. Lascia collegato il cavo USB."
           latest: "Installa su T-Beam Supreme via USB"
           local: "Installa .factory.bin locale"
+          review: "Pronto per installare %{file} (%{version}). Cancella da 0x000000 a 0x320000 mantenendo intatta l'identità della stazione."
+          confirm_local: "Conferma e installa"
+          cancel_local: "Annulla"
           connecting: "Connessione"
           loading: "Lettura del firmware"
           syncing: "Sincronizzazione"
@@ -608,6 +617,10 @@ it:
           write_failed: "Scrittura non riuscita. Controlla il file e riprova."
           verify_failed: "Verifica non riuscita. Ripeti l'installazione prima di attivare."
           link_lost: "Chiudi le altre applicazioni seriali e ricollega il cavo USB."
+          port_busy: "La porta USB è occupata o bloccata. Chiudi le altre applicazioni seriali (o verifica i permessi dialout/uucp su Linux) e riprova."
+          other_tab_busy: "Un'altra scheda di Briefing sta usando un dispositivo. Passa a quella scheda."
+          download_failed: "Impossibile scaricare l'immagine firmware. Controlla la connessione e riprova."
+          checksum_mismatch: "Il firmware scaricato non ha superato il controllo SHA-256. Ripeti il download."
           invalid: "Scegli un file skyPost .factory.bin valido o ripeti il download."
         webserial_title: Installazione e attivazione via WebSerial
         lede: "Collega la scheda skyPost Deck a questo computer via USB in Chrome o Edge. WebSerial installa il firmware ESP32-S3 e attiva la stazione su skyblip.eu per assegnarle l'indirizzo post-00xxxx."

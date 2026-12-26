@@ -127,7 +127,10 @@ function initialStationState(overrides = {}) {
     notice: null,
     wrongProduct: false,
     wrongStation: false,
+    wrongIdentity: false,
+    unassignedStation: false,
     activatedSlug: null,
+    session: 0,
     busy: false,
     canSave: false,
     canActivate: false,
@@ -139,12 +142,15 @@ function initialStationState(overrides = {}) {
 export class SkypostLink {
   #onChange;
   #expectedSlug;
+  #expectedDeviceId;
   #conn = null;
   #attempt = 0;
+  #session = 0;
   #leaving = false;
   #learnFinished = false;
   #awaitingActivatedSlug = false;
   #exchange = null;
+  #activeTarget = null;
   #pendingUpload = null;
   #packetBytes = null;
   #writeBytes = GATT_WRITE_BYTES;
@@ -155,9 +161,10 @@ export class SkypostLink {
   });
   #state = initialStationState();
 
-  constructor({ onChange, expectedSlug = null }) {
+  constructor({ onChange, expectedSlug = null, expectedDeviceId = null }) {
     this.#onChange = onChange;
     this.#expectedSlug = expectedSlug || null;
+    this.#expectedDeviceId = expectedDeviceId ? expectedDeviceId.toLowerCase() : null;
   }
 
   get state() {
@@ -172,14 +179,43 @@ export class SkypostLink {
     return this.#conn?.device ?? null;
   }
 
+  get session() {
+    return this.#session;
+  }
+
+  target() {
+    if (!this.#conn || !this.#state.identity?.deviceId) return null;
+    return {
+      session: this.#session,
+      product: this.#state.identity.product,
+      deviceId: this.#state.identity.deviceId,
+      address: this.#state.address,
+    };
+  }
+
+  matchesTarget(expected) {
+    if (!expected) return false;
+    if (!this.#conn || this.#leaving) return false;
+    if (this.#session !== expected.session) return false;
+    if (this.#state.wrongProduct || this.#state.wrongStation || this.#state.wrongIdentity) return false;
+    if (this.#state.identity?.product !== 'skypost' || expected.product !== 'skypost') return false;
+    if (!this.#state.identity?.deviceId || this.#state.identity.deviceId !== expected.deviceId) return false;
+    if (this.#state.address !== expected.address) return false;
+    if (this.#expectedDeviceId && this.#state.identity.deviceId.toLowerCase() !== this.#expectedDeviceId) return false;
+    if (this.#expectedSlug && stationSlugOf(this.#state.address) !== this.#expectedSlug) return false;
+    return true;
+  }
+
   async connect(device = null) {
     if (!canConnect(device)) return this.#set({ notice: { key: 'no_bluetooth' } });
     if (this.#conn) await this.disconnect();
     const attempt = ++this.#attempt;
+    this.#session++;
     this.#leaving = false;
     this.#learnFinished = false;
     this.#awaitingActivatedSlug = false;
     this.#exchange = null;
+    this.#activeTarget = null;
     this.#pendingUpload = null;
     this.#packetBytes = null;
     const transport = isUsbHandle(device) ? 'usb' : 'ble';
@@ -189,6 +225,7 @@ export class SkypostLink {
     try {
       conn = await connect({
         device,
+        rebind: false,
         onReply: reply => {
           if (this.#conn === active) this.#receive(reply);
         },
@@ -229,28 +266,37 @@ export class SkypostLink {
 
   disconnect() {
     this.#attempt++;
+    this.#session++;
     this.#leaving = true;
+    this.#activeTarget = null;
+    this.#pendingUpload = null;
     return this.#conn?.disconnect();
   }
 
-  async saveSettings(values) {
-    if (!this.#state.canSave) return false;
+  async saveSettings(values, expected = null) {
+    if (!this.#canMutate('save', expected)) return false;
     const changes = stationChanges(this.#state.settings, values);
     if (Object.keys(changes).length === 0) return false;
     this.#set({ phase: 'asking', task: 'set', notice: null });
     return this.#send({ command: 'set', ...changes });
   }
 
-  async activate(server) {
-    if (!this.#state.canActivate) return false;
+  async activate(server, expected = null) {
+    if (!this.#canMutate('activate', expected)) return false;
+    const target = expected ?? this.target();
+    if (!target) return false;
     this.#exchange = new ActivationExchange(server);
+    this.#activeTarget = target;
     this.#awaitingActivatedSlug = false;
     this.#set({ phase: 'asking', task: 'activate', notice: null, activatedSlug: null });
     return this.#send({ command: 'challenge' });
   }
 
-  async installFirmware(bytes) {
-    if (!this.#state.canInstall) return false;
+  async installFirmware(bytes, expected = null) {
+    if (!this.#canMutate('install', expected)) return false;
+    const conn = this.#conn;
+    const target = expected ?? this.target();
+    if (!target) return false;
     const parsed = readImage(bytes);
     if (!parsed) {
       this.#set({ notice: { key: 'not_image', during: 'dfu' } });
@@ -262,8 +308,9 @@ export class SkypostLink {
       return false;
     }
     const sha = await sha256(bytes);
+    if (this.#conn !== conn || !this.#canMutate('install', target)) return false;
     const version = versionText(parsed.version);
-    this.#pendingUpload = { bytes, sha };
+    this.#pendingUpload = { bytes, sha, conn, target };
     this.#set({ phase: 'asking', task: 'dfu', notice: null, progress: null });
     return this.#send({ command: 'dfu', version });
   }
@@ -376,16 +423,22 @@ export class SkypostLink {
 
   async #challenge(reply) {
     const conn = this.#conn;
+    const target = this.#activeTarget;
+    if (!target || !this.matchesTarget(target) || this.#expectedSlug || this.#state.address) return;
     const command = await this.#askServer(conn, () => this.#exchange.answerChallenge(reply));
-    if (!command) return;
+    if (!command || this.#conn !== conn || !this.matchesTarget(target) || this.#expectedSlug || this.#state.address) return;
     await this.#send(command);
   }
 
   async #register(reply) {
     const conn = this.#conn;
+    const target = this.#activeTarget;
+    const replyDeviceId = reply.device_id ? hex(reply.device_id) : null;
+    if (!target || !this.matchesTarget(target) || this.#expectedSlug || this.#state.address) return;
+    if (replyDeviceId && replyDeviceId !== target.deviceId) return;
     this.#set({ phase: 'registering' });
     const command = await this.#askServer(conn, () => this.#exchange.answerRegistration(reply));
-    if (!command) return;
+    if (!command || this.#conn !== conn || !this.matchesTarget(target) || this.#expectedSlug || this.#state.address) return;
     this.#set({ phase: 'unlocking' });
     await this.#send(command);
   }
@@ -412,10 +465,15 @@ export class SkypostLink {
     if (!pending || !this.#packetBytes) {
       return this.#set({ phase: 'ready', task: null, notice: { key: 'no_params', during: 'dfu' } });
     }
+    if (this.#conn !== pending.conn || !this.matchesTarget(pending.target)) {
+      this.#pendingUpload = null;
+      return this.#set({ phase: this.#conn ? 'ready' : 'offline', task: null, progress: null });
+    }
     const total = pending.bytes.length;
     this.#set({ phase: 'uploading', task: 'install', progress: { sent: 0, total } });
     try {
       await this.#measureWrites();
+      if (this.#conn !== pending.conn || !this.matchesTarget(pending.target)) return;
       await this.#sendImage(pending, total);
     } catch (error) {
       if (this.#state.phase === 'uploading') {
@@ -451,7 +509,7 @@ export class SkypostLink {
       writeBytes: this.#writeBytes,
       fixedWriteBytes: this.#conn?.writeBytes ?? null,
       fallbackWriteBytes: GATT_WRITE_BYTES,
-      connected: () => Boolean(this.#conn),
+      connected: () => this.#conn === pending.conn && this.matchesTarget(pending.target),
       onWriteBytes: size => {
         this.#writeBytes = size;
       },
@@ -463,14 +521,29 @@ export class SkypostLink {
     const lostKey = this.#state.transport === 'usb' ? 'usb_link_lost' : 'link_lost';
     const expected = this.#leaving || this.#state.phase === 'installing';
     const notice = !expected && ACTION_PHASES.has(this.#state.phase) ? { key: lostKey } : this.#state.notice;
+    this.#session++;
     this.#conn = null;
     this.#learnFinished = false;
     this.#awaitingActivatedSlug = false;
     this.#exchange = null;
+    this.#activeTarget = null;
     this.#pendingUpload = null;
     this.#packetBytes = null;
     this.#smp.close(new Error('The station link dropped.'));
     this.#set(initialStationState({ notice }));
+  }
+
+  #canMutate(action, expected = null) {
+    if (!this.#conn || this.#leaving) return false;
+    if (this.#state.wrongProduct || this.#state.wrongStation || this.#state.wrongIdentity) return false;
+    if (this.#state.identity?.product !== 'skypost' || !this.#state.identity?.deviceId) return false;
+    if (this.#expectedDeviceId && this.#state.identity.deviceId.toLowerCase() !== this.#expectedDeviceId) return false;
+    if (this.#expectedSlug && stationSlugOf(this.#state.address) !== this.#expectedSlug) return false;
+    if (expected && !this.matchesTarget(expected)) return false;
+    if (action === 'save') return this.#state.canSave;
+    if (action === 'activate') return this.#state.canActivate && !this.#expectedSlug && !this.#state.address;
+    if (action === 'install') return this.#state.canInstall;
+    return false;
   }
 
   #set(patch) {
@@ -478,15 +551,23 @@ export class SkypostLink {
     const linked = this.#conn !== null;
     const wrongProduct = Boolean(linked && next.identity && next.identity.product !== 'skypost');
     const liveSlug = stationSlugOf(next.address);
-    const wrongStation = Boolean(linked && this.#expectedSlug && liveSlug && liveSlug !== this.#expectedSlug);
-    const ready = linked && next.phase === 'ready' && !wrongProduct && !wrongStation && next.identity?.product === 'skypost' && Boolean(next.settings);
+    const liveDeviceId = next.identity?.deviceId?.toLowerCase() ?? null;
+    const wrongIdentity = Boolean(linked && !wrongProduct && this.#expectedDeviceId && liveDeviceId && liveDeviceId !== this.#expectedDeviceId);
+    const unassignedStation = Boolean(linked && this.#expectedSlug && !wrongProduct && next.identity?.product === 'skypost' && next.settings && !next.address);
+    const wrongStation = Boolean(linked && !wrongProduct && (wrongIdentity || unassignedStation || (this.#expectedSlug && liveSlug && liveSlug !== this.#expectedSlug)));
+    const slugMatched = !this.#expectedSlug || (Boolean(liveSlug) && liveSlug === this.#expectedSlug);
+    const deviceIdMatched = Boolean(liveDeviceId) && (!this.#expectedDeviceId || liveDeviceId === this.#expectedDeviceId);
+    const ready = linked && next.phase === 'ready' && !wrongProduct && !wrongStation && !wrongIdentity && next.identity?.product === 'skypost' && deviceIdMatched && Boolean(next.settings) && slugMatched;
     this.#state = {
       ...next,
       wrongProduct,
       wrongStation,
+      wrongIdentity,
+      unassignedStation,
+      session: this.#session,
       busy: BUSY_PHASES.has(next.phase),
       canSave: ready,
-      canActivate: ready && !next.address,
+      canActivate: ready && !this.#expectedSlug && !next.address,
       canInstall: ready && next.hasSmp && Boolean(this.#packetBytes),
     };
     this.#onChange(this.#state);

@@ -424,8 +424,11 @@ en:
       port_busy_linux: "Another program is using the device, or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then click Install again."
       other_board: "This board does not run skyBlip. skyBlip runs on a LilyGO T-Echo or T-Echo Plus, and on a Seeed MeshTracker X1."
       not_drive: "That is not the drive. Choose the drive named TECHOBOOT or X1."
+      wrong_drive: "That drive is for another skyBlip model. Choose the drive for the device you plugged in:"
       downgraded_bootloader: "skyBlip cannot start on this bootloader, which was downgraded from the factory version (for example to install SoftRF)."
+      missing_softdevice: "skyBlip cannot confirm this bootloader because INFO_UF2.TXT does not report its SoftDevice version. Put the factory bootloader back as the maker's guide shows, then choose the drive again."
       other_softdevice: "skyBlip does not start on this bootloader, which is not the factory one. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
+      skypost_fixed_channel: "This is a skyPost ground station. Its update channel is fixed by its bootloader and cannot be changed here. To install a different build over USB, use the skyPost installer."
       drive_closed: "No drive was selected. If it is missing, follow the instructions below to put your device back into USB install mode."
       drive_denied: "Briefing needs permission to save to the drive. Choose it again, and click Allow or Save changes."
       drive_failed: "The drive could not be opened:"
@@ -544,6 +547,9 @@ en:
         confirm_on_station: Press the button on the station to confirm.
         wrong_product: This device is not a skyPost station.
         wrong_station: "Connected to %{connected}, not %{expected}."
+        unassigned_station: "Connected to an unassigned skyPost station, not %{expected}."
+        setup_unassigned: Set up this station
+        wrong_identity: "The connected station hardware identity does not match %{expected}."
         activate_button: Activate station
         update_firmware: Update firmware (.bin)
         update_to: "Update to %{version}"
@@ -593,6 +599,9 @@ en:
           warning: "Only use a LilyGO T-Beam Supreme. Flashing replaces its firmware. Keep USB connected."
           latest: "Flash T-Beam Supreme over USB"
           local: "Flash local .factory.bin"
+          review: "Ready to flash %{file} (%{version}). This erases 0x000000 to 0x320000 and keeps station identity intact."
+          confirm_local: "Confirm and flash"
+          cancel_local: "Cancel"
           connecting: "Connecting"
           loading: "Reading firmware"
           syncing: "Synchronizing"
@@ -608,6 +617,10 @@ en:
           write_failed: "Write failed. Check the file and retry."
           verify_failed: "Verification failed. Flash again before activation."
           link_lost: "Close other serial apps and reconnect the USB cable."
+          port_busy: "The USB port is busy or blocked. Close other serial apps (or check Linux dialout/uucp permissions) and retry."
+          other_tab_busy: "Another Briefing tab is busy with a device. Switch to that tab."
+          download_failed: "Could not download the firmware image. Check your connection and retry."
+          checksum_mismatch: "The downloaded firmware failed its SHA-256 check. Retry the download."
           invalid: "Select a valid skyPost .factory.bin or retry the download."
         webserial_title: WebSerial install and activation
         lede: "Plug the skyPost Deck board into this computer over USB in Chrome or Edge. WebSerial flashes the ESP32-S3 firmware and activates the station on skyblip.eu to assign its post-00xxxx address."

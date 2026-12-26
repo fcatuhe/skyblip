@@ -87,7 +87,10 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
 
     assert_select "button[data-action='skypost-install#latest']", 0
     assert_select "button[data-action='skypost-install#local']"
-    assert_select "input[type='file'][accept='.bin']"
+    assert_select "input[type='file'][accept='.bin'][data-action='change->skypost-install#selectLocal']"
+    assert_select "[data-skypost-install-target='review'][hidden]"
+    assert_select "button[data-action='skypost-install#confirmLocal']"
+    assert_select "button[data-action='skypost-install#cancelLocal']"
     assert_select "progress[max='100']"
     assert_select "details[open]", text: /Hold BOOT, tap RESET, release BOOT/
     assert_select "button[data-action='skypost-station#connectUsb']"
@@ -98,6 +101,10 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     assert_select "code", text: "0x303A"
     assert_select "main", text: /skyBlip Go/
     assert_select "main a[href='/briefing/setup']"
+    assert_select "section[aria-labelledby='skypost-install-linux'] code", text: "sudo usermod -aG dialout $USER"
+    assert_select "section[aria-labelledby='skypost-install-linux'] code", text: "sudo usermod -aG uucp $USER"
+    assert_not_includes response.body, "translation_missing"
+    assert_not_includes response.body, "dialout_note"
   end
 
   test "the not_tracked endpoint returns 503 when no list exists yet, and signed SKPN binary with Cache-Control once built" do

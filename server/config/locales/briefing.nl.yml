@@ -424,8 +424,11 @@ nl:
       port_busy_linux: "Een ander programma gebruikt het apparaat, of Linux staat deze browser niet toe de poort te openen. Sluit programma's die het gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en klik opnieuw op Installeren."
       other_board: "Dit bord draait geen skyBlip. skyBlip werkt op een LilyGO T-Echo of T-Echo Plus, en op een Seeed MeshTracker X1."
       not_drive: "Dat is niet de juiste schijf. Kies de schijf met de naam TECHOBOOT of X1."
+      wrong_drive: "Die schijf hoort bij een ander skyBlip-model. Kies de schijf van het apparaat dat je hebt aangesloten:"
       downgraded_bootloader: "skyBlip kan niet starten op deze bootloader, die is gedowngraded ten opzichte van de fabrieksversie (bijvoorbeeld om SoftRF te installeren)."
+      missing_softdevice: "skyBlip kan deze bootloader niet bevestigen omdat INFO_UF2.TXT geen SoftDevice-versie vermeldt. Zet de fabrieksbootloader terug volgens de handleiding van de fabrikant en kies de schijf opnieuw."
       other_softdevice: "skyBlip start niet op deze bootloader, omdat het niet de fabrieksbootloader is. Zet de fabrieksbootloader terug volgens de handleiding van de fabrikant en kies de schijf opnieuw. De schijf meldt SoftDevice"
+      skypost_fixed_channel: "Dit is een skyPost-grondstation. Het updatekanaal ligt vast in de bootloader en kan hier niet worden gewijzigd. Gebruik het skyPost-installatieprogramma om een andere build via USB te installeren."
       drive_closed: "Er is geen schijf geselecteerd. Ontbreekt de schijf, volg dan de instructies hieronder om je apparaat opnieuw in de USB-installatiemodus te zetten."
       drive_denied: "Briefing heeft toestemming nodig om op de schijf op te slaan. Kies haar opnieuw en klik op Toestaan of Wijzigingen opslaan."
       drive_failed: "De schijf kon niet worden geopend:"
@@ -544,6 +547,9 @@ nl:
         confirm_on_station: Druk op de knop van het station om te bevestigen.
         wrong_product: Dit apparaat is geen skyPost-station.
         wrong_station: "Verbonden met %{connected}, niet met %{expected}."
+        unassigned_station: "Verbonden met een niet-geactiveerd skyPost-station, niet met %{expected}."
+        setup_unassigned: Dit station instellen
+        wrong_identity: "De hardware-identiteit van het verbonden station komt niet overeen met %{expected}."
         activate_button: Station activeren
         update_firmware: Firmware bijwerken (.bin)
         update_to: "Bijwerken naar %{version}"
@@ -593,6 +599,9 @@ nl:
           warning: "Alleen voor LilyGO T-Beam Supreme. De firmware wordt vervangen. Laat de USB-kabel aangesloten."
           latest: "T-Beam Supreme via USB flashen"
           local: "Lokaal .factory.bin-bestand flashen"
+          review: "Klaar om %{file} (%{version}) te flashen. Dit wist 0x000000 tot 0x320000 en laat de stationidentiteit intact."
+          confirm_local: "Bevestigen en flashen"
+          cancel_local: "Annuleren"
           connecting: "Verbinding maken"
           loading: "Firmware lezen"
           syncing: "Synchroniseren"
@@ -608,6 +617,10 @@ nl:
           write_failed: "Schrijven mislukt. Controleer het bestand en probeer het opnieuw."
           verify_failed: "Controle mislukt. Flash opnieuw voor activering."
           link_lost: "Sluit andere seriële toepassingen en sluit de USB-kabel opnieuw aan."
+          port_busy: "De USB-poort is bezet of geblokkeerd. Sluit andere seriële toepassingen (of controleer dialout/uucp-rechten onder Linux) en probeer opnieuw."
+          other_tab_busy: "Een ander Briefing-tabblad is bezig met een apparaat. Schakel over naar dat tabblad."
+          download_failed: "Kan het firmwarebestand niet downloaden. Controleer je verbinding en probeer opnieuw."
+          checksum_mismatch: "De SHA-256-controle van de gedownloade firmware is mislukt. Download opnieuw."
           invalid: "Kies een geldig skyPost .factory.bin-bestand of download het opnieuw."
         webserial_title: WebSerial-installatie en activering
         lede: "Sluit het skyPost Deck-bord via USB aan op deze computer in Chrome of Edge. WebSerial flasht de ESP32-S3-firmware en activeert het station op skyblip.eu om het adres post-00xxxx toe te wijzen."

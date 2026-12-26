@@ -424,8 +424,11 @@ pl:
       port_busy_linux: "Inny program korzysta z urządzenia albo Linux nie pozwala tej przeglądarce go otworzyć. Zamknij programy, które go używają. Jeśli żaden go nie używa, uruchom w terminalu sudo usermod -aG dialout $USER (na Arch Linuksie grupa to uucp), wyloguj się i zaloguj ponownie, a potem znów kliknij Zainstaluj."
       other_board: "Ta płytka nie obsługuje skyBlip. skyBlip działa na LilyGO T-Echo lub T-Echo Plus oraz na Seeed MeshTracker X1."
       not_drive: "To nie ten dysk. Wybierz dysk o nazwie TECHOBOOT lub X1."
+      wrong_drive: "Ten dysk należy do innego modelu skyBlip. Wybierz dysk urządzenia, które zostało podłączone:"
       downgraded_bootloader: "skyBlip nie może uruchomić się na tym bootloaderze, który został obniżony względem wersji fabrycznej (na przykład w celu instalacji SoftRF)."
+      missing_softdevice: "skyBlip nie może potwierdzić tego bootloadera, ponieważ INFO_UF2.TXT nie podaje wersji SoftDevice. Przywróć fabryczny bootloader zgodnie z instrukcją producenta, a potem wybierz dysk ponownie."
       other_softdevice: "skyBlip nie uruchamia się na tym bootloaderze, ponieważ nie jest fabryczny. Przywróć fabryczny bootloader zgodnie z instrukcją producenta, a potem wybierz dysk ponownie. Dysk zgłasza SoftDevice"
+      skypost_fixed_channel: "To stacja naziemna skyPost. Jej kanał aktualizacji jest ustalony na stałe przez bootloader i nie można go tutaj zmienić. Aby wgrać inną kompilację przez USB, użyj instalatora skyPost."
       drive_closed: "Nie wybrano dysku. Jeśli go brakuje, wykonaj poniższe instrukcje, aby ponownie przełączyć urządzenie w tryb instalacji USB."
       drive_denied: "Briefing potrzebuje uprawnienia do zapisu na dysku. Wybierz go ponownie i kliknij Zezwól lub Zapisz zmiany."
       drive_failed: "Nie udało się otworzyć dysku:"
@@ -544,6 +547,9 @@ pl:
         confirm_on_station: Naciśnij przycisk na stacji, aby potwierdzić.
         wrong_product: To urządzenie nie jest stacją skyPost.
         wrong_station: "Połączono z %{connected}, nie z %{expected}."
+        unassigned_station: "Połączono z nieaktywowaną stacją skyPost, nie z %{expected}."
+        setup_unassigned: Skonfiguruj tę stację
+        wrong_identity: "Identyfikator sprzętowy podłączonej stacji nie zgadza się z %{expected}."
         activate_button: Aktywuj stację
         update_firmware: Zaktualizuj firmware (.bin)
         update_to: "Zaktualizuj do %{version}"
@@ -593,6 +599,9 @@ pl:
           warning: "Tylko dla LilyGO T-Beam Supreme. Oprogramowanie zostanie zastąpione. Nie odłączaj kabla USB."
           latest: "Wgraj na T-Beam Supreme przez USB"
           local: "Wgraj lokalny plik .factory.bin"
+          review: "Gotowe do wgrania %{file} (%{version}). Kasuje zakres 0x000000 do 0x320000 i zachowuje tożsamość stacji."
+          confirm_local: "Potwierdź i wgraj"
+          cancel_local: "Anuluj"
           connecting: "Łączenie"
           loading: "Odczyt oprogramowania"
           syncing: "Synchronizacja"
@@ -608,6 +617,10 @@ pl:
           write_failed: "Błąd zapisu. Sprawdź plik i spróbuj ponownie."
           verify_failed: "Błąd weryfikacji. Wgraj ponownie przed aktywacją."
           link_lost: "Zamknij inne aplikacje korzystające z portu szeregowego i podłącz ponownie kabel USB."
+          port_busy: "Port USB jest zajęty lub zablokowany. Zamknij inne aplikacje szeregowe (albo sprawdź uprawnienia dialout/uucp w systemie Linux) i spróbuj ponownie."
+          other_tab_busy: "Inna karta Briefing jest zajęta urządzeniem. Przełącz się na tamtą kartę."
+          download_failed: "Nie udało się pobrać obrazu firmware. Sprawdź połączenie i spróbuj ponownie."
+          checksum_mismatch: "Pobrany plik firmware nie przeszedł weryfikacji SHA-256. Ponów pobieranie."
           invalid: "Wybierz prawidłowy plik skyPost .factory.bin lub ponów pobieranie."
         webserial_title: Instalacja i aktywacja przez WebSerial
         lede: "Podłącz płytkę skyPost Deck do tego komputera przez USB w Chrome lub Edge. WebSerial wgrywa firmware ESP32-S3 i aktywuje stację na skyblip.eu, przydzielając jej adres post-00xxxx."

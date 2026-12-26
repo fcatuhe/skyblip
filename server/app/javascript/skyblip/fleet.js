@@ -52,6 +52,26 @@ function skypostRedirect({ handle, address = null, name = null }) {
     linked: false,
     remembered: false,
     state: null,
+    disconnect() {
+      return Promise.resolve();
+    },
+  };
+}
+
+export function protectFlashNavigation({ document: doc = globalThis.document ?? null, window: win = globalThis.window ?? null } = {}) {
+  const vetoReload = event => event.preventDefault();
+  const vetoVisit = event => event.preventDefault();
+  const warnUnload = event => {
+    event.preventDefault();
+    event.returnValue = '';
+  };
+  doc?.addEventListener?.('skyblip:before-reload', vetoReload);
+  doc?.addEventListener?.('turbo:before-visit', vetoVisit);
+  win?.addEventListener?.('beforeunload', warnUnload);
+  return () => {
+    doc?.removeEventListener?.('skyblip:before-reload', vetoReload);
+    doc?.removeEventListener?.('turbo:before-visit', vetoVisit);
+    win?.removeEventListener?.('beforeunload', warnUnload);
   };
 }
 
@@ -327,6 +347,7 @@ export class Fleet {
   #skypostRedirects = new WeakMap();
   #deferredUsbPorts = new Set();
   #relearning = new WeakMap();
+  #flashGuards = new Set();
   #autoUsb = true;
   #tabs;
 
@@ -358,13 +379,41 @@ export class Fleet {
     return this.#anyProtected();
   }
 
+  get flashing() {
+    return this.#flashGuards.size > 0;
+  }
+
   setAutoUsb(enabled) {
     this.#autoUsb = Boolean(enabled);
     if (!this.#autoUsb) this.#deferredUsbPorts.clear();
   }
 
   get holdsLink() {
-    return this.units.some(unit => unit.linked || unit.busy);
+    return this.flashing || this.units.some(unit => unit.linked || unit.busy);
+  }
+
+  async beginFlash({ document: doc = globalThis.document ?? null, window: win = globalThis.window ?? null } = {}) {
+    if (this.#tabs) {
+      const { status } = await this.#tabs.claimForConnect({ transport: 'usb' });
+      if (status === 'busy') return { ok: false, reason: 'other_tab_busy' };
+      if (status === 'usb_held') return { ok: false, reason: 'other_tab_usb' };
+    }
+    const token = Symbol('flash');
+    this.#flashGuards.add(token);
+    const releaseNav = protectFlashNavigation({ document: doc, window: win });
+    this.#syncTabs();
+    this.changed();
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      releaseNav();
+      this.#flashGuards.delete(token);
+      this.#syncTabs();
+      this.changed();
+      this.#drainDeferredUsb();
+    };
+    return { ok: true, release };
   }
 
   async disconnectAll() {
@@ -376,9 +425,10 @@ export class Fleet {
 
   #syncTabs() {
     if (!this.#tabs) return;
+    const flash = this.flashing;
     const active = this.holdsLink;
-    const usb = this.units.some(unit => (unit.linked || unit.busy) && isUsbHandle(unit.handle));
-    this.#tabs.sync({ active, usb });
+    const usb = flash || this.units.some(unit => (unit.linked || unit.busy) && isUsbHandle(unit.handle));
+    this.#tabs.sync({ active, usb, flash });
   }
 
   async #claimTab(unit, transport, { automatic = false } = {}) {
@@ -550,7 +600,7 @@ export class Fleet {
 
   async #restore() {
     this.#watchSerial();
-    if (await this.#tabs?.otherTabActive()) return;
+    if (this.#anyProtected() || await this.#tabs?.otherTabActive()) return;
     if (this.#autoUsb) {
       const usbHandles = await permittedUsbHandles();
       const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
@@ -599,7 +649,7 @@ export class Fleet {
   }
 
   #anyProtected() {
-    return this.units.some(unit => this.#isProtected(unit));
+    return this.flashing || this.units.some(unit => this.#isProtected(unit));
   }
 
   #drainDeferredUsb() {
@@ -944,7 +994,7 @@ export function joinFleet(listener) {
     shared = new Fleet({ storage: localStorageOrNull('it will not remember devices'), attestations: attestationServer() });
     bluetoothReadiness().listen(() => shared.changed());
     document.addEventListener('skyblip:before-reload', event => {
-      if (shared.holdsLink) event.preventDefault();
+      if (shared.holdsLink || shared.hasProtectedWork) event.preventDefault();
     });
   }
   const leave = shared.listen(listener);

@@ -13,7 +13,7 @@ import { shortName } from "controllers/briefing/facts"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const PANELS = {
-  idle: "start", choosing_port: "start", reading: "start", running_skyblip: "start",
+  idle: "start", choosing_port: "start", reading: "start", running_skyblip: "start", esp_rom: "start",
   drive: "drive", choosing_drive: "drive", downloading: "writing", writing: "writing",
 }
 const STEPS = { start: "install", drive: "install", writing: "install", connect: "connect", phone: "connect", finish: "connect", aircraft: "aircraft", done: "aircraft" }
@@ -47,6 +47,7 @@ export default class extends Controller {
       download: product => this.#download(product),
       browserKey: storedBrowserKey,
       journal: sharedJournal(),
+      beginFlash: () => this.fleet.beginFlash(),
     })
     this.resumed = this.#handedOver() ?? this.#recalled()
     this.installersReady = this.installersTarget.hasAttribute("complete")
@@ -125,14 +126,21 @@ export default class extends Controller {
     try {
       const unit = await this.fleet.connectNewUsb({ port, filter: "new" })
       if (this.left) return
-      if (this.channelValue) {
+      if (unit?.product === "skypost" || unit?.skypostPath) {
+        if (this.channelValue) {
+          this.failure = { key: "skypost_fixed_channel" }
+        } else if (this.#enterUnit(unit)) {
+          return
+        }
+      } else if (this.channelValue) {
         const product = unit?.linked ? unit.product : null
         const tag = unit?.linked ? unit.tag : null
-        unit?.disconnect()
+        unit?.disconnect?.()
         this.installer.enterDrive({ product, drive: "by_hand", tag })
         return
+      } else if (this.#enterUnit(unit)) {
+        return
       }
-      if (this.#enterUnit(unit)) return
     } catch (error) {
       if (!this.left) this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
@@ -418,7 +426,7 @@ export default class extends Controller {
   #start(state) {
     const { ready, checks } = bluetoothReadiness()
     const usb = hasUsbLink() && this.#selectedImagesHaveUsb()
-    this.installTarget.disabled = !this.installersReady || (state.phase !== "idle" && state.phase !== "running_skyblip") || Boolean(this.connectingPicked)
+    this.installTarget.disabled = !this.installersReady || !["idle", "running_skyblip", "esp_rom"].includes(state.phase) || Boolean(this.connectingPicked)
     this.phoneAheadTarget.hidden = ready || usb || checks.flag === "missing"
   }
 
@@ -540,12 +548,22 @@ export default class extends Controller {
       this.#connectPickedUsb(state.port)
       return
     }
+    if (state.phase === "esp_rom") {
+      this.#openSkypostInstall()
+      return
+    }
     if (state.phase === "written") {
       this.connectFailed = false
       const { product, tag, trusted, build, usbLink } = state
       this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: Boolean(usbLink) }))
     }
     this.#render()
+  }
+
+  #openSkypostInstall() {
+    const link = this.element.querySelector('a[href*="/skypost/install"]')?.getAttribute("href")
+    const path = link || this.setupValue.replace(/\/setup$/, "/skypost/install")
+    Turbo.visit(path)
   }
 
   #handedOver() {

@@ -424,8 +424,11 @@ sv:
       port_busy_linux: "Ett annat program använder enheten, eller så låter Linux inte webbläsaren öppna den. Stäng eventuella program som använder den. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och klicka sedan på Installera igen."
       other_board: "Det här kortet kör inte skyBlip. skyBlip körs på en LilyGO T-Echo eller T-Echo Plus samt på en Seeed MeshTracker X1."
       not_drive: "Det är inte rätt enhet. Välj enheten med namnet TECHOBOOT eller X1."
+      wrong_drive: "Den enheten tillhör en annan skyBlip-modell. Välj enheten för apparaten du anslöt:"
       downgraded_bootloader: "skyBlip kan inte starta på den här bootloadern, som nedgraderades från fabriksversionen (till exempel för att installera SoftRF)."
+      missing_softdevice: "skyBlip kan inte bekräfta den här bootloadern eftersom INFO_UF2.TXT inte anger någon SoftDevice-version. Återställ fabriksbootloadern enligt tillverkarens guide och välj enheten igen."
       other_softdevice: "skyBlip startar inte på den här bootloadern, eftersom den inte är fabriksbootloadern. Återställ fabriksbootloadern enligt tillverkarens guide och välj enheten igen. Enheten rapporterar SoftDevice"
+      skypost_fixed_channel: "Det här är en skyPost-markstation. Dess uppdateringskanal är låst av bootloadern och kan inte ändras här. Använd skyPost-installationssidan för att flasha en annan version via USB."
       drive_closed: "Ingen enhet valdes. Om den saknas följer du anvisningarna nedan för att sätta enheten i USB-installationsläge igen."
       drive_denied: "Briefing behöver tillstånd för att spara till enheten. Välj den igen och klicka på Tillåt eller Spara ändringar."
       drive_failed: "Enheten kunde inte öppnas:"
@@ -544,6 +547,9 @@ sv:
         confirm_on_station: Tryck på knappen på stationen för att bekräfta.
         wrong_product: Den här enheten är inte en skyPost-station.
         wrong_station: "Ansluten till %{connected}, inte %{expected}."
+        unassigned_station: "Ansluten till en oaktiverad skyPost-station, inte %{expected}."
+        setup_unassigned: Ställ in den här stationen
+        wrong_identity: "Den anslutna stationens hårdvaruidentitet stämmer inte med %{expected}."
         activate_button: Aktivera station
         update_firmware: Uppdatera firmware (.bin)
         update_to: "Uppdatera till %{version}"
@@ -593,6 +599,9 @@ sv:
           warning: "Endast för LilyGO T-Beam Supreme. Befintlig firmware ersätts. Låt USB-kabeln sitta kvar."
           latest: "Flasha T-Beam Supreme via USB"
           local: "Flasha lokal .factory.bin"
+          review: "Redo att flasha %{file} (%{version}). Detta raderar 0x000000 till 0x320000 och behåller stationens identitet."
+          confirm_local: "Bekräfta och flasha"
+          cancel_local: "Avbryt"
           connecting: "Ansluter"
           loading: "Läser firmware"
           syncing: "Synkroniserar"
@@ -608,6 +617,10 @@ sv:
           write_failed: "Skrivningen misslyckades. Kontrollera filen och försök igen."
           verify_failed: "Verifieringen misslyckades. Flasha igen före aktivering."
           link_lost: "Stäng andra program som använder serieporten och anslut USB-kabeln igen."
+          port_busy: "USB-porten är upptagen eller blockerad. Stäng andra serieprogram (eller kontrollera dialout/uucp-behörigheter i Linux) och försök igen."
+          other_tab_busy: "En annan Briefing-flik arbetar med en enhet. Byt till den fliken."
+          download_failed: "Kunde inte ladda ner firmwarefilen. Kontrollera anslutningen och försök igen."
+          checksum_mismatch: "Den nedladdade firmwarefilen klarade inte SHA-256-kontrollen. Hämta filen igen."
           invalid: "Välj en giltig skyPost .factory.bin eller hämta filen igen."
         webserial_title: WebSerial-installation och aktivering
         lede: "Anslut skyPost Deck-kortet till den här datorn via USB i Chrome eller Edge. WebSerial flashar ESP32-S3-firmware och aktiverar stationen på skyblip.eu för att tilldela adressen post-00xxxx."
