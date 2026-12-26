@@ -5,13 +5,19 @@ import { hasWebBluetooth, requestDevice } from "#skyblip/ble"
 import { hasUsbLink } from "#skyblip/readiness"
 import {
   SkypostLink,
+  handOffStationDevice,
+  isSkypostName,
   offeredReleaseOf,
   sameOriginAssetPath,
   stationSlugOf,
+  stationSlugOfName,
+  takeHandedOffStationDevice,
   verifyReleaseBytes,
 } from "#skyblip/skypost"
 import { requestUsbHandle } from "#skyblip/usb_link"
 import { say, sayNotice } from "controllers/briefing/words"
+
+const preview = () => document.documentElement.hasAttribute("data-turbo-preview")
 
 export default class extends Controller {
   static targets = [
@@ -25,6 +31,7 @@ export default class extends Controller {
     challenges: String,
     registrations: String,
     stationsBase: String,
+    installPath: String,
     manifest: String,
   }
 
@@ -39,6 +46,9 @@ export default class extends Controller {
       onChange: state => this.#render(state),
     })
     this.#render(this.link.state)
+    if (preview()) return
+    const handed = takeHandedOffStationDevice(this.hasSlugValue ? this.slugValue : null)
+    if (handed) this.link.connect(handed)
   }
 
   disconnect() {
@@ -49,6 +59,21 @@ export default class extends Controller {
     this.localNotice = null
     try {
       const device = await requestDevice({ namePrefixes: ["skyPost", "activate"] })
+      if (!this.hasSlugValue) {
+        const namedSlug = stationSlugOfName(device.name)
+        if (namedSlug && this.hasStationsBaseValue) {
+          this.navigatedTo = namedSlug
+          handOffStationDevice(device, { slug: namedSlug })
+          Turbo.visit(`${this.stationsBaseValue}/${namedSlug}`)
+          return
+        }
+        if (!namedSlug && this.hasInstallPathValue && isSkypostName(device.name)) {
+          this.navigatedTo = this.installPathValue
+          handOffStationDevice(device)
+          Turbo.visit(this.installPathValue)
+          return
+        }
+      }
       await this.link.connect(device)
     } catch (error) {
       if (error.name !== "NotFoundError") this.localNotice = { key: "failed", detail: error.message }
@@ -155,14 +180,27 @@ export default class extends Controller {
     const liveSlug = stationSlugOf(state.address)
     const blocked = state.wrongProduct || state.wrongStation
 
+    const targetSlug = state.activatedSlug
+      || (!this.hasSlugValue && linked && !blocked && state.phase === "ready" ? liveSlug : null)
     if (
-      state.activatedSlug &&
-      state.activatedSlug !== this.navigatedTo &&
+      targetSlug &&
+      targetSlug !== this.navigatedTo &&
       this.hasStationsBaseValue &&
-      (!this.hasSlugValue || state.activatedSlug !== this.slugValue)
+      (!this.hasSlugValue || targetSlug !== this.slugValue)
     ) {
-      this.navigatedTo = state.activatedSlug
-      Turbo.visit(`${this.stationsBaseValue}/${state.activatedSlug}`)
+      this.#visitStation(`${this.stationsBaseValue}/${targetSlug}`, targetSlug)
+      return
+    }
+    if (
+      !this.hasSlugValue &&
+      this.hasInstallPathValue &&
+      linked &&
+      !blocked &&
+      state.phase === "ready" &&
+      !liveSlug &&
+      this.installPathValue !== this.navigatedTo
+    ) {
+      this.#visitStation(this.installPathValue, null)
       return
     }
 
@@ -224,6 +262,16 @@ export default class extends Controller {
     if (this.hasLinkStateTarget) this.#renderLinkState(state, linked, liveSlug)
     if (this.hasFirmwareTarget && state.running && !blocked) this.firmwareTarget.textContent = state.running
     if (this.hasNoticeTarget) this.#renderNotice(state, liveSlug)
+  }
+
+  async #visitStation(path, slug) {
+    const key = slug ?? path
+    if (this.navigatedTo === key) return
+    this.navigatedTo = key
+    const device = this.link.device
+    await this.link.disconnect()
+    if (device) handOffStationDevice(device, { slug })
+    Turbo.visit(path)
   }
 
   #resetPasswordFields() {

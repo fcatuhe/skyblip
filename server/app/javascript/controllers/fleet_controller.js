@@ -3,6 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
+import { handOffStationDevice } from "#skyblip/skypost"
 import { tangoGroups } from "#skyblip/tango"
 import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
 import { stayAwake } from "controllers/briefing/wake"
@@ -86,6 +87,11 @@ export default class extends Controller {
   }
 
   #open(unit, via = "ble") {
+    if (unit.skypostPath) {
+      this.bleFailed = false
+      handOffStationDevice(unit.handle, { slug: unit.skypostSlug })
+      return Turbo.visit(unit.skypostPath)
+    }
     const notice = unit.state?.notice
     if (!unit.linked || notice?.key === "claimed") {
       if (via === "ble" && !["other_tab_busy", "other_tab_usb"].includes(notice?.key)) this.bleFailed = true

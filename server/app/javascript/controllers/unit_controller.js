@@ -42,7 +42,7 @@ export default class extends DeviceController {
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
       } else if (connected !== this.unit) {
-        if (connected.linked) {
+        if (connected.linked || connected.skypostPath) {
           this.failure = { key: "wrong_device", picked: shortName(connected), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
         } else if (connected.state?.notice) {
           this.failure = connected.state.notice

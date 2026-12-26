@@ -23,6 +23,16 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the stations index offers Bluetooth and USB connection buttons alongside station installation" do
+    get briefing_skypost_root_path
+
+    assert_response :success
+    assert_select "[data-controller='skypost-station'][data-skypost-station-install-path-value='/briefing/skypost/install']"
+    assert_select "button[data-action='skypost-station#connectBle']", text: "Connect over Bluetooth"
+    assert_select "button[data-action='skypost-station#connectUsb']", text: "Connect over USB"
+    assert_select "a[href='/briefing/skypost/install']", text: "Install a station"
+  end
+
   test "the station page shows state, settings, relay modes, feed sources, firmware status, not-tracked list date, and OGN ODbL attribution" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "skypost-not-tracked.bin")
