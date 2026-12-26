@@ -110,10 +110,14 @@ void RecordStore::rebuild_index() {
 
 Append RecordStore::claim_sector(uint32_t session_id) {
     claimed_ = false;
+    uint32_t sector = 0;
+    if (!spare_ready_) {
+        if (!pool_.allocator().next_spare(owner_, sector)) return Append::NoSector;
+        if (!pool_.erase(sector)) return Append::Fault;
+    }
     const store::Claim claim = pool_.allocator().claim(owner_, session_id);
     spare_ready_ = false;
     if (!claim.granted) return Append::NoSector;
-    if (!claim.erased && !pool_.erase(claim.sector)) return abandon(claim.sector);
     ring_.restore(claim.sector, 0);
 
     store::SectorHeader header{};
@@ -189,17 +193,20 @@ uint32_t RecordStore::take_lost_records() {
 void RecordStore::prepare_spare(uint32_t now_ms) {
     if (!available_) return;
     if (spare_ready_) return;
+    uint32_t sector = 0;
+    if (!pool_.allocator().next_spare(owner_, sector)) return;
     if (!pool_.book_window(store::kSectorEraseCostMs, now_ms)) return;
+    if (!pool_.erase(sector)) return;
     const store::Claim spare = pool_.allocator().prepare(owner_);
     if (!spare.granted) return;
-    if (!pool_.erase(spare.sector)) return;
     pool_.allocator().note_erased(owner_);
     spare_ready_ = true;
 }
 
-bool RecordStore::room_beyond_this_sector() {
+bool RecordStore::room_beyond_this_sector() const {
     if (!available_) return false;
-    return spare_ready_ || pool_.allocator().prepare(owner_).granted;
+    uint32_t sector = 0;
+    return spare_ready_ || pool_.allocator().next_spare(owner_, sector);
 }
 
 uint32_t RecordStore::slots_left() const {

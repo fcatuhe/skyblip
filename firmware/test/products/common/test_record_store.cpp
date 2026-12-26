@@ -534,6 +534,74 @@ TEST_CASE("record store: a write that spans a page edge is booked as two page pr
     CHECK(flash.programs - programs == 2);
 }
 
+TEST_CASE("record store: checking room beyond this sector does not evict an intact sector") {
+    platform::host::FlashRegion flash{3};
+    StoreRig rig{flash};
+    rig.open();
+
+    rig.capture.begin_session(kCaptureSession);
+    const uint32_t slots = rig.pool.slots_per_sector();
+    for (uint32_t i = 0; i < slots * 2 + 1; i++)
+        write_diagnostics_record(rig.capture, diagnostics::Type::Gnss, kFlightSession + i);
+    REQUIRE(rig.capture.sectors_owned() == 3);
+
+    CHECK(rig.capture.room_beyond_this_sector());
+    CHECK(rig.capture.sectors_owned() == 3);
+    CHECK(rig.pool.allocator().owner_of(0) == store::SectorOwner::Diagnostics);
+    CHECK(rig.capture.take_lost_records() == 0);
+    CHECK(rig.pool.allocator().recycled_sectors(store::SectorOwner::Diagnostics, kCaptureSession) ==
+          0);
+}
+
+TEST_CASE("record store: a refused erase leaves the victim sector owned in RAM") {
+    FaultySectorFlash flash{3, 0};
+    StoreRig rig{flash};
+    rig.open();
+
+    rig.capture.begin_session(kCaptureSession);
+    const uint32_t slots = rig.pool.slots_per_sector();
+    for (uint32_t i = 0; i < slots * 2 + 1; i++)
+        write_diagnostics_record(rig.capture, diagnostics::Type::Gnss, kFlightSession + i);
+    REQUIRE(rig.capture.sectors_owned() == 3);
+
+    flash.refuse_erase = true;
+    rig.capture.prepare_spare(0);
+    CHECK_FALSE(rig.capture.spare_ready());
+    CHECK(rig.capture.sectors_owned() == 3);
+    CHECK(rig.pool.allocator().owner_of(0) == store::SectorOwner::Diagnostics);
+    CHECK(rig.capture.take_lost_records() == 0);
+    CHECK(rig.pool.allocator().recycled_sectors(store::SectorOwner::Diagnostics, kCaptureSession) ==
+          0);
+
+    for (uint32_t i = 1; i < slots; i++)
+        write_diagnostics_record(rig.capture, diagnostics::Type::Gnss, kFlightSession + i);
+    flash.refuse_erase = true;
+    CHECK(append_one(rig.capture) == common::Append::Fault);
+    CHECK(rig.capture.sectors_owned() == 3);
+    CHECK(rig.pool.allocator().owner_of(0) == store::SectorOwner::Diagnostics);
+    CHECK(rig.capture.take_lost_records() == 0);
+}
+
+TEST_CASE("record store: ending a session frees its unused spare for the other ring") {
+    platform::host::FlashRegion flash{3};
+    StoreRig rig{flash};
+    rig.open();
+
+    rig.flights.begin_session(kFlightSession);
+    write_flight_record(rig.flights, kFlightSession, false);
+    rig.flights.prepare_spare(0);
+    REQUIRE(rig.flights.spare_ready());
+    rig.flights.end_session();
+    CHECK_FALSE(rig.flights.spare_ready());
+
+    rig.capture.begin_session(kCaptureSession);
+    const uint32_t slots = rig.pool.slots_per_sector();
+    for (uint32_t i = 0; i < slots; i++)
+        write_diagnostics_record(rig.capture, diagnostics::Type::Gnss, kFlightSession + i);
+    CHECK(append_one(rig.capture) == common::Append::Ok);
+    CHECK(rig.capture.sectors_owned() == 2);
+}
+
 TEST_CASE("record store: records written in page runs leave the image one at a time leaves") {
     platform::host::FlashRegion single_flash{4};
     StoreRig single{single_flash};
