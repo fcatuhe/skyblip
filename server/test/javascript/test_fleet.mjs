@@ -106,7 +106,7 @@ test('an image taken from a release is remembered as one, beside its version', a
 
 test('a Go and a Bravo stay connected side by side', async () => {
   const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
-  const bravo = new FakeSkyblip({ name: 'skyBlip Bravo 3F2A', bufSize: 300, product: 'bravo', address: null });
+  const bravo = new FakeSkyblip({ name: 'skyBlip Bravo 3F2A', bufSize: 300, product: 'bravo', address: null, bluetoothTag: 0x3f2a });
   const radio = airwaves(go, bravo);
   const fleet = new Fleet({ storage: storage() });
   radio.picks.push(go);
@@ -289,7 +289,7 @@ test('a chooser closed without a pick leaves nothing new behind', async () => {
 
 test('a unit activated while connected is remembered under its new name, once', async () => {
   const shelf = storage();
-  const fake = new FakeSkyblip({ name: 'activate 3F2A skyBlip', bufSize: 300, address: null });
+  const fake = new FakeSkyblip({ name: 'activate 3F2A skyBlip', bufSize: 300, address: null, bluetoothTag: 0x3f2a });
   airwaves(fake);
   const fleet = new Fleet({ storage: shelf });
   const unit = await fleet.connectNew({ activation: true });
@@ -399,8 +399,8 @@ test('a browser that cannot store the betas still learns them once, and renders 
 });
 
 test('attaching a new Bluetooth handle drops any cached activator bound to the old handle', async () => {
-  const first = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null });
-  const second = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null });
+  const first = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null, bluetoothTag: 0x3f2a });
+  const second = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null, bluetoothTag: 0x3f2a });
   const radio = airwaves(first);
   const fleet = new Fleet({ storage: storage() });
   const unit = await fleet.connectNew({ activation: true });
@@ -1115,22 +1115,6 @@ test('Fleet migrates misfiled skyPost records from go- to post- on load while pr
   assert.equal(fleet.unit('post-000020').name, 'skyPost Deck 000020');
 });
 
-test('LegacyStationFleet keeps interim station pages working via redirect shims until Track 2b', async () => {
-  const { LegacyStationFleet } = await import('#skyblip/legacy_station');
-  const shelf = storage();
-  const station = new FakeSkyblip({ name: 'skyPost Deck 000020', product: 'skypost', variant: 'deck', address: 0x000020, bluetoothTag: 0x0a44, usbLink: true, bufSize: 2475 });
-  const radio = airwaves(station);
-  const fleet = new LegacyStationFleet({ storage: shelf });
-
-  radio.picks.push(station);
-  const redirected = await fleet.connectNew();
-  assert.equal(redirected.product, 'skypost');
-  assert.equal(redirected.skypostSlug, 'post-000020');
-  assert.equal(redirected.skypostPath, '/briefing/skypost/stations/post-000020');
-  assert.equal(station.connected, false);
-  assert.deepEqual(fleet.remembered, []);
-});
-
 test('Fleet surfaces claimed without creating a Go when a USB skyPost is held by another session', async () => {
   const shelf = storage();
   const station = new FakeSkyblip({
@@ -1153,12 +1137,139 @@ test('Fleet surfaces claimed without creating a Go when a USB skyPost is held by
 
   const fleet = new Fleet({ storage: shelf });
   const result = await fleet.connectNewUsb();
-  assert.equal(result.skypostPath, undefined);
   assert.equal(result.linked, false);
   assert.equal(result.state?.notice?.key, 'claimed');
   assert.equal(station.usb.connected, false);
   assert.deepEqual(fleet.units, []);
   assert.deepEqual(fleet.remembered, []);
+});
+
+test('Fleet blocks writes on a named station page when an unassigned station, another station, or a Go connects', async () => {
+  const unassigned = new FakeSkyblip({
+    name: 'activate 3F2A skyPost',
+    product: 'skypost',
+    variant: 'deck',
+    address: null,
+    bluetoothTag: 0x3f2a,
+    deviceId: Uint8Array.from([0, 0, 5, 6, 7, 8, 0x3f, 0x2a]),
+    usbLink: true,
+    bufSize: 2475,
+    stored: { station_name: 'NEW', wifi_ssid: '' },
+  });
+  const otherStation = new FakeSkyblip({
+    name: 'skyPost Deck 0002BB',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x0002bb,
+    bluetoothTag: 0x02bb,
+    deviceId: Uint8Array.from([0, 0, 1, 2, 3, 4, 0x02, 0xbb]),
+    usbLink: true,
+    bufSize: 2475,
+    stored: { station_name: 'OTHER', wifi_ssid: 'WifiB' },
+  });
+  const go = new FakeSkyblip({
+    name: 'skyBlip Go 00012A',
+    product: 'go',
+    address: 0x00012a,
+    bluetoothTag: 0x012a,
+    usbLink: true,
+    bufSize: 2475,
+  });
+  const unassignedPort = unassigned.usbPort();
+  const otherPort = otherStation.usbPort();
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [unassignedPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => serial.ports[0],
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  const gotUnassigned = await fleet.connect('post-00012a', { via: 'usb' });
+  assert.equal(gotUnassigned.slug, 'activate-post-3f2a');
+  assert.deepEqual(gotUnassigned.destination, { page: 'setup', step: 'connect', product: 'skypost' });
+  assert.equal(fleet.unit('post-00012a').linked, false);
+  await fleet.disconnectAll();
+
+  serial.ports = [otherPort];
+  const gotOther = await fleet.connect('post-00012a', { via: 'usb' });
+  assert.equal(gotOther.slug, 'post-0002bb');
+  assert.equal(fleet.unit('post-00012a').linked, false);
+  await fleet.disconnectAll();
+
+  serial.ports = [goPort];
+  const gotGo = await fleet.connect('post-00012a', { via: 'usb' });
+  assert.equal(gotGo.slug, 'go-00012a');
+  assert.equal(fleet.unit('post-00012a').linked, false);
+  await fleet.disconnectAll();
+});
+
+test('Fleet detaches a Bluetooth device whose live product contradicts the named station page', async () => {
+  const spoofed = new FakeSkyblip({
+    name: 'skyPost Deck 00012A',
+    product: 'go',
+    address: 0x00012a,
+    bluetoothTag: 0x012a,
+    bufSize: 2475,
+  });
+  const radio = airwaves(spoofed);
+  const fleet = new Fleet({ storage: storage() });
+
+  radio.picks.push(spoofed);
+  const unit = await fleet.connect('post-00012a');
+  assert.equal(unit.slug, 'post-00012a');
+  assert.equal(unit.linked, false);
+  assert.equal(spoofed.connected, false);
+  assert.equal(spoofed.commands.includes('set'), false);
+});
+
+test('Fleet clears per-station live state on disconnect so station A never leaks into station B', async () => {
+  const stationA = new FakeSkyblip({
+    name: 'skyPost Deck 00012A',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x00012a,
+    bluetoothTag: 0x012a,
+    deviceId: Uint8Array.from([0, 0, 1, 1, 1, 1, 0x01, 0x2a]),
+    usbLink: true,
+    bufSize: 2475,
+    stored: { station_name: 'STATION-A', wifi_ssid: 'WifiA', relay_mode: 'normal', feed_source: 'ogn' },
+  });
+  const stationB = new FakeSkyblip({
+    name: 'skyPost Deck 0002BB',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x0002bb,
+    bluetoothTag: 0x02bb,
+    deviceId: Uint8Array.from([0, 0, 2, 2, 2, 2, 0x02, 0xbb]),
+    usbLink: true,
+    bufSize: 2475,
+    stored: { station_name: 'STATION-B', wifi_ssid: 'WifiB', relay_mode: 'wide', feed_source: 'both' },
+  });
+  const portA = stationA.usbPort();
+  const portB = stationB.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [portA, portB],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => portA,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  const unitA = await fleet.connectNewUsb({ port: portA });
+  await settled(fleet, () => unitA.state?.settings?.station_name === 'STATION-A');
+  await unitA.disconnect();
+  await settled(fleet, () => unitA.state.phase === 'offline');
+  assert.equal(unitA.state.settings, null);
+  assert.equal(unitA.state.address, null);
+  assert.equal(unitA.state.identity, null);
+
+  const unitB = await fleet.connectNewUsb({ port: portB });
+  await settled(fleet, () => unitB.state?.settings?.station_name === 'STATION-B');
+  assert.equal(unitB.state.address, '0002BB');
+  assert.equal(unitB.state.settings.wifi_ssid, 'WifiB');
+  await fleet.disconnectAll();
 });
 
 test('Fleet forget suppresses automatic restoration across reloads and USB arrivals until explicit Add', async () => {

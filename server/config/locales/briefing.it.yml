@@ -567,65 +567,11 @@ it:
       ownship: Editor del tuo aeromobile
       ownship_hint: L'aeromobile al centro del radar, uno per tipo.
     skypost:
-      disclaimer: "skyPost è una stazione di terra per un campo di volo. Non è uno skyBlip e non va a bordo di un aeromobile."
-      app:
-        title: Stazioni di terra
-      menu:
-        stations: Stazioni
-        install: Installa una stazione
-        briefing: Briefing
-      stations:
-        title: Stazioni di terra skyPost
-        back: Torna alle stazioni skyPost
-        lede: "Installa e gestisci una stazione skyPost su un campo di volo o un palo."
-        install: Installa una stazione
-        resources: Risorse del sito
-        install_hint: WebSerial ESP32-S3
-        manifest_hint: Manifesto OTA
-        address_hint: "Una volta attivata, ogni stazione ha la propria pagina su /briefing/skypost/stations/post-00xxxx."
       station:
-        site_fact: "Stazione di terra %{slug}"
-        state: Stato della stazione
-        address: Indirizzo ADS-L
-        activation: Attivazione
-        activated: Attivata
-        not_seen: Non ancora vista su skyblip.eu
-        mast_status: Collegamento stazione
-        connect_over_usb: Collega la stazione via Bluetooth o USB per leggere la telemetria in tempo reale
-        connect_bluetooth: Connetti via Bluetooth
-        connect_usb: Connetti via USB
-        disconnect: Disconnetti
-        bluetooth: Bluetooth
-        connected_via: "Connessa via %{transport}"
-        confirm_on_station: Premi il pulsante sulla stazione per confermare.
-        wrong_product: Questo dispositivo non è una stazione skyPost.
-        wrong_station: "Connessa a %{connected}, non a %{expected}."
-        unassigned_station: "Connessa a una stazione skyPost non attivata, non a %{expected}."
-        setup_unassigned: Configura questa stazione
-        wrong_identity: "L'identità hardware della stazione connessa non corrisponde a %{expected}."
-        activate_button: Attiva stazione
-        update_firmware: Aggiorna firmware (.bin)
-        update_to: "Aggiorna a %{version}"
         notices:
-          not_skypost: Questo dispositivo non ha il servizio di collegamento skyPost. Non è una stazione skyPost.
-          activated: Stazione attivata. La radio sarà pronta non appena Wi-Fi, feed e PPS saranno attivi.
           out_of_range: La stazione ha rifiutato un valore fuori intervallo. Nulla è cambiato.
-          wrong_product: Questa immagine non è per skyPost. Scegli un file firmware skyPost.
-          not_listed_usb: Nessun dispositivo in elenco? Controlla il cavo USB e che la stazione esegua firmware skyPost.
-          download_failed: Impossibile scaricare il firmware. Controlla la connessione internet e riprova.
           save_dropped: "La connessione si è interrotta prima che la stazione applicasse le impostazioni. Non è cambiato nulla. Ricollegala e riprova, oppure fallo più tardi nella sua pagina."
-        settings: Impostazioni del sito
         save: Applica alla stazione
-        maintenance: Firmware e dati
-        firmware: Stato aggiornamento firmware
-        firmware_unknown: Collega la stazione per controllare lo stato del firmware
-        not_tracked: Lista OGN non tracciati
-        not_tracked_count:
-          one: 1 voce
-          other: "%{count} voci"
-        not_tracked_missing: Non ancora generata
-        ota_manifest: Manifesto OTA del firmware
-        not_tracked_download: Lista OGN non tracciati firmata
         fields:
           station_name: Nome della stazione
           station_name_hint: Identifica il campo di volo o il palo.
@@ -643,27 +589,7 @@ it:
             adsbfi: adsb.fi
             both: OGN e adsb.fi
       install:
-        title: Installa una stazione skyPost
-        steps:
-          flash: Installa il firmware
-          activate: Attiva la stazione
-          site: Configura il sito
         usb:
-          activate: "Attiva e configura"
-          warning: "Solo per LilyGO T-Beam Supreme. Il firmware verrà sostituito. Lascia collegato il cavo USB."
-          latest: "Installa su T-Beam Supreme via USB"
-          local: "Installa .factory.bin locale"
-          review: "Pronto per installare %{file} (%{version}). Cancella da 0x000000 a 0x320000 mantenendo intatta l'identità della stazione."
-          confirm_local: "Conferma e installa"
-          cancel_local: "Annulla"
-          connecting: "Connessione"
-          loading: "Lettura del firmware"
-          syncing: "Sincronizzazione"
-          erasing: "Cancellazione della memoria"
-          flashing: "Scrittura del firmware"
-          verifying: "Verifica del firmware"
-          rebooting: "Riavvio"
-          done: "Installazione completata. Collega la stazione qui sotto per attivarla."
           no_serial: "Usa Chrome o Edge su un computer con Web Serial."
           cancelled: "Operazione annullata. Seleziona di nuovo la porta USB."
           wrong_chip: "Seleziona una T-Beam Supreme con ESP32-S3."
@@ -679,19 +605,7 @@ it:
           download_failed: "Impossibile scaricare l'immagine firmware. Controlla la connessione e riprova."
           checksum_mismatch: "Il firmware scaricato non ha superato il controllo SHA-256. Ripeti il download."
           invalid: "Scegli un file skyPost .factory.bin valido o ripeti il download."
-        webserial_title: Installazione e attivazione via WebSerial
-        lede: "Collega la scheda skyPost Deck a questo computer via USB in Chrome o Edge. WebSerial installa il firmware ESP32-S3 e attiva la stazione su skyblip.eu per assegnarle l'indirizzo post-00xxxx."
-        board_label: Hardware
-        board_value: LilyGO T-Beam Supreme (ESP32-S3)
-        usb_id_label: ID produttore USB
-        activation_label: Attivazione
-        activation_value: Assegna un indirizzo di stazione di terra post-00xxxx tramite challenge-response Ed25519
-        go_warning_title: Hai collegato uno skyBlip Go?
-        go_warning_html: "Se è collegato uno skyBlip Go invece di una stazione skyPost, fermati qui e torna a %{setup}."
-        go_setup_link: configurazione dei dispositivi skyBlip
-        endpoints: Endpoint della stazione
       attribution:
-        title: Attribuzione dei dati
         ogn_html: "I dati del filtro non tracciati provengono dal database dei dispositivi %{ogn}, reso disponibile con licenza %{odbl}."
     words:
       forget_question: "Dimenticare %{name}?"

@@ -567,65 +567,11 @@ pl:
       ownship: Edytor symbolu własnego
       ownship_hint: Statek powietrzny na środku radaru, po jednym na każdy typ.
     skypost:
-      disclaimer: "skyPost to stacja naziemna na lotnisko. Nie jest to skyBlip i nie montuje się jej w statku powietrznym."
-      app:
-        title: Stacje naziemne
-      menu:
-        stations: Stacje
-        install: Zainstaluj stację
-        briefing: Briefing
-      stations:
-        title: Stacje naziemne skyPost
-        back: Powrót do stacji skyPost
-        lede: "Instalacja i obsługa stacji skyPost na lotnisku lub maszcie."
-        install: Zainstaluj stację
-        resources: Zasoby stanowiska
-        install_hint: WebSerial ESP32-S3
-        manifest_hint: Manifest OTA
-        address_hint: "Po aktywacji każda stacja ma własną stronę pod adresem /briefing/skypost/stations/post-00xxxx."
       station:
-        site_fact: "Stacja naziemna %{slug}"
-        state: Stan stacji
-        address: Adres ADS-L
-        activation: Aktywacja
-        activated: Aktywowana
-        not_seen: Jeszcze nie widziana na skyblip.eu
-        mast_status: Połączenie ze stacją
-        connect_over_usb: Podłącz stację przez Bluetooth lub USB, aby odczytać telemetrię na żywo
-        connect_bluetooth: Połącz przez Bluetooth
-        connect_usb: Połącz przez USB
-        disconnect: Rozłącz
-        bluetooth: Bluetooth
-        connected_via: "Połączono przez %{transport}"
-        confirm_on_station: Naciśnij przycisk na stacji, aby potwierdzić.
-        wrong_product: To urządzenie nie jest stacją skyPost.
-        wrong_station: "Połączono z %{connected}, nie z %{expected}."
-        unassigned_station: "Połączono z nieaktywowaną stacją skyPost, nie z %{expected}."
-        setup_unassigned: Skonfiguruj tę stację
-        wrong_identity: "Identyfikator sprzętowy podłączonej stacji nie zgadza się z %{expected}."
-        activate_button: Aktywuj stację
-        update_firmware: Zaktualizuj firmware (.bin)
-        update_to: "Zaktualizuj do %{version}"
         notices:
-          not_skypost: To urządzenie nie ma usługi połączenia skyPost. To nie jest stacja skyPost.
-          activated: Stacja aktywowana. Radio będzie gotowe po uruchomieniu Wi-Fi, źródła danych i PPS.
           out_of_range: Stacja odrzuciła wartość spoza dozwolonego zakresu. Nic nie zmieniono.
-          wrong_product: Ten obraz nie jest przeznaczony dla skyPost. Wybierz plik firmware skyPost.
-          not_listed_usb: Nic nie widać? Sprawdź kabel USB i upewnij się, że stacja działa na firmware skyPost.
-          download_failed: Nie udało się pobrać obrazu firmware. Sprawdź połączenie z internetem i spróbuj ponownie.
           save_dropped: "Połączenie zostało przerwane, zanim stacja zastosowała ustawienia. Nic się nie zmieniło. Połącz ją ponownie i spróbuj jeszcze raz albo zrób to później na jej stronie."
-        settings: Ustawienia stanowiska
         save: Zastosuj w stacji
-        maintenance: Firmware i dane
-        firmware: Stan aktualizacji firmware
-        firmware_unknown: Podłącz stację, aby sprawdzić stan firmware
-        not_tracked: Lista OGN nieśledzonych
-        not_tracked_count:
-          one: 1 wpis
-          other: "Wpisy: %{count}"
-        not_tracked_missing: Jeszcze nie utworzona
-        ota_manifest: Manifest OTA firmware
-        not_tracked_download: Podpisana lista OGN nieśledzonych
         fields:
           station_name: Nazwa stacji
           station_name_hint: Identyfikuje lotnisko lub maszt.
@@ -643,27 +589,7 @@ pl:
             adsbfi: adsb.fi
             both: OGN i adsb.fi
       install:
-        title: Instalacja stacji skyPost
-        steps:
-          flash: Wgraj firmware
-          activate: Aktywuj stację
-          site: Skonfiguruj stanowisko
         usb:
-          activate: "Aktywuj i skonfiguruj"
-          warning: "Tylko dla LilyGO T-Beam Supreme. Oprogramowanie zostanie zastąpione. Nie odłączaj kabla USB."
-          latest: "Wgraj na T-Beam Supreme przez USB"
-          local: "Wgraj lokalny plik .factory.bin"
-          review: "Gotowe do wgrania %{file} (%{version}). Kasuje zakres 0x000000 do 0x320000 i zachowuje tożsamość stacji."
-          confirm_local: "Potwierdź i wgraj"
-          cancel_local: "Anuluj"
-          connecting: "Łączenie"
-          loading: "Odczyt oprogramowania"
-          syncing: "Synchronizacja"
-          erasing: "Kasowanie pamięci"
-          flashing: "Zapis oprogramowania"
-          verifying: "Weryfikacja"
-          rebooting: "Ponowne uruchamianie"
-          done: "Zakończono instalację. Połącz się poniżej, aby aktywować stację."
           no_serial: "Użyj Chrome lub Edge na komputerze z Web Serial."
           cancelled: "Anulowano. Wybierz ponownie port USB."
           wrong_chip: "Wybierz T-Beam Supreme z ESP32-S3."
@@ -679,19 +605,7 @@ pl:
           download_failed: "Nie udało się pobrać obrazu firmware. Sprawdź połączenie i spróbuj ponownie."
           checksum_mismatch: "Pobrany plik firmware nie przeszedł weryfikacji SHA-256. Ponów pobieranie."
           invalid: "Wybierz prawidłowy plik skyPost .factory.bin lub ponów pobieranie."
-        webserial_title: Instalacja i aktywacja przez WebSerial
-        lede: "Podłącz płytkę skyPost Deck do tego komputera przez USB w Chrome lub Edge. WebSerial wgrywa firmware ESP32-S3 i aktywuje stację na skyblip.eu, przydzielając jej adres post-00xxxx."
-        board_label: Sprzęt
-        board_value: LilyGO T-Beam Supreme (ESP32-S3)
-        usb_id_label: ID producenta USB
-        activation_label: Aktywacja
-        activation_value: Przydziela adres stacji naziemnej post-00xxxx przez challenge-response Ed25519
-        go_warning_title: Podłączono skyBlip Go?
-        go_warning_html: "Jeśli zamiast stacji skyPost podłączono skyBlip Go, zatrzymaj się tutaj i wróć do %{setup}."
-        go_setup_link: konfiguracji urządzeń skyBlip
-        endpoints: Punkty końcowe stacji
       attribution:
-        title: Pochodzenie danych
         ogn_html: "Dane filtra nieśledzonych pochodzą z bazy urządzeń %{ogn}, udostępnianej na licencji %{odbl}."
     words:
       forget_question: "Zapomnieć %{name}?"

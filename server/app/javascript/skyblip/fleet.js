@@ -1003,6 +1003,11 @@ export class Fleet {
         this.#drainQueue();
         return;
       }
+    } else if (LINKED_PHASES.has(state.phase) && productOf(state) && productOfSlug(unit.slug) && productOf(state) !== productOfSlug(unit.slug)) {
+      unit.detach();
+      this.changed();
+      this.#drainQueue();
+      return;
     }
     if (unit.pending && state.address) this.#rename(unit, assignedSlug(unit.product, state.address));
     if (this.#welcome.has(unit) && !unit.provisional && unit.linked) {
@@ -1193,9 +1198,9 @@ async function revoke(handle) {
 
 let shared = null;
 
-export function joinFleet(listener, { build = options => new Fleet(options) } = {}) {
+export function joinFleet(listener) {
   if (!shared) {
-    shared = build({ storage: localStorageOrNull('it will not remember devices'), attestations: attestationServer() });
+    shared = new Fleet({ storage: localStorageOrNull('it will not remember devices'), attestations: attestationServer() });
     bluetoothReadiness().listen(() => shared.changed());
     document.addEventListener('skyblip:before-reload', event => {
       if (shared.holdsLink || shared.hasProtectedWork) event.preventDefault();

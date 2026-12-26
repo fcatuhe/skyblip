@@ -567,65 +567,11 @@ nl:
       ownship: Eigen-toestelsymbooleditor
       ownship_hint: Het luchtvaartuig in het midden van de radar, één per type.
     skypost:
-      disclaimer: "skyPost is een grondstation voor een vliegveld. Het is geen skyBlip en gaat niet mee in een luchtvaartuig."
-      app:
-        title: Grondstations
-      menu:
-        stations: Stations
-        install: Station installeren
-        briefing: Briefing
-      stations:
-        title: skyPost-grondstations
-        back: Terug naar skyPost-stations
-        lede: "Installeer en beheer een skyPost-station op een vliegveld of mast."
-        install: Station installeren
-        resources: Locatiebronnen
-        install_hint: WebSerial ESP32-S3
-        manifest_hint: OTA-manifest
-        address_hint: "Na activering heeft elk station een eigen pagina op /briefing/skypost/stations/post-00xxxx."
       station:
-        site_fact: "Grondstation %{slug}"
-        state: Status van het station
-        address: ADS-L-adres
-        activation: Activering
-        activated: Geactiveerd
-        not_seen: Nog niet gezien op skyblip.eu
-        mast_status: Stationverbinding
-        connect_over_usb: Verbind het station via Bluetooth of USB om live telemetrie te lezen
-        connect_bluetooth: Verbinden via Bluetooth
-        connect_usb: Verbinden via USB
-        disconnect: Verbreken
-        bluetooth: Bluetooth
-        connected_via: "Verbonden via %{transport}"
-        confirm_on_station: Druk op de knop van het station om te bevestigen.
-        wrong_product: Dit apparaat is geen skyPost-station.
-        wrong_station: "Verbonden met %{connected}, niet met %{expected}."
-        unassigned_station: "Verbonden met een niet-geactiveerd skyPost-station, niet met %{expected}."
-        setup_unassigned: Dit station instellen
-        wrong_identity: "De hardware-identiteit van het verbonden station komt niet overeen met %{expected}."
-        activate_button: Station activeren
-        update_firmware: Firmware bijwerken (.bin)
-        update_to: "Bijwerken naar %{version}"
         notices:
-          not_skypost: Dit apparaat heeft geen skyPost-verbindingsdienst. Het is geen skyPost-station.
-          activated: Station geactiveerd. De radio is klaar zodra wifi, feed en PPS actief zijn.
           out_of_range: Het station weigerde een waarde buiten het toegestane bereik. Er is niets gewijzigd.
-          wrong_product: Deze image is niet voor skyPost gebouwd. Kies een skyPost-firmwarebestand.
-          not_listed_usb: Niets in de lijst? Controleer de USB-kabel en of het station skyPost-firmware draait.
-          download_failed: Kan het firmwarebestand niet downloaden. Controleer de internetverbinding en probeer opnieuw.
           save_dropped: "De verbinding viel weg voordat het station dit toepaste. Er is niets veranderd. Verbind opnieuw en pas het nog eens toe, of doe het later op zijn pagina."
-        settings: Locatie-instellingen
         save: Toepassen op station
-        maintenance: Firmware en gegevens
-        firmware: Status van firmware-update
-        firmware_unknown: Sluit het station aan om de firmwarestatus te controleren
-        not_tracked: OGN-niet-volgenlijst
-        not_tracked_count:
-          one: 1 vermelding
-          other: "%{count} vermeldingen"
-        not_tracked_missing: Nog niet opgebouwd
-        ota_manifest: Firmware-OTA-manifest
-        not_tracked_download: Ondertekende OGN-niet-volgenlijst
         fields:
           station_name: Stationsnaam
           station_name_hint: Benoemt het vliegveld of de mast.
@@ -643,27 +589,7 @@ nl:
             adsbfi: adsb.fi
             both: OGN en adsb.fi
       install:
-        title: Een skyPost-station installeren
-        steps:
-          flash: Firmware flashen
-          activate: Station activeren
-          site: Locatie instellen
         usb:
-          activate: "Activeren en instellen"
-          warning: "Alleen voor LilyGO T-Beam Supreme. De firmware wordt vervangen. Laat de USB-kabel aangesloten."
-          latest: "T-Beam Supreme via USB flashen"
-          local: "Lokaal .factory.bin-bestand flashen"
-          review: "Klaar om %{file} (%{version}) te flashen. Dit wist 0x000000 tot 0x320000 en laat de stationidentiteit intact."
-          confirm_local: "Bevestigen en flashen"
-          cancel_local: "Annuleren"
-          connecting: "Verbinding maken"
-          loading: "Firmware lezen"
-          syncing: "Synchroniseren"
-          erasing: "Geheugen wissen"
-          flashing: "Firmware schrijven"
-          verifying: "Firmware controleren"
-          rebooting: "Opnieuw opstarten"
-          done: "Installatie voltooid. Maak hieronder verbinding om te activeren."
           no_serial: "Gebruik Chrome of Edge op een computer met Web Serial."
           cancelled: "Geannuleerd. Kies de USB-poort opnieuw."
           wrong_chip: "Kies een T-Beam Supreme met ESP32-S3."
@@ -679,19 +605,7 @@ nl:
           download_failed: "Kan het firmwarebestand niet downloaden. Controleer je verbinding en probeer opnieuw."
           checksum_mismatch: "De SHA-256-controle van de gedownloade firmware is mislukt. Download opnieuw."
           invalid: "Kies een geldig skyPost .factory.bin-bestand of download het opnieuw."
-        webserial_title: WebSerial-installatie en activering
-        lede: "Sluit het skyPost Deck-bord via USB aan op deze computer in Chrome of Edge. WebSerial flasht de ESP32-S3-firmware en activeert het station op skyblip.eu om het adres post-00xxxx toe te wijzen."
-        board_label: Hardware
-        board_value: LilyGO T-Beam Supreme (ESP32-S3)
-        usb_id_label: USB-leveranciers-ID
-        activation_label: Activering
-        activation_value: Wijst een grondstationadres post-00xxxx toe via Ed25519-challenge-response
-        go_warning_title: Een skyBlip Go aangesloten?
-        go_warning_html: "Als er een skyBlip Go is aangesloten in plaats van een skyPost-station, stop dan hier en ga terug naar %{setup}."
-        go_setup_link: skyBlip-apparaatinstelling
-        endpoints: Station-eindpunten
       attribution:
-        title: Bronvermelding
         ogn_html: "De filtergegevens voor niet-gevolgde toestellen zijn afkomstig uit de %{ogn}-apparatendatabase, beschikbaar onder de %{odbl}."
     words:
       forget_question: "%{name} vergeten?"

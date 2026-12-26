@@ -147,6 +147,8 @@ The ODbL also asks for credit: name OGN as the source of the relayed traffic on 
 
 ## skyPost in Briefing
 
+> Briefing now serves Go, Bravo and skyPost in one shell, superseding the separate navigation, fleet exclusion and installer UI described in this section. See [the unified Briefing plan](unified-briefing-plan.md). Legacy `/briefing/skypost` HTML URLs redirect permanently into Briefing, while the machine endpoints stay in place. The ground-only scope, hardware, power, radio, feeds, activation, signed opt-out list, OGN attribution, OTA updates and rollback sections of this plan remain authoritative.
+
 A station gets its own section of Briefing, apart from everything a pilot uses. Few people will ever set up a station: a club member, an airfield operator, us. The section is easy to reach for them and stays out of every pilot's way.
 
 ### Where it lives

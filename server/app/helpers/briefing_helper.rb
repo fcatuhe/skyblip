@@ -22,12 +22,6 @@ module BriefingHelper
     product.ground? ? "#{product.name} #{product.variants.first.capitalize}" : product.name
   end
 
-  def skypost_station_name(slug, variant: nil)
-    tag = slug.to_s.delete_prefix("post-").upcase
-    label = variant == "deck" ? "skyPost Deck" : "skyPost"
-    "#{label} #{tag}"
-  end
-
   def build_label(build)
     name = if build[:track] == "beta" && build[:build]
       t("briefing.words.running", version: build[:build], track: t("briefing.words.track.beta"))
