@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "core/util/cbor.h"
 #include "core/util/span.h"
 
 namespace skyblip::comms {
@@ -15,7 +16,8 @@ static_assert(link::update_bytes::kKey <= std::tuple_size<ports::SigningKeyHash>
 
 }
 
-void write_update(cbor::Writer& writer, const UpdateFrame& fields) {
+int encode_update(const UpdateFrame& fields, uint8_t* out, int capacity) {
+    cbor::Writer writer(out, capacity);
     writer.add_code(link::kCommandKey, link::Command::Update);
     writer.add_code(link::update_key::kImage, fields.image_state);
     if (fields.image_state != dfu::ImageState::Confirmed && fields.record != nullptr) {
@@ -51,16 +53,12 @@ void write_update(cbor::Writer& writer, const UpdateFrame& fields) {
     if (fields.panel_id)
         writer.add_bytes(link::update_key::kPanel,
                          ConstByteSpan(fields.panel_id->data(), fields.panel_id->size()));
-}
-
-int encode_update(const UpdateFrame& fields, uint8_t* out, int capacity) {
-    cbor::Writer writer(out, capacity);
-    write_update(writer, fields);
     return writer.finish();
 }
 
-void write_install_report(cbor::Writer& writer, const dfu::InstallReport* report,
-                          const dfu::Landing* landing) {
+int encode_install_report(const dfu::InstallReport* report, const dfu::Landing* landing,
+                          uint8_t* out, int capacity) {
+    cbor::Writer writer(out, capacity);
     writer.add_code(link::kCommandKey, link::Command::InstallReport);
     if (report != nullptr) {
         writer.add_code(link::install_report_key::kCheck, report->request.check);
@@ -78,12 +76,6 @@ void write_install_report(cbor::Writer& writer, const dfu::InstallReport* report
                 link::install_report_key::kStagedKey,
                 ConstByteSpan(landing->staged_key->data(), link::install_report_bytes::kStagedKey));
     }
-}
-
-int encode_install_report(const dfu::InstallReport* report, const dfu::Landing* landing,
-                          uint8_t* out, int capacity) {
-    cbor::Writer writer(out, capacity);
-    write_install_report(writer, report, landing);
     return writer.finish();
 }
 

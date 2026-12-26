@@ -9,7 +9,6 @@
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/settings/blob.h"
-#include "core/util/cbor.h"
 #include "ports/dfu.h"
 
 namespace skyblip::comms {
@@ -26,11 +25,8 @@ struct UpdateFrame {
     std::optional<PanelId> panel_id{};
 };
 
-void write_update(cbor::Writer& writer, const UpdateFrame& fields);
 int encode_update(const UpdateFrame& fields, uint8_t* out, int capacity);
 
-void write_install_report(cbor::Writer& writer, const dfu::InstallReport* report,
-                          const dfu::Landing* landing);
 int encode_install_report(const dfu::InstallReport* report, const dfu::Landing* landing,
                           uint8_t* out, int capacity);
 

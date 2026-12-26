@@ -2,21 +2,20 @@
 
 #include <cstdint>
 
-#include "core/comms/peer_health.h"
 #include "core/flight/state.h"
 #include "core/protocol/callsign.h"
 #include "core/settings/address.h"
 #include "core/units/units.h"
 #include "core/util/cbor.h"
 #include "protocols/adsl/packet.h"
+#include "protocols/common/little_endian.h"
 
 namespace skyblip::comms {
 
 std::optional<uint32_t> draw_boot_epoch(ports::Random& random) {
     uint8_t epoch[sizeof(uint32_t)] = {};
     if (!random.draw(ByteSpan(epoch, sizeof(epoch)))) return std::nullopt;
-    return static_cast<uint32_t>(epoch[0]) | (static_cast<uint32_t>(epoch[1]) << 8) |
-           (static_cast<uint32_t>(epoch[2]) << 16) | (static_cast<uint32_t>(epoch[3]) << 24);
+    return wire::get_uint32(epoch);
 }
 
 namespace {
@@ -226,62 +225,6 @@ Status read_claim_alarm(const cbor::Reader& reader, PeerClaim& claim) {
     return Status::Ok;
 }
 
-bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
-    OwnTransponderHeard heard{};
-    bool addressed = false, categorised = false;
-    uint32_t category = 0;
-    if (!take(reader.read_unsigned(link::health_key::kOwnTransponder), heard.address, addressed) ||
-        !take(reader.read_unsigned(link::health_key::kOwnTransponderCategory), category,
-              categorised))
-        return false;
-    const Status text = reader.read_text(link::health_key::kOwnTransponderCallsign, heard.callsign,
-                                         kPeerCallsignBytes);
-    if (text != Status::Ok && text != Status::NotFound) return false;
-    if (!typeable(heard.callsign)) return false;
-    const bool named = text == Status::Ok;
-    if (!addressed) return !named && !categorised;
-    if (heard.address == 0 || heard.address > settings::kAddressMask || category > UINT8_MAX)
-        return false;
-    heard.aircraft_category = static_cast<uint8_t>(category);
-    health.own_transponder = heard;
-    return true;
-}
-
-bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
-    uint32_t percent = 0, level = 0, rate = 0;
-    bool rated = false, percented = false;
-    if (!take(reader.read_unsigned(link::health_key::kBatteryPercent), percent, percented) ||
-        !take(reader.read_boolean(link::health_key::kCharging), health.charging) ||
-        !take(reader.read_boolean(link::health_key::kCharged), health.charged) ||
-        !take(reader.read_boolean(link::health_key::kPowerOff), health.power_off) ||
-        !take(reader.read_unsigned(link::health_key::kPowerLevel), level) ||
-        !take(reader.read_unsigned(link::health_key::kFrameRateHz), rate, rated))
-        return false;
-    if (percent > 100 || level > static_cast<uint32_t>(power::PowerLevel::Low)) return false;
-    const Status text =
-        reader.read_text(link::health_key::kFirmware, health.firmware, kPeerFirmwareBytes);
-    if (text != Status::Ok && text != Status::NotFound) return false;
-    if (percented) health.battery_percent = static_cast<uint8_t>(percent);
-    health.power_level = static_cast<power::PowerLevel>(level);
-    if (rated) health.frame_rate_hz = rate;
-    return true;
-}
-
-bool read_bravo_gnss(const cbor::Reader& reader, PeerHealth& health) {
-    uint32_t stage = 0, satellites = 0;
-    bool staged = false, counted = false;
-    if (!take(reader.read_unsigned(link::health_key::kGnssStage), stage, staged) ||
-        !take(reader.read_unsigned(link::health_key::kSatellites), satellites, counted))
-        return false;
-    if (staged && stage > static_cast<uint32_t>(gnss::Stage::Fixed)) return false;
-    if (counted &&
-        (!staged || stage != static_cast<uint32_t>(gnss::Stage::Fixed) || satellites > UINT8_MAX))
-        return false;
-    if (staged) health.gnss_stage = static_cast<gnss::Stage>(stage);
-    if (counted) health.satellites = static_cast<uint8_t>(satellites);
-    return true;
-}
-
 }
 
 int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity) {
@@ -349,46 +292,6 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame) {
     return claim;
 }
 
-int write_health(const PeerHealth& health, uint8_t* out, int capacity) {
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, link::Command::Health);
-    writer.add_unsigned(link::health_key::kProtocolVersion, kPeerProtocolVersion);
-    writer.add_unsigned(link::health_key::kBootEpoch, health.boot_epoch);
-    writer.add_boolean(link::health_key::kListening, health.listening);
-    writer.add_boolean(link::health_key::kUtcValid, health.utc_valid);
-    if (health.last_sequence_valid)
-        writer.add_unsigned(link::health_key::kLastSequence, health.last_sequence);
-    writer.add_boolean(link::health_key::kAircraftAddressSet, health.aircraft_address_set);
-    writer.add_code(link::health_key::kExportReference, health.export_reference);
-    writer.add_boolean(link::health_key::kPaired, health.paired);
-    if (health.own_transponder) {
-        const OwnTransponderHeard& heard = *health.own_transponder;
-        writer.add_unsigned(link::health_key::kOwnTransponder, heard.address);
-        if (heard.callsign[0] != 0)
-            writer.add_text(link::health_key::kOwnTransponderCallsign, heard.callsign);
-        if (heard.aircraft_category != 0)
-            writer.add_unsigned(link::health_key::kOwnTransponderCategory, heard.aircraft_category);
-    }
-    if (health.firmware[0] != 0) writer.add_text(link::health_key::kFirmware, health.firmware);
-    if (health.battery_percent)
-        writer.add_unsigned(link::health_key::kBatteryPercent, *health.battery_percent);
-    writer.add_boolean(link::health_key::kCharging, health.charging);
-    writer.add_code(link::health_key::kPowerLevel, health.power_level);
-    if (health.frame_rate_hz)
-        writer.add_unsigned(link::health_key::kFrameRateHz, *health.frame_rate_hz);
-    if (health.dismissed_announcement)
-        writer.add_unsigned(link::health_key::kDismissedAnnouncement,
-                            *health.dismissed_announcement);
-    if (health.gnss_stage) writer.add_code(link::health_key::kGnssStage, *health.gnss_stage);
-    if (health.satellites) writer.add_unsigned(link::health_key::kSatellites, *health.satellites);
-    if (health.utc_valid && health.utc_source)
-        writer.add_code(link::health_key::kUtcSource, *health.utc_source);
-    if (health.position) write_bravo_position(writer, *health.position);
-    if (health.charged) writer.add_boolean(link::health_key::kCharged, true);
-    if (health.power_off) writer.add_boolean(link::health_key::kPowerOff, true);
-    return writer.finish();
-}
-
 int write_observation(const model::AircraftObservation& observation, const ObservationFrame& frame,
                       uint8_t* out, int capacity) {
     namespace key = link::observation_key;
@@ -445,44 +348,6 @@ Result<link::Command> peer_command(ConstByteSpan frame) {
     const Result<uint32_t> code = reader.read_unsigned(link::kCommandKey);
     if (!code.ok()) return code.status();
     return static_cast<link::Command>(code.value());
-}
-
-Result<PeerHealth> read_health(ConstByteSpan frame) {
-    const cbor::Reader reader(frame);
-    const Result<uint32_t> code = reader.read_unsigned(link::kCommandKey);
-    if (!code.ok() || code.value() != static_cast<uint32_t>(link::Command::Health))
-        return Status::Invalid;
-    const Result<uint32_t> version = reader.read_unsigned(link::health_key::kProtocolVersion);
-    if (!version.ok()) return Status::Invalid;
-    if (version.value() != kPeerProtocolVersion) return Status::Unsupported;
-    const Result<uint32_t> epoch = reader.read_unsigned(link::health_key::kBootEpoch);
-    const Result<bool> listening = reader.read_boolean(link::health_key::kListening);
-    const Result<bool> utc_valid = reader.read_boolean(link::health_key::kUtcValid);
-    const Result<bool> aircraft_address_set =
-        reader.read_boolean(link::health_key::kAircraftAddressSet);
-    const Result<bool> paired = reader.read_boolean(link::health_key::kPaired);
-    const Result<uint32_t> reference = reader.read_unsigned(link::health_key::kExportReference);
-    if (!epoch.ok() || !listening.ok() || !utc_valid.ok() || !aircraft_address_set.ok() ||
-        !paired.ok() || !reference.ok() ||
-        reference.value() > static_cast<uint32_t>(ExportReference::Own))
-        return Status::Invalid;
-    PeerHealth health{};
-    health.boot_epoch = epoch.value();
-    health.listening = listening.value();
-    health.utc_valid = utc_valid.value();
-    health.aircraft_address_set = aircraft_address_set.value();
-    health.paired = paired.value();
-    health.export_reference = static_cast<ExportReference>(reference.value());
-    if (!read_own_transponder(reader, health) || !read_bravo_status(reader, health) ||
-        !read_bravo_gnss(reader, health) || !read_utc_source(reader, health) ||
-        !read_bravo_position(reader, health))
-        return Status::Invalid;
-    uint32_t dismissed = 0;
-    bool present = false;
-    if (!take(reader.read_unsigned(link::health_key::kDismissedAnnouncement), dismissed, present))
-        return Status::Invalid;
-    if (present) health.dismissed_announcement = dismissed;
-    return health;
 }
 
 Result<PeerObservation> read_observation(ConstByteSpan frame) {

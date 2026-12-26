@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <optional>
 
-#include "core/util/sha256.h"
 #include "ports/dfu.h"
 
 namespace skyblip::dfu {
@@ -33,8 +32,6 @@ std::optional<uint32_t> image_end(const ImageHeader& header, const uint8_t* tlv_
 bool find_key_hash(const uint8_t* tlvs, size_t bytes, ports::SigningKeyHash& out);
 
 bool find_image_class(const uint8_t* tlvs, size_t bytes, ImageClass& out);
-
-bool find_image_digest(const uint8_t* tlvs, size_t bytes, Sha256::Digest& out);
 
 class ImageReader {
    public:

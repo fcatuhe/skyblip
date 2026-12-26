@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "core/util/format.h"
+#include "core/util/json.h"
 #include "protocols/common/geometry.h"
 
 namespace skyblip::uplink {
@@ -15,90 +16,6 @@ constexpr uint8_t kDegreeFractionDigits = 4;
 constexpr int32_t kE7PerFourthDecimal = 1000;
 constexpr char kMetarPathPrefix[] = "/briefing/skypost/metar?lat=";
 constexpr char kMetarLonSeparator[] = "&lon=";
-
-class Cursor {
-   public:
-    explicit Cursor(std::string_view text) : text_(text) {}
-
-    bool take(char wanted) {
-        skip_space();
-        if (at_ >= text_.size() || text_[at_] != wanted) return false;
-        at_++;
-        return true;
-    }
-
-    bool string(std::string_view& out) {
-        if (!take('"')) return false;
-        const size_t from = at_;
-        for (; at_ < text_.size(); at_++) {
-            if (text_[at_] == '"') {
-                out = text_.substr(from, at_ - from);
-                at_++;
-                return true;
-            }
-            if (text_[at_] == '\\') at_++;
-        }
-        return false;
-    }
-
-    bool number(uint32_t& out) {
-        skip_space();
-        uint64_t value = 0;
-        const size_t from = at_;
-        for (; at_ < text_.size() && text_[at_] >= '0' && text_[at_] <= '9'; at_++) {
-            value = value * 10 + static_cast<uint64_t>(text_[at_] - '0');
-            if (value > UINT32_MAX) return false;
-        }
-        out = static_cast<uint32_t>(value);
-        return at_ > from;
-    }
-
-    bool skip_value() {
-        int depth = 0;
-        do {
-            skip_space();
-            if (at_ >= text_.size()) return false;
-            const char next = text_[at_];
-            if (next == '"') {
-                std::string_view ignored;
-                if (!string(ignored)) return false;
-            } else if (next == '{' || next == '[') {
-                depth++;
-                at_++;
-            } else if (next == '}' || next == ']') {
-                if (depth == 0) return false;
-                depth--;
-                at_++;
-            } else if (depth > 0 && (next == ',' || next == ':')) {
-                at_++;
-            } else if (!skip_word()) {
-                return false;
-            }
-        } while (depth > 0);
-        return true;
-    }
-
-   private:
-    static bool in_word(char letter) {
-        return (letter >= '0' && letter <= '9') || (letter >= 'a' && letter <= 'z') ||
-               letter == 'E' || letter == '-' || letter == '+' || letter == '.';
-    }
-
-    bool skip_word() {
-        const size_t from = at_;
-        while (at_ < text_.size() && in_word(text_[at_])) at_++;
-        return at_ > from;
-    }
-
-    void skip_space() {
-        while (at_ < text_.size() && (text_[at_] == ' ' || text_[at_] == '\n' ||
-                                      text_[at_] == '\r' || text_[at_] == '\t'))
-            at_++;
-    }
-
-    std::string_view text_;
-    size_t at_{0};
-};
 
 bool valid_icao(std::string_view word) {
     return word.size() == ports::MetarReport::kIcaoBytes &&
@@ -124,7 +41,7 @@ size_t format_metar_path(char* out, size_t capacity, int32_t latitude_1e7, int32
 }
 
 Status parse_metar_report(const char* text, size_t bytes, ports::MetarReport& out) {
-    Cursor cursor{std::string_view(text, bytes)};
+    json::Cursor cursor{std::string_view(text, bytes)};
     if (!cursor.take('{')) return Status::Invalid;
 
     ports::MetarReport report{};

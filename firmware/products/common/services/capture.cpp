@@ -288,9 +288,7 @@ void CaptureService::publish(uint32_t now_ms) {
     out.records = store_.session_records();
     out.dropped = context_.diagnostics.dropped();
     out.sectors = store_.sectors_owned();
-    out.pool_sectors = pool.sector_count();
     out.faults = pool.faults();
-    out.unreadable_sectors = pool.unreadable_sectors();
 
     const uint32_t growth = growth_sectors();
     out.growth_sectors = growth;

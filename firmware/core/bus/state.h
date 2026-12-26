@@ -188,12 +188,10 @@ struct CaptureState {
     uint32_t records{0};
     uint32_t dropped{0};
     uint32_t sectors{0};
-    uint32_t pool_sectors{0};
     uint32_t growth_sectors{0};
     uint32_t evicted_flights{0};
     uint32_t keeps_s{0};
     uint32_t faults{0};
-    uint32_t unreadable_sectors{0};
     CaptureStop stopped{CaptureStop::None};
     bool armed{false};
     bool available{false};
