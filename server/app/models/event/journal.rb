@@ -12,10 +12,10 @@ class Event::Journal
 
   WORDS = %w[navigation control kind error controller filter phase product running track image imu settings trust flight power_level
              key during task version advice outcome cause tried from to check swap proof reset previous browser_name os_name language
-             sha reason staged_key unit_key bootloader bootloader_keys channel channel_from device_id variant firmware board softdevice kind profile build
+             sha reason staged_key unit_key bootloader bootloader_keys channel channel_from device_id variant firmware board board_profile board_hint softdevice kind profile build
              last_command panel stage transport].freeze
   COUNTS = %w[load_ms line column connect_ms linked_ms battery_percent lasted_ms sent_bytes total_bytes request_error boots
-              probation_boots browser_major bluetooth_tag paired_tag usb_vendor usb_product hw_model write_ms code].freeze
+              probation_boots browser_major bluetooth_tag paired_tag usb_vendor usb_product hw_model chip_id flash_bytes write_ms code].freeze
   FLAGS = %w[bluetooth serial standalone online storage mobile returned expected swap_powered activated charging full upgrade confirmed report release trusted saved held paired automatic known].freeze
   TEXTS = { "message" => 300, "detail" => 200 }.freeze
   PATHS = %w[file].freeze
