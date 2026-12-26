@@ -64,7 +64,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     on_the_shelf do
       visit "/briefing"
       click_button "Connect a device"
-      assert_selector ".unit-facts", exact_text: "Connected · 82 % · On the ground · v0.1.0", wait: 15
+      assert_selector ".unit-facts", exact_text: "Connected · Bluetooth · 82 % · On the ground · v0.1.0", wait: 15
       assert_selector ".unit-row", text: /\AFirmware\s+v0\.1\.0\z/
       assert_no_selector ".unit-row", text: "0.1.0+1765"
       screen "28-release-named-by-tag"
@@ -211,7 +211,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  test "an install refused on the glass says so, and asks nothing more until a reconnect" do
+  test "an install refused on the glass says so, and Try again asks on a fresh link" do
     in_range a_go
     on_the_shelf do
       connect_device
@@ -221,8 +221,12 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       page.execute_script("#{unit("00012A")}.refuse()")
       assert_selector ".unit-notes", text: "Refused on the device. Nothing changed. Reconnect before the device can ask again."
       assert_no_button "Install 0.1.0+1765"
-      assert_button "Reconnect"
       screen "27-firmware-refused"
+
+      click_button "Try again"
+      assert_glass "FIRMWARE"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 20
     end
   end
 

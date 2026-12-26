@@ -1,4 +1,4 @@
-import { plan, trackOf } from "#skyblip/channel"
+import { hasFixedChannel, plan, trackOf } from "#skyblip/channel"
 import { compareVersions, parseVersion } from "#skyblip/image"
 import { productOf, trustedKeys } from "#skyblip/update"
 
@@ -32,7 +32,7 @@ export function fitting(shelf, unit) {
 
 export function byCable(shelf, unit) {
   const trusted = trustedKeys(unit.state?.image)
-  if (!shelf || !trusted) return []
+  if (!shelf || !trusted || hasFixedChannel(unit.state)) return []
   return [...shelf.options].filter(option => option.value && option.dataset.track === "development" && !trusted.includes(option.dataset.key) && option.dataset.product === productOf(unit.state))
 }
 
