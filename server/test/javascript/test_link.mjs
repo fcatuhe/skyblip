@@ -30,11 +30,11 @@ const PEER_FRAMES_AT_THEIR_WIDEST = [
       pressure_altitude_ft: WIDEST_INTEGER, pressure_altitude_age_ms: WIDEST_INTEGER, speed_q: 65535, track_c9: 511,
       speed_age_ms: WIDEST_INTEGER, climb_e8: -32768, climb_source: 'barometric', climb_age_ms: WIDEST_INTEGER, flight_state: 'airborne',
       flight_state_age_ms: WIDEST_INTEGER, aircraft_category: 17, adsb_version: 7, gva: 3, callsign: 'ABCD1234',
-      callsign_heard_s: WIDEST_UNSIGNED,
+      callsign_heard_s: WIDEST_UNSIGNED, rssi_dbm: -128,
     },
-    'b81900181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1' +
+    'b81a00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1' +
       'ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff' +
-      '1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff',
+      '1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f',
   ],
   [
     {

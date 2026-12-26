@@ -18,7 +18,7 @@
 
 namespace skyblip::comms {
 
-constexpr uint16_t kPeerPayloadFloorBytes = 129;
+constexpr uint16_t kPeerPayloadFloorBytes = 130;
 
 constexpr int kPeerClaimWidestBytes = 89;
 

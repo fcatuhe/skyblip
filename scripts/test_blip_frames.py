@@ -57,10 +57,10 @@ PEER_FRAMES_AT_THEIR_WIDEST = (
       "speed_age_ms": WIDEST_INTEGER, "climb_e8": -32768, "climb_source": "barometric",
       "climb_age_ms": WIDEST_INTEGER, "flight_state": "airborne",
       "flight_state_age_ms": WIDEST_INTEGER, "aircraft_category": 17, "adsb_version": 7, "gva": 3,
-      "callsign": "ABCD1234", "callsign_heard_s": WIDEST_UNSIGNED},
-     "b81900181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
+      "callsign": "ABCD1234", "callsign_heard_s": WIDEST_UNSIGNED, "rssi_dbm": -128},
+     "b81a00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
      "ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff"
-     "1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff"),
+     "1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f"),
     ({"command": "health", "protocol_version": 2, "boot_epoch": WIDEST_UNSIGNED, "listening": True,
       "utc_valid": True, "last_sequence": WIDEST_UNSIGNED, "aircraft_address_set": True,
       "export_reference": "own", "paired": True,

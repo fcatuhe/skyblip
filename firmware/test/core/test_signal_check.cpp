@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "core/comms/peer.h"
 #include "core/flight/state.h"
 #include "core/model/aircraft.h"
 #include "core/model/ownship.h"
@@ -183,4 +184,32 @@ TEST_CASE("signal check: a no-track emitter hides its address while keeping its 
     REQUIRE(check.snapshot(rows, 4) == 1);
     CHECK_FALSE(rows[0].address_valid);
     CHECK(rows[0].diff_valid);
+}
+
+TEST_CASE("signal check: an ADS-B target Bravo relays over the link joins the RF check") {
+    model::AircraftObservation sent =
+        peer_at(0x394A01, 180000, 180000, -74, true, model::Source::Adsb);
+    sent.received = events::Stamp{1785628800, 120, true};
+    comms::ObservationFrame header{};
+    header.boot_epoch = 7;
+    header.sequence = 11;
+    uint8_t frame[comms::kPeerPayloadFloorBytes];
+    const int bytes = comms::write_observation(sent, header, frame, sizeof(frame));
+    REQUIRE(bytes > 0);
+
+    const Result<comms::PeerObservation> decoded =
+        comms::read_observation(ConstByteSpan(frame, static_cast<size_t>(bytes)));
+    REQUIRE(decoded.ok());
+
+    SignalCheck check;
+    check.hear(own_at(true), decoded.value().observation, 1785628800);
+    REQUIRE(check.count() == 1);
+    SignalEmitter rows[4];
+    REQUIRE(check.snapshot(rows, 4) == 1);
+    CHECK(rows[0].source == model::Source::Adsb);
+    CHECK(rows[0].address == 0x394A01u);
+    CHECK(rows[0].rssi_dbm() == -74);
+    CHECK(rows[0].distance_valid);
+    CHECK(rows[0].direction == Compass::NE);
+    CHECK_FALSE(rows[0].diff_valid);
 }
