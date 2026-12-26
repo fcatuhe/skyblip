@@ -35,6 +35,7 @@ constexpr uint32_t kDayS = 86400;
 constexpr ports::ImageVersion kNewer{0, 5, 0, 120};
 constexpr ports::ImageVersion kOlder{0, 3, 9, 90};
 constexpr uint32_t kQuarterHourMs = 900000;
+constexpr uint32_t kDayMs = kDayS * 1000;
 constexpr dfu::ImageClass kGoClass{0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
                                    0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11};
 
@@ -52,6 +53,14 @@ skypost::StationSnapshot relaying_snapshot() {
 template <class SomeRig>
 void glider_seconds(SomeRig& rig, int count) {
     for (int i = 0; i < count; i++) rig.glider_second();
+}
+
+void boot_as_main_does(TBeamRig& rig) {
+    uint8_t blob[skypost::kSettingsBlobBytes];
+    const size_t bytes = skypost::to_blob(rig.settings, blob, sizeof(blob));
+    REQUIRE(is_ok(rig.key_value.write(skypost::LinkService::kSettingsKey, blob, bytes)));
+    rig.settings = skypost::Settings{};
+    rig.boot();
 }
 
 template <class SomeRig>
@@ -914,19 +923,46 @@ TEST_CASE("skypost update: on the cell an update waits for half a charge" *
 TEST_CASE("skypost update: a unit on the production key refuses an older image" *
           doctest::test_suite("main")) {
     TBeamRig rig;
-    rig.settings.production_key = true;
+    rig.dfu.release = true;
+    boot_as_main_does(rig);
     rig.offer(kOlder);
-    rig.bring_up();
     rig.rest(kQuarterHourMs + 60000);
+    REQUIRE(std::strcmp(rig.product.settings().wifi_ssid, kStationSsid) == 0);
     CHECK(rig.snapshot().update.stage == UpdateStage::RefusedOlder);
     CHECK(rig.staging.writes == 0);
     CHECK(rig.dfu.triggered == 0);
 
-    TBeamRig development;
-    development.offer(kOlder);
-    development.bring_up();
-    development.rest(kQuarterHourMs + 60000);
-    CHECK(development.dfu.triggered == 1);
+    rig.offer(kNewer);
+    rig.rest(skypost::UpdateService::kUpdateCheckPeriodMs + 60000);
+    CHECK(rig.dfu.triggered == 1);
+
+    for (const ports::ImageVersion& offered : {kOlder, kNewer}) {
+        TBeamRig development;
+        boot_as_main_does(development);
+        development.offer(offered);
+        development.rest(kQuarterHourMs + 60000);
+        CHECK(development.dfu.triggered == 1);
+    }
+}
+
+TEST_CASE("skypost update: losing Wi-Fi ends a download, which starts over 10 minutes later") {
+    TBeamRig rig;
+    rig.offer(kNewer);
+    rig.bring_up();
+    while (rig.snapshot().update.stage != UpdateStage::Downloading && rig.now_ms < kDayMs)
+        rig.rest(100);
+    REQUIRE(rig.snapshot().update.stage == UpdateStage::Downloading);
+    rig.wifi.in_range = false;
+    rig.rest(1000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Failed);
+
+    rig.wifi.in_range = true;
+    rig.rest(skypost::UpdateService::kUpdateRetryPeriodMs - 10000);
+    CHECK(rig.dfu.triggered == 0);
+    rig.rest(20000);
+    CHECK(rig.dfu.triggered == 1);
+    CHECK(
+        std::equal(rig.server.image.begin(), rig.server.image.end(), rig.staging.bytes().begin()));
 }
 
 TEST_CASE("skypost update: an image whose hash differs is never booted" *

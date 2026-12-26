@@ -32,7 +32,6 @@ struct Settings {
     uint16_t adsbfi_port{443};
     int16_t antenna_gain_centi_dbd{200};
     int16_t cable_loss_centi_db{50};
-    bool production_key{false};
 };
 
 size_t station_slug(std::optional<uint16_t> serial, char* out, size_t cap);

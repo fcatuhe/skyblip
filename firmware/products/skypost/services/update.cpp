@@ -31,7 +31,11 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
         prove(now_ms, health);
         return;
     }
-    if (local_upload_active_ || !health.wifi_connected || !running_known_) return;
+    if (staging_reserved_ || !running_known_) return;
+    if (!health.wifi_connected) {
+        if (writes_staging()) rest(UpdateStage::Failed, now_ms, kUpdateRetryPeriodMs);
+        return;
+    }
 
     const bool may_install =
         terms.idle_ms >= kIdleBeforeInstallMs && terms.power_allows && health.proven();
@@ -45,7 +49,7 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
             return;
         case UpdateStage::Rebooting:
         case UpdateStage::RollingBack: return;
-        default: check(now_ms, terms.production_key); return;
+        default: check(now_ms); return;
     }
 }
 
@@ -69,7 +73,7 @@ void UpdateService::prove(uint32_t now_ms, const StationHealth& health) {
     }
 }
 
-void UpdateService::check(uint32_t now_ms, bool production_key) {
+void UpdateService::check(uint32_t now_ms) {
     if (rested_ms_ && now_ms - *rested_ms_ < rest_ms_) return;
     ports::UpdateManifest offered{};
     const Status status = server_.check_update(running_, offered);
@@ -82,16 +86,15 @@ void UpdateService::check(uint32_t now_ms, bool production_key) {
         rest(UpdateStage::Failed, now_ms, kUpdateRetryPeriodMs);
     } else {
         checked_ms_ = now_ms;
-        judge(offered, now_ms, production_key);
+        judge(offered, now_ms);
     }
 }
 
-void UpdateService::judge(const ports::UpdateManifest& offered, uint32_t now_ms,
-                          bool production_key) {
+void UpdateService::judge(const ports::UpdateManifest& offered, uint32_t now_ms) {
     state_.offered = offered.version;
     if (offered.version == running_) {
         rest(UpdateStage::UpToDate, now_ms, kUpdateCheckPeriodMs);
-    } else if (dfu::version_refusal(running_, offered.version, !production_key) != nullptr) {
+    } else if (dfu::version_refusal(running_, offered.version, !dfu_.release_build()) != nullptr) {
         rest(UpdateStage::RefusedOlder, now_ms, kUpdateCheckPeriodMs);
     } else if ((refused_version_ && offered.version == *refused_version_) ||
                offered.image_bytes == 0 || !staging_.ready() ||
@@ -170,17 +173,16 @@ void UpdateService::verify(uint32_t now_ms) {
     }
 }
 
-void UpdateService::set_local_upload_active(bool active) {
-    local_upload_active_ = active;
-    if (!active) return;
-    if (state_.stage == UpdateStage::Waiting || state_.stage == UpdateStage::Downloading ||
-        state_.stage == UpdateStage::Verifying) {
-        filled_bytes_ = 0;
-        stored_bytes_ = 0;
-        hashed_bytes_ = 0;
-        hash_.reset();
-        state_.stage = UpdateStage::UpToDate;
-    }
+bool UpdateService::writes_staging() const {
+    return state_.stage == UpdateStage::Downloading || state_.stage == UpdateStage::Verifying;
+}
+
+bool UpdateService::reserve_staging() {
+    const bool swapping =
+        state_.stage == UpdateStage::Rebooting || state_.stage == UpdateStage::RollingBack;
+    if (!state_.confirmed || writes_staging() || swapping) return false;
+    staging_reserved_ = true;
+    return true;
 }
 
 bool UpdateService::install_staged(const ports::ImageVersion& version) {

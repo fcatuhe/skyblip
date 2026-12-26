@@ -52,10 +52,8 @@ void Station::load_settings() {
     size_t bytes = 0;
     Settings stored{};
     if (is_ok(ports_.key_value.read(LinkService::kSettingsKey, blob, sizeof(blob), bytes)) &&
-        from_blob(blob, bytes, stored)) {
-        stored.production_key = settings_.production_key;
+        from_blob(blob, bytes, stored))
         (void)apply(stored);
-    }
 }
 
 void Station::sync_prompt(uint32_t now_ms) {
@@ -95,8 +93,7 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     if (!reboot_requested_ms_) uplink_.tick(now_ms, now_us, gnss_, feed_.list(utc).fresh);
     const StationHealth health{feed_.state().wifi_connected(), feed_.state().connected(),
                                gnss_.state().pps_locked, uplink_.state().radio_healthy};
-    update_.tick(now_ms, health,
-                 {uplink_.state().idle_ms, power_.may_update(), settings_.production_key});
+    update_.tick(now_ms, health, {uplink_.state().idle_ms, power_.may_update()});
     link_.tick(now_ms);
     publish(now_ms, utc);
     if (update_.reboot_requested()) {
@@ -133,8 +130,10 @@ void Station::take_events(uint32_t now_ms, uint64_t now_us) {
             link_.on_link_down({link_event.session_id, link_event.connection, link_event.reason});
         }
     }
+    link_.resume_replies(now_ms);
     events::RxFrame frame{};
-    while (bus_.link_rx.pop(frame)) {
+    while (!link_.replying() && bus_.link_rx.pop(frame)) {
+        if (!link_.from_live_connection(frame)) continue;
         const PromptKind before = link_.prompt();
         link_.on_rx(frame, now_ms);
         if (before == PromptKind::None && link_.prompt() != PromptKind::None) {
@@ -187,7 +186,7 @@ void Station::describe_station() {
     station.address = activation_.address().value_or(0);
     station.activated = activation_.activated();
     station.variant = activation_.variant();
-    station.production_key = settings_.production_key;
+    station.production_key = ports_.dfu.release_build();
     station.version = update_.running();
     station.reset_reason = reset_reason_;
 }

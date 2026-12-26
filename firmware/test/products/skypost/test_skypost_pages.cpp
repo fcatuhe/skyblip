@@ -274,6 +274,24 @@ TEST_CASE("skypost pages: the station page gives the name, the firmware and the 
     reads_all(Page::Station, snapshot, {"LIST NONE", "PROD KEY"});
 }
 
+TEST_CASE("skypost pages: the station page names the key its bootloader enforces" *
+          doctest::test_suite("main")) {
+    for (const bool release : {false, true}) {
+        CAPTURE(release);
+        TBeamRig rig;
+        rig.dfu.release = release;
+        rig.bring_up();
+        while (rig.product.screen().page() != Page::Station) rig.press();
+        CHECK(rig.snapshot().station.production_key == release);
+        CHECK(reads(rig.product.canvas(), "PROD KEY") == release);
+        CHECK(reads(rig.product.canvas(), "DEV KEY") != release);
+
+        REQUIRE(rig.product.apply(rig.settings));
+        rig.seconds(2);
+        CHECK(reads(rig.product.canvas(), "PROD KEY") == release);
+    }
+}
+
 TEST_CASE("skypost pages: the update page gives the offer, the progress and the last check" *
           doctest::test_suite("main")) {
     reads_all(Page::Update, usual(),
