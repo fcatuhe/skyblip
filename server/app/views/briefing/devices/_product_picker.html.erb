@@ -1,0 +1,17 @@
+<section class="product-picker" aria-labelledby="product-picker-title" data-fleet-target="picker" hidden>
+  <h2 class="unit-label" id="product-picker-title"><%= t("briefing.devices.products.title") %></h2>
+  <ul class="product-cards">
+    <% Briefing::Product.all.each do |product| %>
+      <li class="product-card">
+        <%= link_to briefing_setup_path(product: product.code), class: "product-card-link", data: { product: product.code } do %>
+          <span class="product-card-photo"><%= device_image(product.photo) %></span>
+          <span class="product-card-words">
+            <strong class="product-card-name"><%= product_label(product) %></strong>
+            <span class="product-card-board"><%= product.boards.first[:name] %></span>
+            <span class="product-card-hint"><%= t("briefing.devices.products.#{product.code}") %></span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

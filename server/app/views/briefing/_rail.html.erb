@@ -3,7 +3,8 @@
       fleet_variant_value: variant,
       fleet_current_value: local_assigns[:current],
       fleet_devices_value: "#{briefing_root_path}/devices",
-      fleet_activation_value: briefing_activation_path
+      fleet_activation_value: briefing_activation_path,
+      action: "pointerdown@document->fleet#noteInput keydown@document->fleet#noteInput"
     } do %>
   <%= render "briefing/bluetooth_check" %>
 
@@ -28,11 +29,21 @@
   <% end %>
 
   <div class="fleet-strip">
-    <ul class="fleet-list" data-fleet-target="list"></ul>
+    <% %w[aircraft ground].each do |group| %>
+      <div class="fleet-group" data-fleet-target="group" data-group="<%= group %>" hidden>
+        <h2 class="fleet-group-title" id="fleet-group-<%= group %>" data-fleet-target="groupTitle" hidden><%= t("briefing.devices.groups.#{group}") %></h2>
+        <ul class="fleet-list" data-fleet-target="list" data-group="<%= group %>"></ul>
+      </div>
+    <% end %>
     <template data-fleet-target="row">
       <li class="fleet-unit">
         <a class="fleet-unit-link" data-slot="link">
-          <span class="fleet-dot" aria-hidden="true"></span>
+          <span class="fleet-thumb" aria-hidden="true">
+            <% Briefing::Product.all.each do |product| %>
+              <%= device_image(product.photo, data: { product: product.code }) %>
+            <% end %>
+            <span class="fleet-dot"></span>
+          </span>
           <span class="fleet-unit-name" data-slot="name"></span>
           <span class="fleet-unit-facts" data-slot="facts"></span>
           <span class="fleet-unit-news" data-slot="news" hidden></span>
@@ -57,4 +68,5 @@
     </div>
   </div>
   <p class="fleet-notice" role="status" data-fleet-target="notice" hidden></p>
+  <%= render "briefing/devices/product_picker" if variant == "home" %>
 <% end %>

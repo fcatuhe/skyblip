@@ -54,6 +54,7 @@
 
   const PRODUCT_CODES = { go: 0, bravo: 1, skypost: 2 };
   const VARIANT_CODES = { standard: 0, plus: 1, deck: 2 };
+  const CAPABILITY_CODES = { station_status: 0, diagnostics: 1, protocols: 2, browsers: 3, capture: 4, pairing: 5, aircraft_list: 6, flight_log: 7, nmea: 8, recovery: 9, power_off: 10, gnss_cold_start: 11, wifi_update: 12 };
   const deviceIdOf = name => [...name].reduce((hash, char) => (hash * 31n + BigInt(char.charCodeAt(0))) % 2n ** 64n, 7n).toString(16).padStart(16, '0');
 
   class Unit {
@@ -110,6 +111,9 @@
         aircraft: null,
         inUse: 0,
         revision: 1,
+        capabilities: null,
+        stationStatus: null,
+        passphrase: null,
       }, options);
       this.deviceId ??= this.vectors?.device_id ?? deviceIdOf(this.name);
       if (this.aircraft) this.order = [...this.order, ...this.aircraft.keys()].filter((index, at, all) => all.indexOf(index) === at);
@@ -280,6 +284,7 @@
         command: 'identity', product: this.product, variant: this.variant, version: this.running, release: !this.downgrade,
         device_id: this.deviceId, bluetooth_tag: this.bluetoothTag,
         ...((this.usbLink ?? Boolean(this.usb)) ? { usb_link: true } : {}),
+        ...(this.capabilities ? { capabilities: this.capabilities.reduce((bits, name) => bits + 2 ** CAPABILITY_CODES[name], 0) } : {}),
       });
     }
 
@@ -318,6 +323,7 @@
       if (this.refuses[command]) return this.acknowledge(false, this.refuses[command]);
       if (command === 'status') return this.status();
       if (command === 'identity') return this.sendIdentity();
+      if (command === 'station_status' && this.stationStatus) return this.reply({ command, ...this.stationStatus });
       if (command === 'update') return this.sendUpdate();
       if (command === 'get') return this.config();
       if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS, ...(this.aircraft ? LIST_DEFAULTS : {}), ...(this.sounds || this.bravo !== null ? {} : { alarm: 'visual' }), ...this.defaults });
@@ -527,7 +533,8 @@
       return null;
     }
 
-    applySet(fields) {
+    applySet({ wifi_passphrase: passphrase, ...fields }) {
+      if (passphrase !== undefined) this.passphrase = passphrase;
       const settings = Object.fromEntries(Object.entries(fields).filter(([key]) => !AIRCRAFT_FIELDS.includes(key) && !LIST_CHANGES.includes(key) && key !== 'aircraft_revision'));
       Object.assign(this.stored, settings);
       const edits = Object.fromEntries(AIRCRAFT_FIELDS.filter(key => key in fields).map(key => [key, fields[key]]));
@@ -619,7 +626,7 @@
       const message = join(label('unlock'), bytes(this.vectors.device_id, this.vectors.unit_public_key), serial, bytes(this.nonce));
       if (!(await this.verifies(fields.signature, message))) return this.acknowledge(false, 'bad_signature');
       this.address = fields.serial;
-      this.name = `skyBlip Go ${fields.serial.toString(16).toUpperCase().padStart(6, '0')}`;
+      this.name = `${this.product === 'skypost' ? 'skyPost Deck' : 'skyBlip Go'} ${fields.serial.toString(16).toUpperCase().padStart(6, '0')}`;
       return this.acknowledge(true, 'unlock');
     }
 
@@ -765,6 +772,9 @@
       return unit.device;
     },
   });
+  fleet.remembersGrants = () => {
+    bluetooth.getDevices = async () => [];
+  };
   fleet.plugAdapter = present => {
     fleet.adapter = present;
     bluetooth.dispatchEvent(Object.assign(new Event('availabilitychanged'), { value: present }));

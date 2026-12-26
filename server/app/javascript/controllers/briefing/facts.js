@@ -8,11 +8,18 @@ const CLOCK = { hour: "2-digit", minute: "2-digit" }
 const DATE_LOCALES = { en: "en-GB", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES", sv: "sv-SE", nl: "nl-NL", pl: "pl-PL" }
 
 export function shortName(unit) {
-  return unit.name.replace(/^skyBlip /, "").replace(/^activate (\w+) skyBlip$/, "Go $1")
+  return unit.name.replace(/^skyBlip /, "").replace(/^activate (\w+) skyBlip$/, "Go $1").replace(/^activate (\w+) skyPost$/, "skyPost $1")
 }
 
+export const PRODUCT_WORDS = { go: "Go", bravo: "Bravo", skypost: "skyPost" }
+
 export function productWord(unit) {
-  return unit.product === "bravo" ? "Bravo" : "Go"
+  return PRODUCT_WORDS[unit.product] ?? PRODUCT_WORDS.go
+}
+
+export function transportOf(unit) {
+  if (!unit.linked) return null
+  return say(unit.transport === "usb" ? "words.usb" : "words.bluetooth")
 }
 
 export function battery(status) {
@@ -50,7 +57,7 @@ export { trackOf }
 export function seen(record) {
   if (!record.seen) return say("words.not_met")
   const lang = document.documentElement.lang
-  return say("words.seen", { date: new Date(record.seen).toLocaleDateString(DATE_LOCALES[lang] ?? lang, DATE) })
+  return say("words.seen", { date: new Date(record.seen).toLocaleString(DATE_LOCALES[lang] ?? lang, { ...DATE, ...CLOCK }) })
 }
 
 export function startedText(at, now = Date.now()) {
@@ -71,7 +78,7 @@ export function factsOf(unit, betas = []) {
   const phase = unit.state?.phase
   if (unit.linked) {
     const { status, running: version } = unit.state
-    return [say("words.connected"), unit.transport === "usb" ? say("words.usb") : null, noTxMark(status), battery(status), flight(status), running(version, trackOf(unit.state, betas))].filter(Boolean)
+    return [say("words.connected"), transportOf(unit), noTxMark(status), battery(status), unit.product === "skypost" ? null : flight(status), running(version, trackOf(unit.state, betas))].filter(Boolean)
   }
   if (phase === "rebooting") return [say("words.restarting")]
   if (phase === "connecting") return [say("words.connecting")]
