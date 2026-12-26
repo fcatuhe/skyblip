@@ -2,6 +2,7 @@ require "test_helper"
 require "capybara/cuprite"
 require "puma/log_writer"
 
+require_relative "test_helpers/system_test_server"
 require_relative "test_helpers/briefing_test_helper"
 require_relative "test_helpers/admin_system_test_helper"
 
@@ -73,6 +74,11 @@ module WarmHttpCacheCupriteReset
 end
 
 Capybara::Cuprite::Driver.prepend(WarmHttpCacheCupriteReset)
+Capybara.server_host = SystemTestServer::HOST
+Capybara.register_server(:held_port) { |app| ApplicationSystemTestCase.server.run(app) }
+Capybara.server = :held_port
+
+ActiveSupport::Testing::Parallelization.run_cleanup_hooks.unshift(proc { ApplicationSystemTestCase.stop_server })
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   SCREEN_SIZE = [ 1400, 1400 ].freeze
@@ -113,6 +119,20 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       policyViolations.push(`${effectiveDirective} ${blockedURI}`))
   JS
 
+  cattr_accessor :server
+
+  def self.hold_port
+    self.server ||= SystemTestServer.new.tap { Capybara.server_port = it.port }
+  end
+
+  def self.stop_server
+    if server
+      Capybara.current_session.quit
+      server.stop
+    end
+  end
+
+  setup { self.class.hold_port }
   setup { page.driver.browser.page.evaluate_on_new_document(PAGE_PRELUDE) }
 
   def before_teardown
