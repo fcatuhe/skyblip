@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
-import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
+import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
+import { joinFleet } from "#skyblip/legacy_station"
+import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { handOffStationDevice } from "#skyblip/skypost"
 import { tangoGroups } from "#skyblip/tango"
@@ -114,7 +115,7 @@ export default class extends Controller {
     const bluetooth = readiness.ready
     const usb = hasUsbLink()
     const canLink = bluetooth || usb
-    const units = this.fleet.units.filter(unit => unit.remembered || (unit.slug.startsWith("activate-") && unit.linked))
+    const units = this.fleet.units.filter(unit => unit.product !== "skypost" && (unit.remembered || (unit.pending && unit.linked)))
     const known = this.fleet.remembered.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
     const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, bluetooth, usb, partners))
@@ -170,7 +171,7 @@ export default class extends Controller {
       const partner = partners[0]
       const unitCurrent = unit.linked && unit.state?.upgrade === false && !unit.state?.motionSensorWithoutFirmware
       const partnerCurrent = partner.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware
-      const canPairUpdate = bluetooth || (usb && !unit.usbKnownMissing && !partner.usbKnownMissing)
+      const canPairUpdate = canReachPair([unit, partner], { bluetooth, usb })
       if (this.variantValue === "home" && canPairUpdate && !unitCurrent && !partnerCurrent) {
         const updateBoth = slot("updateBoth")
         const hasUpdate = Boolean(newsOf(unit) || newsOf(partner))

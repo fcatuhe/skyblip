@@ -2,7 +2,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
 import { browserSupport } from "#skyblip/readiness"
-import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
+import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { settingsFrame } from "#skyblip/settings"
 import { DeviceController } from "controllers/briefing/device"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
@@ -238,7 +238,8 @@ export default class extends DeviceController {
     const partnerSlug = linked ? partnerSlugOf(unit, this.fleet.units) : null
     const partner = partnerSlug ? this.fleet.unit(partnerSlug) : null
     const partnerCurrent = Boolean(partner?.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware)
-    const showBoth = linked && Boolean(partnerSlug) && bluetoothReadiness().ready && !partnerCurrent
+    const reachable = canReachPair([unit, partner], { bluetooth: bluetoothReadiness().ready, usb: hasUsbLink() })
+    const showBoth = linked && Boolean(partnerSlug) && reachable && !partnerCurrent
     if (this.hasBannerBothTarget) this.bannerBothTarget.hidden = !showBoth
     this.bannerActionTarget.hidden = !linked || showBoth
     const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)

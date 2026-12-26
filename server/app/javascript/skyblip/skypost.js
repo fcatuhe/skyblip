@@ -2,59 +2,18 @@ import { ActivationExchange, ServerRefusal } from '#skyblip/activation';
 import { GATT_WRITE_BYTES, addressOf } from '#skyblip/ble';
 import { compareVersions, imageProductRefusal, parseVersion, readImage, sha256, versionText } from '#skyblip/image';
 import { hex } from '#skyblip/link';
-import { LINK_REGISTRY } from '#skyblip/link_registry';
+import { isSkypostName, stationSlugOf, stationSlugOfName } from '#skyblip/names';
+import { SKYPOST_SETTING_KEYS, stationChanges, stationSettingsOf } from '#skyblip/settings';
 import { SmpClient, measureWriteBytes, packetBudget, runningVersion, uploadImage } from '#skyblip/smp';
 import { canConnect, connect, isUsbHandle } from '#skyblip/transport';
 import { identityOf, noticeOf } from '#skyblip/update';
 
-export const SKYPOST_SETTING_KEYS = Object.freeze(
-  LINK_REGISTRY.frames
-    .find(frame => frame.command === 'config')
-    .keys
-    .filter(key => key.product === 'skypost' && !key.write_only)
-    .map(key => key.name),
-);
+export { SKYPOST_SETTING_KEYS, stationChanges, stationSettingsOf, isSkypostName, stationSlugOf, stationSlugOfName };
 
 const BUSY_PHASES = new Set(['connecting', 'learning', 'asking', 'confirming', 'registering', 'unlocking', 'uploading']);
 const ACTION_PHASES = new Set(['asking', 'confirming', 'registering', 'unlocking', 'uploading']);
 
-export function stationSettingsOf(reply) {
-  const held = SKYPOST_SETTING_KEYS.filter(key => key in reply);
-  return Object.fromEntries(held.map(key => [key, reply[key]]));
-}
-
-export function stationChanges(stored, values) {
-  const changes = {};
-  for (const key of SKYPOST_SETTING_KEYS) {
-    if (key in values && values[key] !== undefined && stored?.[key] !== values[key]) {
-      changes[key] = values[key];
-    }
-  }
-  if (values.clear_wifi_passphrase) {
-    changes.wifi_passphrase = '';
-  } else if (typeof values.wifi_passphrase === 'string' && values.wifi_passphrase.length > 0) {
-    changes.wifi_passphrase = values.wifi_passphrase;
-  }
-  return changes;
-}
-
-const SKYPOST_NAME = /^skyPost\b.* ([0-9A-F]{6})$/;
-const SKYPOST_ACTIVATION_NAME = /^activate [0-9A-F]+ skyPost$/;
-
 let handedOffStation = null;
-
-export function isSkypostName(name) {
-  return typeof name === 'string' && (SKYPOST_NAME.test(name) || SKYPOST_ACTIVATION_NAME.test(name) || /^skyPost\b/.test(name));
-}
-
-export function stationSlugOfName(name) {
-  const match = typeof name === 'string' ? name.match(SKYPOST_NAME) : null;
-  return match ? `post-${match[1].toLowerCase()}` : null;
-}
-
-export function stationSlugOf(address) {
-  return address ? `post-${address.toLowerCase()}` : null;
-}
 
 export function offeredReleaseOf(manifest, identity, running) {
   if (!manifest?.latest || !identity || identity.product !== 'skypost') return null;

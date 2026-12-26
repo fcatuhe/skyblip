@@ -140,14 +140,11 @@ export async function pairTango({ fleet, go, bravo, onStep = () => {}, withinMs 
     return settled(go);
   }, withinMs);
   if (verdict.key !== 'paired') throw new PairingFailed('go', verdict.key, verdict.detail);
-  const readBacks = [
-    readBack(fleet, bravo, () => bravo.state?.pairedTag === go.tag, readBackWithinMs, readEveryMs).catch(error => {
-      console.warn('Bravo did not read back the Go it paired with:', error.message);
-    }),
-    ...left.map(old => readBack(fleet, old, () => !old.linked || old.state?.pairedTag !== bravo.tag, readBackWithinMs, readEveryMs).catch(error => {
-      console.warn('The Go the Bravo left did not read back without it:', error.message);
-    })),
-  ];
-  await Promise.all(readBacks);
+  await readBack(fleet, bravo, () => bravo.state?.pairedTag === go.tag, readBackWithinMs, readEveryMs).catch(() => {
+    throw new PairingFailed('bravo', 'readback_timeout');
+  });
+  await Promise.all(left.map(old => readBack(fleet, old, () => !old.linked || old.state?.pairedTag !== bravo.tag, readBackWithinMs, readEveryMs).catch(error => {
+    console.warn('The Go the Bravo left did not read back without it:', error.message);
+  })));
   onStep('paired');
 }

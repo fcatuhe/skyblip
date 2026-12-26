@@ -1,6 +1,6 @@
-import { bluetoothReadiness, nameOf } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { installCause, reportShown } from "#skyblip/install_report"
-import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
+import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { partnerSlugOf } from "#skyblip/tango"
 import { DeviceController } from "controllers/briefing/device"
 import { changesSince } from "controllers/briefing/changelog"
@@ -245,7 +245,7 @@ export default class extends DeviceController {
     }
 
     const hasOfflineNotice = !active && Boolean((state?.notice && inNotes(state.notice)) || this.partnerFailure)
-    const canConnect = bluetoothReadiness().ready && !linked && state?.phase !== "rebooting"
+    const canConnect = this.#reaches(partner) && !linked && state?.phase !== "rebooting"
     this.partnerConnectTarget.hidden = !canConnect
     this.partnerConnectTarget.disabled = Boolean(partner?.busy)
     this.partnerConnectTarget.textContent = partner?.busy
@@ -369,12 +369,16 @@ export default class extends DeviceController {
 
     const partnerState = partner?.state ?? null
     const partnerCurrent = Boolean(partner?.linked && partnerState?.upgrade === false && !partnerState.motionSensorWithoutFirmware)
-    const partnerReadyForBoth = Boolean(partnerSlug) && bluetoothReadiness().ready && !busy(partnerState) && !doneOf(partnerState) && !partnerCurrent
+    const partnerReadyForBoth = Boolean(partnerSlug) && this.#reaches(partner) && !busy(partnerState) && !doneOf(partnerState) && !partnerCurrent
     const showBoth = partnerReadyForBoth && !this.installTarget.hidden && !picked(unit) && !airborne
     this.installBothTarget.hidden = !showBoth
     this.installBothTarget.disabled = this.installTarget.disabled
     this.installTarget.classList.toggle("button-app--quiet", showBoth)
     if (showBoth) this.installTarget.textContent = say("words.product_only", { product: productWord(unit) })
+  }
+
+  #reaches(partner) {
+    return canReachPair([partner], { bluetooth: bluetoothReadiness().ready, usb: hasUsbLink() })
   }
 
   #shelfSettled() {
