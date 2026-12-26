@@ -1,4 +1,16 @@
 Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.erb") do
+  DIGEST_INPUTS = %w[
+    app/views/content/**/*
+    app/views/shared/**/*
+    app/helpers/**/*.rb
+    app/models/content/**/*.rb
+    config/locales/*.yml
+    config/routes.rb
+    content_images/**/*
+    app/assets/images/**/*
+  ].freeze
+  DIGESTS = Concurrent::Map.new
+
   frontmatter :title
   frontmatter :description
   frontmatter :nav_title
@@ -51,6 +63,57 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
     (translated + untranslated).sort_by { it.base_slug == "index" ? "" : it.to_param }
   end
+
+  def self.digest_for(locale)
+    locale = locale.to_sym
+    shared = shared_inputs_digest
+    DIGESTS.compute_if_absent(locale) { compute_digest(locale, shared) }
+  end
+
+  def self.compute_digest(locale, shared)
+    digest = Digest::SHA256.new
+    digest.update(locale.to_s)
+    digest.update("\0")
+    digest.update(shared)
+    digest.update("\0")
+    digest.update(Content.canonical_url(""))
+    digest.update("\0")
+    digest.update(Rails.configuration.x.seeed.promo_code.to_s)
+    digest.update("\0")
+    digest.update(Rails.configuration.x.repository_url.to_s)
+    digest.update("\0")
+    digest.update(Rails.configuration.x.contact_email.to_s)
+    digest.update("\0")
+    digest.update(ReverseMarkdown::VERSION)
+    digest.update("\0")
+    digest.update(Nokogiri::VERSION)
+
+    read_in(locale).reject { it.base_slug == "legal-notice" }.each do |page|
+      digest.update("\0")
+      digest.update(page.slug)
+      digest.update("\0")
+      digest.update(page.canonical_url)
+      digest.update("\0")
+      digest.file(page.path)
+    end
+
+    digest.hexdigest
+  end
+  private_class_method :compute_digest
+
+  def self.shared_inputs_digest
+    DIGESTS.compute_if_absent(:shared_inputs) do
+      digest = Digest::SHA256.new
+      DIGEST_INPUTS.flat_map { Rails.root.glob(it) }.select(&:file?).uniq.sort.each do |file|
+        digest.update(file.relative_path_from(Rails.root).to_s)
+        digest.update("\0")
+        digest.file(file)
+        digest.update("\0")
+      end
+      digest.hexdigest
+    end
+  end
+  private_class_method :shared_inputs_digest
 
   def url_path
     @url_path ||= begin

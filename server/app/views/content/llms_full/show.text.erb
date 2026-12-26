@@ -3,7 +3,7 @@
 > <%== t "footer.description" %>
 
 <%== t "llms.full_intro" %>
-<% cache [ "llms-full", I18n.locale, Rails.configuration.x.revision ] do %>
+<% cache [ "llms-full", I18n.locale, @digest ] do %>
 <% @pages.each do |page| %>
 
 ---

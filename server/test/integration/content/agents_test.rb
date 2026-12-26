@@ -120,4 +120,36 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Source: https://skyblip.eu/legal-notice"
     assert_not_includes response.body, "Source: https://skyblip.eu/fr"
   end
+
+  test "llms-full.txt keeps its fragment cache across deploy revisions and answers 304 to a matching ETag" do
+    was_caching = ActionController::Base.perform_caching
+    was_revision = Rails.configuration.x.revision
+    writes = 0
+    subscriber = ActiveSupport::Notifications.subscribe("write_fragment.action_controller") { writes += 1 }
+
+    ActionController::Base.perform_caching = true
+    Rails.configuration.x.revision = "rev-before"
+    get "/llms-full.txt"
+
+    assert_response :success
+    etag = response.headers["ETag"]
+    assert_predicate etag, :present?
+    assert_equal 1, writes
+
+    Rails.configuration.x.revision = "rev-after"
+    get "/llms-full.txt"
+
+    assert_response :success
+    assert_equal etag, response.headers["ETag"]
+    assert_equal 1, writes
+
+    get "/llms-full.txt", headers: { "If-None-Match" => etag }
+
+    assert_response :not_modified
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber) if subscriber
+    ActionController::Base.perform_caching = was_caching
+    Rails.configuration.x.revision = was_revision
+  end
 end
