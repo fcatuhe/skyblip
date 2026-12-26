@@ -5,14 +5,14 @@ class Briefing::SetupHints
 
   attr_reader :product, :partner, :channel, :intent, :handoff
 
-  def self.from(params)
+  def self.from_params(params)
     named = Briefing::Product.find(params[:product])
     handoff = Briefing::Handoff.from(params)
     handoff = nil if named && handoff && handoff.product != named.code
     new(product: named, partner: params[:for], channel: params[:channel], intent: params[:intent], handoff:)
   end
 
-  def self.station_path(params) = "/briefing/setup?#{from(params.symbolize_keys.merge(product: "skypost")).to_query.to_query}"
+  def self.station_path(params) = "/briefing/setup?#{from_params(params.symbolize_keys.merge(product: "skypost")).to_query.to_query}"
 
   def initialize(product: nil, partner: nil, channel: nil, intent: nil, handoff: nil)
     @handoff = handoff

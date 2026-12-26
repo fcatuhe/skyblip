@@ -28,5 +28,5 @@ class Briefing::SetupHintsTest < ActiveSupport::TestCase
   end
 
   private
-    def hints(**params) = Briefing::SetupHints.from(params)
+    def hints(**params) = Briefing::SetupHints.from_params(params)
 end
