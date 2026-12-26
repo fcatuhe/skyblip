@@ -9,7 +9,7 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     hear read(product: "go", variant: "plus", bluetooth_tag: 0x3f2a)
 
     unit = Unit.find_by!(device_id: DEVICE_ID)
-    assert_equal [ nil, "activate-3f2a", "go", "plus" ], [ unit.serial, unit.slug, unit.product, unit.variant ]
+    assert_equal [ nil, "activate-go-3f2a", "go", "plus" ], [ unit.serial, unit.slug, unit.product, unit.variant ]
     assert_equal [ [ "0.3.0+1234", true, "plus", "read" ] ], unit.firmwares.pluck(:version, :release, :variant, :source)
     assert_equal 2.hours.ago, unit.created_at
   end
@@ -272,8 +272,36 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ units(:bravo) ], Unit.with_slug("bravo-3f2a").to_a
     assert_equal [ units(:bound) ], Unit.with_slug("go-000001").to_a
     hear read(product: "go", bluetooth_tag: 0x3f2a)
-    assert_equal [ DEVICE_ID ], Unit.with_slug("activate-3f2a").pluck(:device_id)
+    assert_equal [ DEVICE_ID ], Unit.with_slug("activate-go-3f2a").pluck(:device_id)
     assert_empty Unit.with_slug("tango-3f2a")
+  end
+
+  test "a Go and a skyPost waiting for activation under one tag are each found by their own slug, and the unqualified one is the Go's" do
+    station_id = "0000a0b1c2d33f2a"
+    hear read(product: "go", variant: "plus", bluetooth_tag: 0x3f2a),
+      read(device_id: station_id, product: "skypost", variant: "deck", bluetooth_tag: 0x3f2a)
+    go, station = [ DEVICE_ID, station_id ].map { Unit.find_by!(device_id: it) }
+
+    assert_equal %w[activate-go-3f2a activate-post-3f2a], [ go.slug, station.slug ]
+    assert_equal [ go ], Unit.with_slug("activate-go-3f2a").to_a
+    assert_equal [ station ], Unit.with_slug("activate-post-3f2a").to_a
+    assert_equal [ go ], Unit.with_slug("activate-3f2a").to_a
+    assert_equal [ units(:bravo) ], Unit.with_slug("bravo-3f2a").to_a
+  end
+
+  test "the unqualified pending slug never finds a skyPost, and no pending slug finds an activated unit" do
+    hear read(product: "skypost", variant: "deck", bluetooth_tag: 0x3f2a)
+    station = Unit.find_by!(device_id: DEVICE_ID)
+    assert_empty Unit.with_slug("activate-3f2a")
+    assert_empty Unit.with_slug("activate-go-3f2a")
+
+    station.update!(serial: 0x012a, activated_at: Time.current)
+    assert_equal "post-00012a", station.slug
+    assert_empty Unit.with_slug("activate-post-3f2a")
+  end
+
+  test "a unit whose product was never stated takes no product's pending slug" do
+    assert_nil Unit.new(device_id: DEVICE_ID, bluetooth_tag: 0x3f2a).slug
   end
 
   private

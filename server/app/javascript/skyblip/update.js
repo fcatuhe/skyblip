@@ -3,10 +3,12 @@ import { compareVersions, fullImageNeeded, imageProductRefusal, parseVersion, re
 import { FirmwareAttestation } from '#skyblip/attestation';
 import { installReportOf, landingOf } from '#skyblip/install_report';
 import { hex } from '#skyblip/link';
+import { LINK_REGISTRY } from '#skyblip/link_registry';
 import { LogReader, fetchDiagnostics } from '#skyblip/log';
 import { onDesktopLinux } from '#skyblip/readiness';
 import { aircraftOf, keepsSeveral } from '#skyblip/aircraft';
-import { changedSettings, goAlarmOf, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
+import { askedOf, goAlarmOf, settingsCodec, settingsFrame, soundsOf, statusOf } from '#skyblip/settings';
+import { stationStatusOf } from '#skyblip/station_status';
 import {
   GROUP, RC, SmpClient, SmpError, SmpTimeout,
   measureWriteBytes, packetBudget, runningVersion, uploadImage,
@@ -41,6 +43,14 @@ const SELF_TIMED_TASKS = new Set(['fetch', 'browsers']);
 const NOTED_TASKS = new Set(['set', 'capture', 'pair']);
 const LANDING_REFUSALS = new Set(['nothing_staged', 'not_approved', 'wrong_key']);
 export const PROTOCOL_NAMES = { adsb: 'ADS-B', adsl: 'ADS-L', alptas: 'ALP-TAS' };
+const READ_REFUSALS = new Set(['unknown_command', 'small_mtu', 'no_statistics', 'claimed']);
+const ANSWER_WITHIN_MS = globalThis.__skyblipTestTimings?.answerWithinMs ?? 2_000;
+const CAPABILITIES = LINK_REGISTRY.enums.capability.values;
+const BLANK = {
+  transport: null, identity: null, identityRefused: null, running: null, status: null, stationStatus: null, settings: null, aircraft: null, keepsSeveral: false, channel: null,
+  goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null,
+  dump: null, capture: null, fetching: null, learned: false, updatable: false, passphraseSaved: null,
+};
 const IDENTITY_REFUSALS = new Set(['unknown_command', 'small_mtu', 'no_version']);
 const MOTION_SENSOR_WITHOUT_FIRMWARE = new Set(['missing', 'corrupt']);
 
@@ -90,7 +100,12 @@ export function identityOf(reply) {
     deviceId: hex(reply.device_id),
     bluetoothTag: reply.bluetooth_tag,
     usbLink: reply.usb_link === true,
+    ...(reply.capabilities === undefined ? {} : { capabilities: capabilitiesOf(reply.capabilities) }),
   };
+}
+
+export function capabilitiesOf(bits) {
+  return CAPABILITIES.filter(({ code }) => Math.floor(bits / 2 ** code) % 2 === 1).map(({ name }) => name);
 }
 
 export function trustedKeys(image) {
@@ -199,48 +214,31 @@ export class Updater {
   #trust;
   #attestation;
   #channelTried = null;
+  #waiting = new Set();
+  #answerWithinMs;
+  #passphrase = null;
   #state = {
     phase: 'offline',
     task: null,
     device: null,
-    transport: null,
     image: null,
-    identity: null,
-    identityRefused: null,
-    running: null,
-    status: null,
-    settings: null,
-    aircraft: null,
-    keepsSeveral: false,
-    channel: null,
-    goAlarm: null,
-    sounds: null,
-    address: null,
-    pairedTag: null,
-    defaults: null,
-    refusedOnDevice: false,
     file: null,
     attempt: null,
     advice: null,
     upgrade: null,
     settling: false,
     motionSensorWithoutFirmware: false,
-    progress: null,
     notice: null,
     trust: null,
     browsers: null,
-    installReport: null,
-    landing: null,
-    protocols: null,
-    dump: null,
-    capture: null,
-    fetching: null,
     left: false,
+    ...BLANK,
   };
 
-  constructor({ onChange, device = null, returnEveryMs = null, returnWithinMs = RETURN_WITHIN_MS, rereadAfterMs = SNAPSHOT_SETTLED_MS, browserKey = storedBrowserKey, attestations = null }) {
+  constructor({ onChange, device = null, returnEveryMs = null, returnWithinMs = RETURN_WITHIN_MS, rereadAfterMs = SNAPSHOT_SETTLED_MS, browserKey = storedBrowserKey, attestations = null, answerWithinMs = ANSWER_WITHIN_MS }) {
     this.#rereadAfterMs = rereadAfterMs;
     this.#onChange = onChange;
+    this.#answerWithinMs = answerWithinMs;
     this.#trust = new BrowserTrust({ send: command => this.#device.sendConfig(command), loadKey: browserKey, onChange: patch => this.#set(patch) });
     this.#attestation = attestations && new FirmwareAttestation({
       send: command => this.#device.sendConfig(command), server: attestations, idle: () => this.#state.phase === 'ready' && !this.#state.task,
@@ -298,37 +296,89 @@ export class Updater {
   }
 
   async #link() {
+    let active = null;
     const device = await connect({
       device: this.#bluetoothDevice,
-      onReply: reply => this.#receive(reply),
-      onLog: (frame, bytes, error) => this.#log?.receive(frame, bytes, error),
-      onSmp: bytes => this.#smp.receive(bytes),
-      onClose: () => this.#closed(),
+      onReply: reply => {
+        if (!this.#leaving && (!active || this.#device === active)) this.#receive(reply);
+      },
+      onLog: (frame, bytes, error) => {
+        if (!this.#leaving && (!active || this.#device === active)) this.#log?.receive(frame, bytes, error);
+      },
+      onSmp: bytes => {
+        if (!this.#leaving && (!active || this.#device === active)) this.#smp.receive(bytes);
+      },
+      onClose: () => {
+        if (!active || this.#device === active) this.#closed();
+      },
     });
     this.#bluetoothDevice = device.device;
     if (this.#leaving) {
       await device.release();
       return this.#set({ phase: 'offline', transport: null, left: true });
     }
-    if (!device.hasConfig || !device.hasSmp) {
-      this.#leaving = true;
-      device.disconnect();
-      return this.#set({ phase: 'offline', notice: { key: 'not_skyblip' } });
-    }
+    if (!device.hasConfig) return this.#notSkyblip(device);
+    active = device;
     this.#device = device;
     this.#log = device.hasLog ? new LogReader(fields => device.sendLog(fields)) : null;
     this.#identityPending = true;
-    await this.#send({ command: 'identity' });
+    await this.#read('identity');
     if (this.#leaving || !this.#device) return;
+    if (!device.hasSmp && !this.#answersWithoutSmp()) return this.#notSkyblip(device);
     try {
-      await this.#trust.prove();
+      if (this.#can('browsers')) await this.#trust.prove();
     } catch (error) {
       if (error && typeof error === 'object' && !('stage' in error)) error.stage = 'trust';
       throw error;
     }
     if (this.#leaving || !this.#device) return;
-    this.#set({ phase: 'ready', device: device.name, transport: device.kind ?? 'ble' });
+    this.#set({ phase: 'ready', device: device.name, transport: device.kind ?? 'ble', updatable: Boolean(device.hasSmp) });
     await this.#learn();
+  }
+
+  #notSkyblip(device) {
+    this.#leaving = true;
+    device.disconnect();
+    return this.#set({ phase: 'offline', notice: { key: 'not_skyblip' } });
+  }
+
+  #answersWithoutSmp() {
+    const { identity } = this.#state;
+    return identity?.product === 'skypost' || identity?.capabilities !== undefined;
+  }
+
+  get #station() {
+    return productOf(this.#state) === 'skypost';
+  }
+
+  #can(capability) {
+    const known = this.#state.identity?.capabilities;
+    return known ? known.includes(capability) : !this.#station;
+  }
+
+  async #read(command) {
+    let finish;
+    const answered = new Promise(resolve => (finish = resolve));
+    const waiter = { command: command === 'get' ? 'config' : command, finish };
+    this.#waiting.add(waiter);
+    const timer = setTimeout(finish, this.#answerWithinMs);
+    try {
+      await this.#send({ command });
+      if (this.#device) await answered;
+    } finally {
+      clearTimeout(timer);
+      this.#waiting.delete(waiter);
+    }
+  }
+
+  #answered(reply) {
+    const [waiter] = this.#waiting;
+    if (!waiter) return false;
+    const refused = reply.command === 'acknowledgement' && READ_REFUSALS.has(reply.reason);
+    if (reply.command !== waiter.command && !refused) return false;
+    this.#waiting.delete(waiter);
+    waiter.finish();
+    return refused && reply.reason === 'unknown_command' && waiter.command !== 'identity';
   }
 
   async relearn({ ifNeeded = false } = {}) {
@@ -343,7 +393,7 @@ export class Updater {
     if (!this.#device) return;
     this.#set({ notice: null });
     try {
-      await this.#trust.prove();
+      if (this.#can('browsers')) await this.#trust.prove();
     } catch (error) {
       if (!this.#leaving) this.#fail(error);
       return;
@@ -407,6 +457,7 @@ export class Updater {
 
   async install() {
     if (!this.#image) return this.#set({ notice: { key: 'no_file' } });
+    if (this.#device && !this.#state.updatable) return this.#set({ notice: { key: 'not_updatable' } });
     if (this.inFlight) return this.#set({ notice: { key: 'in_flight' } });
     const refusal = this.#refusal();
     if (refusal) return this.#set({ notice: { key: refusal } });
@@ -428,11 +479,12 @@ export class Updater {
   }
 
   saveSettings(values) {
-    const changed = changedSettings(this.#state.settings, values);
+    const changed = settingsCodec(productOf(this.#state)).changes(this.#state.settings, values);
     if (Object.keys(changed).length === 0) return;
     if (this.inFlight && !this.#trust.trusted) return this.#set({ notice: { key: 'in_flight', during: 'set' } });
     this.#set({ notice: null });
-    return this.#ask('set', settingsFrame(changed));
+    this.#passphrase = 'wifi_passphrase' in changed ? changed.wifi_passphrase.length > 0 : null;
+    return this.#ask('set', changed);
   }
 
   changeAircraft(change) {
@@ -469,6 +521,7 @@ export class Updater {
   }
 
   readDiagnostics() {
+    if (!this.#can('diagnostics')) return;
     this.#dumpAsked = true;
     this.#dumpPending = true;
     return this.#send({ command: 'diagnostics' });
@@ -500,7 +553,7 @@ export class Updater {
   }
 
   async #browsing(exchange) {
-    if (this.#state.phase !== 'ready' || !this.#trust.trusted) return;
+    if (this.#state.phase !== 'ready' || !this.#trust.trusted || !this.#can('browsers')) return;
     this.#set({ phase: 'asking', task: 'browsers' });
     await exchange();
     if (this.#state.task === 'browsers') this.#set({ phase: 'ready', task: null });
@@ -522,22 +575,34 @@ export class Updater {
       this.#identityPending = true;
       await this.#send({ command: 'identity' });
     }
-    for (const command of ['update', 'install_report', 'protocols', 'status', 'get', 'defaults']) {
+    for (const command of this.#reads()) {
       if (!this.#device) return this.#leaving ? undefined : this.#fail(this.#linkLost());
-      await this.#send({ command });
+      if (this.#station) await this.#read(command);
+      else await this.#send({ command });
     }
+    if (this.#station && this.#device && !this.#state.settings) await this.#read('get');
     if (!this.#device) return this.#leaving ? undefined : this.#fail(this.#linkLost());
     try {
-      this.#packetBytes = await packetBudget(this.#smp);
-      this.#running = parseVersion(await runningVersion(this.#smp));
+      this.#running = this.#state.updatable ? await this.#readImages() : parseVersion(this.#state.identity.version);
     } catch (error) {
       if (!this.#device && this.#leaving) return;
       return this.#fail(error instanceof LinkLost ? this.#linkLost() : error);
     }
     if (!this.#device) return;
-    this.#set({ running: this.#running && versionText(this.#running) });
+    this.#set({ running: this.#running && versionText(this.#running), learned: true });
     await this.listBrowsers();
-    if (this.#state.address) this.#attest();
+    if (this.#state.address && productOf(this.#state) !== 'bravo') this.#attest();
+  }
+
+  #reads() {
+    const reads = ['update', 'install_report', ...(this.#can('protocols') ? ['protocols'] : []), 'status', 'get', 'defaults'];
+    const statesRelay = this.#state.identity?.capabilities?.includes('station_status') ?? true;
+    return this.#station && statesRelay ? [...reads, 'station_status'] : reads;
+  }
+
+  async #readImages() {
+    this.#packetBytes = await packetBudget(this.#smp);
+    return parseVersion(await runningVersion(this.#smp));
   }
 
   #attest() {
@@ -568,20 +633,22 @@ export class Updater {
   }
 
   #ask(task, fields = {}) {
-    const asked = { command: task, ...fields };
-    this.#set({ phase: 'asking', task, asked });
-    return this.#send(asked);
+    const command = { command: task, ...fields };
+    this.#set({ phase: 'asking', task, asked: askedOf(command) });
+    return this.#send(command);
   }
 
   #receive(reply) {
-    if (!reply || this.#trust.receive(reply) || this.#attestation?.receive(reply)) return;
+    if (!reply || this.#leaving || this.#trust.receive(reply) || this.#attestation?.receive(reply)) return;
     if (reply.command !== 'identity' && reply.command !== 'acknowledgement') this.#identityPending = false;
     if (reply.command === 'identity') this.#identified(reply);
-    else if (reply.command === 'update') this.#set({ image: imageOf(reply) });
+    if (this.#answered(reply) || reply.command === 'identity') return;
+    if (reply.command === 'update') this.#set({ image: imageOf(reply) });
     else if (reply.command === 'status') this.#statused(reply);
     else if (reply.command === 'config') this.#configured(reply);
+    else if (reply.command === 'station_status') this.#set({ stationStatus: stationStatusOf(reply) });
     else if (reply.command === 'aircraft') this.#listed(reply);
-    else if (reply.command === 'defaults') this.#set({ defaults: settingsOf(reply) });
+    else if (reply.command === 'defaults') this.#set({ defaults: settingsCodec(productOf(this.#state)).read(reply) });
     else if (reply.command === 'install_report') this.#reported(reply);
     else if (reply.command === 'protocols') this.#set({ protocols: protocolsOf(reply) });
     else if (reply.command === 'diagnostics') this.#dumped(reply);
@@ -599,8 +666,9 @@ export class Updater {
   }
 
   #configured(reply) {
+    if (this.#station) return this.#set({ settings: settingsCodec('skypost').read(reply), ...activationOf(reply) });
     const several = keepsSeveral(reply);
-    this.#set({ settings: settingsOf(reply), keepsSeveral: several, ...(several ? {} : { aircraft: null }), channel: channelOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
+    this.#set({ settings: settingsCodec(productOf(this.#state)).read(reply), keepsSeveral: several, ...(several ? {} : { aircraft: null }), channel: channelOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
     if (several) this.#readList(reply);
     if (!this.#dumpAsked) this.readDiagnostics();
   }
@@ -718,7 +786,9 @@ export class Updater {
   async #saved() {
     const trusting = !this.#trust.trusted;
     this.#trust.confirmed();
-    this.#set({ phase: 'ready', task: null, notice: { key: 'saved', during: 'set' } });
+    const passphraseSaved = this.#passphrase ?? this.#state.passphraseSaved;
+    this.#passphrase = null;
+    this.#set({ phase: 'ready', task: null, passphraseSaved, notice: { key: 'saved', during: 'set' } });
     await this.#send({ command: 'get' });
     if (trusting) await this.listBrowsers();
   }
@@ -817,6 +887,9 @@ export class Updater {
     this.#dumpPending = false;
     this.#identityPending = false;
     this.#reading = null;
+    this.#passphrase = null;
+    for (const { finish } of this.#waiting) finish();
+    this.#waiting.clear();
     this.#smp.close(new LinkLost());
     this.#trust.close();
     this.#attestation?.close();
@@ -824,16 +897,12 @@ export class Updater {
     if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';
       const { attempt } = this.#state;
-      this.#set({ phase: next, task: null, transport: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
+      this.#set({ ...BLANK, phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, left: leaving });
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
     const notice = BUSY.has(phase) && !leaving ? { key: lostKey } : this.#state.notice;
-    this.#set({
-      phase: 'offline', task: null, device: null, transport: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
-      progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,
-      notice, left: leaving,
-    });
+    this.#set({ ...BLANK, phase: 'offline', task: null, device: null, notice, left: leaving });
   }
 
   #set(patch) {

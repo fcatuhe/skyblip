@@ -1,6 +1,7 @@
 import { decodeFrame, encodeFrame } from '#skyblip/link';
 import { chunks as sliceChunks, overheard as notifyTaps, serialQueue, settled, stageError, timed as timedWork, written as trackWrite } from '#skyblip/link_shared';
 import { nmeaChecksum, nmeaLines } from '#skyblip/nmea';
+import { onAndroid } from '#skyblip/readiness';
 
 export const UUID = {
   nus: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
@@ -20,10 +21,6 @@ export const CONNECT_TIMEOUT_MS = globalThis.__skyblipTestTimings?.connectTimeou
 export const ANDROID_RECONNECT_COOLDOWN_MS = globalThis.__skyblipTestTimings?.androidReconnectCooldownMs ?? 4_500;
 
 const encoder = new TextEncoder();
-
-function isAndroid() {
-  return globalThis.navigator?.userAgentData?.platform === 'Android' || /Android/i.test(globalThis.navigator?.userAgent ?? '');
-}
 
 export function nmeaSentence(text) {
   const line = text.trim();
@@ -132,6 +129,7 @@ async function openSmp(server, onSmp, reset, signal) {
 const DEVICE_FILTERS = [
   { services: [UUID.nus] },
   { services: [UUID.hm10] },
+  { namePrefix: 'activate' },
   { namePrefix: 'skyBlip' },
   { namePrefix: 'skyPost' },
   { namePrefix: 'SoftRF' },
@@ -169,7 +167,7 @@ function disconnectGatt(device) {
 }
 
 async function waitForAndroidCooldown(device, cooldownMs) {
-  if (!isAndroid() || cooldownMs <= 0) return;
+  if (!onAndroid() || cooldownMs <= 0) return;
   const at = disconnectedAt.get(deviceKey(device));
   if (at === undefined) return;
   const wait = cooldownMs - (Date.now() - at);
@@ -210,7 +208,7 @@ async function openLink(device, forget, timeoutMs, reconnectCooldownMs) {
   const link = {
     device, closed: false, server, clients: new Set(), exclusive: serialQueue(),
     tapped: null, stream: null, config: null, log: null, smp: null, forget,
-    reset: !isAndroid() && reconnected.has(device), notified: false,
+    reset: !onAndroid() && reconnected.has(device), notified: false,
   };
   device.addEventListener('gattserverdisconnected', () => {
     markDisconnected(device);

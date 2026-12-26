@@ -2,6 +2,8 @@ import { decode, encode } from '#skyblip/cbor';
 import { LINK_REGISTRY } from '#skyblip/link_registry';
 
 const COMMAND_KEY = 0;
+const WRITE_ONLY = new Set(LINK_REGISTRY.frames.flatMap(frame => frame.keys.filter(key => key.write_only).map(key => key.name)));
+export const WRITTEN_ONLY = '[write-only]';
 
 export class FrameError extends Error {}
 
@@ -52,7 +54,7 @@ function wireValue(key, value) {
   if (typeof value === 'string' && key.type === 'bytes') wire = bytesOfHex(key, value);
   if (!ACCEPTS[key.type](wire) || (key.bytes !== undefined && wire.length !== key.bytes)) {
     const width = key.bytes === undefined ? '' : ` of ${key.bytes}`;
-    throw new FrameError(`${key.name} takes ${key.type}${width}, not ${printable(value)}`);
+    throw new FrameError(`${key.name} takes ${key.type}${width}, not ${key.write_only ? WRITTEN_ONLY : printable(value)}`);
   }
   return wire;
 }
@@ -95,5 +97,8 @@ export function hex(bytes) {
 }
 
 export function printable(fields) {
-  return JSON.stringify(fields, (name, value) => (value instanceof Uint8Array ? hex(value) : value));
+  return JSON.stringify(fields, (name, value) => {
+    if (WRITE_ONLY.has(name)) return WRITTEN_ONLY;
+    return value instanceof Uint8Array ? hex(value) : value;
+  });
 }

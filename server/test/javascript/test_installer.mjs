@@ -404,3 +404,176 @@ test('written state reports usbLink from the UF2 protected TLV, not from the bui
   await wired.unit.install();
   assert.equal(wired.unit.state.usbLink, true);
 });
+
+test('Meshtastic probe deasserts DTR and RTS immediately after opening the port', async () => {
+  const signals = [];
+  const port = new FakePort(new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7 }));
+  port.setSignals = async value => signals.push(value);
+  const { unit } = installer({ port });
+  await unit.restart();
+  assert.deepEqual(signals, [{ dataTerminalReady: false, requestToSend: false }]);
+});
+
+test('unified Installer runs identify -> confirm_board -> review -> write -> verify -> recover for esp_rom with guard held until verify', async () => {
+  const { EspFlashError, SKYPOST_FACTORY_BYTES, SKYPOST_SLOT0_OFFSET } = await import('#skyblip/esp_flasher');
+  const { signedImage } = await import('./fake_image.mjs');
+  const { sha256 } = await import('#skyblip/image');
+  const { hex } = await import('#skyblip/link');
+  const TRAILER_MAGIC = Uint8Array.of(0x77, 0xc2, 0x95, 0xf3, 0x60, 0xd2, 0xef, 0x7f, 0x35, 0x52, 0x50, 0x0f, 0x2c, 0xb6, 0x79, 0x80);
+  const factory = new Uint8Array(SKYPOST_FACTORY_BYTES).fill(0xff);
+  factory[0] = 0xe9;
+  new DataView(factory.buffer).setUint16(12, 9, true);
+  factory.set(signedImage({ major: 0, minor: 9, revision: 0, build: 4000 }, 24000, { product: 'skypost' }), SKYPOST_SLOT0_OFFSET);
+  factory[SKYPOST_FACTORY_BYTES - 24] = 0x01;
+  factory.set(TRAILER_MAGIC, SKYPOST_FACTORY_BYTES - TRAILER_MAGIC.length);
+  const digest = hex(await sha256(factory));
+
+  const espPort = new FakePort(new FakeNode(), { usbVendorId: 0x303a, usbProductId: 0x1001 });
+  const guardEvents = [];
+  let syncAttempts = 0;
+  let flashed = 0;
+  const states = [];
+  const unit = new Installer({
+    onChange: state => states.push(state),
+    serial: { requestPort: async () => espPort },
+    pickDrive: async () => { throw new Error('unused'); },
+    download: async () => ({ bytes: factory, version: '0.9.0+4000', sha256: digest }),
+    browserKey: async () => null,
+    beginFlash: async () => {
+      guardEvents.push('acquired');
+      return { ok: true, release: () => guardEvents.push('released') };
+    },
+    identifyEsp: async ({ autoReset }) => {
+      syncAttempts++;
+      if (autoReset) throw new EspFlashError('sync_failed');
+      return { chipId: 9, deviceId: '0000aabbccdd0a44', bluetoothTag: 0x0a44, flashBytes: 0x800000, boardProfile: 't_beam_supreme_8mb' };
+    },
+    flashEsp: async ({ expectedDeviceId }) => {
+      assert.equal(expectedDeviceId, '0000aabbccdd0a44');
+      flashed++;
+      return { deviceId: expectedDeviceId };
+    },
+  });
+
+  await unit.identify();
+  assert.equal(unit.state.phase, 'gesture');
+  assert.equal(syncAttempts, 1);
+
+  await unit.identify({ port: espPort, manual: true });
+  assert.equal(unit.state.phase, 'identified');
+  assert.equal(unit.state.deviceId, '0000aabbccdd0a44');
+  assert.equal(unit.state.silent, true);
+
+  await unit.review();
+  assert.equal(unit.state.phase, 'confirm_board');
+
+  await unit.review({ boardConfirmed: true, sha256: '00'.repeat(32) });
+  assert.equal(unit.state.phase, 'blocked');
+  assert.equal(unit.state.notice.key, 'checksum_mismatch');
+
+  await unit.review({ boardConfirmed: true });
+  assert.equal(unit.state.phase, 'review');
+  assert.equal(flashed, 0);
+
+  await unit.write();
+  assert.equal(flashed, 1);
+  assert.equal(unit.state.phase, 'written');
+  assert.equal(unit.state.verified, false);
+  assert.deepEqual(guardEvents, ['acquired']);
+
+  unit.verify({ identity: { product: 'skypost', deviceId: '0000112233445566', version: '0.9.0+4000' }, running: '0.9.0+4000' });
+  assert.equal(unit.state.phase, 'recover');
+  assert.equal(unit.state.notice.key, 'wrong_device');
+  assert.deepEqual(guardEvents, ['acquired', 'released']);
+
+  unit.recover('reprobe');
+  assert.equal(unit.state.phase, 'written');
+
+  unit.verify({ identity: { product: 'skypost', deviceId: '0000aabbccdd0a44', bluetoothTag: 0x0a44, version: '0.9.0+4000' }, image: { state: 'confirmed', confirmed: true }, running: '0.9.0+4000' });
+  assert.equal(unit.state.phase, 'verified');
+  assert.equal(unit.state.verified, true);
+});
+
+test('unified Installer runs review -> write -> verify for uf2 and holds flash guard until verify', async () => {
+  const guardEvents = [];
+  const drive = new FakeDrive(T_ECHO_INFO);
+  const { unit } = installer({
+    drive,
+    beginFlash: async () => {
+      guardEvents.push('acquired');
+      return { ok: true, release: () => guardEvents.push('released') };
+    },
+  });
+  await unit.identify({ drive });
+  assert.equal(unit.state.phase, 'identified');
+  await unit.review({ drive });
+  assert.equal(unit.state.phase, 'review');
+  await unit.write();
+  assert.equal(unit.state.phase, 'written');
+  assert.deepEqual(guardEvents, ['acquired']);
+  unit.verify({ identity: { product: 'go', deviceId: '8f3a1c2e9b7d4f60', version: unit.state.build }, image: { state: 'confirmed', confirmed: true }, running: unit.state.build });
+  assert.equal(unit.state.phase, 'verified');
+  assert.deepEqual(guardEvents, ['acquired', 'released']);
+});
+
+test('unified Installer keeps T-Beam Supreme board hint separate from product choice, gates ESP trust, and supports recovery actions', async () => {
+  const { SKYPOST_FACTORY_BYTES, SKYPOST_SLOT0_OFFSET } = await import('#skyblip/esp_flasher');
+  const { signedImage } = await import('./fake_image.mjs');
+  const TRAILER_MAGIC = Uint8Array.of(0x77, 0xc2, 0x95, 0xf3, 0x60, 0xd2, 0xef, 0x7f, 0x35, 0x52, 0x50, 0x0f, 0x2c, 0xb6, 0x79, 0x80);
+  const factory = new Uint8Array(SKYPOST_FACTORY_BYTES).fill(0xff);
+  factory[0] = 0xe9;
+  new DataView(factory.buffer).setUint16(12, 9, true);
+  factory.set(signedImage({ major: 0, minor: 9, revision: 0, build: 4000 }, 24000, { product: 'skypost' }), SKYPOST_SLOT0_OFFSET);
+  factory[SKYPOST_FACTORY_BYTES - 24] = 0x01;
+  factory.set(TRAILER_MAGIC, SKYPOST_FACTORY_BYTES - TRAILER_MAGIC.length);
+
+  const espPort = new FakePort(new FakeNode(), { usbVendorId: 0x303a, usbProductId: 0x1001 });
+  const buildInstaller = ({ allowEspTrust = false } = {}) => new Installer({
+    onChange: () => {},
+    serial: { requestPort: async () => espPort },
+    pickDrive: async () => { throw new Error('unused'); },
+    download: async () => ({ bytes: factory, version: '0.9.0+4000' }),
+    browserKey: async () => KEY,
+    allowEspTrust,
+    identifyEsp: async () => ({
+      chipId: 9,
+      deviceId: '0000aabbccdd0a44',
+      bluetoothTag: 0x0a44,
+      flashBytes: 0x800000,
+      boardProfile: 't_beam_supreme_8mb',
+      boardHint: 't_beam_supreme',
+      silent: false,
+      meshtastic: { hwModel: 12, boardHint: 't_beam_supreme', product: null },
+    }),
+    flashEsp: async () => ({ deviceId: '0000aabbccdd0a44' }),
+  });
+
+  const gated = buildInstaller({ allowEspTrust: false });
+  await gated.identify();
+  assert.equal(gated.state.phase, 'identified');
+  assert.equal(gated.state.boardHint, 't_beam_supreme');
+  assert.equal(gated.state.product, null);
+  await gated.review();
+  assert.equal(gated.state.phase, 'choose_product');
+  await gated.review({ product: 'skypost' });
+  assert.equal(gated.state.phase, 'review');
+  assert.equal(gated.state.trusted, false);
+
+  gated.recover('transfer');
+  assert.equal(gated.state.phase, 'transfer');
+  gated.recover('install_again');
+  assert.equal(gated.state.phase, 'idle');
+  assert.equal(gated.state.boardHint, null);
+
+  const trusted = buildInstaller({ allowEspTrust: true });
+  await trusted.identify();
+  await trusted.review({ product: 'skypost' });
+  assert.equal(trusted.state.phase, 'review');
+  assert.equal(trusted.state.trusted, true);
+  await trusted.write();
+  assert.equal(trusted.state.phase, 'written');
+  trusted.recover('check_again');
+  assert.equal(trusted.state.phase, 'written');
+  trusted.recover('identify_again');
+  assert.equal(trusted.state.phase, 'idle');
+});

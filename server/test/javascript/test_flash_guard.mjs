@@ -52,10 +52,11 @@ function fakeBus() {
 
   const held = new Map();
   const locks = {
-    async request(name, fn) {
+    async request(name, options, fn = options) {
+      if (options.ifAvailable && held.has(name)) return fn(null);
       held.set(name, { name });
       try {
-        return await fn();
+        return await fn({ name });
       } finally {
         held.delete(name);
       }

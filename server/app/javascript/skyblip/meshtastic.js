@@ -18,6 +18,11 @@ const FIELD = {
 };
 
 export const PRODUCT_OF_MODEL = { 7: 'go', 33: 'go', 128: 'bravo' };
+export const BOARD_OF_MODEL = Object.freeze({ 7: 't_echo', 33: 't_echo', 12: 't_beam_supreme', 128: 'meshtracker_x1' });
+
+export function boardOfModel(hwModel) {
+  return BOARD_OF_MODEL[hwModel] ?? null;
+}
 
 export const IDENTIFY_WITHIN_MS = globalThis.__skyblipTestTimings?.identifyWithinMs ?? 4_000;
 

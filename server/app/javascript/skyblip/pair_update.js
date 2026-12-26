@@ -77,6 +77,10 @@ export class PairUpdate {
   }
 }
 
+export function canReachPair(units, { bluetooth, usb }) {
+  return units.every(unit => unit?.linked || bluetooth || (usb && !unit?.usbKnownMissing));
+}
+
 export function connectPair(fleet, slugs) {
   const unique = [...new Set(slugs.filter(Boolean))];
   const needsPicker = [];

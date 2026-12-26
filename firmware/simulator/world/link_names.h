@@ -408,6 +408,78 @@ inline constexpr Value kFeedSourceValues[] = {
 };
 inline constexpr Enumeration kFeedSource{kFeedSourceValues, 3};
 
+inline constexpr Value kCapabilityValues[] = {
+    {"station_status", 0},
+    {"diagnostics", 1},
+    {"protocols", 2},
+    {"browsers", 3},
+    {"capture", 4},
+    {"pairing", 5},
+    {"aircraft_list", 6},
+    {"flight_log", 7},
+    {"nmea", 8},
+    {"recovery", 9},
+    {"power_off", 10},
+    {"gnss_cold_start", 11},
+    {"wifi_update", 12},
+};
+inline constexpr Enumeration kCapability{kCapabilityValues, 13};
+
+inline constexpr Value kStationRelayValues[] = {
+    {"battery_flat", 0},
+    {"no_pps", 1},
+    {"not_activated", 2},
+    {"airtime", 3},
+    {"no_wifi", 4},
+    {"no_feed", 5},
+    {"list_old", 6},
+    {"no_aircraft", 7},
+    {"relaying", 8},
+};
+inline constexpr Enumeration kStationRelay{kStationRelayValues, 9};
+
+inline constexpr Value kWifiStatusValues[] = {
+    {"disconnected", 0},
+    {"connecting", 1},
+    {"connected", 2},
+};
+inline constexpr Enumeration kWifiStatus{kWifiStatusValues, 3};
+
+inline constexpr Value kWifiJoinErrorValues[] = {
+    {"none", 0},
+    {"failed", 1},
+    {"wrong_password", 2},
+    {"timed_out", 3},
+    {"not_found", 4},
+    {"no_address", 5},
+};
+inline constexpr Enumeration kWifiJoinError{kWifiJoinErrorValues, 6};
+
+inline constexpr Value kFeedErrorValues[] = {
+    {"none", 0},
+    {"no_network", 1},
+    {"name_not_resolved", 2},
+    {"connection_refused", 3},
+    {"timed_out", 4},
+    {"closed_by_server", 5},
+    {"request_rejected", 6},
+    {"line_too_long", 7},
+};
+inline constexpr Enumeration kFeedError{kFeedErrorValues, 8};
+
+inline constexpr Value kStationUpdateValues[] = {
+    {"on_trial", 0},
+    {"up_to_date", 1},
+    {"waiting", 2},
+    {"downloading", 3},
+    {"verifying", 4},
+    {"rebooting", 5},
+    {"refused_older", 6},
+    {"failed", 7},
+    {"rolling_back", 8},
+};
+inline constexpr Enumeration kStationUpdate{kStationUpdateValues, 9};
+
 inline constexpr Value kCommandValues[] = {
     {"acknowledgement", 0},
     {"get", 1},
@@ -452,8 +524,9 @@ inline constexpr Value kCommandValues[] = {
     {"pair", 40},
     {"aircraft_list", 41},
     {"aircraft", 42},
+    {"station_status", 43},
 };
-inline constexpr Enumeration kCommand{kCommandValues, 43};
+inline constexpr Enumeration kCommand{kCommandValues, 44};
 
 inline constexpr Key kAcknowledgementKeys[] = {
     {"command", 0, Type::Enum, &kCommand, 0, false, nullptr},
@@ -945,6 +1018,7 @@ inline constexpr Key kIdentityKeys[] = {
     {"device_id", 5, Type::Bytes, nullptr, 8, true, nullptr},
     {"bluetooth_tag", 6, Type::Unsigned, nullptr, 0, true, nullptr},
     {"usb_link", 7, Type::Boolean, nullptr, 0, false, nullptr},
+    {"capabilities", 8, Type::Unsigned, nullptr, 0, false, nullptr},
 };
 
 inline constexpr Key kPairKeys[] = {
@@ -966,6 +1040,34 @@ inline constexpr Key kAircraftKeys[] = {
     {"callsign", 5, Type::Text, nullptr, 0, false, nullptr},
     {"aircraft_address", 6, Type::Unsigned, nullptr, 0, false, nullptr},
     {"flarm_id", 7, Type::Unsigned, nullptr, 0, false, nullptr},
+};
+
+inline constexpr Key kStationStatusKeys[] = {
+    {"command", 0, Type::Enum, &kCommand, 0, false, nullptr},
+    {"relay", 1, Type::Enum, &kStationRelay, 0, true, nullptr},
+    {"power_level", 2, Type::Enum, &kPowerLevel, 0, false, nullptr},
+    {"external_power", 3, Type::Boolean, nullptr, 0, false, nullptr},
+    {"charging", 4, Type::Boolean, nullptr, 0, false, nullptr},
+    {"battery_percent", 5, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"wifi", 6, Type::Enum, &kWifiStatus, 0, false, nullptr},
+    {"wifi_join_error", 7, Type::Enum, &kWifiJoinError, 0, false, nullptr},
+    {"wifi_rssi_dbm", 8, Type::Integer, nullptr, 0, false, nullptr},
+    {"feed_source", 9, Type::Enum, &kFeedSource, 0, false, nullptr},
+    {"ogn_connected", 10, Type::Boolean, nullptr, 0, false, nullptr},
+    {"adsbfi_connected", 11, Type::Boolean, nullptr, 0, false, nullptr},
+    {"feed_error", 12, Type::Enum, &kFeedError, 0, false, nullptr},
+    {"gnss_fix", 13, Type::Boolean, nullptr, 0, false, nullptr},
+    {"satellites", 14, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"pps_locked", 15, Type::Boolean, nullptr, 0, false, nullptr},
+    {"radio_healthy", 16, Type::Boolean, nullptr, 0, false, nullptr},
+    {"airtime_left", 17, Type::Boolean, nullptr, 0, false, nullptr},
+    {"airtime_permille", 18, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"list_fresh", 19, Type::Boolean, nullptr, 0, false, nullptr},
+    {"list_age_s", 20, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"aircraft_count", 21, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"update_stage", 22, Type::Enum, &kStationUpdate, 0, false, nullptr},
+    {"update_progress_percent", 23, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"update_checked_s_ago", 24, Type::Unsigned, nullptr, 0, false, nullptr},
 };
 
 inline constexpr Frame kFrames[] = {
@@ -1008,10 +1110,11 @@ inline constexpr Frame kFrames[] = {
     {"protocols", 36, events::Endpoint::Config, Sender::Both, kProtocolsKeys, 4},
     {"attest", 37, events::Endpoint::Config, Sender::Host, kAttestKeys, 2},
     {"attestation", 38, events::Endpoint::Config, Sender::Unit, kAttestationKeys, 7},
-    {"identity", 39, events::Endpoint::Config, Sender::Both, kIdentityKeys, 8},
+    {"identity", 39, events::Endpoint::Config, Sender::Both, kIdentityKeys, 9},
     {"pair", 40, events::Endpoint::Config, Sender::Host, kPairKeys, 2},
     {"aircraft_list", 41, events::Endpoint::Config, Sender::Host, kAircraftListKeys, 2},
     {"aircraft", 42, events::Endpoint::Config, Sender::Unit, kAircraftKeys, 8},
+    {"station_status", 43, events::Endpoint::Config, Sender::Both, kStationStatusKeys, 25},
 };
 
 }

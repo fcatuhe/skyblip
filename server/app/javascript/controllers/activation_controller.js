@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
-import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
+import { joinFleet } from "#skyblip/legacy_station"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport } from "#skyblip/readiness"
 import { handOffStationDevice } from "#skyblip/skypost"
@@ -21,7 +22,7 @@ export default class extends Controller {
   connect() {
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
-    this.candidate = this.fleet.units.findLast(unit => (unit.slug.startsWith("activate-") || unit.needsActivation) && unit.linked) ?? null
+    this.candidate = this.fleet.units.findLast(unit => (unit.pending || unit.needsActivation) && unit.product !== "skypost" && unit.linked) ?? null
     this.#render()
   }
 
@@ -106,7 +107,7 @@ export default class extends Controller {
   }
 
   #render() {
-    const live = this.fleet.units.findLast(unit => (unit.slug.startsWith("activate-") || unit.needsActivation) && unit.linked) ?? null
+    const live = this.fleet.units.findLast(unit => (unit.pending || unit.needsActivation) && unit.product !== "skypost" && unit.linked) ?? null
     if (live && (!this.candidate || !this.candidate.linked)) {
       this.candidate = live
       this.failure = null

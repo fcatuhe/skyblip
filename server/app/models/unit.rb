@@ -6,6 +6,7 @@ class Unit < ApplicationRecord
   MANUFACTURER_PREFIX = 0x00
   BLUETOOTH_TAGS = 0..0xFFFF
   PENDING_KEYS_KEPT = 5
+  PENDING_PREFIXES = { "go" => "activate-go", "bravo" => "bravo", "skypost" => "activate-post" }.freeze
 
   has_many :keys, dependent: :destroy
   has_one :active_key, -> { active }, class_name: "Unit::Key"
@@ -33,8 +34,10 @@ class Unit < ApplicationRecord
       where(product: [ nil, "go" ], serial: serial.hex)
     elsif (serial = slug.to_s[/\Apost-#{format("%02x", MANUFACTURER_PREFIX)}(\h{4})\z/, 1])
       skypost.where(serial: serial.hex)
-    elsif (tag = slug.to_s[/\Aactivate-(\h{4})\z/, 1])
+    elsif (tag = slug.to_s[/\Aactivate-(?:go-)?(\h{4})\z/, 1])
       go.where(serial: nil, bluetooth_tag: tag.hex)
+    elsif (tag = slug.to_s[/\Aactivate-post-(\h{4})\z/, 1])
+      skypost.where(serial: nil, bluetooth_tag: tag.hex)
     elsif (tag = slug.to_s[/\Abravo-(\h{4})\z/, 1])
       bravo.where(bluetooth_tag: tag.hex)
     else
@@ -101,8 +104,8 @@ class Unit < ApplicationRecord
   def slug
     if activated?
       "#{skypost? ? "post" : "go"}-#{address.downcase}"
-    elsif bluetooth_tag
-      "#{bravo? ? "bravo" : "activate"}-#{format("%04x", bluetooth_tag)}"
+    elsif bluetooth_tag && product
+      "#{PENDING_PREFIXES.fetch(product)}-#{format("%04x", bluetooth_tag)}"
     end
   end
 

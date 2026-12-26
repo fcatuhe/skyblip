@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { say } from "controllers/briefing/words"
 import { EspFlashError, flashEsp32S3, requestEspPort, validateSkypostFactoryImage } from "#skyblip/esp_flasher"
-import { joinFleet } from "#skyblip/fleet"
+import { joinFleet } from "#skyblip/legacy_station"
 import { hasWebSerial } from "#skyblip/readiness"
 import { isSkyblipPort } from "#skyblip/usb_link"
 
