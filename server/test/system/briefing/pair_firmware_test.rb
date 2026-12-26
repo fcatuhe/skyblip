@@ -2,8 +2,7 @@ require "application_system_test_case"
 
 class Briefing::PairFirmwareTest < ApplicationSystemTestCase
   test "Update Go and Bravo from Go's banner connects an offline Bravo and uploads both in parallel with serialized button presses" do
-    in_range paired_go(uploadPauseMs: 500, rebootMs: 250, probationMs: 250),
-      paired_bravo(uploadPauseMs: 500, rebootMs: 250, probationMs: 250)
+    in_range paired_go(holds: %w[upload]), paired_bravo(holds: %w[upload])
     on_the_shelf do
       connect_device
       within(".unit-banner") do
@@ -32,6 +31,8 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
       within(".fleet--rail") { assert_no_selector ".fleet-unit-news", text: "0.1.0+1765 is out" }
       screen "06-parallel-upload"
 
+      release "Go 00012A", "upload"
+      release "Bravo 5C1D", "upload"
       assert_selector ".firmware .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_selector ".firmware-partner .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_link "Back to settings"
@@ -40,8 +41,7 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
   end
 
   test "Update Go and Bravo from the home list with both offline starts Go immediately, then connects Bravo in one click for parallel upload" do
-    in_range paired_go(uploadPauseMs: 500, rebootMs: 200, probationMs: 200),
-      paired_bravo(uploadPauseMs: 500, rebootMs: 200, probationMs: 200)
+    in_range paired_go(holds: %w[upload]), paired_bravo(holds: %w[upload])
     on_the_shelf do
       remember_pair
       visit "/briefing"
@@ -63,14 +63,15 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
       page.execute_script("#{unit("Bravo 5C1D")}.press()")
       assert_selector ".firmware-partner .firmware-status", text: "Sending 0.1.0+1765"
 
+      release "Go 00012A", "upload"
+      release "Bravo 5C1D", "upload"
       assert_selector ".firmware .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_selector ".firmware-partner .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
     end
   end
 
   test "two trusted paired units update in parallel in one click with no button presses" do
-    in_range paired_go(uploadPauseMs: 500, rebootMs: 200, probationMs: 200),
-      paired_bravo(uploadPauseMs: 500, rebootMs: 200, probationMs: 200)
+    in_range paired_go(holds: %w[upload]), paired_bravo(holds: %w[upload])
     on_the_shelf do
       remember_pair
       trust_both
@@ -86,14 +87,15 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
       assert_selector ".firmware-partner .firmware-status", text: "Sending 0.1.0+1765"
       assert_no_selector ".glass-prompt"
 
+      release "Go 00012A", "upload"
+      release "Bravo 5C1D", "upload"
       assert_selector ".firmware .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_selector ".firmware-partner .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
     end
   end
 
   test "Update Go and Bravo still starts both uploads when the Firmware page is already in Turbo's cache" do
-    in_range paired_go(uploadPauseMs: 500, rebootMs: 200, probationMs: 200),
-      paired_bravo(uploadPauseMs: 500, rebootMs: 200, probationMs: 200)
+    in_range paired_go(holds: %w[upload]), paired_bravo(holds: %w[upload])
     on_the_shelf do
       remember_pair
       trust_both
@@ -109,13 +111,15 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
       assert_current_path "/briefing/devices/go-00012a/firmware"
       assert_selector ".firmware .firmware-status", text: "Sending 0.1.0+1765"
       assert_selector ".firmware-partner .firmware-status", text: "Sending 0.1.0+1765"
+      release "Go 00012A", "upload"
+      release "Bravo 5C1D", "upload"
       assert_selector ".firmware .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_selector ".firmware-partner .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
     end
   end
 
   test "when Go is already up to date, connecting its paired Bravo on Firmware updates only Bravo" do
-    in_range paired_go(running: "0.1.0+1765"), paired_bravo(rebootMs: 200, probationMs: 200)
+    in_range paired_go(running: "0.1.0+1765"), paired_bravo
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -133,8 +137,7 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
   end
 
   test "a partner that drops Bluetooth mid-upload shows reconnect while Go finishes, and reconnecting resumes Bravo's upload" do
-    in_range paired_go(uploadPauseMs: 500, rebootMs: 200, probationMs: 200),
-      paired_bravo(uploadDelayMs: 200, rebootMs: 200, probationMs: 200)
+    in_range paired_go(holds: %w[upload]), paired_bravo(holds: %w[upload])
     on_the_shelf do
       connect_device
       within(".unit-banner") { click_button "Update Go and Bravo" }
@@ -148,11 +151,12 @@ class Briefing::PairFirmwareTest < ApplicationSystemTestCase
       assert_selector ".firmware-partner .unit-message", text: "The connection dropped during the upload."
       assert_selector ".firmware-partner button", text: "Reconnect Bravo 5C1D"
 
+      release "Go 00012A", "upload"
       assert_selector ".firmware .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
       assert_selector "a.button-app--quiet", text: "Back to settings"
       screen "10-partner-drop-error"
 
-      page.execute_script("#{unit("Bravo 5C1D")}.uploadDelayMs = 0")
+      release "Bravo 5C1D", "upload"
       within(".firmware-partner") { click_button "Reconnect Bravo 5C1D" }
       assert_selector ".firmware-partner .firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 30
     end

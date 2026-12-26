@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class Briefing::FirmwareTest < ApplicationSystemTestCase
   test "a device behind the newest image of its track is offered it, and comes back on it by itself" do
-    in_range a_go(mtu: 498, uploadPauseMs: 350, rebootMs: 400, probationMs: 400)
+    in_range a_go(mtu: 498, holds: %w[upload reboot probation])
     on_the_shelf do
       connect_device
       within(".unit-banner") { click_link "Update" }
@@ -21,12 +21,15 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       assert_selector ".firmware-progress-text", text: /\d+ %, \d+ of 392 kB/
       screen "22-firmware-uploading"
 
+      release "00012A", "upload"
       assert_selector ".firmware-status", text: "The device is installing the firmware and restarting. This takes about thirty seconds. It connects again by itself.", wait: 30
       screen "23-firmware-restarting"
 
+      release "00012A", "reboot"
       assert_selector ".firmware-status", text: "0.1.0+1765 is starting.", wait: 10
       screen "24-firmware-probation"
 
+      release "00012A", "probation"
       assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 10
       assert_selector ".fleet-unit.is-linked", text: "Go 00012A"
       screen "25-firmware-done"
@@ -51,9 +54,10 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       screen "25a-firmware-another-image"
       assert_no_selector ".firmware-status.is-good"
       assert_no_link "Back to settings"
-      page.execute_script("#{unit("00012A")}.uploadPauseMs = 300")
+      page.execute_script("#{unit("00012A")}.holds = [ 'upload' ]")
       click_button "Install 0.1.0+1765"
       assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
+      release "00012A", "upload"
       assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 40
       assert_link "Back to settings"
     end
@@ -121,7 +125,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "an install that comes back on the old firmware says so, and the report reaches skyBlip by itself" do
-    in_range a_go(mtu: 498, uploadPauseMs: 300, rebootMs: 350, failure: { image: "confirmed" })
+    in_range a_go(mtu: 498, holds: %w[upload reboot], failure: { image: "confirmed" })
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -129,7 +133,9 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       page.execute_script("#{unit("00012A")}.press()")
       assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
       assert_no_selector ".firmware-report"
+      release "00012A", "upload"
       assert_selector ".firmware-status", text: "The device is installing the firmware and restarting", wait: 30
+      release "00012A", "reboot"
       assert_selector ".unit-message", text: "The device restarted on 0.1.0+1000 instead of 0.1.0+1765. It kept no record of the installation.", wait: 10
       assert_no_selector ".firmware-progress"
       assert_selector ".firmware-report", text: /skyBlip received the details of this failure\. .* give your support code [0-9A-Z]{4}-[0-9A-Z]{4}\./
@@ -142,7 +148,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "an install that comes back on the old firmware says so to a pilot who left the page during the restart" do
-    in_range a_go(mtu: 498, uploadPauseMs: 300, rebootMs: 350, failure: { image: "confirmed" })
+    in_range a_go(mtu: 498, holds: %w[upload reboot], failure: { image: "confirmed" })
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -150,7 +156,9 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       page.execute_script("#{unit("00012A")}.press()")
       assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
       click_link "Back to skyBlip Go 00012A"
+      release "00012A", "upload"
       assert_selector ".unit-facts", text: "Restarting", wait: 30
+      release "00012A", "reboot"
       assert_selector ".unit-facts", text: "Connected", wait: 10
 
       click_link "Firmware"
@@ -311,7 +319,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "a link that drops during the upload is said on the firmware page, with its reconnect" do
-    in_range a_go(mtu: 498, uploadDelayMs: 200)
+    in_range a_go(mtu: 498, holds: %w[upload])
     on_the_shelf do
       connect_device
       click_link "Firmware"

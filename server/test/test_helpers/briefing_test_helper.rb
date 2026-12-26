@@ -71,6 +71,7 @@ module BriefingTestHelper
     end
 
     def unit(name) = "fakeFleet.unit(#{name.to_json})"
+    def release(name, *stages) = page.execute_script("#{unit(name)}.release(...#{stages.to_json})")
 
     def journaled(name)
       page.document.synchronize { Event.find_by(name:) || raise(Capybara::ExpectationNotMet, "no #{name} reached the server") }
