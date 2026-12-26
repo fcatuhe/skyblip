@@ -777,7 +777,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     without_web_bluetooth
     plugged_in({ product: "skypost", mode: "esp_rom" })
     with_installers do
-      vcr("github/unavailable") do
+      VCR.use_cassette("github/unavailable", allow_playback_repeats: true) do
         visit "/briefing/setup"
         click_button "Install"
         assert_current_path "/briefing/skypost/install"

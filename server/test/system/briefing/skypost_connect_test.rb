@@ -125,7 +125,7 @@ class Briefing::SkypostConnectTest < ApplicationSystemTestCase
   test "connecting an unassigned skyPost on another station's named page blocks writes and offers Setup for the unassigned station" do
     in_chrome_on "Linux"
     in_range a_skypost(name: "activate 0A44 skyPost", address: nil)
-    vcr("github/unavailable") do
+    VCR.use_cassette("github/unavailable", allow_playback_repeats: true) do
       visit "/briefing/skypost/stations/post-00012a"
       click_button "Connect over Bluetooth"
 
@@ -146,7 +146,7 @@ class Briefing::SkypostConnectTest < ApplicationSystemTestCase
     in_chrome_on "Linux"
     in_range
     plugged_in({ product: "skypost", mode: "esp_rom" })
-    vcr("github/unavailable") do
+    VCR.use_cassette("github/unavailable", allow_playback_repeats: true) do
       visit "/briefing/skypost/install"
       assert_selector "section[aria-labelledby='skypost-install-linux'] code", text: "sudo usermod -aG dialout $USER"
       assert_selector "section[aria-labelledby='skypost-install-linux'] code", text: "sudo usermod -aG uucp $USER"

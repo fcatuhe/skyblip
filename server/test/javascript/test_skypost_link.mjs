@@ -795,7 +795,6 @@ test('SkypostLink rechecks live identity and session generation after await befo
   const targetA = link.target();
   assert.equal(link.matchesTarget(targetA), true);
 
-  // Swap to a new session while a file read / download was awaiting with targetA.
   await link.connect(usbHandleFor(portB));
   await until(state => state.phase === 'ready' && state.canInstall);
   assert.equal(link.matchesTarget(targetA), false);
@@ -805,7 +804,6 @@ test('SkypostLink rechecks live identity and session generation after await befo
   assert.ok(!stationB.commands.includes('dfu'));
   assert.ok(!stationB.commands.includes('set'));
 
-  // Intercept crypto.subtle.digest to simulate a reconnect during await sha256(bytes) inside installFirmware.
   const origDigest = crypto.subtle.digest.bind(crypto.subtle);
   let releaseHash;
   let hashStarted;

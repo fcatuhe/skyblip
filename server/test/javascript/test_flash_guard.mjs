@@ -80,7 +80,6 @@ test('Fleet.beginFlash vetoes freshness.js deploy reloads (page visit, frame, vi
   assert.equal(fleet.hasProtectedWork, true);
   assert.equal(fleet.holdsLink, true);
 
-  // Page visit with new assets digest is vetoed while flashing.
   const visitResp = Object.assign(new CustomEvent('turbo:before-fetch-response', {
     cancelable: true,
     detail: { fetchResponse: { isHTML: true, location: '/briefing', header: () => 'digest-v2' } },
@@ -89,7 +88,6 @@ test('Fleet.beginFlash vetoes freshness.js deploy reloads (page visit, frame, vi
   win.dispatchEvent(visitResp);
   assert.equal(visitResp.defaultPrevented, false);
 
-  // Frame with new assets digest is vetoed while flashing.
   const frameResp = Object.assign(new CustomEvent('turbo:before-fetch-response', {
     cancelable: true,
     detail: { fetchResponse: { isHTML: true, location: '/briefing', header: () => 'digest-v2' } },
@@ -98,12 +96,10 @@ test('Fleet.beginFlash vetoes freshness.js deploy reloads (page visit, frame, vi
   win.dispatchEvent(frameResp);
   assert.equal(frameResp.defaultPrevented, false);
 
-  // Foreground visibilitychange HEAD check is vetoed while flashing.
   doc.dispatchEvent(new Event('visibilitychange'));
   await new Promise(resolve => setTimeout(resolve, 10));
   assert.deepEqual(actions, []);
 
-  // Once released, freshness reloads normally on new assets digest.
   guard.release();
   assert.equal(fleet.flashing, false);
   doc.dispatchEvent(new Event('visibilitychange'));
@@ -179,7 +175,6 @@ test('Fleet.beginFlash suppresses same-tab serial auto-watching and holds exclus
   const guard = await fleet1.beginFlash({ document: doc, window: win });
   assert.equal(guard.ok, true);
 
-  // Another tab sees the flash lock and cannot connect or start its own flash.
   assert.equal(await lease2.otherTabFlashing(), true);
   assert.equal(await lease2.otherTabActive(), true);
   assert.equal(await lease2.otherTabHoldsUsb(), true);
@@ -189,12 +184,10 @@ test('Fleet.beginFlash suppresses same-tab serial auto-watching and holds exclus
   assert.equal(blockedUsb.linked, false);
   assert.equal(blockedUsb.state.notice.key, 'other_tab_busy');
 
-  // Same-tab serial plug-in event during flash is deferred rather than hijacking the port.
   serial.dispatchEvent(Object.assign(new Event('connect'), { port: goPort }));
   await new Promise(resolve => setTimeout(resolve, 25));
   assert.equal(fleet1.units.length, 0);
 
-  // Releasing the guard clears the flash lock and drains the deferred serial arrival.
   guard.release();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(await lease2.otherTabFlashing(), false);

@@ -431,7 +431,6 @@ test('rebindPort refuses ambiguous multi-port rebinding and honors rebind: false
   firstPort.unplug();
   await tick();
 
-  // Two unowned 1209:5afe ports are ambiguous: refuse silent rebind.
   serial.ports = [candidateA, candidateB];
   await assert.rejects(
     () => connectUsb({ device: handle, openRetryMs: 15, openIntervalMs: 5 }),
@@ -442,7 +441,6 @@ test('rebindPort refuses ambiguous multi-port rebinding and honors rebind: false
   assert.equal(candidateA.openAttempts(), 0);
   assert.equal(candidateB.openAttempts(), 0);
 
-  // Even with a single unowned port, rebind: false refuses silent rebinding.
   serial.ports = [candidateA];
   await assert.rejects(
     () => connectUsb({ device: handle, rebind: false, openRetryMs: 15, openIntervalMs: 5 }),
@@ -452,7 +450,6 @@ test('rebindPort refuses ambiguous multi-port rebinding and honors rebind: false
   assert.equal(handle.generation, initialGen);
   assert.equal(candidateA.openAttempts(), 0);
 
-  // Explicit single-port rebind increments handle.generation.
   const rebound = await connectUsb({ device: handle, rebind: true, openRetryMs: 50, openIntervalMs: 5 });
   assert.equal(handle.port, candidateA);
   assert.equal(handle.generation, initialGen + 1);
