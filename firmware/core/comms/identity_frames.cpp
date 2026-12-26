@@ -89,7 +89,7 @@ bool make_attestation_frame(const identity::Unit& unit, const identity::Nonce& s
 }
 
 void make_identity_frame(const identity::Unit& unit, const FirmwareIdentity& firmware,
-                         bool usb_link, IdentityFrame& out) {
+                         bool usb_link, IdentityFrame& out, std::optional<uint32_t> capabilities) {
     out = IdentityFrame{};
     out.product = firmware.product;
     out.variant = firmware.variant;
@@ -98,6 +98,7 @@ void make_identity_frame(const identity::Unit& unit, const FirmwareIdentity& fir
     out.device_id = unit.device_id();
     out.bluetooth_tag = unit.activation().bluetooth_tag;
     out.usb_link = usb_link;
+    out.capabilities = capabilities;
 }
 
 void write_challenge(cbor::Writer& writer, const ChallengeFrame& fields) {
@@ -143,6 +144,8 @@ void write_identity(cbor::Writer& writer, const IdentityFrame& fields) {
                                                fields.device_id);
     writer.add_unsigned(link::identity_key::kBluetoothTag, fields.bluetooth_tag);
     if (fields.usb_link) writer.add_boolean(link::identity_key::kUsbLink, true);
+    if (fields.capabilities)
+        writer.add_unsigned(link::identity_key::kCapabilities, *fields.capabilities);
 }
 
 int encode_challenge(const ChallengeFrame& fields, uint8_t* out, int capacity) {

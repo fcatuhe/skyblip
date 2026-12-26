@@ -834,3 +834,304 @@ TEST_CASE("skypost link: Go refuses skyPost-only set keys as invalid without pro
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"invalid\"}");
     CHECK(config.pending() == common::Pending::None);
 }
+
+TEST_CASE(
+    "skypost link: identity advertises station_status and wifi_update capabilities within its MTU "
+    "bound" *
+    doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.dfu.running_image_version = dfu::kWidestVersion;
+    rig.bring_up();
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+
+    send_config(rig, kBleSession, "{\"command\":\"identity\"}");
+    const std::string raw = rig.link.last_to(kBleSession);
+    const std::string text = link_text(raw);
+    const uint32_t expected_caps =
+        (uint32_t{1} << static_cast<uint8_t>(link::Capability::StationStatus)) |
+        (uint32_t{1} << static_cast<uint8_t>(link::Capability::WifiUpdate));
+    CHECK(text.find("\"capabilities\":" + std::to_string(expected_caps)) != std::string::npos);
+    CHECK(raw.size() <= size_t(skypost::LinkService::kIdentityFrameBytes));
+    CHECK(raw.size() <= size_t(comms::kSmallestSupportedPayloadBytes));
+
+    rig.link.declare_payload_bytes(kBleSession, static_cast<uint16_t>(raw.size() - 1));
+    send_config(rig, kBleSession, "{\"command\":\"identity\"}");
+    CHECK(last_reply(rig, kBleSession) == kSmallMtuRefusal);
+    CHECK(rig.product.link().link_drops() == 0);
+}
+
+TEST_CASE(
+    "skypost link: station_status matches the OLED snapshot and exposes Wi-Fi join error without "
+    "PPS" *
+    doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.pps = false;
+    rig.wifi.accepted_passphrase = "different-secret";
+    rig.bring_up();
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
+
+    REQUIRE(skypost::relay_status(rig.snapshot()) == skypost::RelayStatusReason::TxOffNoPps);
+    send_config(rig, kUsbSession, "{\"command\":\"station_status\"}");
+    const std::string indoor = last_reply(rig, kUsbSession);
+    CHECK(indoor.find("\"command\":\"station_status\"") != std::string::npos);
+    CHECK(indoor.find("\"relay\":\"no_pps\"") != std::string::npos);
+    CHECK(indoor.find("\"pps_locked\":false") != std::string::npos);
+    CHECK(indoor.find("\"wifi\":\"connecting\"") != std::string::npos);
+    CHECK(indoor.find("\"wifi_join_error\":\"wrong_password\"") != std::string::npos);
+    CHECK(indoor.find("\"wifi_rssi_dbm\"") == std::string::npos);
+
+    send_config(rig, kUsbSession,
+                "{\"command\":\"set\",\"wifi_ssid\":\"Clubhouse\","
+                "\"wifi_passphrase\":\"different-secret\"}");
+    REQUIRE(last_reply(rig, kUsbSession) ==
+            "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+    rig.second();
+    send_config(rig, kUsbSession, "{\"command\":\"station_status\"}");
+    const std::string joined = last_reply(rig, kUsbSession);
+    CHECK(joined.find("\"relay\":\"no_pps\"") != std::string::npos);
+    CHECK(joined.find("\"wifi\":\"connected\"") != std::string::npos);
+    CHECK(joined.find("\"wifi_join_error\"") == std::string::npos);
+    CHECK(joined.find("\"wifi_rssi_dbm\":-60") != std::string::npos);
+
+    rig.pps = true;
+    rig.seconds(3);
+    rig.glider_second();
+    REQUIRE(skypost::relay_status(rig.snapshot()) == skypost::RelayStatusReason::Relaying);
+    send_config(rig, kUsbSession, "{\"command\":\"station_status\"}");
+    const std::string relaying = last_reply(rig, kUsbSession);
+    CHECK(relaying.find("\"relay\":\"relaying\"") != std::string::npos);
+    CHECK(relaying.find("\"pps_locked\":true") != std::string::npos);
+    CHECK(relaying.find("\"ogn_connected\":true") != std::string::npos);
+    CHECK(relaying.find("\"radio_healthy\":true") != std::string::npos);
+    CHECK(relaying.find("\"list_fresh\":true") != std::string::npos);
+    CHECK(relaying.find("\"aircraft_count\":1") != std::string::npos);
+}
+
+TEST_CASE(
+    "skypost link: station_status at its worst case fits the 182-byte BLE MTU and refuses smaller "
+    "links" *
+    doctest::test_suite("main")) {
+    skypost::StationSnapshot worst{};
+    worst.power.read = true;
+    worst.power.external_power = true;
+    worst.power.charging = true;
+    worst.power.percent_valid = true;
+    worst.power.percent = 100;
+    worst.power.level = power::PowerLevel::Normal;
+    worst.feed.wifi.status = ports::WifiStatus::Connected;
+    worst.feed.wifi.join_error = ports::WifiJoinError::NoAddress;
+    worst.feed.wifi.rssi_dbm = -127;
+    worst.feed.source = skypost::FeedSource::Both;
+    worst.feed.ogn_connected = true;
+    worst.feed.adsbfi_connected = true;
+    worst.feed.last_error = ports::FeedError::LineTooLong;
+    worst.gnss.fix_valid = true;
+    worst.gnss.satellites = 99;
+    worst.gnss.pps_locked = true;
+    worst.relay.radio_healthy = true;
+    worst.relay.airtime_left = true;
+    worst.relay.airtime_permille = 1000;
+    worst.relay.aircraft = 40;
+    worst.list.loaded = true;
+    worst.list.fresh = true;
+    worst.list.age_s = UINT32_MAX;
+    worst.station.activated = true;
+    worst.update.stage = skypost::UpdateStage::Downloading;
+    worst.update.progress_percent = 100;
+    worst.update.checked_s_ago = UINT32_MAX;
+
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int bytes = skypost::format_station_status(worst, frame, static_cast<int>(sizeof(frame)));
+    REQUIRE(bytes > 0);
+    CHECK(bytes <= comms::kSmallestSupportedPayloadBytes);
+    const cbor::Reader reader(ConstByteSpan(frame, static_cast<size_t>(bytes)));
+    CHECK(reader.valid());
+    CHECK(reader.count() == 25);
+
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+    send_config(rig, kBleSession, "{\"command\":\"station_status\"}");
+    const size_t exact = rig.link.last_to(kBleSession).size();
+    REQUIRE(exact > 0);
+    REQUIRE(exact <= size_t(comms::kSmallestSupportedPayloadBytes));
+
+    rig.link.declare_payload_bytes(kBleSession, static_cast<uint16_t>(exact - 1));
+    send_config(rig, kBleSession, "{\"command\":\"station_status\"}");
+    CHECK(last_reply(rig, kBleSession) == kSmallMtuRefusal);
+    CHECK(rig.product.link().link_drops() == 0);
+}
+
+TEST_CASE(
+    "skypost link: station_status notifications coalesce changes and wait behind held replies and "
+    "verdicts" *
+    doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+    ask_for_dfu(rig);
+    rig.rest(skypost::LinkService::kPromptCeilingMs - 1000);
+    rig.link.clear();
+
+    rig.link.hold_session(kBleSession, true);
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    rig.wifi.in_range = false;
+    rig.pps = false;
+    rig.chip.busy_stuck = true;
+    rig.rest(1500);
+    CHECK(rig.link.sent.empty());
+    CHECK(rig.product.link().prompt() == skypost::PromptKind::None);
+    CHECK(rig.product.link().link_drops() == 0);
+
+    rig.link.hold_session(kBleSession, false);
+    rig.run_ms(50);
+    REQUIRE(rig.link.sent.size() == 3);
+    CHECK(link_text(rig.link.sent[0].bytes).find("\"command\":\"config\"") != std::string::npos);
+    CHECK(link_text(rig.link.sent[1].bytes) == config_refusal("expired"));
+    const std::string pushed = link_text(rig.link.sent[2].bytes);
+    CHECK(pushed.find("\"command\":\"station_status\"") != std::string::npos);
+    CHECK(pushed.find("\"relay\":\"no_pps\"") != std::string::npos);
+    CHECK(pushed.find("\"wifi\":\"disconnected\"") != std::string::npos);
+    CHECK(pushed.find("\"wifi_join_error\":\"not_found\"") != std::string::npos);
+    CHECK(pushed.find("\"pps_locked\":false") != std::string::npos);
+    CHECK(rig.product.link().link_drops() == 0);
+
+    rig.link.clear();
+    rig.link.force_status(Status::WouldBlock, false);
+    rig.wifi.in_range = true;
+    rig.pps = true;
+    rig.chip.busy_stuck = false;
+    rig.seconds(3);
+    CHECK(rig.link.sent.empty());
+    CHECK_FALSE(rig.product.link().replying());
+    CHECK(rig.product.link().link_drops() == 0);
+
+    rig.link.force_status(Status::Ok);
+    rig.run_ms(50);
+    REQUIRE(rig.link.sent.size() == 1);
+    const std::string recovered = link_text(rig.link.sent[0].bytes);
+    CHECK(recovered.find("\"command\":\"station_status\"") != std::string::npos);
+    CHECK(recovered.find("\"relay\":\"no_aircraft\"") != std::string::npos);
+    CHECK(recovered.find("\"wifi\":\"connected\"") != std::string::npos);
+    CHECK(recovered.find("\"pps_locked\":true") != std::string::npos);
+    CHECK(rig.product.link().link_drops() == 0);
+}
+
+TEST_CASE(
+    "skypost link: config omits default feed endpoints and fits 182-byte BLE links at worst-case "
+    "UTF-8 lengths" *
+    doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.declare_payload_bytes(comms::kSmallestSupportedPayloadBytes);
+    rig.link.raise_link(kBleSession);
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
+
+    send_config(rig, kBleSession, "{\"command\":\"defaults\"}");
+    const std::string defaults_raw = rig.link.last_to(kBleSession);
+    const std::string defaults_text = link_text(defaults_raw);
+    CHECK(defaults_raw.size() <= size_t(comms::kSmallestSupportedPayloadBytes));
+    CHECK(defaults_text.find("\"ogn_host\":\"aprs.glidernet.org\"") != std::string::npos);
+    CHECK(defaults_text.find("\"ogn_port\":14580") != std::string::npos);
+    CHECK(defaults_text.find("\"adsbfi_host\":\"opendata.adsb.fi\"") != std::string::npos);
+    CHECK(defaults_text.find("\"adsbfi_port\":443") != std::string::npos);
+
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    const std::string initial_text = last_reply(rig, kBleSession);
+    CHECK(initial_text.find("\"ogn_host\"") == std::string::npos);
+    CHECK(initial_text.find("\"ogn_port\"") == std::string::npos);
+    CHECK(initial_text.find("\"adsbfi_host\"") == std::string::npos);
+    CHECK(initial_text.find("\"adsbfi_port\"") == std::string::npos);
+
+    std::string max_utf8_ssid;
+    for (int i = 0; i < 16; i++) max_utf8_ssid += "\xC3\xA9";
+    REQUIRE(max_utf8_ssid.size() == 32);
+    std::string max_utf8_pass;
+    for (int i = 0; i < 32; i++) max_utf8_pass += "\xC3\xA9";
+    REQUIRE(max_utf8_pass.size() == 64);
+    std::string max_utf8_name;
+    for (int i = 0; i < 11; i++) max_utf8_name += "\xC3\xA9";
+    max_utf8_name += "A";
+    REQUIRE(max_utf8_name.size() == 23);
+
+    rig.wifi.accepted_passphrase = max_utf8_pass;
+    const std::string core_set = "{\"command\":\"set\",\"station_name\":\"" + max_utf8_name +
+                                 "\",\"wifi_ssid\":\"" + max_utf8_ssid +
+                                 "\",\"wifi_passphrase\":\"" + max_utf8_pass +
+                                 "\",\"relay_mode\":\"wide\",\"feed_source\":\"both\","
+                                 "\"antenna_gain_centi_dbd\":-1000,\"cable_loss_centi_db\":1000}";
+    const events::RxFrame core_frame =
+        link_frame(events::Endpoint::Config, kBleSession, core_set.c_str());
+    CHECK(core_frame.bytes <= comms::kSmallestSupportedPayloadBytes);
+    send_config(rig, kBleSession, core_set);
+    REQUIRE(last_reply(rig, kBleSession).find("\"reason\":\"confirm\"") != std::string::npos);
+    approve(rig);
+    CHECK(last_reply(rig, kBleSession) == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    const std::string core_get_raw = rig.link.last_to(kBleSession);
+    CHECK(core_get_raw.size() <= size_t(comms::kSmallestSupportedPayloadBytes));
+    CHECK(std::string(rig.product.settings().wifi_ssid) == max_utf8_ssid);
+    CHECK(std::string(rig.product.settings().station_name) == max_utf8_name);
+
+    const std::string long_ogn(63, 'o');
+    const std::string long_adsb(63, 'a');
+    send_config(rig, kBleSession,
+                "{\"command\":\"set\",\"ogn_host\":\"" + long_ogn + "\",\"ogn_port\":15580}");
+    REQUIRE(last_reply(rig, kBleSession).find("\"reason\":\"confirm\"") != std::string::npos);
+    approve(rig);
+    CHECK(last_reply(rig, kBleSession) == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    CHECK(rig.link.last_to(kBleSession).size() <= size_t(comms::kSmallestSupportedPayloadBytes));
+    CHECK(last_reply(rig, kBleSession).find("\"ogn_host\":\"" + long_ogn + "\"") !=
+          std::string::npos);
+    CHECK(last_reply(rig, kBleSession).find("\"ogn_port\":15580") != std::string::npos);
+    CHECK(last_reply(rig, kBleSession).find("\"adsbfi_host\"") == std::string::npos);
+
+    send_config(rig, kBleSession,
+                "{\"command\":\"set\",\"adsbfi_host\":\"" + long_adsb + "\",\"adsbfi_port\":8443}");
+    CHECK(last_reply(rig, kBleSession) == kSmallMtuRefusal);
+    CHECK(rig.product.link().prompt() == skypost::PromptKind::None);
+    CHECK(std::string(rig.product.settings().adsbfi_host) == "opendata.adsb.fi");
+
+    rig.link.drop_link(kBleSession);
+    rig.run_ms(50);
+    send_config(rig, kUsbSession,
+                "{\"command\":\"set\",\"adsbfi_host\":\"" + long_adsb + "\",\"adsbfi_port\":8443}");
+    CHECK(last_reply(rig, kUsbSession) == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+    send_config(rig, kUsbSession, "{\"command\":\"get\"}");
+    const std::string usb_get_raw = rig.link.last_to(kUsbSession);
+    CHECK(usb_get_raw.size() > size_t(comms::kSmallestSupportedPayloadBytes));
+    CHECK(usb_get_raw.size() <= size_t(skypost::LinkService::kConfigFrameBytes));
+
+    rig.link.drop_link(comms::LinkSessions::kUsbSessionId);
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    CHECK(last_reply(rig, kBleSession) == kSmallMtuRefusal);
+    CHECK(rig.product.link().link_drops() == 0);
+
+    send_config(rig, kBleSession,
+                "{\"command\":\"set\",\"ogn_host\":\"\",\"ogn_port\":0,"
+                "\"adsbfi_host\":\"\",\"adsbfi_port\":0}");
+    REQUIRE(last_reply(rig, kBleSession).find("\"reason\":\"confirm\"") != std::string::npos);
+    approve(rig);
+    CHECK(last_reply(rig, kBleSession) == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+    CHECK(std::string(rig.product.settings().ogn_host) == "aprs.glidernet.org");
+    CHECK(rig.product.settings().ogn_port == 14580);
+    CHECK(std::string(rig.product.settings().adsbfi_host) == "opendata.adsb.fi");
+    CHECK(rig.product.settings().adsbfi_port == 443);
+
+    send_config(rig, kBleSession, "{\"command\":\"get\"}");
+    const std::string reset_get = last_reply(rig, kBleSession);
+    CHECK(rig.link.last_to(kBleSession).size() <= size_t(comms::kSmallestSupportedPayloadBytes));
+    CHECK(reset_get.find("\"ogn_host\"") == std::string::npos);
+    CHECK(reset_get.find("\"ogn_port\"") == std::string::npos);
+    CHECK(reset_get.find("\"adsbfi_host\"") == std::string::npos);
+    CHECK(reset_get.find("\"adsbfi_port\"") == std::string::npos);
+}

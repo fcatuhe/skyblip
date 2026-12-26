@@ -72,6 +72,16 @@ struct net_sockaddr* plain(struct net_sockaddr_in& address) {
     return reinterpret_cast<struct net_sockaddr*>(&address);
 }
 
+ports::WifiJoinError join_error_of(enum wifi_conn_status status) {
+    switch (status) {
+        case WIFI_STATUS_CONN_SUCCESS: return ports::WifiJoinError::None;
+        case WIFI_STATUS_CONN_WRONG_PASSWORD: return ports::WifiJoinError::WrongPassword;
+        case WIFI_STATUS_CONN_TIMEOUT: return ports::WifiJoinError::TimedOut;
+        case WIFI_STATUS_CONN_AP_NOT_FOUND: return ports::WifiJoinError::NotFound;
+        default: return ports::WifiJoinError::Failed;
+    }
+}
+
 }
 
 WifiLink* WifiLink::self_ = nullptr;
@@ -98,6 +108,7 @@ Status WifiLink::configure(const char* ssid, const char* passphrase) {
     const k_spinlock_key_t key = k_spin_lock(&lock_);
     const bool was_joined = state_.status != ports::WifiStatus::Disconnected;
     state_ = {};
+    associated_ = false;
     std::memcpy(state_.ssid, ssid, ssid_bytes);
     std::memcpy(passphrase_, passphrase, passphrase_bytes + 1);
     k_spin_unlock(&lock_, key);
@@ -126,6 +137,9 @@ void WifiLink::tick(uint32_t now_ms) {
         job = kLeave;
         due = !tried_ms_ || now_ms - *tried_ms_ >= kJoinTimeoutMs;
         if (due) {
+            state_.join_error =
+                associated_ ? ports::WifiJoinError::NoAddress : ports::WifiJoinError::TimedOut;
+            associated_ = false;
             state_.status = ports::WifiStatus::Disconnected;
             tried_ms_ = now_ms;
         }
@@ -172,7 +186,8 @@ void WifiLink::join() {
     wanted.channel = WIFI_CHANNEL_ANY;
     wanted.band = WIFI_FREQ_BAND_UNKNOWN;
     wanted.mfp = WIFI_MFP_OPTIONAL;
-    if (net_mgmt(NET_REQUEST_WIFI_CONNECT, iface_, &wanted, sizeof(wanted)) != 0) lose_link();
+    if (net_mgmt(NET_REQUEST_WIFI_CONNECT, iface_, &wanted, sizeof(wanted)) != 0)
+        lose_link(ports::WifiJoinError::Failed);
 }
 
 void WifiLink::measure() {
@@ -184,11 +199,17 @@ void WifiLink::measure() {
     k_spin_unlock(&lock_, key);
 }
 
-void WifiLink::lose_link() {
+void WifiLink::lose_link(std::optional<ports::WifiJoinError> error) {
     const k_spinlock_key_t key = k_spin_lock(&lock_);
+    const bool was_connected = state_.status == ports::WifiStatus::Connected;
     state_.status = ports::WifiStatus::Disconnected;
     state_.rssi_dbm = 0;
     state_.ip_v4 = 0;
+    associated_ = false;
+    if (error)
+        state_.join_error = *error;
+    else if (was_connected)
+        state_.join_error = ports::WifiJoinError::None;
     k_spin_unlock(&lock_, key);
 }
 
@@ -197,7 +218,15 @@ void WifiLink::on_wifi(struct net_mgmt_event_callback* callback, uint64_t event,
         self_->lose_link();
     } else if (event == NET_EVENT_WIFI_CONNECT_RESULT) {
         const auto* result = static_cast<const struct wifi_status*>(callback->info);
-        if (result == nullptr || result->status != 0) self_->lose_link();
+        if (result == nullptr) {
+            self_->lose_link(ports::WifiJoinError::Failed);
+        } else if (result->status != 0) {
+            self_->lose_link(join_error_of(result->conn_status));
+        } else {
+            const k_spinlock_key_t key = k_spin_lock(&self_->lock_);
+            if (self_->state_.status != ports::WifiStatus::Disconnected) self_->associated_ = true;
+            k_spin_unlock(&self_->lock_, key);
+        }
     }
     g_loop_wake.wake();
 }
@@ -209,6 +238,7 @@ void WifiLink::on_address(struct net_mgmt_event_callback*, uint64_t, struct net_
     const k_spinlock_key_t key = k_spin_lock(&self_->lock_);
     if (self_->state_.status != ports::WifiStatus::Disconnected) {
         self_->state_.status = ports::WifiStatus::Connected;
+        self_->state_.join_error = ports::WifiJoinError::None;
         self_->state_.ip_v4 = net_ntohl(address->s_addr);
     }
     k_spin_unlock(&self_->lock_, key);

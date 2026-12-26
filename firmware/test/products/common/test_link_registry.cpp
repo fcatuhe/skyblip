@@ -330,19 +330,36 @@ void speak_bravo_charged(platform::host::Link& link) {
 void speak_skypost_config(Witness& witness) {
     TBeamRig rig;
     std::strcpy(rig.settings.station_name, "LFBD-MAST");
-    rig.boot();
+    rig.settings.feed_source = skypost::FeedSource::Both;
+    std::strcpy(rig.settings.ogn_host, "aprs2.glidernet.org");
+    rig.settings.ogn_port = 15580;
+    std::strcpy(rig.settings.adsbfi_host, "adsb.example");
+    rig.settings.adsbfi_port = 8443;
+    rig.offer({0, 5, 0, 120}, 60000);
+    rig.bring_up();
     rig.link.raise_usb_link();
+    for (const char* command :
+         {"get", "defaults", "status", "station_status", "update", "identity"}) {
+        const std::string request = std::string("{\"command\":\"") + command + "\"}";
+        rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                    request.c_str()));
+        rig.run_ms(50);
+    }
+    rig.ogn.drop(ports::FeedError::ClosedByServer);
+    for (uint32_t waited = 0; waited < skypost::UpdateService::kIdleBeforeInstallMs + 60000 &&
+                              rig.snapshot().update.stage != skypost::UpdateStage::Downloading;
+         waited += 100)
+        rig.rest(100);
+    rig.server.polls_to_block = 1000;
+    rig.run_ms(50);
     rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
-                                "{\"command\":\"get\"}"));
+                                "{\"command\":\"station_status\"}"));
+    rig.run_ms(50);
+    rig.wifi.in_range = false;
+    rig.run_ms(50);
     rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
-                                "{\"command\":\"defaults\"}"));
-    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
-                                "{\"command\":\"status\"}"));
-    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
-                                "{\"command\":\"update\"}"));
-    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
-                                "{\"command\":\"identity\"}"));
-    rig.second();
+                                "{\"command\":\"station_status\"}"));
+    rig.run_ms(50);
     witness.hold(rig.link);
 }
 
@@ -412,6 +429,9 @@ const std::vector<Answer> kAnswers = {
     {"erase", kConfig, prompt("confirm_erase_log"), "invalid"},
     {"gnss_cold_start", kConfig, prompt("confirm_gnss_cold_start"), "invalid"},
     {"ownship", kConfig,
+     "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"unknown_command\"}",
+     "unknown_command"},
+    {"station_status", kConfig,
      "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"unknown_command\"}",
      "unknown_command"},
     {"capture", kConfig, prompt("confirm_capture"), "invalid"},
@@ -600,4 +620,48 @@ TEST_CASE("link registry: the unit reads the keys a set carries alone, and takes
         CHECK(unit.answered(before, kConfig,
                             "{\"command\":\"acknowledgement\",\"acknowledge\":true}"));
     }
+}
+
+TEST_CASE("link registry: a station status with every key at its widest fits the smallest link") {
+    const names::Frame* frame = frame_coded(static_cast<uint32_t>(link::Command::StationStatus));
+    REQUIRE(frame != nullptr);
+    uint8_t bytes[comms::kSmallestSupportedPayloadBytes];
+    cbor::Writer writer(bytes, static_cast<int>(sizeof(bytes)));
+    writer.add_code(link::kCommandKey, link::Command::StationStatus);
+    for (int i = 1; i < frame->count; i++) {
+        const names::Key& key = frame->keys[i];
+        CAPTURE(key.name);
+        if (key.type == names::Type::Boolean) {
+            writer.add_boolean(key.number, true);
+        } else if (key.type == names::Type::Integer) {
+            writer.add_integer(key.number, INT32_MIN);
+        } else {
+            REQUIRE((key.type == names::Type::Unsigned || key.type == names::Type::Enum));
+            writer.add_unsigned(key.number, UINT32_MAX);
+        }
+    }
+    CHECK_FALSE(writer.refused());
+    const int length = writer.finish();
+    CHECK(length == 114);
+    const cbor::Reader reader(ConstByteSpan(bytes, static_cast<size_t>(length)));
+    CHECK(reader.valid());
+    CHECK(reader.count() == frame->count);
+}
+
+TEST_CASE("link registry: a skyPost answers station_status and advertises its capabilities") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_usb_link();
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"identity\"}"));
+    rig.run_ms(50);
+    const std::string identity = link_text(rig.link.last_to(comms::LinkSessions::kUsbSessionId));
+    CHECK(identity.find("\"capabilities\":4097") != std::string::npos);
+
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"station_status\"}"));
+    rig.run_ms(50);
+    const std::string status = link_text(rig.link.last_to(comms::LinkSessions::kUsbSessionId));
+    CHECK(status.find("\"command\":\"station_status\"") != std::string::npos);
+    CHECK(status.find("\"relay\":\"no_aircraft\"") != std::string::npos);
 }

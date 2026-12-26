@@ -306,11 +306,13 @@ std::string usb_exchange(TBeamRig& rig, Build&& build) {
     const int length = writer.finish();
     REQUIRE(length > 0);
     frame.bytes = static_cast<uint16_t>(length);
-    const size_t before = rig.link.sent.size();
+    const int before =
+        rig.link.count_to(comms::LinkSessions::kUsbSessionId, events::Endpoint::Config);
     rig.link.push_rx(frame);
     rig.run_ms(50);
-    REQUIRE(rig.link.sent.size() > before);
-    return rig.link.sent.back().bytes;
+    REQUIRE(rig.link.count_to(comms::LinkSessions::kUsbSessionId, events::Endpoint::Config) >
+            before);
+    return rig.link.last_to(comms::LinkSessions::kUsbSessionId);
 }
 
 cbor::Reader reader_of(const std::string& bytes) {
@@ -546,11 +548,13 @@ TEST_CASE(
         const int length = writer.finish();
         REQUIRE(length > 0);
         frame.bytes = static_cast<uint16_t>(length);
-        const size_t before = rig.link.sent.size();
+        const int before =
+            rig.link.count_to(comms::LinkSessions::kUsbSessionId, events::Endpoint::Config);
         rig.link.push_rx(frame);
         rig.run_ms(50);
-        REQUIRE(rig.link.sent.size() > before);
-        reply_bytes = rig.link.sent.back().bytes;
+        REQUIRE(rig.link.count_to(comms::LinkSessions::kUsbSessionId, events::Endpoint::Config) >
+                before);
+        reply_bytes = rig.link.last_to(comms::LinkSessions::kUsbSessionId);
         return cbor::Reader(ConstByteSpan(reinterpret_cast<const uint8_t*>(reply_bytes.data()),
                                           reply_bytes.size()));
     };

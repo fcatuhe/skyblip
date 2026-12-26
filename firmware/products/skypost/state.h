@@ -95,6 +95,7 @@ struct ListState {
     bool fresh{false};
     uint32_t generated_utc_s{0};
     size_t entries{0};
+    std::optional<uint32_t> age_s{};
 };
 
 struct RelayState {

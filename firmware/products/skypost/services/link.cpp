@@ -33,6 +33,92 @@ const char* settings_detail(const Settings& previous, const Settings& candidate)
     return "Config";
 }
 
+link::WifiJoinError wire_join_error(ports::WifiJoinError error) {
+    switch (error) {
+        case ports::WifiJoinError::None: return link::WifiJoinError::None;
+        case ports::WifiJoinError::Failed: return link::WifiJoinError::Failed;
+        case ports::WifiJoinError::WrongPassword: return link::WifiJoinError::WrongPassword;
+        case ports::WifiJoinError::TimedOut: return link::WifiJoinError::TimedOut;
+        case ports::WifiJoinError::NotFound: return link::WifiJoinError::NotFound;
+        case ports::WifiJoinError::NoAddress: return link::WifiJoinError::NoAddress;
+    }
+    return link::WifiJoinError::Failed;
+}
+
+}
+
+int format_station_status(const StationSnapshot& snapshot, uint8_t* out, int capacity) {
+    namespace key = link::station_status_key;
+    cbor::Writer writer(out, capacity);
+    writer.add_code(link::kCommandKey, link::Command::StationStatus);
+    writer.add_code(key::kRelay, relay_status(snapshot));
+    writer.add_code(key::kPowerLevel, snapshot.power.level);
+    if (snapshot.power.read) writer.add_boolean(key::kExternalPower, snapshot.power.external_power);
+    if (snapshot.power.read) writer.add_boolean(key::kCharging, snapshot.power.charging);
+    if (snapshot.power.percent_valid)
+        writer.add_unsigned(key::kBatteryPercent, snapshot.power.percent);
+    writer.add_code(key::kWifi, snapshot.feed.wifi.status);
+    if (snapshot.feed.wifi.join_error != ports::WifiJoinError::None)
+        writer.add_code(key::kWifiJoinError, wire_join_error(snapshot.feed.wifi.join_error));
+    if (snapshot.feed.wifi_connected())
+        writer.add_integer(key::kWifiRssiDbm, snapshot.feed.wifi.rssi_dbm);
+    writer.add_code(key::kFeedSource, snapshot.feed.source);
+    if (reads_ogn(snapshot.feed.source))
+        writer.add_boolean(key::kOgnConnected, snapshot.feed.ogn_connected);
+    if (reads_adsbfi(snapshot.feed.source))
+        writer.add_boolean(key::kAdsbfiConnected, snapshot.feed.adsbfi_connected);
+    if (snapshot.feed.last_error != ports::FeedError::None)
+        writer.add_code(key::kFeedError, snapshot.feed.last_error);
+    writer.add_boolean(key::kGnssFix, snapshot.gnss.fix_valid);
+    writer.add_unsigned(key::kSatellites, snapshot.gnss.satellites);
+    writer.add_boolean(key::kPpsLocked, snapshot.gnss.pps_locked);
+    writer.add_boolean(key::kRadioHealthy, snapshot.relay.radio_healthy);
+    writer.add_boolean(key::kAirtimeLeft, snapshot.relay.airtime_left);
+    writer.add_unsigned(key::kAirtimePermille, snapshot.relay.airtime_permille);
+    writer.add_boolean(key::kListFresh, snapshot.list.fresh);
+    if (snapshot.list.age_s) writer.add_unsigned(key::kListAgeS, *snapshot.list.age_s);
+    writer.add_unsigned(key::kAircraftCount,
+                        static_cast<uint32_t>(std::max(0, snapshot.relay.aircraft)));
+    writer.add_code(key::kUpdateStage, snapshot.update.stage);
+    if (snapshot.update.stage == UpdateStage::Downloading)
+        writer.add_unsigned(key::kUpdateProgressPercent, snapshot.update.progress_percent);
+    if (snapshot.update.checked_s_ago)
+        writer.add_unsigned(key::kUpdateCheckedSAgo, *snapshot.update.checked_s_ago);
+    return writer.finish();
+}
+
+LinkService::StationStatusKey LinkService::status_key_of(const StationSnapshot& snapshot) {
+    StationStatusKey key{};
+    key.relay = relay_status(snapshot);
+    key.power_level = snapshot.power.level;
+    key.power_read = snapshot.power.read;
+    key.external_power = snapshot.power.read && snapshot.power.external_power;
+    key.charging = snapshot.power.read && snapshot.power.charging;
+    key.percent_valid = snapshot.power.percent_valid;
+    key.battery_bucket =
+        snapshot.power.percent_valid
+            ? static_cast<uint8_t>(snapshot.power.percent / kBatteryPushStepPercent)
+            : uint8_t{0};
+    key.wifi = snapshot.feed.wifi.status;
+    key.wifi_join_error = snapshot.feed.wifi.join_error;
+    key.feed_source = snapshot.feed.source;
+    key.ogn_connected = reads_ogn(snapshot.feed.source) && snapshot.feed.ogn_connected;
+    key.adsbfi_connected = reads_adsbfi(snapshot.feed.source) && snapshot.feed.adsbfi_connected;
+    key.feed_error = snapshot.feed.last_error;
+    key.gnss_fix = snapshot.gnss.fix_valid;
+    key.pps_locked = snapshot.gnss.pps_locked;
+    key.radio_healthy = snapshot.relay.radio_healthy;
+    key.airtime_left = snapshot.relay.airtime_left;
+    key.list_loaded = snapshot.list.loaded;
+    key.list_fresh = snapshot.list.fresh;
+    key.aircraft = std::max(0, snapshot.relay.aircraft);
+    key.update_stage = snapshot.update.stage;
+    key.update_progress_bucket =
+        snapshot.update.stage == UpdateStage::Downloading
+            ? static_cast<uint8_t>(snapshot.update.progress_percent / kDownloadPushStepPercent)
+            : uint8_t{0};
+    key.update_checked = snapshot.update.checked_s_ago.has_value();
+    return key;
 }
 
 void LinkService::begin(uint32_t now_ms) {
@@ -40,6 +126,8 @@ void LinkService::begin(uint32_t now_ms) {
     forget_holder();
     close_upload_window();
     landing_.reset();
+    last_status_.reset();
+    status_push_due_ = false;
     advertised_ = false;
     advertise_asked_ = false;
     advertise(now_ms);
@@ -88,6 +176,33 @@ void LinkService::tick(uint32_t now_ms) {
         channel_.acknowledge(false, refusal_owed_);
         refusal_owed_.reset();
     }
+}
+
+void LinkService::notify_status(uint32_t now_ms) {
+    channel_.tick(now_ms);
+    const StationStatusKey current = status_key_of(snapshot_);
+    if (!link_up()) {
+        last_status_ = current;
+        status_push_due_ = false;
+        return;
+    }
+    if (!last_status_) {
+        last_status_ = current;
+        return;
+    }
+    if (current != *last_status_) status_push_due_ = true;
+    if (!status_push_due_) return;
+    if (channel_.replying() || refusal_owed_ || awaits_landing()) return;
+    const int limit = std::min(comms::kSmallestSupportedPayloadBytes, channel_.payload_bytes());
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int bytes = format_station_status(snapshot_, frame, limit);
+    if (bytes <= 0) {
+        last_status_ = current;
+        status_push_due_ = false;
+        return;
+    }
+    status_push_due_ = channel_.broadcast(frame, bytes) == Status::WouldBlock;
+    if (!status_push_due_) last_status_ = current;
 }
 
 void LinkService::forget_holder() {
@@ -155,9 +270,10 @@ void LinkService::on_rx(const events::RxFrame& frame, uint32_t now_ms) {
         case link::Command::Get: handle_get(); return;
         case link::Command::Defaults: handle_defaults(); return;
         case link::Command::Status: handle_status(); return;
+        case link::Command::StationStatus: handle_station_status(); return;
         case link::Command::Update: handle_update(); return;
         case link::Command::InstallReport: handle_install_report(); return;
-        case link::Command::Set: handle_set(reader); return;
+        case link::Command::Set: handle_set(frame, reader); return;
         case link::Command::Dfu: handle_dfu(reader); return;
         case link::Command::Challenge: handle_challenge(); return;
         case link::Command::Register: handle_register(reader); return;
@@ -213,6 +329,7 @@ bool LinkService::answers(link::Command command) {
         case link::Command::Get:
         case link::Command::Defaults:
         case link::Command::Status:
+        case link::Command::StationStatus:
         case link::Command::Update:
         case link::Command::InstallReport:
         case link::Command::Set:
@@ -272,16 +389,23 @@ void LinkService::handle_identity(const events::Peer& peer) {
         channel_.acknowledge_to(peer, false, link::Reason::NoVersion);
         return;
     }
-    uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
-    const int bytes = comms::encode_identity(fields, frame, static_cast<int>(sizeof(frame)));
-    if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
+    const int limit = std::min(kIdentityFrameBytes, channel_.payload_bytes_to(peer.session_id));
+    uint8_t frame[kIdentityFrameBytes];
+    const int bytes = comms::encode_identity(fields, frame, limit);
+    if (bytes <= 0) {
+        channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);
+        return;
+    }
+    if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange)
         channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);
 }
 
 void LinkService::handle_get() {
+    const int limit =
+        std::min(kConfigFrameBytes, channel_.payload_bytes_to(channel_.claim().holder()));
     uint8_t frame[kConfigFrameBytes];
-    const int bytes = format_settings(link::Command::Config, settings_, activation_.address(),
-                                      frame, static_cast<int>(sizeof(frame)));
+    const int bytes =
+        format_settings(link::Command::Config, settings_, activation_.address(), frame, limit);
     if (bytes <= 0) {
         channel_.refuse_too_wide();
         return;
@@ -291,9 +415,11 @@ void LinkService::handle_get() {
 
 void LinkService::handle_defaults() {
     const Settings defaults{};
-    uint8_t frame[kConfigFrameBytes];
-    const int bytes = format_settings(link::Command::Defaults, defaults, std::nullopt, frame,
-                                      static_cast<int>(sizeof(frame)));
+    const int limit = std::min(comms::kSmallestSupportedPayloadBytes,
+                               channel_.payload_bytes_to(channel_.claim().holder()));
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int bytes =
+        format_settings(link::Command::Defaults, defaults, std::nullopt, frame, limit);
     if (bytes <= 0) {
         channel_.refuse_too_wide();
         return;
@@ -315,6 +441,22 @@ void LinkService::handle_status() {
     (void)channel_.reply(frame, writer.finish());
 }
 
+void LinkService::handle_station_status() {
+    const int limit = std::min(comms::kSmallestSupportedPayloadBytes,
+                               channel_.payload_bytes_to(channel_.claim().holder()));
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int bytes = format_station_status(snapshot_, frame, limit);
+    if (bytes <= 0) {
+        channel_.refuse_too_wide();
+        return;
+    }
+    const Status sent = channel_.reply(frame, bytes);
+    if (is_ok(sent) || sent == Status::WouldBlock) {
+        last_status_ = status_key_of(snapshot_);
+        status_push_due_ = false;
+    }
+}
+
 void LinkService::handle_update() {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
     (void)channel_.reply(frame, format_update(frame, static_cast<int>(sizeof(frame))));
@@ -329,7 +471,12 @@ void LinkService::handle_install_report() {
                                                              static_cast<int>(sizeof(frame))));
 }
 
-void LinkService::handle_set(const cbor::Reader& reader) {
+void LinkService::handle_set(const events::RxFrame& frame, const cbor::Reader& reader) {
+    const int peer_mtu = channel_.payload_bytes_to(channel_.claim().holder());
+    if (frame.bytes > peer_mtu) {
+        channel_.refuse_too_wide();
+        return;
+    }
     if (!power_.may_write_settings()) {
         channel_.acknowledge(false, link::Reason::LowPower);
         return;
@@ -338,6 +485,13 @@ void LinkService::handle_set(const cbor::Reader& reader) {
     link::Reason refusal = link::Reason::Invalid;
     if (!parse_settings(reader, settings_, candidate, refusal)) {
         channel_.acknowledge(false, refusal);
+        return;
+    }
+    uint8_t probe[kConfigFrameBytes];
+    const int limit = std::min(kConfigFrameBytes, peer_mtu);
+    if (format_settings(link::Command::Config, candidate, activation_.address(), probe, limit) <=
+        0) {
+        channel_.refuse_too_wide();
         return;
     }
     if (is_usb(channel_.claim().peer())) {

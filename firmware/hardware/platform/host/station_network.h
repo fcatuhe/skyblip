@@ -30,26 +30,35 @@ class WifiLink : public ports::WifiLink {
 
     void tick(uint32_t now_ms) override {
         ticked_at_ms = now_ms;
-        if (state_.ssid[0] == '\0' || !in_range) {
-            leave();
+        if (state_.ssid[0] == '\0') {
+            leave(ports::WifiJoinError::None);
+        } else if (fail_with != ports::WifiJoinError::None) {
+            leave(fail_with);
+        } else if (!in_range) {
+            leave(ports::WifiJoinError::NotFound);
         } else if (state_.status == ports::WifiStatus::Disconnected) {
             state_.status = ports::WifiStatus::Connecting;
         } else if (passphrase_ == accepted_passphrase) {
             state_.status = ports::WifiStatus::Connected;
+            state_.join_error = ports::WifiJoinError::None;
             state_.rssi_dbm = rssi_dbm;
             state_.ip_v4 = ip_v4;
+        } else {
+            state_.join_error = ports::WifiJoinError::WrongPassword;
         }
     }
 
     bool in_range{true};
+    ports::WifiJoinError fail_with{ports::WifiJoinError::None};
     std::string accepted_passphrase{};
     int8_t rssi_dbm{-60};
     uint32_t ip_v4{0xC0A80102};
     uint32_t ticked_at_ms{0};
 
    private:
-    void leave() {
+    void leave(ports::WifiJoinError error) {
         state_.status = ports::WifiStatus::Disconnected;
+        state_.join_error = error;
         state_.rssi_dbm = 0;
         state_.ip_v4 = 0;
     }
