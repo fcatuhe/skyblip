@@ -153,3 +153,21 @@ test('a request the link could not carry leaves no waiter for the next link', as
   await assert.rejects(trust.prove(), /disconnected/);
   assert.equal(trust.receive({ command: 'browser_challenge', nonce: new Uint8Array(16) }), false);
 });
+
+test('unknown_command on browser_challenge settles prove immediately without waiting for timeout', async () => {
+  const { load } = await browserKey();
+  let trust;
+  trust = new BrowserTrust({
+    send: async command => {
+      if (command.command === 'browser_challenge') {
+        queueMicrotask(() => trust.receive({ command: 'acknowledgement', acknowledge: false, reason: 'unknown_command' }));
+      }
+    },
+    loadKey: load,
+    onChange: () => {},
+  });
+  const started = performance.now();
+  await trust.prove();
+  assert.ok(performance.now() - started < 500);
+  assert.equal(trust.trusted, false);
+});

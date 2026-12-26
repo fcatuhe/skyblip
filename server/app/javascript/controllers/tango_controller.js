@@ -41,7 +41,7 @@ export default class extends DeviceController {
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
       } else if (connected !== view.partner) {
-        this.failure = connected.linked
+        this.failure = connected.linked || connected.skypostPath
           ? { key: "wrong_device", picked: shortName(connected), expected: shortName(view.partner) }
           : (connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" })
       } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
@@ -70,6 +70,8 @@ export default class extends DeviceController {
         if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
+      } else if (connected.skypostPath) {
+        this.failure = { key: "wrong_device", picked: shortName(connected), expected: PRODUCT_WORDS[product] }
       } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
         const notice = connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
         if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(notice.key)) this.bleFailed = true

@@ -37,8 +37,39 @@ export function stationChanges(stored, values) {
   return changes;
 }
 
+const SKYPOST_NAME = /^skyPost\b.* ([0-9A-F]{6})$/;
+const SKYPOST_ACTIVATION_NAME = /^activate [0-9A-F]+ skyPost$/;
+
+let handedOffStation = null;
+
+export function isSkypostName(name) {
+  return typeof name === 'string' && (SKYPOST_NAME.test(name) || SKYPOST_ACTIVATION_NAME.test(name) || /^skyPost\b/.test(name));
+}
+
+export function stationSlugOfName(name) {
+  const match = typeof name === 'string' ? name.match(SKYPOST_NAME) : null;
+  return match ? `post-${match[1].toLowerCase()}` : null;
+}
+
 export function stationSlugOf(address) {
   return address ? `post-${address.toLowerCase()}` : null;
+}
+
+export function stationPathOf({ address = null, slug = null, name = null } = {}) {
+  const resolved = slug ?? stationSlugOf(address) ?? stationSlugOfName(name);
+  return resolved ? `/briefing/skypost/stations/${resolved}` : '/briefing/skypost/install';
+}
+
+export function handOffStationDevice(device, { slug = null } = {}) {
+  handedOffStation = device ? { device, slug } : null;
+}
+
+export function takeHandedOffStationDevice(expectedSlug = null) {
+  if (!handedOffStation) return null;
+  const handed = handedOffStation;
+  if (expectedSlug && handed.slug && handed.slug !== expectedSlug) return null;
+  handedOffStation = null;
+  return handed.device;
 }
 
 function statusOf(reply) {
@@ -79,6 +110,7 @@ export class SkypostLink {
   #onChange;
   #expectedSlug;
   #conn = null;
+  #attempt = 0;
   #leaving = false;
   #learnFinished = false;
   #awaitingActivatedSlug = false;
@@ -106,9 +138,14 @@ export class SkypostLink {
     return this.#conn !== null;
   }
 
+  get device() {
+    return this.#conn?.device ?? null;
+  }
+
   async connect(device = null) {
     if (!canConnect(device)) return this.#set({ notice: { key: 'no_bluetooth' } });
-    if (this.#conn) this.disconnect();
+    if (this.#conn) await this.disconnect();
+    const attempt = ++this.#attempt;
     this.#leaving = false;
     this.#learnFinished = false;
     this.#awaitingActivatedSlug = false;
@@ -118,23 +155,36 @@ export class SkypostLink {
     const transport = isUsbHandle(device) ? 'usb' : 'ble';
     this.#set(initialStationState({ phase: 'connecting', transport }));
     let conn;
+    let active = null;
     try {
       conn = await connect({
         device,
-        onReply: reply => this.#receive(reply),
-        onSmp: bytes => this.#smp.receive(bytes),
-        onClose: () => this.#closed(),
+        onReply: reply => {
+          if (this.#conn === active) this.#receive(reply);
+        },
+        onSmp: bytes => {
+          if (this.#conn === active) this.#smp.receive(bytes);
+        },
+        onClose: () => {
+          if (this.#conn === active) this.#closed();
+        },
       });
     } catch (error) {
+      if (this.#leaving || attempt !== this.#attempt) return;
       return this.#set(initialStationState({
         notice: error.name === 'NotFoundError' ? null : { key: 'failed', detail: error.message },
       }));
     }
+    if (this.#leaving || attempt !== this.#attempt) {
+      await conn.disconnect();
+      return;
+    }
     if (!conn.hasConfig) {
       this.#leaving = true;
-      conn.disconnect();
+      await conn.disconnect();
       return this.#set(initialStationState({ notice: { key: 'not_skypost' } }));
     }
+    active = conn;
     this.#conn = conn;
     this.#probed = false;
     this.#writeBytes = conn.writeBytes ?? GATT_WRITE_BYTES;
@@ -148,8 +198,9 @@ export class SkypostLink {
   }
 
   disconnect() {
+    this.#attempt++;
     this.#leaving = true;
-    this.#conn?.disconnect();
+    return this.#conn?.disconnect();
   }
 
   async saveSettings(values) {

@@ -4,6 +4,7 @@ import { Activator, httpServer } from "#skyblip/activation"
 import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport } from "#skyblip/readiness"
+import { handOffStationDevice } from "#skyblip/skypost"
 import { tagText } from "#skyblip/tango"
 import { factsOf, shortName } from "controllers/briefing/facts"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -47,6 +48,10 @@ export default class extends Controller {
         if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
+      } else if (unit.skypostPath) {
+        this.bleFailed = false
+        handOffStationDevice(unit.handle, { slug: unit.skypostSlug })
+        return Turbo.visit(unit.skypostPath)
       } else if (unit.linked && unit.product === "bravo") {
         this.failure = { key: "not_a_go", name: shortName(unit) }
       } else if (unit.linked && unit.state?.address) {

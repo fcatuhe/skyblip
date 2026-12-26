@@ -289,9 +289,12 @@
       const pairedTag = this.pairedTag === null ? {} : { paired_tag: this.pairedTag };
       const stored = this.product === 'bravo'
         ? { aircraft_address: this.stored.aircraft_address, alarm: paired ? this.goAlarm : this.stored.alarm, alarm_from_go: paired, power_switch: this.stored.power_switch }
-        : { ...this.stored, ...this.aircraftInUse(), annunciator_fitted: this.sounds };
+        : this.product === 'skypost'
+          ? { ...this.stored }
+          : { ...this.stored, ...this.aircraftInUse(), annunciator_fitted: this.sounds };
       const channel = this.channel ? { firmware_channel: this.channel.held ?? 'none', ...(this.channel.at ? { firmware_channel_at: this.channel.at } : {}) } : {};
-      return this.reply({ command: 'config', version: 1, ...address, address_mapping_table: 58, ...stored, ...pairedTag, ...channel });
+      const header = this.product === 'skypost' ? { command: 'config', ...address } : { command: 'config', version: 1, ...address, address_mapping_table: 58 };
+      return this.reply({ ...header, ...stored, ...pairedTag, ...channel });
     }
 
     ask(task, reason) {
