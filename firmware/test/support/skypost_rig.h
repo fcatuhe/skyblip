@@ -147,6 +147,10 @@ struct SkypostRig {
     uint32_t utc_shift_s{0};
     bool pps{true};
     bool fix{true};
+    uint8_t fix_mode{3};
+    int32_t altitude_msl_mm{0};
+    bool altitude_msl_valid{true};
+    uint32_t pressure_mpa{101325000};
     std::optional<int16_t> box_temperature_dc{200};
     bool link_answers{true};
     std::vector<AirBurst> on_air{};
@@ -192,16 +196,19 @@ struct SkypostRig {
     }
 
     void push_second() {
-        gnss::GnssSolution solution =
-            timed_fix({.utc_offset_s = utc_s() - kBaseUtcS, .sentences = ++sentences});
+        gnss::GnssSolution solution = timed_fix({.utc_offset_s = utc_s() - kBaseUtcS,
+                                                 .sentences = ++sentences,
+                                                 .altitude_msl_mm = altitude_msl_mm});
         solution.fix_valid = fix;
         solution.utc_valid = fix;
-        solution.altitude_hae_valid = true;
-        solution.fix_mode = 3;
+        solution.altitude_msl_valid = fix && altitude_msl_valid;
+        solution.altitude_hae_valid = fix && altitude_msl_valid;
+        solution.fix_mode = fix ? fix_mode : 0;
+        if (solution.fix_mode < 3) solution.vdop_e2 = 0;
         bus.gnss.push(solution);
         if (box_temperature_dc)
             bus.barometer.push(
-                events::BarometerSample{101325000, now_ms, *box_temperature_dc, true});
+                events::BarometerSample{pressure_mpa, now_ms, *box_temperature_dc, true});
         if (now_ms / 1000 % kServerCommentPeriodS == 0) ogn.deliver("# aprsc 2.1.19");
     }
 

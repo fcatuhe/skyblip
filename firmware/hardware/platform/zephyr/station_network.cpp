@@ -11,6 +11,7 @@
 #include <cstring>
 
 #include "core/dfu/image.h"
+#include "core/uplink/metar_report.h"
 #include "hardware/platform/zephyr/loop_wake.h"
 
 #if defined(CONFIG_ESP_SPIRAM)
@@ -735,6 +736,19 @@ Status UpdateServer::download_chunk(const ports::UpdateManifest& manifest, uint3
         return Status::NotFound;
     if (!claim(Task::Image, image_path(), offset_bytes)) return Status::WouldBlock;
     return serve(manifest.image_bytes, out, out_bytes);
+}
+
+Status UpdateServer::fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7,
+                                 ports::MetarReport& out) {
+    char path[uplink::kMetarPathBytes];
+    if (uplink::format_metar_path(path, sizeof(path), latitude_1e7, longitude_1e7) == 0)
+        return Status::Invalid;
+    if (!claim(Task::Metar, path, 0)) return Status::WouldBlock;
+    bool gathered = false;
+    const Status status = gather(answer_.size(), gathered);
+    if (!gathered) return status;
+    return uplink::parse_metar_report(reinterpret_cast<const char*>(answer_.data()), answer_bytes_,
+                                      out);
 }
 
 Status StationNetwork::begin(const char* callsign, const char* version) {

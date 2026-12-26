@@ -25,7 +25,7 @@ namespace {
 using Oled = ui::Bitmap<64, 128>;
 using Tft = ui::Bitmap<240, 320>;
 
-constexpr Page kPages[] = {Page::Home,  Page::Power,   Page::Network,
+constexpr Page kPages[] = {Page::Home,  Page::Qnh,     Page::Power, Page::Network,
                            Page::Radio, Page::Station, Page::Update};
 
 StationSnapshot usual() {
@@ -44,6 +44,22 @@ StationSnapshot usual() {
     snapshot.gnss.fix_mode = 3;
     snapshot.gnss.satellites = 11;
     snapshot.gnss.pps_locked = true;
+    snapshot.gnss.geoid_measured = true;
+    snapshot.gnss.geoid_separation_m = 48;
+    snapshot.gnss.vdop_e2 = 140;
+    snapshot.gnss.altitude_msl_mm = 49000;
+    snapshot.gnss.position = uplink::StationPosition{448283000, -7156000, 97};
+    snapshot.baro.seen = true;
+    snapshot.baro.fresh = true;
+    snapshot.baro.pressure_mpa = 102850000;
+    snapshot.baro.temperature_dc = 234;
+    snapshot.baro.pressure_altitude_m = -126;
+    snapshot.baro.qnh_mpa = 103420000;
+    snapshot.baro.metar.fresh = true;
+    std::strcpy(snapshot.baro.metar.icao, "LFBD");
+    snapshot.baro.metar.distance_km = 2;
+    snapshot.baro.metar.observed_utc_s = kBaseUtcS;
+    snapshot.baro.metar.qnh_hpa = 1034;
     snapshot.feed.wifi.status = ports::WifiStatus::Connected;
     snapshot.feed.wifi.rssi_dbm = -61;
     snapshot.feed.wifi.ip_v4 = 0xC0A80117;
@@ -78,6 +94,22 @@ StationSnapshot widest() {
     snapshot.power.charge = power::ChargeCondition::Unknown;
     snapshot.power.hours_left = 1000;
     snapshot.gnss.satellites = 99;
+    snapshot.gnss.geoid_measured = false;
+    snapshot.gnss.geoid_separation_m = -107;
+    snapshot.gnss.vdop_e2 = 9999;
+    snapshot.gnss.altitude_msl_mm = 18000000;
+    snapshot.gnss.position = uplink::StationPosition{448283000, -7156000, 17893};
+    snapshot.baro.seen = true;
+    snapshot.baro.fresh = true;
+    snapshot.baro.pressure_mpa = 110000000;
+    snapshot.baro.temperature_dc = -400;
+    snapshot.baro.pressure_altitude_m = 10109;
+    snapshot.baro.qnh_mpa = 110000000;
+    snapshot.baro.metar.fresh = true;
+    std::strcpy(snapshot.baro.metar.icao, "LFBD");
+    snapshot.baro.metar.distance_km = 999;
+    snapshot.baro.metar.observed_utc_s = kBaseUtcS;
+    snapshot.baro.metar.qnh_hpa = 950;
     snapshot.feed.wifi.rssi_dbm = -100;
     snapshot.feed.wifi.ip_v4 = 0xFFFFFFFF;
     std::strcpy(snapshot.feed.wifi.ssid, "0123456789ABCDEFGHIJ0123456789AB");
@@ -157,6 +189,36 @@ TEST_CASE("skypost pages: the home page opens on the station's name and what it 
     render(oled, Page::Home, usual());
     CHECK(reads(oled, "RELAYING", false));
     CHECK_FALSE(reads(oled, "WIDE", false));
+}
+
+TEST_CASE("skypost pages: the QNH page shows the pressure, the altitude and their sensors" *
+          doctest::test_suite("main")) {
+    reads_all(Page::Qnh, usual(),
+              {"QNH", "1034.2 HPA", "LFBD 1034", "DIFF +0.2", "QFE 1028.5", "PA -126M", "T 23.4 C",
+               "MSL 49M", "HAE 97M", "GEO +48M", "3D 11 SAT", "VDOP 1.4"});
+    Oled oled;
+    render(oled, Page::Qnh, usual());
+    CHECK(reads(oled, "QNH 1034", false));
+
+    StationSnapshot snapshot = usual();
+    snapshot.gnss.geoid_measured = false;
+    reads_all(Page::Qnh, snapshot, {"GEO +48M?"});
+
+    snapshot.baro.qnh_mpa.reset();
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "OUT RANGE", "LFBD 1034", "LFBD 2KM"});
+
+    snapshot.gnss.altitude_msl_mm.reset();
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO 3D ALT", "MSL --", "LFBD 2KM"});
+
+    snapshot.baro.metar.fresh = false;
+    snapshot.baro.fresh = false;
+    snapshot.baro.pressure_altitude_m.reset();
+    snapshot.baro.temperature_dc.reset();
+    reads_all(Page::Qnh, snapshot,
+              {"QNH ----", "BARO STALE", "METAR --", "QFE --", "PA --", "T --"});
+
+    snapshot.baro.seen = false;
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO BARO", "METAR --", "DIFF --"});
 }
 
 TEST_CASE("skypost pages: the power page gives the cell, the charge and the hours left" *
@@ -401,23 +463,23 @@ TEST_CASE("skypost screen: a press wakes it on the same page and the next one tu
     TBeamRig rig;
     rig.bring_up();
     rig.press();
-    CHECK(rig.product.screen().page() == Page::Power);
+    CHECK(rig.product.screen().page() == Page::Qnh);
     rig.rest(ScreenService::kScreenSleepSettleMs);
     REQUIRE_FALSE(rig.oled.display_on);
     rig.press();
     CHECK(rig.oled.display_on);
     CHECK(rig.oled.contrast == parts::Sh1106::kContrastNormal);
-    CHECK(rig.product.screen().page() == Page::Power);
+    CHECK(rig.product.screen().page() == Page::Qnh);
     rig.press();
-    CHECK(rig.product.screen().page() == Page::Network);
+    CHECK(rig.product.screen().page() == Page::Power);
     rig.rest(ScreenService::kScreenDimSettleMs);
     CHECK(rig.oled.contrast == parts::Sh1106::kContrastDimmed);
     rig.press();
     CHECK(rig.oled.contrast == parts::Sh1106::kContrastNormal);
-    CHECK(rig.product.screen().page() == Page::Network);
+    CHECK(rig.product.screen().page() == Page::Power);
 }
 
-TEST_CASE("skypost screen: six presses go round the six pages") {
+TEST_CASE("skypost screen: seven presses go round the seven pages") {
     TBeamRig rig;
     rig.bring_up();
     for (int i = 1; i <= skypost::pages::kPageCount; i++) {

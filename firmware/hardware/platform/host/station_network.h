@@ -153,6 +153,18 @@ class OtaTransport : public ports::OtaTransport {
         return serve(image, offset_bytes, out, out_bytes);
     }
 
+    Status fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7,
+                       ports::MetarReport& out) override {
+        last_metar_latitude_1e7 = latitude_1e7;
+        last_metar_longitude_1e7 = longitude_1e7;
+        const Status status = answer();
+        if (!is_ok(status)) return status;
+        metar_fetches++;
+        if (!metar) return Status::NotFound;
+        out = *metar;
+        return Status::Ok;
+    }
+
     void offer(const ports::ImageVersion& version, const std::vector<uint8_t>& bytes) {
         image = bytes;
         ports::UpdateManifest manifest{};
@@ -164,6 +176,10 @@ class OtaTransport : public ports::OtaTransport {
     bool reachable{true};
     int polls_to_block{0};
     std::optional<ports::UpdateManifest> offered{};
+    std::optional<ports::MetarReport> metar{};
+    int32_t last_metar_latitude_1e7{0};
+    int32_t last_metar_longitude_1e7{0};
+    int metar_fetches{0};
     std::vector<uint8_t> not_tracked{};
     std::vector<uint8_t> image{};
 

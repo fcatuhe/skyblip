@@ -13,6 +13,12 @@ double isa_altitude_cm(double pressure_pa) {
     return 44330.77 * (1.0 - std::pow(pressure_pa / 101325.0, 0.190263)) * 100.0;
 }
 
+double icao_qnh_pa(double station_pressure_pa, double altitude_msl_m) {
+    constexpr double kExponent = 5.2558797;
+    const double ratio = std::pow(station_pressure_pa / 101325.0, 1.0 / kExponent);
+    return 101325.0 * std::pow(ratio + 0.0065 * altitude_msl_m / 288.15, kExponent);
+}
+
 int16_t climb_e8(int32_t climb_mm_s) { return to_climb_e8(MillimetresPerSecond(climb_mm_s)).value; }
 
 }
@@ -123,4 +129,28 @@ TEST_CASE("atmosphere: a climb window takes the height nearest a window back, th
 
     window.reset();
     CHECK_FALSE(window.observe(5000, 1500, climb_mm_s));
+}
+
+TEST_CASE("atmosphere: QNH agrees with the ICAO formula across elevations and pressures" *
+          doctest::test_suite("main")) {
+    for (int32_t altitude_m : {-200, 0, 49, 500, 1500, 3000}) {
+        for (uint32_t qnh_pa : {96000u, 101325u, 104000u}) {
+            const int32_t station_isa_mm =
+                flight::pressure_to_altitude_mm(qnh_pa * 1000u) + altitude_m * 1000;
+            const uint32_t station_mpa = flight::altitude_mm_to_pressure_mpa(station_isa_mm);
+            const std::optional<uint32_t> got = flight::qnh_mpa(station_mpa, altitude_m * 1000);
+            REQUIRE(got.has_value());
+            const double expected_pa = icao_qnh_pa(station_mpa / 1000.0, altitude_m);
+            CAPTURE(altitude_m);
+            CAPTURE(qnh_pa);
+            CHECK(std::abs(static_cast<double>(*got) / 1000.0 - expected_pa) < 5.0);
+        }
+    }
+    const std::optional<uint32_t> sea = flight::qnh_mpa(103420000u, 0);
+    REQUIRE(sea.has_value());
+    CHECK(std::abs(static_cast<int32_t>(*sea) - 103420000) <= 1000);
+    CHECK_FALSE(flight::qnh_mpa(25000000u, 0).has_value());
+    CHECK_FALSE(flight::qnh_mpa(111000000u, 0).has_value());
+    CHECK_FALSE(flight::qnh_mpa(108000000u, 1000000).has_value());
+    CHECK_FALSE(flight::qnh_mpa(30000000u, -5000000).has_value());
 }

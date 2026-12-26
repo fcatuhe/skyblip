@@ -64,6 +64,15 @@ struct UpdateManifest {
     std::array<uint8_t, kDigestBytes> image_sha256{};
 };
 
+struct MetarReport {
+    static constexpr size_t kIcaoBytes = 4;
+
+    char icao[kIcaoBytes + 1]{};
+    uint16_t distance_km{0};
+    uint32_t observed_utc_s{0};
+    uint16_t qnh_hpa{0};
+};
+
 class OtaTransport {
    public:
     virtual ~OtaTransport() = default;
@@ -72,6 +81,7 @@ class OtaTransport {
     virtual Status fetch_not_tracked(uint32_t offset_bytes, ByteSpan out, size_t& out_bytes) = 0;
     virtual Status download_chunk(const UpdateManifest& manifest, uint32_t offset_bytes,
                                   ByteSpan out, size_t& out_bytes) = 0;
+    virtual Status fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7, MetarReport& out) = 0;
 };
 
 }

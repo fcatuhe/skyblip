@@ -216,11 +216,13 @@ class UpdateServer : public ports::OtaTransport {
     Status fetch_not_tracked(uint32_t offset_bytes, ByteSpan out, size_t& out_bytes) override;
     Status download_chunk(const ports::UpdateManifest& manifest, uint32_t offset_bytes,
                           ByteSpan out, size_t& out_bytes) override;
+    Status fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7,
+                       ports::MetarReport& out) override;
 
    private:
     static constexpr size_t kAnswerBytes = 2048;
 
-    enum class Task : uint8_t { None, Manifest, Header, List, Image };
+    enum class Task : uint8_t { None, Manifest, Header, List, Image, Metar };
 
     bool claim(Task task, const char* path, uint32_t offset_bytes);
     void finish() { task_ = Task::None; }

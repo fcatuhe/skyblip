@@ -32,7 +32,11 @@ void GnssService::apply(const gnss::GnssSolution& solution, uint32_t now_ms) {
     state_.fix_mode = solution.fix_mode;
     state_.satellites = solution.satellites;
     if (!solution.fix_valid) return;
+    state_.geoid_measured = solution.geoid_measured;
     state_.geoid_separation_m = metres_of(solution.geoid_separation_mm);
+    state_.vdop_e2 = solution.fix_mode >= 3 ? solution.vdop_e2 : 0;
+    if (solution.fix_mode >= 3 && solution.altitude_msl_valid)
+        state_.altitude_msl_mm = solution.altitude_msl_mm;
     const int32_t known_altitude_m = state_.position ? state_.position->altitude_m : 0;
     state_.position = uplink::StationPosition{
         solution.latitude_1e7, solution.longitude_1e7,
@@ -63,7 +67,9 @@ void GnssService::apply(const gnss::GnssSolution& solution, uint32_t now_ms) {
 void GnssService::tick(uint32_t now_ms) {
     if (now_ms - solved_ms_ <= kFixStaleMs) return;
     state_.fix_valid = false;
+    state_.fix_mode = 0;
     state_.satellites = 0;
+    state_.vdop_e2 = 0;
     clock_.utc_valid = false;
 }
 

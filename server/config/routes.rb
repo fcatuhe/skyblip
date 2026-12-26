@@ -135,6 +135,7 @@ Rails.application.routes.draw do
       resources :stations, only: :show, param: :slug, constraints: { slug: /post-[0-9a-f]+/ }
       resource :not_tracked, only: :show
       resource :manifest, only: :show, defaults: { format: :json }
+      resource :metar, only: :show, defaults: { format: :json }
     end
   end
 

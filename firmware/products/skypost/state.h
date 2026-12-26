@@ -53,8 +53,29 @@ struct GnssState {
     uint8_t fix_mode{0};
     uint8_t satellites{0};
     bool pps_locked{false};
+    bool geoid_measured{false};
     int32_t geoid_separation_m{0};
+    uint16_t vdop_e2{0};
+    std::optional<int32_t> altitude_msl_mm{};
     std::optional<uplink::StationPosition> position{};
+};
+
+struct MetarState {
+    bool fresh{false};
+    char icao[ports::MetarReport::kIcaoBytes + 1]{};
+    uint16_t distance_km{0};
+    uint32_t observed_utc_s{0};
+    uint16_t qnh_hpa{0};
+};
+
+struct BaroState {
+    bool seen{false};
+    bool fresh{false};
+    uint32_t pressure_mpa{0};
+    std::optional<int16_t> temperature_dc{};
+    std::optional<int32_t> pressure_altitude_m{};
+    std::optional<uint32_t> qnh_mpa{};
+    MetarState metar{};
 };
 
 struct FeedState {
@@ -134,6 +155,7 @@ enum class PromptKind : uint8_t {
 struct StationSnapshot {
     PowerState power{};
     GnssState gnss{};
+    BaroState baro{};
     FeedState feed{};
     ListState list{};
     RelayState relay{};

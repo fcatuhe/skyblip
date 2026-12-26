@@ -22,6 +22,7 @@
 #include "ports/station_network.h"
 #include "products/common/prompt_answer.h"
 #include "products/skypost/services/activation.h"
+#include "products/skypost/services/baro.h"
 #include "products/skypost/services/feed.h"
 #include "products/skypost/services/gnss.h"
 #include "products/skypost/services/link.h"
@@ -110,6 +111,7 @@ class Station : private StationControl {
 
     ActivationService activation_;
     GnssService gnss_{};
+    BaroService baro_;
     PowerService power_;
     FeedService feed_;
     UplinkService uplink_;

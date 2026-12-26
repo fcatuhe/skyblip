@@ -166,3 +166,24 @@ TEST_CASE("ota transport: the not-tracked list is read the same way, and an outa
     CHECK(ota.fetch_not_tracked(0, list, bytes) == Status::Down);
     CHECK(bytes == 0);
 }
+
+TEST_CASE("ota transport: metar reports are fetched by position and fail cleanly when down") {
+    platform::host::OtaTransport ota;
+    ports::MetarReport report{};
+    CHECK(ota.fetch_metar(448283000, -7156000, report) == Status::NotFound);
+
+    ports::MetarReport bordeaux{};
+    std::strcpy(bordeaux.icao, "LFBD");
+    bordeaux.distance_km = 2;
+    bordeaux.observed_utc_s = 1798243200;
+    bordeaux.qnh_hpa = 1034;
+    ota.metar = bordeaux;
+    REQUIRE(ota.fetch_metar(448283000, -7156000, report) == Status::Ok);
+    CHECK(std::strcmp(report.icao, "LFBD") == 0);
+    CHECK(report.qnh_hpa == 1034);
+    CHECK(ota.last_metar_latitude_1e7 == 448283000);
+    CHECK(ota.last_metar_longitude_1e7 == -7156000);
+
+    ota.reachable = false;
+    CHECK(ota.fetch_metar(448283000, -7156000, report) == Status::Down);
+}

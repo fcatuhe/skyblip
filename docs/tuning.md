@@ -426,6 +426,12 @@ period are four different things that all read as "a delay" in conversation:
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
 | `kNonceForgetMs` | `comms::IdentityLink::kNonceForgetMs` | milliseconds | Forget |
+| `kBarometerStaleCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
+| `kMetarRefreshPeriodMs` | 600000 (10 min) | milliseconds | Period |
+| `kMetarRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
+| `kMetarStaleCeilingMs` | 5400000 (90 min) | milliseconds | Ceiling |
+| `kMetarObservationStaleCeilingS` | 7200 | seconds | Ceiling |
+| `kMetarMoveCeilingM` | 5000 | metres | Ceiling |
 | `kKeepalivePeriodMs` | 600000 (10 min) | milliseconds | Period |
 | `kReconnectPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kSilenceCeilingMs` | 60000 (1 min) | milliseconds | Ceiling |
