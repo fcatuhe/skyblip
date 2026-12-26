@@ -39,8 +39,8 @@
   text-decoration: underline;
 }
 .dev-comparison .traffic tr.selected td { background: var(--dev-button); }
-.dev-comparison .chart { cursor: crosshair; }
 .dev-comparison .chart {
+  cursor: crosshair;
   display: block;
   inline-size: 100%;
   block-size: min(70vh, 720px);
