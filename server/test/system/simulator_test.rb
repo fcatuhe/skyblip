@@ -5,7 +5,7 @@ class SimulatorTest < ApplicationSystemTestCase
     assert Release.local_simulator, "Run make -C firmware browser first"
 
     visit "/try"
-    using_wait_time(8) { assert_unchecked_field "With Bravo (skyBlip Tango)" }
+    assert_unchecked_field "With Bravo (skyBlip Tango)"
     assert_equal [ "go", "unpaired", 0, 1 ], first_arrivals(1)
 
     check "With Bravo (skyBlip Tango)"
@@ -104,21 +104,19 @@ class SimulatorTest < ApplicationSystemTestCase
     page.current_window.resize_to(1000, 700)
     page.driver.browser.cookies.set(name: "locale", value: "fr", domain: page.server.host, path: "/")
 
-    using_wait_time(8) do
-      visit "/fr"
-      frame = find("#simulator_build[loading=lazy]")
-      assert_no_selector "#simulator_build .simulator", visible: :all, wait: 0
-      assert_equal 0, page.evaluate_script("performance.getEntriesByName(document.querySelector('#simulator_build').src).length")
+    visit "/fr"
+    frame = find("#simulator_build[loading=lazy]")
+    assert_no_selector "#simulator_build .simulator", visible: :all, wait: 0
+    assert_equal 0, page.evaluate_script("performance.getEntriesByName(document.querySelector('#simulator_build').src).length")
 
-      scroll_to frame, align: :center
-      assert_selector "#simulator_build[complete] .simulator--running"
-      assert_unchecked_field "Avec Bravo (skyBlip Tango)"
-      assert_equal [ "go", "unpaired", 0, 1 ], first_arrivals(1)
+    scroll_to frame, align: :center
+    assert_selector "#simulator_build[complete] .simulator--running"
+    assert_unchecked_field "Avec Bravo (skyBlip Tango)"
+    assert_equal [ "go", "unpaired", 0, 1 ], first_arrivals(1)
 
-      check "Avec Bravo (skyBlip Tango)"
-      assert_selector "#simulator_build .simulator--running"
-      assert_equal [ "paired", "live", 1, 2 ], first_arrivals(2)
-    end
+    check "Avec Bravo (skyBlip Tango)"
+    assert_selector "#simulator_build .simulator--running"
+    assert_equal [ "paired", "live", 1, 2 ], first_arrivals(2)
   ensure
     page.current_window.resize_to(*ApplicationSystemTestCase::SCREEN_SIZE)
   end
@@ -126,59 +124,55 @@ class SimulatorTest < ApplicationSystemTestCase
   test "arrow keys fly the home simulator while the pointer is over it, and scroll the page otherwise" do
     assert Release.local_simulator, "Run make -C firmware browser first"
 
-    using_wait_time(8) do
-      visit "/"
-      scroll_to find("#simulator_build[loading=lazy]"), align: :center
-      device = find("#simulator_build[complete] .simulator--running .sb-case")
-      scroll_to device, align: :center
-      climb = find("#simulator_build [data-axis=climb]", visible: :all)
-      initial_climb = climb.value
+    visit "/"
+    scroll_to find("#simulator_build[loading=lazy]"), align: :center
+    device = find("#simulator_build[complete] .simulator--running .sb-case")
+    scroll_to device, align: :center
+    climb = find("#simulator_build [data-axis=climb]", visible: :all)
+    initial_climb = climb.value
 
-      point_away_from_simulator
-      assert_arrow_down_scrolls
-      assert_equal initial_climb, climb.value
+    point_away_from_simulator
+    assert_arrow_down_scrolls
+    assert_equal initial_climb, climb.value
 
-      device.hover
-      scroll = page.evaluate_script("window.scrollY")
-      page.driver.browser.keyboard.type(:down)
-      assert_operator climb.value.to_f, :>, initial_climb.to_f
-      assert_equal scroll, page.evaluate_script("window.scrollY")
+    device.hover
+    scroll = page.evaluate_script("window.scrollY")
+    page.driver.browser.keyboard.type(:down)
+    assert_operator climb.value.to_f, :>, initial_climb.to_f
+    assert_equal scroll, page.evaluate_script("window.scrollY")
 
-      point_away_from_simulator
-      flown_climb = climb.value
-      assert_arrow_down_scrolls
-      assert_equal flown_climb, climb.value
-    end
+    point_away_from_simulator
+    flown_climb = climb.value
+    assert_arrow_down_scrolls
+    assert_equal flown_climb, climb.value
   end
 
   test "arrow keys fly the home simulator while its device has focus, wherever the pointer is" do
     assert Release.local_simulator, "Run make -C firmware browser first"
 
-    using_wait_time(8) do
-      visit "/"
-      scroll_to find("#simulator_build[loading=lazy]"), align: :center
-      device = find("#simulator_build[complete] .simulator--running .sb-case")
-      scroll_to device, align: :center
-      climb = find("#simulator_build [data-axis=climb]", visible: :all)
-      initial_climb = climb.value
+    visit "/"
+    scroll_to find("#simulator_build[loading=lazy]"), align: :center
+    device = find("#simulator_build[complete] .simulator--running .sb-case")
+    scroll_to device, align: :center
+    climb = find("#simulator_build [data-axis=climb]", visible: :all)
+    initial_climb = climb.value
 
-      device.send_keys(:down)
-      assert_selector ".sb-case:focus-visible"
-      assert_not_equal "none", page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")
-      assert_operator climb.value.to_f, :>, initial_climb.to_f
+    device.send_keys(:down)
+    assert_selector ".sb-case:focus-visible"
+    assert_not_equal "none", page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")
+    assert_operator climb.value.to_f, :>, initial_climb.to_f
 
-      point_away_from_simulator
-      flown_climb = climb.value
-      page.driver.browser.keyboard.type(:down)
-      assert_operator climb.value.to_f, :>, flown_climb.to_f
-    end
+    point_away_from_simulator
+    flown_climb = climb.value
+    page.driver.browser.keyboard.type(:down)
+    assert_operator climb.value.to_f, :>, flown_climb.to_f
   end
 
   test "arrow keys still fly after a press on the pad or the device button" do
     assert Release.local_simulator, "Run make -C firmware browser first"
 
     visit "/try"
-    using_wait_time(8) { assert_selector ".simulator--running" }
+    assert_selector ".simulator--running"
     climb = find("[data-axis=climb]", visible: :all)
 
     find(".sb-pad").click
@@ -198,7 +192,7 @@ class SimulatorTest < ApplicationSystemTestCase
     assert Release.local_simulator, "Run make -C firmware browser first"
 
     visit "/try"
-    using_wait_time(8) { assert_selector ".simulator--running" }
+    assert_selector ".simulator--running"
     speed = find("[data-axis=speed]", visible: :all)
     turn = find("[data-axis=turn]", visible: :all)
     initial_speed = speed.value
@@ -225,7 +219,7 @@ class SimulatorTest < ApplicationSystemTestCase
 
         page.current_window.resize_to(390, 844)
         visit "/briefing/simulator"
-        using_wait_time(8) { assert_selector "[data-dev-simulator-target=scenario]:not([disabled])" }
+        assert_selector "[data-dev-simulator-target=scenario]:not([disabled])"
 
         metrics = page.evaluate_script(<<~JS)
           (() => {
@@ -269,7 +263,7 @@ class SimulatorTest < ApplicationSystemTestCase
 
     emulate_touch_phone
     visit "/try"
-    using_wait_time(8) { assert_selector ".simulator--running" }
+    assert_selector ".simulator--running"
 
     assert_equal true, page.evaluate_script("matchMedia('(hover: none) and (pointer: coarse)').matches")
     assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector('.simulator-legend')).display")

@@ -3,6 +3,7 @@ require "capybara/cuprite"
 require "puma/log_writer"
 
 require_relative "test_helpers/system_test_server"
+require_relative "test_helpers/settled_clicks"
 require_relative "test_helpers/briefing_test_helper"
 require_relative "test_helpers/admin_system_test_helper"
 
@@ -74,6 +75,7 @@ module WarmHttpCacheCupriteReset
 end
 
 Capybara::Cuprite::Driver.prepend(WarmHttpCacheCupriteReset)
+Capybara.default_max_wait_time = 10
 Capybara.server_host = SystemTestServer::HOST
 Capybara.register_server(:held_port) { |app| ApplicationSystemTestCase.server.run(app) }
 Capybara.server = :held_port
@@ -149,15 +151,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
         Stimulus.getControllerForElementAndIdentifier(element, identifier) !== null))
   JS
 
-  COLD_BROWSER_WAIT = 10
-
-  cattr_accessor :browser_warm, default: false
-
   def visit(...)
     super
-    page.document.synchronize(browser_warm ? Capybara.default_max_wait_time : COLD_BROWSER_WAIT) do
+    page.document.synchronize do
       raise Capybara::ExpectationNotMet, "Stimulus has not connected every controller" unless page.evaluate_script(STIMULUS_CONNECTED)
     end
-    self.browser_warm = true
   end
 end
