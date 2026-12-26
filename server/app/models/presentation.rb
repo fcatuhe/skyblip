@@ -44,8 +44,6 @@ class Presentation < ApplicationRecord
     default_translation&.title || ""
   end
 
-  def sanitized_css = Presentation::Markup.sanitize_css(css)
-
   def urls
     ordered_translations.each_with_object({}) { |translation, map| map[translation.locale] = translation.share_url }
   end

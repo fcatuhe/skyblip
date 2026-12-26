@@ -9,8 +9,6 @@ class Presentation::Style < ApplicationRecord
     order(:id).first_or_create! { it.css = DEFAULT_CSS }
   end
 
-  def sanitized_css = Presentation::Markup.sanitize_css(css)
-
   def to_h
     {
       css:,
