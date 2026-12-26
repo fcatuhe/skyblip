@@ -20,6 +20,7 @@
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
 #include "core/radio/log.h"
+#include "core/radio/signal_check.h"
 #include "core/timing/channel.h"
 #include "core/timing/durable_write.h"
 #include "core/timing/slot.h"
@@ -205,6 +206,7 @@ struct State {
     traffic::BearinglessTable bearingless{};
     traffic::CallsignTable callsigns{};
     radio::Log radio_log{};
+    radio::SignalCheck signal_check{};
     RfState rf{};
     timing::TransmitGate transmit{};
     PowerState power{};

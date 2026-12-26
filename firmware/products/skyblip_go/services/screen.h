@@ -25,6 +25,7 @@
 #include "products/skyblip_go/pages/page.h"
 #include "products/skyblip_go/pages/radar.h"
 #include "products/skyblip_go/pages/radio_log.h"
+#include "products/skyblip_go/pages/rf_check.h"
 #include "products/skyblip_go/pages/satellites.h"
 #include "products/skyblip_go/pages/self_test.h"
 #include "products/skyblip_go/pages/sixpack.h"
@@ -280,6 +281,7 @@ class ScreenService : public runtime::Service {
     uint32_t presented_crc_{0};
     RadarTarget targets_[kMaxRadarTargets]{};
     traffic::RangeRow nearby_rows_[kNearbyRows]{};
+    radio::SignalEmitter rf_check_rows_[kRfCheckRows]{};
     traffic::BearinglessRow bearingless_rows_[kBearinglessShown]{};
     Page page_{Page::Radar};
     Mode mode_{Mode::Page};

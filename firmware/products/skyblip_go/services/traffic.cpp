@@ -58,6 +58,7 @@ void TrafficService::tick(uint32_t now_ms) {
     }
     const uint32_t now_s = context_.state.traffic_now_s(now_ms);
     context_.state.traffic.age_out(now_s);
+    context_.state.signal_check.age_out(now_s);
     context_.state.bearingless.age_out(now_s);
     versions_.age_out(now_s);
     context_.state.callsigns.age_out(now_s);
@@ -171,6 +172,8 @@ void TrafficService::on_frame(const events::RfEvent& event, uint32_t now_ms) {
     observation.at_ms = now_ms - static_cast<uint32_t>(observation.fix_age_ms);
     observation.rssi_dbm = event.rssi_dbm;
     observation.rssi_valid = event.rssi_valid;
+    if (!relayed && !context_.state.traffic.own_aircraft(observation))
+        context_.state.signal_check.hear(context_.state.own, observation, utc_s);
     if (!relayed && on_ground()) own_flarm_.hear(observation, now_ms);
     context_.state.traffic.update(observation, utc_s);
     if (!alptas && !relayed && !context_.state.traffic.own_aircraft(observation))
@@ -207,6 +210,7 @@ void TrafficService::on_uplink(const events::RfEvent& event, const events::Stamp
     log(event, stamp, radio::Verdict::Received, &relay);
 
     const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
+    context_.state.signal_check.hear_uplink(event.rssi_dbm, event.rssi_valid, utc_s);
     for (int i = 0; i < statistics.targets; i++) {
         model::AircraftObservation& observation = relayed[i];
         observation.received = stamp;

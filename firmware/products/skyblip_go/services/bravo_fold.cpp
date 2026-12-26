@@ -44,7 +44,10 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
         return;
     }
     adsb_capture_.record(observation, now_ms);
-    context_.state.traffic.update(observation, context_.state.traffic_now_s(now_ms));
+    const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
+    context_.state.traffic.update(observation, utc_s);
+    if (!context_.state.traffic.own_aircraft(observation))
+        context_.state.signal_check.hear(context_.state.own, observation, utc_s);
     log(BravoVerdict::Folded, &peer, now_ms);
 }
 

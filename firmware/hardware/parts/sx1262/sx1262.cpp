@@ -494,7 +494,7 @@ Result<int8_t> Sx1262::packet_rssi_dbm() {
     uint8_t packet_status[3] = {0, 0, 0};
     const Status status = read_command(sx1262::kGetPacketStatus, packet_status, 3);
     if (status != Status::Ok) return status;
-    return static_cast<int8_t>(-(static_cast<int>(packet_status[2]) / 2));
+    return static_cast<int8_t>(-(static_cast<int>(packet_status[1]) / 2));
 }
 
 Result<uint8_t> Sx1262::read_payload(uint8_t* out, uint8_t capacity) {

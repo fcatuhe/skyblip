@@ -810,6 +810,7 @@ inline constexpr Key kObservationKeys[] = {
     {"gva", 22, Type::Unsigned, nullptr, 0, false, nullptr},
     {"callsign", 23, Type::Text, nullptr, 0, false, nullptr},
     {"callsign_heard_s", 24, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"rssi_dbm", 25, Type::Integer, nullptr, 0, false, nullptr},
 };
 
 inline constexpr Key kHealthKeys[] = {
@@ -995,7 +996,7 @@ inline constexpr Frame kFrames[] = {
     {"chunk", 23, events::Endpoint::Log, Sender::Unit, kChunkKeys, 6},
     {"gnss_cold_start", 24, events::Endpoint::Config, Sender::Host, kGnssColdStartKeys, 1},
     {"ownship", 25, events::Endpoint::Config, Sender::Host, kOwnshipKeys, 5},
-    {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 25},
+    {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 26},
     {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 29},
     {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 19},
     {"capture", 29, events::Endpoint::Config, Sender::Host, kCaptureKeys, 2},

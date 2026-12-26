@@ -380,7 +380,8 @@
         {"name": "adsb_version", "number": 21, "type": "unsigned"},
         {"name": "gva", "number": 22, "type": "unsigned"},
         {"name": "callsign", "number": 23, "type": "text"},
-        {"name": "callsign_heard_s", "number": 24, "type": "unsigned"}
+        {"name": "callsign_heard_s", "number": 24, "type": "unsigned"},
+        {"name": "rssi_dbm", "number": 25, "type": "integer"}
       ]
     },
     {

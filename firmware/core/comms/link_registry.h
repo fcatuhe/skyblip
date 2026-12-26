@@ -511,6 +511,7 @@ enum : uint32_t {
     kGva = 22,
     kCallsign = 23,
     kCallsignHeardS = 24,
+    kRssiDbm = 25,
 };
 }
 

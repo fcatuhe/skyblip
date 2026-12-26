@@ -169,6 +169,10 @@ period are four different things that all read as "a delay" in conversation:
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
 | `kTxSpanCeilingUs` | 65535 (65.535 ms) | microseconds | Ceiling |
+| `kEmitterMaxAgeS` | 180 | seconds | MaxAge |
+| `kDistanceFloorM` | 20 | metres | Floor |
+| `kDistanceCeilingM` | 30000 | metres | Ceiling |
+| `kSignalDampingSamples` | 4 | samples | Damping |
 
 ## `firmware/core/store`
 

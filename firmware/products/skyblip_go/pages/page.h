@@ -23,7 +23,8 @@ enum class Page : uint8_t {
     SelfTest = 9,
     Bravo = 10,
     BravoLog = 11,
-    kCount = 12
+    RfCheck = 12,
+    kCount = 13
 };
 
 constexpr int kPageCount = static_cast<int>(Page::kCount);
@@ -111,6 +112,7 @@ constexpr const char* page_title(Page page) {
         case Page::Nearby: return "NEARBY";
         case Page::SixPack: return "SIX-PACK";
         case Page::Status: return "STATUS";
+        case Page::RfCheck: return "RF CHECK";
         case Page::Satellites: return "SATELLITES";
         case Page::RadioLog: return "RADIO LOG";
         case Page::SelfTest: return "SELF TEST";

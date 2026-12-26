@@ -51,11 +51,13 @@ bool carries_no_tx_overlay(Page page) {
 
 bool page_shows_go_gnss(Page page) {
     return page == Page::Radar || page == Page::Nearby || page == Page::Status ||
-           page == Page::Satellites || page == Page::RadioLog || page == Page::SelfTest;
+           page == Page::RfCheck || page == Page::Satellites || page == Page::RadioLog ||
+           page == Page::SelfTest;
 }
 
 MarkLines marks_lines(Page page) {
-    if (page == Page::Satellites || page == Page::RadioLog || page == Page::BravoLog)
+    if (page == Page::Satellites || page == Page::RadioLog || page == Page::BravoLog ||
+        page == Page::RfCheck)
         return MarkLines::TightOneLine;
     return MarkLines::OneLine;
 }
@@ -359,6 +361,19 @@ void ScreenService::render(uint32_t now_ms) {
             draw_gmeter(framebuffer_, snapshot);
             break;
         }
+        case Page::RfCheck: {
+            RfCheckSnapshot snapshot;
+            snapshot.fix_valid = own.fix_valid;
+            snapshot.airborne = flight::airborne(own.flight_state);
+            snapshot.noise_dbm = context_.state.rf.noise_dbm;
+            snapshot.summary = context_.state.signal_check.summary(snapshot.airborne);
+            snapshot.row_count = context_.state.signal_check.snapshot(rf_check_rows_, kRfCheckRows);
+            snapshot.rows = rf_check_rows_;
+            snapshot.marks[0] = left_mark;
+            snapshot.marks[1] = right_mark;
+            draw_rf_check(framebuffer_, snapshot);
+            break;
+        }
         case Page::RadioLog: {
             RadioLogSnapshot snapshot;
             snapshot.gnss.fix_valid = own.fix_valid;
@@ -449,6 +464,10 @@ void ScreenService::render(uint32_t now_ms) {
             if (context_.state.barometer.active)
                 snapshot.altitude_standard_mm =
                     flight::pressure_to_altitude_mm(context_.state.barometer.pressure_mpa);
+            const radio::SignalSummary rf_summary =
+                context_.state.signal_check.summary(flight::airborne(own.flight_state));
+            snapshot.rf_weak = rf_summary.verdict == radio::SignalVerdict::Weak;
+            snapshot.rf_diff_db = rf_summary.best_diff_db;
             snapshot.marks[0] = left_mark;
             snapshot.marks[1] = right_mark;
             draw_status(framebuffer_, snapshot);

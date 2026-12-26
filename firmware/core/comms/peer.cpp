@@ -57,6 +57,8 @@ bool take_age(const cbor::Reader& reader, uint32_t key, bool present, int32_t& o
     return aged == present;
 }
 
+bool fits_int8(int32_t value) { return value >= INT8_MIN && value <= INT8_MAX; }
+
 bool fits_int16(int32_t value) { return value >= INT16_MIN && value <= INT16_MAX; }
 
 bool read_position(const cbor::Reader& reader, model::AircraftObservation& out) {
@@ -339,6 +341,7 @@ int write_observation(const model::AircraftObservation& observation, const Obser
         if (frame.callsign_heard_valid)
             writer.add_unsigned(key::kCallsignHeardS, frame.callsign_heard_s);
     }
+    if (observation.rssi_valid) writer.add_integer(key::kRssiDbm, observation.rssi_dbm);
     return writer.finish();
 }
 
@@ -377,7 +380,12 @@ Result<PeerObservation> read_observation(ConstByteSpan frame) {
     observation.address = address.value();
     observation.address_mapping_table = adsl::kAddressTableIcao;
     observation.source = model::Source::Adsb;
-    observation.rssi_valid = false;
+    int32_t rssi_dbm = 0;
+    if (!take(reader.read_integer(link::observation_key::kRssiDbm), rssi_dbm,
+              observation.rssi_valid) ||
+        (observation.rssi_valid && !fits_int8(rssi_dbm)))
+        return Status::Invalid;
+    if (observation.rssi_valid) observation.rssi_dbm = static_cast<int8_t>(rssi_dbm);
     if (!read_position(reader, observation) || !read_altitudes(reader, observation) ||
         !read_velocity(reader, observation) || !read_identity(reader, observation) ||
         !read_callsign(reader, out))

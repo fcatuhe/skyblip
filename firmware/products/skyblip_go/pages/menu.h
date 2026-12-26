@@ -23,6 +23,7 @@ enum class MenuRow : uint8_t {
     Plot,
     Alarm,
     Status,
+    RfCheck,
     Satellites,
     RadioLog,
     SelfTest,
@@ -116,7 +117,8 @@ constexpr bool opens_a_submenu(MenuRow row) {
 
 constexpr bool opens_a_page(MenuRow row) {
     return row == MenuRow::RadioLog || row == MenuRow::Satellites || row == MenuRow::Status ||
-           row == MenuRow::SelfTest || row == MenuRow::Bravo || row == MenuRow::BravoLog;
+           row == MenuRow::RfCheck || row == MenuRow::SelfTest || row == MenuRow::Bravo ||
+           row == MenuRow::BravoLog;
 }
 
 Page page_behind(MenuRow row);

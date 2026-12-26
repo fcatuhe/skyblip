@@ -45,6 +45,8 @@ TEST_CASE("peer frames: an observation carries each valid field with its age, an
     observation.speed_age_ms = 300;
     observation.flight_state = 2;
     observation.flight_state_age_ms = -40;
+    observation.rssi_valid = true;
+    observation.rssi_dbm = -72;
     comms::ObservationFrame header{};
     header.boot_epoch = 9;
     header.sequence = 3;
@@ -62,7 +64,7 @@ TEST_CASE("peer frames: an observation carries each valid field with its age, an
           "\"longitude_1e7\":85000000,\"pressure_altitude_ft\":1800,"
           "\"pressure_altitude_age_ms\":0,\"speed_q\":400,\"track_c9\":128,\"speed_age_ms\":300,"
           "\"flight_state\":\"airborne\",\"flight_state_age_ms\":-40,\"callsign\":\"AFR123\","
-          "\"callsign_heard_s\":1785628790}");
+          "\"callsign_heard_s\":1785628790,\"rssi_dbm\":-72}");
     CHECK(complete_registry_frame(text) ==
           std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
@@ -76,7 +78,7 @@ TEST_CASE("peer frames: an observation reads back every field, its validity and 
         "\"track_c9\":128,\"speed_age_ms\":300,\"climb_e8\":-16,\"climb_source\":\"barometric\","
         "\"climb_age_ms\":300,\"flight_state\":\"airborne\",\"flight_state_age_ms\":50,"
         "\"aircraft_category\":1,\"adsb_version\":2,\"gva\":2,\"callsign\":\"DLH4AB\","
-        "\"callsign_heard_s\":1785628790");
+        "\"callsign_heard_s\":1785628790,\"rssi_dbm\":-68");
     REQUIRE(read.ok());
     const comms::PeerObservation& peer = read.value();
     CHECK(peer.boot_epoch == 9);
@@ -104,6 +106,8 @@ TEST_CASE("peer frames: an observation reads back every field, its validity and 
     CHECK(target.flight_state_age_ms == 50);
     CHECK(target.adsb_version_valid);
     CHECK(target.gva_valid);
+    CHECK(target.rssi_valid);
+    CHECK(target.rssi_dbm == -68);
     CHECK(target.at_ms == 0);
     CHECK(std::string(peer.callsign) == "DLH4AB");
     CHECK(peer.callsign_dated);
@@ -125,10 +129,16 @@ TEST_CASE("peer frames: a field Bravo has no reading of is absent, and read as i
     CHECK(read.value().callsign[0] == 0);
 }
 
-TEST_CASE("peer frames: an observation never carries a signal level") {
+TEST_CASE(
+    "peer frames: an observation without a signal level reads as invalid, and out-of-range RSSI is "
+    "refused") {
     const Result<comms::PeerObservation> read = observation_of("\"at_s\":1785628800");
     REQUIRE(read.ok());
     CHECK_FALSE(read.value().observation.rssi_valid);
+    CHECK(observation_of("\"at_s\":1785628800,\"rssi_dbm\":-128").ok());
+    CHECK(observation_of("\"at_s\":1785628800,\"rssi_dbm\":127").ok());
+    CHECK_FALSE(observation_of("\"at_s\":1785628800,\"rssi_dbm\":-129").ok());
+    CHECK_FALSE(observation_of("\"at_s\":1785628800,\"rssi_dbm\":128").ok());
 }
 
 TEST_CASE("peer frames: an observation with half a field, or a field without its age, is refused") {

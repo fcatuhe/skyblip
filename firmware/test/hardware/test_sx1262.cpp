@@ -291,3 +291,22 @@ TEST_CASE("sx1262: a transmission that never completes is recovered to RX and co
     CHECK(radio.mode() == RadioMode::Rx);
     CHECK(chip.receiving);
 }
+
+TEST_CASE(
+    "sx1262: packet RSSI reads RssiSync so trailing silence in a fixed window cannot drag it to "
+    "noise" *
+    doctest::test_suite("main")) {
+    models::Sx1262 chip;
+    Sx1262 radio = driver_for(chip);
+    REQUIRE(radio.begin() == Status::Ok);
+    REQUIRE(radio.configure_radio(RadioConfig{}) == Status::Ok);
+    REQUIRE(radio.start_receive() == Status::Ok);
+    uint8_t packet[8] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88};
+    chip.queue_rx(packet, 8, false, -84);
+    chip.rx_avg_rssi_dbm = -110;
+    uint8_t buffer[32];
+    const RadioEvent event = radio.poll(buffer, sizeof(buffer));
+    CHECK(event.type == RadioEventType::RxDone);
+    CHECK(event.rssi_valid);
+    CHECK(event.rssi_dbm == -84);
+}

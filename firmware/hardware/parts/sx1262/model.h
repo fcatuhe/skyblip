@@ -123,6 +123,7 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         rx_buffer_.assign(data, data + bytes);
         rx_bytes_ = bytes;
         rx_rssi_dbm = frame_rssi_dbm;
+        rx_avg_rssi_dbm = frame_rssi_dbm;
         irq_flags = crc_error ? parts::sx1262::kIrqCrcError : parts::sx1262::kIrqRxDone;
     }
     void signal_tx_done() {
@@ -179,6 +180,7 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     bool preamble_inverted{false};
     int8_t rssi_dbm{-110};
     int8_t rx_rssi_dbm{-80};
+    int8_t rx_avg_rssi_dbm{-80};
     static constexpr uint8_t kMaxRssiSequence = 16;
     int8_t rssi_sequence[kMaxRssiSequence]{};
     uint8_t rssi_sequence_length{0};
@@ -503,7 +505,8 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
                 if (sequence_ == 2) return static_cast<uint8_t>(-2 * next_rssi_dbm());
                 return 0;
             case parts::sx1262::kGetPacketStatus:
-                if (sequence_ == 4) return static_cast<uint8_t>(-2 * rx_rssi_dbm);
+                if (sequence_ == 3) return static_cast<uint8_t>(-2 * rx_rssi_dbm);
+                if (sequence_ == 4) return static_cast<uint8_t>(-2 * rx_avg_rssi_dbm);
                 return 0;
             case parts::sx1262::kReadBuffer: {
                 if (sequence_ >= 3) {

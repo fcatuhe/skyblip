@@ -2730,6 +2730,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "callsign_heard_s",
           "number": 24,
           "type": "unsigned"
+        },
+        {
+          "name": "rssi_dbm",
+          "number": 25,
+          "type": "integer"
         }
       ]
     },
