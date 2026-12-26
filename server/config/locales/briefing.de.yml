@@ -6,12 +6,12 @@ de:
       description: Aktivieren, konfigurieren und aktualisieren Sie Ihr skyBlip-Gerät per Bluetooth.
     menu:
       open: Menü
-      set_up: Gerät einrichten
-      activate: Neuen Go aktivieren
+      set_up: "Gerät hinzufügen"
       tools: Entwicklerwerkzeuge
       preferences: Einstellungen
       install: App installieren
       site: skyblip.eu
+      devices: "Ihre Geräte"
     preferences:
       title: Einstellungen
       language: Sprache
@@ -26,13 +26,21 @@ de:
       no_bluetooth_tools: Der Simulator und der Symboleditor funktionieren hier.
       title: Ihre Geräte
       first_title: Ihr skyBlip
-      first_hint: "Neues Gerät? Richten Sie es per USB ein. Läuft darauf schon skyBlip? Schalten Sie es ein und verbinden Sie es."
+      first_hint: "Schließen Sie ein neues Gerät an, um es zu installieren. Läuft es schon? Schalten Sie es ein und verbinden Sie es."
       connect_new: Gerät verbinden
       use_usb: "Mit USB-Kabel verbinden"
-      set_up: Gerät einrichten
+      set_up: "Gerät hinzufügen"
       no_bluetooth: "Dieser Browser kann keine Bluetooth-Geräte verbinden. Chrome und Edge unterstützen Bluetooth unter Android, Windows, macOS und Linux."
       copy_link: Link kopieren
       copied: Kopiert
+      groups:
+        aircraft: "Im Luftfahrzeug"
+        ground: "Am Boden"
+      products:
+        title: "Welches haben Sie?"
+        go: "Zeigt und teilt Verkehr in Ihrem Luftfahrzeug. Der Go+ wird genauso eingerichtet."
+        bravo: "Ergänzt einen Go um ADS-B-Verkehr."
+        skypost: "Leitet Verkehr an einem Flugplatz weiter. Nur für den Einsatz am Boden."
     bluetooth_check:
       collapsed_summary: "Lieber über Bluetooth verbinden?"
       title: Bluetooth in diesem Browser einschalten
@@ -66,6 +74,7 @@ de:
       firmware: Firmware
       update: Aktualisieren
       device: "Gerät"
+      unsupported: "Die Firmware dieses Geräts bietet diese Seite nicht."
     settings:
       setup: "Einrichtung"
       plot: "Darstellung"
@@ -265,6 +274,11 @@ de:
         bravo: "Ohne Bluetooth: Ziehen Sie das Kabel ab. Halten Sie die Taste gedrückt und schließen Sie das Gerät an einen Computer an. Lassen Sie los, wenn die LED über der Taste weiß leuchtet. Das Gerät erscheint als USB-Laufwerk X1. Kopieren Sie die .uf2-Datei einer Version darauf."
       recover: Als USB-Laufwerk neu starten
       report_received_html: "skyBlip hat die Fehlerdetails erhalten. Wenn Sie uns schreiben, beschreiben Sie Ihre Schritte und geben Sie den Supportcode %{code} an."
+      station_track:
+        release: "Stabil. Aktualisiert sich selbst über WLAN."
+        development: "Entwicklung. Aktualisiert sich selbst über WLAN."
+      trial: "Nach einem Update hat die Station zehn Minuten, um sich zu bewähren. Sie braucht WLAN, einen Verkehrsfeed, ein funktionierendes Funkgerät und freie Sicht zum Himmel für die Satellitenzeit (PPS). Sonst kehrt sie zur vorherigen Firmware zurück."
+      later: "Später aktualisieren"
     channel:
       title: "Firmware-Kanal"
       back: "Zurück zur Firmware"
@@ -310,19 +324,17 @@ de:
       closed: Verbindung geschlossen
       failed: fehlgeschlagen
     activation:
-      title: Neuen Go aktivieren
-      hint: Das Display zeigt NOT ACTIVATED und einen Code wie 3F2A. Wählen Sie diesen Code in der Liste.
-      find: Neuen Go suchen
       activate: Aktivieren
       kept_summary: Was skyblip.eu speichert
       kept: skyblip.eu speichert die Gerätekennung ab Werk, den öffentlichen Schlüssel, die Seriennummer und die Firmware. Weil Go per ADS-L sendet, weist die Aktivierung dem Gerät eine Adresse aus dem skyBlip-Adressbereich im ADS-L-Register zu. Ein Konto ist nicht nötig.
     setup:
-      title: Gerät einrichten
+      title: "Gerät hinzufügen"
       steps:
         install: Installieren
         connect: Verbinden
-        aircraft: Ihr Luftfahrzeug
-      start: "Schließen Sie Go oder Bravo per USB an diesen Computer an. Briefing installiert skyBlip und verbindet sich dann mit dem Gerät."
+        setup: "Einrichten"
+        done: "Fertig"
+      start: "Schließen Sie das Gerät mit einem USB-Kabel an diesen Computer an oder schalten Sie es in der Nähe ein. Briefing erkennt das Modell."
       phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Sie können von hier installieren und dann auf einem Android-Smartphone mit dem im letzten Schritt gezeigten Code abschließen."
       linux:
         title: "Unter Linux? Port- und Laufwerksrechte"
@@ -332,8 +344,6 @@ de:
         dialout_arch: "Arch Linux:"
         snap: "Nutzen Sie Chromium aus dem Snap Store? Erlauben Sie ihm, USB-Laufwerke zu sehen:"
         drive: "Nicht im Fenster? Öffnen Sie das Laufwerk einmal im Dateimanager, damit Linux es einbindet, und wählen Sie es dann in der Seitenleiste."
-      install: Installieren
-      connect_running: Per Bluetooth verbinden
       no_device: "Noch kein Go oder Bravo?"
       see_hardware: Geräte und Preise ansehen
       downgraded_bootloader_html: "Aktualisieren Sie ihn in einem anderen Tab mit dem %{flasher} von Vlad Belayev wieder. Schließen Sie den X1 an, wählen Sie <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) und entfernen Sie den Haken bei <strong>Install SoftRF afterwards</strong>."
@@ -367,15 +377,9 @@ de:
       install_again: "Erneut installieren"
       handoff:
         use_phone: "Auf einem Android-Smartphone fortfahren"
-        activation: "Briefing hat die Verbindung zu diesem Browser getrennt. Scannen Sie den Code mit einem Android-Smartphone, öffnen Sie den Link in Chrome und verbinden Sie Ihren Go."
+        activation: "Briefing hat diesen Browser getrennt. Scannen Sie diesen Code mit einem Android-Handy, öffnen Sie den Link in Chrome und verbinden Sie %{name}."
         code: "Code, der diese Einrichtung auf Ihrem Smartphone öffnet"
         type: "Keine Kamera? Öffnen Sie skyblip.eu/setup in Chrome auf dem Smartphone."
-      phone:
-        installed: "skyBlip schon auf einem Computer installiert? Schalten Sie das Gerät ein und verbinden Sie es mit diesem Smartphone, um die Einrichtung abzuschließen."
-        connect: "Gerät verbinden"
-        list: "In der Liste heißt ein neuer Go activate, dann vier Zeichen, dann skyBlip. Ein Bravo heißt skyBlip Bravo und vier Zeichen."
-        new_title: "Neues Gerät?"
-        new: "skyBlip wird von einem Computer per USB-Kabel installiert, in Chrome oder Edge. Öffnen Sie skyblip.eu/setup auf dem Computer. Ohne Bluetooth zeigt er einen Code, der Sie zu diesem Smartphone zurückbringt."
       connect: Verbinden
       verify: "Zur Prüfung verbinden"
       choose_in_list: "Wählen Sie %{name} aus der Liste."
@@ -387,6 +391,7 @@ de:
         android_note_go: "Wählen Sie %{name} in der Liste. Ein neuer Go verlangt einen Tastendruck."
         usb_title: "iPhone oder kein Android-Smartphone"
         usb_body: "Ein iPhone kann sich nicht mit Briefing verbinden. Schließen Sie auf diesem Computer ab und lassen Sie das Kabel eingesteckt."
+        android_note_skypost: "Wählen Sie %{name} in der Liste. Eine neue Station verlangt einen Druck auf BOOT."
       done_phone:
         title: "Ihr Android-Smartphone am Flugplatz nutzen"
         body: "Ändern Sie Einstellungen in Chrome auf Ihrem Smartphone. %{name} nimmt Einstellungen nur von einem Browser gleichzeitig an, daher trennt dieser Computer zuerst die Verbindung."
@@ -417,18 +422,58 @@ de:
       done_bravo: "%{name} ist bereit."
       open: "%{name} öffnen"
       images_unavailable: Die skyBlip-Firmwaredateien konnten nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite neu.
+      start_usb: "Schließen Sie das Gerät mit einem USB-Kabel an diesen Computer an. Briefing erkennt das Modell."
+      start_nearby: "Schalten Sie das Gerät ein und verbinden Sie es von hier. Ein neues Gerät wird zuerst an einem Computer installiert."
+      reading: "Das Gerät wird gelesen."
+      plugged: "Es ist angeschlossen"
+      nearby: "Es ist in der Nähe eingeschaltet"
+      change_product: "Anderes wählen"
+      lost:
+        title: "Ich sehe mein Gerät nicht"
+        off_title: "Es ist aus"
+        switched_off: "Schalten Sie es ein, lassen Sie es in der Nähe und versuchen Sie es erneut. Bei leerem Akku lassen Sie es zuerst einige Minuten am Kabel."
+        new_title: "Es ist neu"
+        new_here: "Ein neues Gerät steht nicht in der Bluetooth-Liste. Schließen Sie es mit einem USB-Datenkabel an diesen Computer an und wählen Sie Es ist angeschlossen."
+        new_elsewhere: "Ein neues Gerät steht nicht in der Bluetooth-Liste. Es wird an einem Computer per USB-Kabel in Chrome oder Edge installiert. Öffnen Sie skyblip.eu/setup am Computer. Ohne Bluetooth zeigt er einen Code, der Sie zu diesem Handy zurückbringt."
+        busy_title: "Eine andere App verwendet es"
+        busy: "Schließen Sie die andere App oder den Briefing-Tab. Ist es in den Bluetooth-Einstellungen eines Handys oder Computers gekoppelt, entfernen Sie es dort. Versuchen Sie es dann erneut."
+      board:
+        ask: "Briefing hat einen ESP32-S3 mit 8 MB Speicher gefunden. Der Chip nennt die Platine nicht. Ist Ihre die LilyGO T-Beam Supreme auf diesem Bild?"
+        mine: "Ja, das ist meine Platine"
+        not_mine: "Nein oder nicht sicher"
+        install: "%{tag} installieren"
+        approve: "%{tag} auf %{name} installieren? Das ersetzt die Firmware auf der Platine. Die Station behält ihre Identität."
+        development: "%{tag} installieren? Diese Station folgt dann automatisch den Entwicklungsversionen. Der Kanal lässt sich in Briefing nicht ändern."
+        wait: "Auf eine stabile Version warten"
+        cancel: "Abbrechen"
+      gesture: "Briefing konnte das Installationsprogramm der Platine nicht starten. Halten Sie BOOT, tippen Sie auf RST, lassen Sie BOOT los und versuchen Sie es erneut."
+      recover:
+        text: "Die Installation wurde nicht abgeschlossen. Briefing schreibt nichts mehr ohne Ihre Zustimmung."
+        check_again: "Erneut prüfen"
+        identify_again: "Erneut erkennen"
+        transfer: "Anderen Computer verwenden"
+        stopped: "Briefing hat angehalten, bevor etwas geschrieben wurde. Das Gerät ist unverändert."
+      transfer: "Trennen Sie das Gerät. Öffnen Sie diese Adresse am anderen Computer in Chrome oder Edge und schließen Sie das Gerät dort an."
+      continue_here: "Hier fortfahren"
+      confirm_activation_skypost: "Drücken Sie BOOT an der Station, um sie zu aktivieren."
+      ready_to_activate: "%{name} ist verbunden. Aktivieren Sie das Gerät, damit es seine Adresse bekommt und sein Funk eingeschaltet wird."
+      find_new: "In der Liste heißt ein neuer Go oder skyPost activate mit einem Code wie 3F2A."
+      find_new_usb: "Schließen Sie das neue Gerät an diesen Computer an und wählen Sie es in der Liste."
+      station: "Benennen Sie die Station und geben Sie ihr das WLAN des Flugplatzes. Weiterleitung, Daten und Antenne stehen auf ihrer Seite."
+      done_skypost: "%{name} hat die Einstellungen gespeichert. Die Station leitet weiter, sobald jede Zeile unten OK ist."
+      done_skypost_later: "%{name} ist installiert und aktiviert. Das WLAN kann warten: Richten Sie es hier oder auf ihrer Seite ein."
     setup_notices:
       port_closed: "Nichts in der Liste? Schalte das Gerät ein und probiere ein anderes Kabel: viele USB-C-Kabel laden nur. Ein Gerät mit älterer skyBlip-Firmware verbindet sich über Bluetooth."
       port_failed: "Der USB-Anschluss ließ sich nicht öffnen:"
-      port_busy: "Ein anderes Programm nutzt das Gerät. Schließen Sie es und klicken Sie erneut auf Installieren."
-      port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und klicken Sie erneut auf Installieren."
-      other_board: "Auf dieser Platine läuft skyBlip nicht. skyBlip läuft auf LilyGO T-Echo, T-Echo Plus und Seeed MeshTracker X1."
+      port_busy: "Ein anderes Programm verwendet das Gerät. Schließen Sie es und versuchen Sie es erneut."
+      port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und versuchen Sie es erneut."
+      other_board: "Diese Platine unterstützt weder skyBlip noch skyPost. skyBlip läuft auf LilyGO T-Echo oder T-Echo Plus und auf Seeed MeshTracker X1. skyPost läuft auf LilyGO T-Beam Supreme."
       not_drive: "Das ist nicht das richtige Laufwerk. Wählen Sie TECHOBOOT oder X1."
       wrong_drive: "Dieses Laufwerk gehört zu einem anderen skyBlip-Modell. Wählen Sie das Laufwerk des angeschlossenen Geräts:"
       downgraded_bootloader: "skyBlip kann mit diesem Bootloader nicht starten, der gegenüber der Werksversion zurückgestuft wurde (zum Beispiel für SoftRF)."
       missing_softdevice: "skyBlip kann diesen Bootloader nicht prüfen, weil INFO_UF2.TXT keine SoftDevice-Version nennt. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut."
       other_softdevice: "skyBlip startet mit diesem Bootloader nicht, denn er ist nicht der ab Werk. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut. Das Laufwerk meldet SoftDevice"
-      skypost_fixed_channel: "Das ist eine skyPost-Bodenstation. Ihr Update-Kanal ist durch den Bootloader festgelegt und kann hier nicht geändert werden. Verwenden Sie für eine andere Version über USB das skyPost-Installationsprogramm."
+      skypost_fixed_channel: "Das ist eine skyPost-Bodenstation. Ihr Bootloader legt den Update-Kanal fest, daher können Sie ihn hier nicht ändern."
       drive_closed: "Kein Laufwerk ausgewählt. Wenn es fehlt, folgen Sie der Anleitung unten, um das Gerät wieder in den USB-Installationsmodus zu versetzen."
       drive_denied: "Briefing braucht Schreibzugriff auf das Laufwerk. Wählen Sie es erneut und klicken Sie auf Zulassen oder Änderungen speichern."
       drive_failed: "Das Laufwerk ließ sich nicht öffnen:"
@@ -444,6 +489,11 @@ de:
       not_listed_usb: "Nichts in der Liste? Prüfen Sie das Kabel, warten Sie einige Sekunden und versuchen Sie es erneut. Fehlt es weiterhin, ist die neue Firmware nicht gestartet. Installieren Sie sie erneut."
       failed: "Ein Fehler ist aufgetreten:"
       save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät die Einstellung übernommen hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
+      board_unsure: "Briefing hat angehalten, bevor etwas gelöscht wurde. skyPost läuft nur auf LilyGO T-Beam Supreme. Der Name steht auf der Platine."
+      waiting_stable: "Briefing hat nichts installiert. Sobald eine stabile Version erscheint, wird sie hier angeboten."
+      not_identified: "Briefing hat die Platine aus dem Blick verloren. Erkennen Sie sie erneut."
+      wrong_build: "Auf dem Gerät läuft eine andere Version als die von Briefing geschriebene:"
+      unconfirmed: "Das Gerät hat seine neue Firmware nicht bestätigt."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -500,6 +550,8 @@ de:
       blue: Die LED über der Taste blinkt schnell blau.
       skypost_boot: Ein skyPost Deck (LilyGO T-Beam Supreme) von vorn, mit Pfeilen links auf BOOT (Halten), RST (kurz drücken) und den USB-C-Anschluss.
       reset_tap: RST drücken
+      skypost_press: "Ein skyPost Deck (LilyGO T-Beam Supreme) von vorn, mit einem Pfeil am linken Rand auf BOOT."
+      skypost_board: "Ein LilyGO T-Beam Supreme von vorn."
     tools:
       back: Zurück zu Ihren Geräten
       title: Entwicklerwerkzeuge
@@ -511,8 +563,6 @@ de:
       simulator_hint: Die Firmware im Browser mit bearbeitbarem Flugverkehr.
       ownship: Symboleditor
       ownship_hint: Das eigene Luftfahrzeug in der Radarmitte, ein Symbol pro Typ.
-      skypost: skyPost-Bodenstationen
-      skypost_hint: Eine Station an einem Flugplatz installieren und betreuen.
     skypost:
       disclaimer: "skyPost ist eine Bodenstation für einen Flugplatz. Es ist kein skyBlip und gehört nicht in ein Luftfahrzeug."
       app:
@@ -640,7 +690,6 @@ de:
         title: Datenherkunft
         ogn_html: "Die Daten des Nicht-verfolgen-Filters stammen aus der %{ogn}-Gerätedatenbank, bereitgestellt unter der %{odbl}."
     words:
-      done_setting_up: Fertig
       forget_question: "%{name} entfernen?"
       sending_short: "Wird gesendet, %{percent} %"
       activate_now: Aktivieren
@@ -649,10 +698,8 @@ de:
       reconnect_needed: Am Gerät abgelehnt. Nichts wurde geändert. Verbinden Sie das Gerät erneut, bevor es wieder fragen kann.
       reset_count: "Standardwerte wiederherstellen (%{count})"
       back_to_settings: Zurück zu den Einstellungen
-      activate_unit: "%{name} aktivieren"
       reconnect: "Erneut verbinden"
       firmware: "Firmware"
-      activated: "Aktiviert: %{name}. Das Funkmodul ist eingeschaltet. Geben Sie Rufzeichen und Luftfahrzeugtyp ein."
       connected: Verbunden
       usb: USB
       protocols: "Funkprotokolle: %{protocols}"
@@ -666,7 +713,7 @@ de:
       connecting: Verbindung wird hergestellt
       restarting: Gerät startet neu
       not_activated: Nicht aktiviert
-      seen: "zuletzt am %{date} erkannt"
+      seen: "zuletzt gelesen %{date}"
       not_met: In diesem Browser noch nicht erkannt
       battery: "%{percent} %"
       charging: "%{percent} %, wird geladen"
@@ -724,6 +771,23 @@ de:
       done: "%{version} läuft."
       asking_server: Anfrage an skyblip.eu läuft
       registering: Seriennummer wird abgerufen
+      bluetooth: "Bluetooth"
+      update_unfinished: "Update nicht abgeschlossen. Zum Prüfen verbinden."
+      finish_setup: "Einrichtung nicht abgeschlossen"
+      station_press: "Drücken Sie BOOT an der Station."
+      last_check: "Letzte Prüfung: %{at}."
+      update_not_finished: "Das Update auf %{expected} wurde nicht abgeschlossen. Auf dem Gerät läuft %{running}."
+      superseded: "Das Gerät hat sich inzwischen selbst auf %{running} aktualisiert."
+      self_updating: "Die Station aktualisiert sich gerade selbst über WLAN."
+      station_probation: "%{version} startet. Die Station prüft WLAN, Verkehrsfeed, Funk und Satellitenzeit. Das kann zehn Minuten dauern."
+      missing_proof:
+        start: "Sie wurde nicht fertig gestartet."
+        gnss: "Das GPS hat nie geantwortet."
+        satellite_time: "Sie hat nie ein Satellitenzeitsignal empfangen."
+        network: "Sie hatte Satellitenzeit, aber WLAN, Verkehrsfeed oder Funk waren nicht rechtzeitig bereit."
+        hub: "Der Bewegungssensor war nicht rechtzeitig bereit."
+        settling: "Sie stoppte vor der letzten Prüfung."
+        confirm: "Die Prüfungen waren erfolgreich, aber das Ergebnis konnte nicht gespeichert werden."
     notices:
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Updates. Es ist kein skyBlip.
@@ -857,3 +921,91 @@ de:
       server_invalid: skyblip.eu konnte die Anfrage nicht lesen. Laden Sie die Seite neu und aktivieren Sie erneut.
       server_unreachable: skyblip.eu hat nicht geantwortet. Prüfen Sie die Internetverbindung und aktivieren Sie erneut.
       server_failed: "skyblip.eu konnte nicht antworten:"
+    arrivals:
+      waiting: "Ein Gerät wurde erkannt. Briefing liest es nach dem laufenden Vorgang."
+      unplugged: "Das Gerät wurde getrennt, bevor Briefing es lesen konnte."
+      forgotten: "Ein vergessenes Gerät ist angeschlossen. Wählen Sie Gerät hinzufügen, um es zurückzuholen."
+      same_tag: "Ein anderes Gerät hat denselben Code wie eines in Ihrer Liste. Entfernen Sie das nicht mehr vorhandene und fügen Sie dieses hinzu."
+      other_device: "Das ist nicht das Gerät dieser Zeile. Fügen Sie es als neues Gerät hinzu."
+      other_tab: "Ein anderer Briefing-Tab ist mit Ihren Geräten verbunden. Verbinden Sie sich hier, um zu übernehmen."
+      unidentified: "Ein Gerät ist angeschlossen, hat sich aber nicht gemeldet. Wählen Sie Gerät hinzufügen, um es zu erkennen."
+    station_status:
+      title: "Stationsstatus"
+      edit_wifi: "WLAN bearbeiten"
+      is:
+        ok: "OK"
+        waiting: "Wartet"
+        problem: "Beheben"
+        unknown: "Unbekannt"
+      link:
+        usb: "Dieser Browser ist per USB verbunden."
+        bluetooth: "Dieser Browser ist über Bluetooth verbunden."
+      activation: "Die Station ist nicht aktiviert. Sie sendet nicht."
+      network:
+        saved: "Die Station hat das WLAN %{ssid} gespeichert."
+        missing: "Die Station hat kein WLAN."
+      wifi:
+        connected: "Das WLAN ist verbunden."
+        signal: "Das WLAN ist verbunden, Signal %{rssi} dBm."
+        connecting: "Die Station verbindet sich mit dem WLAN."
+        disconnected: "Das WLAN ist nicht verbunden."
+        unknown: "Die Station meldet ihr WLAN nicht."
+        errors:
+          failed: "Die Station konnte dem WLAN nicht beitreten. Sie nennt keine Ursache."
+          wrong_password: "Das WLAN hat das Passwort abgelehnt."
+          timed_out: "Das WLAN hat nicht rechtzeitig geantwortet. Stellen Sie die Station näher auf oder prüfen Sie ihre Antenne."
+          not_found: "Die Station sieht dieses WLAN nicht. Prüfen Sie den Namen. Die Station sieht nur 2,4-GHz-Netze."
+          no_address: "Das WLAN hat der Station keine Adresse gegeben. Prüfen Sie den Router."
+      feed:
+        connected: "Die Verkehrsdaten sind verbunden."
+        disconnected: "Die Verkehrsdaten sind noch nicht verbunden."
+        unknown: "Die Station meldet ihre Verkehrsdaten nicht."
+        errors:
+          no_network: "Die Verkehrsdaten warten auf das WLAN."
+          name_not_resolved: "Die Station hat den Datenserver nicht gefunden. Prüfen Sie den Internetzugang des Netzes."
+          connection_refused: "Der Datenserver hat die Verbindung abgelehnt."
+          timed_out: "Der Datenserver hat nicht rechtzeitig geantwortet."
+          closed_by_server: "Der Datenserver hat die Verbindung geschlossen. Die Station versucht es erneut."
+          request_rejected: "Der Datenserver hat die Anfrage der Station abgewiesen."
+          line_too_long: "Der Datenserver hat eine Zeile gesendet, die die Station nicht lesen kann."
+      pps:
+        ok: "Die Station hat Satellitenzeit."
+        unmet: "Die Station empfängt kein Zeitsignal der Satelliten (PPS). Geben Sie ihrer GPS-Antenne freie Sicht zum Himmel."
+        unknown: "Die Station meldet ihre Satellitenzeit nicht."
+      radio:
+        ok: "Das Funkmodul arbeitet."
+        unmet: "Das Funkmodul arbeitet nicht. Starten Sie die Station neu."
+        unknown: "Die Station meldet ihr Funkmodul nicht."
+      list:
+        ok: "Die signierte Liste der nicht weiterzuleitenden Luftfahrzeuge ist aktuell."
+        unmet: "Die signierte Liste der nicht weiterzuleitenden Luftfahrzeuge fehlt oder ist zu alt. Die Station lädt sie über WLAN."
+        unknown: "Die Station meldet ihre Liste nicht weiterzuleitender Luftfahrzeuge nicht."
+      airtime:
+        ok: "Das Funkmodul hat noch Sendezeit."
+        unmet: "Das Funkmodul hat seine Sendezeit verbraucht. Es sendet von selbst wieder."
+        unknown: "Die Station meldet ihre Sendezeit nicht."
+      battery_flat: "Der Akku ist zum Senden zu schwach. Schließen Sie die Station an den Strom an."
+      relay:
+        relaying: "Die Station leitet Verkehr weiter."
+        quiet: "Ruhiger Himmel: kein Luftfahrzeug weiterzuleiten. Die Station ist bereit."
+        stopped: "Die Station leitet noch nicht weiter."
+        unknown: "Die Station meldet nicht, ob sie weiterleitet."
+      unknown: "Diese Firmware meldet ihren Zustand hier nicht. Öffnen Sie an der Station die Seite NETWORK, um das Signal und Last error zu sehen."
+    station:
+      settings: "Stationseinstellungen"
+      network: "Netzwerk"
+      relay: "Weiterleitung"
+      antenna: "Antenne"
+      network_hint: "Verwenden Sie ein 2,4-GHz-Netz. Die Station kann keinem reinen 5-GHz-Netz beitreten."
+      password_saved: "Auf der Station gespeichert"
+      password_keep: "Leer lassen, um das vorhandene Passwort der Station zu behalten."
+      replace: "Ersetzen"
+      open_hint: "Die Station löscht ihr gespeichertes Passwort."
+      wide_warning: "Der weite Modus ist zum Testen. Stellen Sie nach dem Test wieder auf Normal."
+      antenna_gain: "Antennengewinn (dBd)"
+      cable_loss: "Kabeldämpfung (dB)"
+      advanced: "Eigene Datenserver"
+      ogn_host: "OGN-Server"
+      ogn_port: "OGN-Port"
+      adsbfi_host: "adsb.fi-Server"
+      adsbfi_port: "adsb.fi-Port"

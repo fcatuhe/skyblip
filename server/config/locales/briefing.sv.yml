@@ -6,12 +6,12 @@ sv:
       description: Aktivera, konfigurera och uppdatera din skyBlip via Bluetooth.
     menu:
       open: Meny
-      set_up: Konfigurera en enhet
-      activate: Aktivera en ny Go
+      set_up: "Lägg till en enhet"
       tools: Utvecklarverktyg
       preferences: Inställningar
       install: Installera appen
       site: skyblip.eu
+      devices: "Dina enheter"
     preferences:
       title: Inställningar
       language: Språk
@@ -26,13 +26,21 @@ sv:
       no_bluetooth_tools: Simulatorn och redigeraren för egen symbol fungerar här.
       title: Dina enheter
       first_title: Din skyBlip
-      first_hint: "Ny enhet? Konfigurera den via USB. Kör den redan skyBlip? Slå på den och anslut."
+      first_hint: "Koppla in en ny enhet för att installera den. Är den redan igång? Slå på den och anslut."
       connect_new: Anslut en enhet
       use_usb: "Anslut med USB-kabel"
-      set_up: Konfigurera en enhet
+      set_up: "Lägg till en enhet"
       no_bluetooth: "Den här webbläsaren kan inte ansluta till Bluetooth-enheter. Chrome och Edge stöder Bluetooth på Android, Windows, macOS och Linux."
       copy_link: Kopiera länken
       copied: Kopierad
+      groups:
+        aircraft: "I luftfartyget"
+        ground: "På marken"
+      products:
+        title: "Vilken har du?"
+        go: "Visar och delar trafik i ditt luftfartyg. Go+ följer samma steg."
+        bravo: "Lägger till ADS-B-trafik i en Go."
+        skypost: "Vidarebefordrar trafik på ett flygfält. Endast för markbruk."
     bluetooth_check:
       collapsed_summary: "Vill du ansluta via Bluetooth i stället?"
       title: Slå på Bluetooth i den här webbläsaren
@@ -66,6 +74,7 @@ sv:
       firmware: Firmware
       update: Uppdatera
       device: "Enhet"
+      unsupported: "Den här enhetens firmware erbjuder inte den här sidan."
     settings:
       setup: "Inställning"
       plot: "Visning"
@@ -265,6 +274,11 @@ sv:
         bravo: "Utan Bluetooth: koppla ur enheten, håll in knappen, anslut den till en dator och släpp när lysdioden ovanför knappen lyser vitt. Den dyker upp som en USB-enhet med namnet X1: släpp en versions .uf2-fil på den."
       recover: Starta om till USB-enheten
       report_received_html: "skyBlip har tagit emot uppgifterna om det här felet. Om du skriver till oss, berätta vad du gjorde och ange din supportkod %{code}."
+      station_track:
+        release: "Stabil. Uppdaterar sig själv via Wi-Fi."
+        development: "Utveckling. Uppdaterar sig själv via Wi-Fi."
+      trial: "Efter en uppdatering har stationen tio minuter på sig att visa att den fungerar. Den behöver Wi-Fi, ett trafikflöde, en fungerande radio och fri sikt mot himlen för satellittid (PPS). Annars går den tillbaka till sin tidigare firmware."
+      later: "Uppdatera senare"
     channel:
       title: "Firmwarekanal"
       back: "Tillbaka till firmware"
@@ -310,19 +324,17 @@ sv:
       closed: länk stängd
       failed: misslyckades
     activation:
-      title: Aktivera en ny Go
-      hint: Skärmen visar NOT ACTIVATED och en kod som 3F2A. Välj den koden i listan.
-      find: Hitta den nya Go
       activate: Aktivera
       kept_summary: Vad skyblip.eu sparar
       kept: skyblip.eu sparar enhetens fabriks-ID, publika nyckel, serienummer och firmware. Go sänder i ADS-L, så aktiveringen tilldelar den en adress ur skyBlips intervall i ADS-L-registret. Inget konto krävs.
     setup:
-      title: Konfigurera en enhet
+      title: "Lägg till en enhet"
       steps:
         install: Installera
         connect: Anslut
-        aircraft: Ditt luftfartyg
-      start: "Anslut din Go eller Bravo till den här datorn med en USB-kabel. Briefing installerar skyBlip på den och ansluter sedan."
+        setup: "Ställ in"
+        done: "Klart"
+      start: "Koppla in enheten i datorn med en USB-kabel, eller slå på den i närheten. Briefing känner igen modellen."
       phone_ahead: "Bluetooth är avstängt eller saknas på den här datorn. Du kan installera härifrån och sedan slutföra på en Android-telefon med koden som visas i sista steget."
       linux:
         title: "På Linux? Port- och enhetsbehörigheter"
@@ -332,8 +344,6 @@ sv:
         dialout_arch: "Arch Linux:"
         snap: "Använder du Chromium från Snap Store? Låt den se USB-enheter:"
         drive: "Syns den inte i fönstret? Öppna enheten en gång i din filhanterare så att Linux monterar den, och välj den sedan i sidopanelen."
-      install: Installera
-      connect_running: Anslut den via Bluetooth
       no_device: "Ingen Go eller Bravo ännu?"
       see_hardware: Se hårdvara och priser
       downgraded_bootloader_html: "Uppgradera tillbaka den i en annan flik med Vlad Belayevs %{flasher}. Anslut X1, välj <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) och avmarkera <strong>Install SoftRF afterwards</strong>."
@@ -367,15 +377,9 @@ sv:
       install_again: "Installera igen"
       handoff:
         use_phone: "Fortsätt på en Android-telefon"
-        activation: "Briefing kopplade från den här webbläsaren. Skanna koden med en Android-telefon, öppna länken i Chrome och anslut till din Go."
+        activation: "Briefing kopplade från webbläsaren. Skanna koden med en Android-telefon, öppna länken i Chrome och anslut till %{name}."
         code: "Kod som öppnar den här konfigureringen på din telefon"
         type: "Ingen kamera? Öppna skyblip.eu/setup i Chrome på telefonen."
-      phone:
-        installed: "Har du installerat skyBlip från en dator? Slå på enheten och anslut den från den här telefonen för att slutföra konfigureringen."
-        connect: "Anslut den"
-        list: "I listan heter en ny Go activate, fyra tecken och sedan skyBlip. En Bravo heter skyBlip Bravo och fyra tecken."
-        new_title: "Ny enhet?"
-        new: "skyBlip installeras från en dator med USB-kabel, i Chrome eller Edge. Öppna skyblip.eu/setup på datorn. Om datorn saknar Bluetooth visar den en kod som tar dig tillbaka till den här telefonen."
       connect: Anslut
       verify: "Anslut för att verifiera"
       choose_in_list: "Välj %{name} i listan."
@@ -387,6 +391,7 @@ sv:
         android_note_go: "Välj %{name} i listan. En ny Go ber om ett knapptryck."
         usb_title: "iPhone, eller ingen Android-telefon"
         usb_body: "En iPhone kan inte ansluta till Briefing. Slutför på den här datorn och låt kabeln sitta i."
+        android_note_skypost: "Välj %{name} i listan. En ny station ber om ett tryck på BOOT."
       done_phone:
         title: "Använd din Android-telefon på flygfältet"
         body: "Ändra inställningar i Chrome på telefonen. %{name} tar emot inställningar från en webbläsare i taget, så den här datorn kopplar från först."
@@ -417,18 +422,58 @@ sv:
       done_bravo: "%{name} är klar."
       open: "Öppna %{name}"
       images_unavailable: skyBlip-avbildningarna laddades inte. Kontrollera anslutningen och ladda om sidan.
+      start_usb: "Koppla in enheten i datorn med en USB-kabel. Briefing känner igen modellen."
+      start_nearby: "Slå på enheten och anslut den härifrån. En ny enhet installeras först från en dator."
+      reading: "Läser enheten."
+      plugged: "Den är inkopplad"
+      nearby: "Den är på i närheten"
+      change_product: "Välj en annan"
+      lost:
+        title: "Jag ser inte min enhet"
+        off_title: "Den är av"
+        switched_off: "Slå på den, håll den nära och försök igen. Är batteriet tomt låter du den först sitta i sin kabel några minuter."
+        new_title: "Den är ny"
+        new_here: "En ny enhet finns inte i Bluetooth-listan. Koppla in den i datorn med en USB-kabel för data och välj Den är inkopplad."
+        new_elsewhere: "En ny enhet finns inte i Bluetooth-listan. Den installeras från en dator med USB-kabel, i Chrome eller Edge. Öppna skyblip.eu/setup på datorn. Utan Bluetooth visar den en kod som tar dig tillbaka till den här telefonen."
+        busy_title: "En annan app använder den"
+        busy: "Stäng den andra appen eller Briefing-fliken som använder den. Om den är parkopplad i Bluetooth-inställningarna på en telefon eller dator tar du bort den där. Försök sedan igen."
+      board:
+        ask: "Briefing hittade en ESP32-S3 med 8 MB minne. Kretsen anger inte vilket kort den sitter på. Är ditt kortet LilyGO T-Beam Supreme på bilden?"
+        mine: "Ja, det är mitt kort"
+        not_mine: "Nej, eller osäker"
+        install: "Installera %{tag}"
+        approve: "Installera %{tag} på %{name}? Det ersätter firmwaren på kortet. Stationen behåller sin identitet."
+        development: "Installera %{tag}? Stationen följer då utvecklingsversioner automatiskt. Du kan inte byta kanal i Briefing."
+        wait: "Vänta på en stabil version"
+        cancel: "Avbryt"
+      gesture: "Briefing kunde inte starta kortets installationsläge. Håll in BOOT, tryck kort på RST, släpp BOOT och försök igen."
+      recover:
+        text: "Installationen blev inte klar. Briefing skriver inget mer utan ditt godkännande."
+        check_again: "Kontrollera igen"
+        identify_again: "Identifiera igen"
+        transfer: "Använd en annan dator"
+        stopped: "Briefing stannade innan något skrevs. Enheten är oförändrad."
+      transfer: "Koppla ur enheten. Öppna adressen i Chrome eller Edge på den andra datorn och koppla in enheten där."
+      continue_here: "Fortsätt här"
+      confirm_activation_skypost: "Tryck på BOOT på stationen för att aktivera den."
+      ready_to_activate: "%{name} är ansluten. Aktivera den för att ge den dess adress och slå på radion."
+      find_new: "I listan heter en ny Go eller skyPost activate och en kod som 3F2A."
+      find_new_usb: "Koppla in den nya enheten i datorn och välj den i listan."
+      station: "Namnge stationen och ge den flygfältets Wi-Fi. Reläläge, flöden och antenn finns på dess sida."
+      done_skypost: "%{name} sparade sina inställningar. Den vidarebefordrar när varje rad nedan är OK."
+      done_skypost_later: "%{name} är installerad och aktiverad. Wi-Fi kan vänta: ställ in det här eller på dess sida."
     setup_notices:
       port_closed: "Inget i listan? Slå på enheten och prova en annan kabel: många USB-C-kablar laddar bara. En enhet med äldre skyBlip-mjukvara ansluter via Bluetooth."
       port_failed: "USB-porten kunde inte öppnas:"
-      port_busy: "Ett annat program använder enheten. Stäng det och klicka sedan på Installera igen."
-      port_busy_linux: "Ett annat program använder enheten, eller så låter Linux inte webbläsaren öppna den. Stäng eventuella program som använder den. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och klicka sedan på Installera igen."
-      other_board: "Det här kortet kör inte skyBlip. skyBlip körs på en LilyGO T-Echo eller T-Echo Plus samt på en Seeed MeshTracker X1."
+      port_busy: "Ett annat program använder enheten. Stäng det och försök igen."
+      port_busy_linux: "Ett annat program använder enheten, eller så låter Linux inte webbläsaren öppna den. Stäng eventuella program som använder den. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och försök igen."
+      other_board: "Kortet kör varken skyBlip eller skyPost. skyBlip körs på LilyGO T-Echo eller T-Echo Plus och på Seeed MeshTracker X1. skyPost körs på LilyGO T-Beam Supreme."
       not_drive: "Det är inte rätt enhet. Välj enheten med namnet TECHOBOOT eller X1."
       wrong_drive: "Den enheten tillhör en annan skyBlip-modell. Välj enheten för apparaten du anslöt:"
       downgraded_bootloader: "skyBlip kan inte starta på den här bootloadern, som nedgraderades från fabriksversionen (till exempel för att installera SoftRF)."
       missing_softdevice: "skyBlip kan inte bekräfta den här bootloadern eftersom INFO_UF2.TXT inte anger någon SoftDevice-version. Återställ fabriksbootloadern enligt tillverkarens guide och välj enheten igen."
       other_softdevice: "skyBlip startar inte på den här bootloadern, eftersom den inte är fabriksbootloadern. Återställ fabriksbootloadern enligt tillverkarens guide och välj enheten igen. Enheten rapporterar SoftDevice"
-      skypost_fixed_channel: "Det här är en skyPost-markstation. Dess uppdateringskanal är låst av bootloadern och kan inte ändras här. Använd skyPost-installationssidan för att flasha en annan version via USB."
+      skypost_fixed_channel: "Det här är en skyPost-markstation. Dess bootloader bestämmer uppdateringskanalen, så du kan inte ändra den här."
       drive_closed: "Ingen enhet valdes. Om den saknas följer du anvisningarna nedan för att sätta enheten i USB-installationsläge igen."
       drive_denied: "Briefing behöver tillstånd för att spara till enheten. Välj den igen och klicka på Tillåt eller Spara ändringar."
       drive_failed: "Enheten kunde inte öppnas:"
@@ -444,6 +489,11 @@ sv:
       not_listed_usb: "Inget i listan? Kontrollera kabeln, vänta några sekunder och försök igen. Om den fortfarande saknas startade inte den nya firmwaren. Installera den igen."
       failed: "Något misslyckades:"
       save_dropped: "Anslutningen bröts innan enheten tillämpade ändringen. Inget ändrades. Ställ in luftfartyget senare på enhetens sida."
+      board_unsure: "Briefing stannade innan något raderades. skyPost körs bara på LilyGO T-Beam Supreme. Namnet är tryckt på kortet."
+      waiting_stable: "Briefing installerade inget. En stabil version erbjuds här när den har publicerats."
+      not_identified: "Briefing tappade bort kortet. Identifiera det igen."
+      wrong_build: "Enheten kör en annan version än den Briefing skrev:"
+      unconfirmed: "Enheten bekräftade inte sin nya firmware."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -500,6 +550,8 @@ sv:
       blue: Lysdioden ovanför knappen blinkar snabbt blått.
       skypost_boot: En skyPost Deck (LilyGO T-Beam Supreme) sedd framifrån, med pilar längs vänster kant som pekar på BOOT (Håll in), RST (Tryck) och USB-C-porten.
       reset_tap: Tryck på RST
+      skypost_press: "En skyPost Deck (LilyGO T-Beam Supreme) framifrån, med en pil vid vänsterkanten som pekar på BOOT."
+      skypost_board: "En LilyGO T-Beam Supreme framifrån."
     tools:
       back: Tillbaka till dina enheter
       title: Utvecklarverktyg
@@ -511,8 +563,6 @@ sv:
       simulator_hint: Firmwaren i din webbläsare, med en redigerbar himmel.
       ownship: Redigerare för egen symbol
       ownship_hint: Luftfartyget i mitten av radarn, en per typ.
-      skypost: skyPost-markstationer
-      skypost_hint: Installera och sköta en station på ett flygfält.
     skypost:
       disclaimer: "skyPost är en markstation för ett flygfält. Det är inte en skyBlip och ska inte sitta i ett luftfartyg."
       app:
@@ -640,7 +690,6 @@ sv:
         title: Datakälla
         ogn_html: "Filterdata för ej spårade luftfartyg kommer från %{ogn}-enhetsdatabasen, tillgänglig under %{odbl}."
     words:
-      done_setting_up: Klar
       forget_question: "Glöm %{name}?"
       sending_short: "Skickar, %{percent} %"
       activate_now: Aktivera
@@ -649,10 +698,8 @@ sv:
       reconnect_needed: Avvisades på enheten. Inget ändrades. Återanslut innan enheten kan fråga igen.
       reset_count: "Återställ standardvärden (%{count})"
       back_to_settings: Tillbaka till inställningar
-      activate_unit: "Aktivera %{name}"
       reconnect: "Återanslut"
       firmware: "Firmware"
-      activated: "Aktiverad: %{name}. Dess radio är på. Lägg till din anropssignal och luftfartygstyp."
       connected: Ansluten
       usb: USB
       protocols: "Radioprotokoll: %{protocols}"
@@ -666,7 +713,7 @@ sv:
       connecting: Ansluter
       restarting: Startar om
       not_activated: Inte aktiverad
-      seen: "sedd %{date}"
+      seen: "senast läst %{date}"
       not_met: Inte sedd i den här webbläsaren ännu
       battery: "%{percent} %"
       charging: "%{percent} %, laddar"
@@ -724,6 +771,23 @@ sv:
       done: "Kör %{version}."
       asking_server: Frågar skyblip.eu
       registering: Hämtar serienummer
+      bluetooth: "Bluetooth"
+      update_unfinished: "Uppdateringen är inte klar. Anslut för att kontrollera."
+      finish_setup: "Konfigurationen är inte klar"
+      station_press: "Tryck på BOOT på stationen."
+      last_check: "Senaste kontroll: %{at}."
+      update_not_finished: "Uppdateringen till %{expected} blev inte klar. Enheten kör %{running}."
+      superseded: "Enheten har sedan dess uppdaterat sig själv till %{running}."
+      self_updating: "Stationen uppdaterar sig själv via Wi-Fi."
+      station_probation: "%{version} startar. Stationen kontrollerar Wi-Fi, trafikflöde, radio och satellittid. Det kan ta tio minuter."
+      missing_proof:
+        start: "Den startade inte klart."
+        gnss: "Dess GPS svarade aldrig."
+        satellite_time: "Den fick aldrig någon satellittidssignal."
+        network: "Den fick satellittid, men Wi-Fi, trafikflöde eller radio var inte redo i tid."
+        hub: "Dess rörelsesensor var inte redo i tid."
+        settling: "Den stannade före sin sista kontroll."
+        confirm: "Den klarade kontrollerna men kunde inte spara resultatet."
     notices:
       no_bluetooth: Den här webbläsaren stöder inte Web Bluetooth. Använd Chrome eller Edge på Android eller en dator.
       not_skyblip: Den här enheten har ingen skyBlip-uppdateringstjänst. Det är inte en skyBlip.
@@ -857,3 +921,91 @@ sv:
       server_invalid: skyblip.eu kunde inte läsa förfrågan. Ladda om sidan och aktivera igen.
       server_unreachable: skyblip.eu svarade inte. Kontrollera internetanslutningen och aktivera sedan igen.
       server_failed: "skyblip.eu kunde inte svara:"
+    arrivals:
+      waiting: "En enhet anslöts. Briefing läser den när det pågående arbetet är klart."
+      unplugged: "Enheten kopplades ur innan Briefing hann läsa den."
+      forgotten: "En enhet som du glömt är inkopplad. Välj Lägg till en enhet för att få tillbaka den."
+      same_tag: "En annan enhet har samma kod som en i din lista. Glöm den du inte längre har och lägg till den här."
+      other_device: "Det här är inte enheten som raden minns. Lägg till den som en ny enhet."
+      other_tab: "En annan Briefing-flik är ansluten till dina enheter. Anslut här för att ta över."
+      unidentified: "En enhet är inkopplad men uppgav inte vad den är. Välj Lägg till en enhet för att identifiera den."
+    station_status:
+      title: "Stationens status"
+      edit_wifi: "Redigera Wi-Fi"
+      is:
+        ok: "OK"
+        waiting: "Väntar"
+        problem: "Åtgärda"
+        unknown: "Okänt"
+      link:
+        usb: "Den här webbläsaren är ansluten via USB."
+        bluetooth: "Den här webbläsaren är ansluten via Bluetooth."
+      activation: "Stationen är inte aktiverad. Den sänder inte."
+      network:
+        saved: "Stationen har sparat Wi-Fi-nätverket %{ssid}."
+        missing: "Stationen har inget Wi-Fi-nätverk."
+      wifi:
+        connected: "Wi-Fi är anslutet."
+        signal: "Wi-Fi är anslutet, signal %{rssi} dBm."
+        connecting: "Stationen ansluter till Wi-Fi-nätverket."
+        disconnected: "Wi-Fi är inte anslutet."
+        unknown: "Stationen rapporterar inte sitt Wi-Fi."
+        errors:
+          failed: "Stationen kunde inte ansluta till nätverket. Den anger ingen orsak."
+          wrong_password: "Nätverket avvisade Wi-Fi-lösenordet."
+          timed_out: "Nätverket svarade inte i tid. Flytta stationen närmare eller kontrollera antennen."
+          not_found: "Stationen ser inte nätverket. Kontrollera namnet. Stationen ser bara nätverk på 2,4 GHz."
+          no_address: "Nätverket gav stationen ingen adress. Kontrollera routern."
+      feed:
+        connected: "Trafikflödet är anslutet."
+        disconnected: "Trafikflödet är inte anslutet ännu."
+        unknown: "Stationen rapporterar inte sitt trafikflöde."
+        errors:
+          no_network: "Trafikflödet väntar på Wi-Fi."
+          name_not_resolved: "Stationen hittade inte flödesservern. Kontrollera nätverkets internetåtkomst."
+          connection_refused: "Flödesservern avvisade anslutningen."
+          timed_out: "Flödesservern svarade inte i tid."
+          closed_by_server: "Flödesservern stängde anslutningen. Stationen försöker igen."
+          request_rejected: "Flödesservern avvisade stationens begäran."
+          line_too_long: "Flödesservern skickade en rad som stationen inte kan läsa."
+      pps:
+        ok: "Stationen har satellittid."
+        unmet: "Stationen får ingen tidssignal från satelliterna (PPS). Ge GPS-antennen fri sikt mot himlen."
+        unknown: "Stationen rapporterar inte sin satellittid."
+      radio:
+        ok: "Radion fungerar."
+        unmet: "Radion fungerar inte. Starta om stationen."
+        unknown: "Stationen rapporterar inte sin radio."
+      list:
+        ok: "Den signerade listan över luftfartyg som inte ska vidarebefordras är aktuell."
+        unmet: "Den signerade listan över luftfartyg som inte ska vidarebefordras saknas eller är för gammal. Stationen hämtar den via Wi-Fi."
+        unknown: "Stationen rapporterar inte sin lista över luftfartyg som inte ska vidarebefordras."
+      airtime:
+        ok: "Radion har sändningstid kvar."
+        unmet: "Radion har använt sin sändningstid. Den sänder igen av sig själv."
+        unknown: "Stationen rapporterar inte sin sändningstid."
+      battery_flat: "Batteriet är för svagt för att sända. Anslut stationen till ström."
+      relay:
+        relaying: "Stationen vidarebefordrar trafik."
+        quiet: "Lugn himmel: inga luftfartyg att vidarebefordra. Stationen är redo."
+        stopped: "Stationen vidarebefordrar inte ännu."
+        unknown: "Stationen rapporterar inte om den vidarebefordrar."
+      unknown: "Den här firmwaren rapporterar inte sitt tillstånd här. Öppna sidan NETWORK på stationen för att se signalen och Last error."
+    station:
+      settings: "Stationens inställningar"
+      network: "Nätverk"
+      relay: "Vidarebefordran"
+      antenna: "Antenn"
+      network_hint: "Använd ett nätverk på 2,4 GHz. Stationen kan inte ansluta till ett nätverk som bara har 5 GHz."
+      password_saved: "Sparat på stationen"
+      password_keep: "Lämna tomt för att behålla lösenordet som stationen redan har."
+      replace: "Byt ut"
+      open_hint: "Stationen raderar lösenordet den har."
+      wide_warning: "Det vida läget är för test. Gå tillbaka till normalt när testet är klart."
+      antenna_gain: "Antennvinst (dBd)"
+      cable_loss: "Kabelförlust (dB)"
+      advanced: "Egna flödesservrar"
+      ogn_host: "OGN-server"
+      ogn_port: "OGN-port"
+      adsbfi_host: "adsb.fi-server"
+      adsbfi_port: "adsb.fi-port"

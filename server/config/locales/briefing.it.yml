@@ -6,12 +6,12 @@ it:
       description: Attiva, configura e aggiorna il tuo skyBlip via Bluetooth.
     menu:
       open: Menu
-      set_up: Configura un dispositivo
-      activate: Attiva un nuovo Go
+      set_up: "Aggiungi un dispositivo"
       tools: Strumenti per sviluppatori
       preferences: Impostazioni
       install: Installa l'app
       site: skyblip.eu
+      devices: "I tuoi dispositivi"
     preferences:
       title: Impostazioni
       language: Lingua
@@ -26,13 +26,21 @@ it:
       no_bluetooth_tools: Il simulatore e l'editor del tuo aeromobile funzionano qui.
       title: I tuoi dispositivi
       first_title: Il tuo skyBlip
-      first_hint: "Dispositivo nuovo? Configuralo via USB. Ha già skyBlip? Accendilo e collegalo."
+      first_hint: "Collega via USB un dispositivo nuovo per installarlo. Funziona già? Accendilo e collegalo."
       connect_new: Collega un dispositivo
       use_usb: "Connetti con un cavo USB"
-      set_up: Configura un dispositivo
+      set_up: "Aggiungi un dispositivo"
       no_bluetooth: "Questo browser non può collegarsi a dispositivi Bluetooth. Chrome ed Edge supportano il Bluetooth su Android, Windows, macOS e Linux."
       copy_link: Copia il link
       copied: Copiato
+      groups:
+        aircraft: "Nell'aeromobile"
+        ground: "A terra"
+      products:
+        title: "Quale hai?"
+        go: "Mostra e condivide il traffico nel tuo aeromobile. Il Go+ segue gli stessi passaggi."
+        bravo: "Aggiunge il traffico ADS-B a un Go."
+        skypost: "Ritrasmette il traffico in un aeroporto. Solo per uso a terra."
     bluetooth_check:
       collapsed_summary: "Vuoi connetterti invece via Bluetooth?"
       title: Attiva il Bluetooth in questo browser
@@ -66,6 +74,7 @@ it:
       firmware: Firmware
       update: Aggiorna
       device: "Dispositivo"
+      unsupported: "Il firmware di questo dispositivo non offre questa pagina."
     settings:
       setup: "Configurazione"
       plot: "Visualizzazione"
@@ -265,6 +274,11 @@ it:
         bravo: "Senza Bluetooth: scollega il dispositivo, tieni premuto il pulsante, collegalo a un computer e rilascia quando il LED sopra il pulsante diventa bianco. Compare come unità USB chiamata X1: copiaci il file .uf2 di una versione."
       recover: Riavvia come unità USB
       report_received_html: "skyBlip ha ricevuto i dettagli di questo errore. Se ci scrivi, dicci cosa hai fatto e comunica il codice di assistenza %{code}."
+      station_track:
+        release: "Stabile. Si aggiorna da sola via Wi-Fi."
+        development: "Sviluppo. Si aggiorna da sola via Wi-Fi."
+      trial: "Dopo un aggiornamento la stazione ha dieci minuti per dimostrare che funziona. Le servono il Wi-Fi, un feed del traffico, una radio funzionante e una vista libera del cielo per l'ora satellitare (PPS). Altrimenti torna al firmware precedente."
+      later: "Aggiorna più tardi"
     channel:
       title: "Canale del firmware"
       back: "Torna al firmware"
@@ -310,19 +324,17 @@ it:
       closed: collegamento chiuso
       failed: non riuscito
     activation:
-      title: Attiva un nuovo Go
-      hint: Lo schermo mostra NOT ACTIVATED e un codice come 3F2A. Scegli quel codice nell'elenco.
-      find: Cerca il nuovo Go
       activate: Attiva
       kept_summary: Cosa conserva skyblip.eu
       kept: skyblip.eu conserva l'identificativo di fabbrica del dispositivo, la chiave pubblica, il numero di serie e il firmware. Il Go trasmette in ADS-L, quindi l'attivazione gli assegna un indirizzo nell'intervallo di skyBlip nel registro ADS-L. Non serve un account.
     setup:
-      title: Configura un dispositivo
+      title: "Aggiungi un dispositivo"
       steps:
         install: Installa
         connect: Collega
-        aircraft: Il tuo aeromobile
-      start: "Collega il tuo Go o Bravo a questo computer con un cavo USB. Briefing ci installa skyBlip, poi si collega al dispositivo."
+        setup: "Configura"
+        done: "Fatto"
+      start: "Collega il dispositivo a questo computer con un cavo USB, oppure accendilo qui vicino. Briefing riconosce il modello."
       phone_ahead: "Il Bluetooth è spento o assente su questo computer. Puoi installare da qui e poi completare su un telefono Android con il codice mostrato all'ultimo passaggio."
       linux:
         title: "Su Linux? Permessi di porta e unità"
@@ -332,8 +344,6 @@ it:
         dialout_arch: "Arch Linux:"
         snap: "Usi Chromium dallo Snap Store? Consentigli di vedere le unità USB:"
         drive: "Non compare nella finestra? Apri l'unità una volta nel gestore di file perché Linux la monti, poi sceglila nel pannello laterale."
-      install: Installa
-      connect_running: Collegalo via Bluetooth
       no_device: "Non hai ancora un Go o un Bravo?"
       see_hardware: Vedi i dispositivi e i prezzi
       downgraded_bootloader_html: "Riaggiornalo in un'altra scheda con il %{flasher} di Vlad Belayev. Collega l'X1, scegli <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) e togli la spunta da <strong>Install SoftRF afterwards</strong>."
@@ -367,15 +377,9 @@ it:
       install_again: "Installa di nuovo"
       handoff:
         use_phone: "Continua su un telefono Android"
-        activation: "Briefing ha scollegato questo browser. Scansiona il codice da un telefono Android, apri il link in Chrome e collega il Go."
+        activation: "Briefing ha scollegato questo browser. Inquadra questo codice con un telefono Android, apri il link in Chrome e collega %{name}."
         code: "Codice che apre questa configurazione sul tuo telefono"
         type: "Niente fotocamera? Apri skyblip.eu/setup in Chrome sul telefono."
-      phone:
-        installed: "Hai installato skyBlip da un computer? Accendi il dispositivo, poi collegalo da questo telefono per completare la configurazione."
-        connect: "Collegalo"
-        list: "Nell'elenco, un Go nuovo si chiama activate, quattro caratteri, poi skyBlip. Un Bravo si chiama skyBlip Bravo e quattro caratteri."
-        new_title: "Dispositivo nuovo?"
-        new: "skyBlip si installa da un computer con un cavo USB, in Chrome o Edge. Apri skyblip.eu/setup sul computer. Senza Bluetooth, mostra un codice che ti riporta su questo telefono."
       connect: Collega
       verify: "Collega per verificare"
       choose_in_list: "Scegli %{name} nell'elenco."
@@ -387,6 +391,7 @@ it:
         android_note_go: "Scegli %{name} nell'elenco. Un Go nuovo chiede una pressione sul pulsante."
         usb_title: "iPhone o nessun telefono Android"
         usb_body: "Un iPhone non può collegarsi a Briefing. Completa su questo computer lasciando il cavo collegato."
+        android_note_skypost: "Scegli %{name} nell'elenco. Una stazione nuova chiede di premere BOOT una volta."
       done_phone:
         title: "Usare il telefono Android al campo volo"
         body: "Cambia le impostazioni da Chrome sul telefono. %{name} accetta le impostazioni da un browser alla volta, quindi questo computer si disconnette prima."
@@ -417,18 +422,58 @@ it:
       done_bravo: "%{name} è pronto."
       open: "Apri %{name}"
       images_unavailable: Le immagini skyBlip non sono state caricate. Controlla la connessione, poi ricarica la pagina.
+      start_usb: "Collega il dispositivo a questo computer con un cavo USB. Briefing riconosce il modello."
+      start_nearby: "Accendi il dispositivo, poi collegalo da qui. Un dispositivo nuovo si installa prima da un computer."
+      reading: "Lettura del dispositivo."
+      plugged: "È collegato via USB"
+      nearby: "È acceso qui vicino"
+      change_product: "Scegli un altro"
+      lost:
+        title: "Non vedo il mio dispositivo"
+        off_title: "È spento"
+        switched_off: "Accendilo, tienilo vicino e riprova. Se la batteria è scarica, lascialo prima qualche minuto collegato al cavo."
+        new_title: "È nuovo"
+        new_here: "Un dispositivo nuovo non compare nell'elenco Bluetooth. Collegalo a questo computer con un cavo USB dati, poi scegli È collegato via USB."
+        new_elsewhere: "Un dispositivo nuovo non compare nell'elenco Bluetooth. Si installa da un computer con un cavo USB, in Chrome o Edge. Apri skyblip.eu/setup sul computer. Senza Bluetooth, mostra un codice che ti riporta a questo telefono."
+        busy_title: "Lo sta usando un'altra app"
+        busy: "Chiudi l'altra app o la scheda di Briefing che lo usa. Se è associato nelle impostazioni Bluetooth di un telefono o computer, rimuovilo da lì. Poi riprova."
+      board:
+        ask: "Briefing ha trovato un ESP32-S3 con 8 MB di memoria. Il chip non indica su quale scheda si trova. La tua è la LilyGO T-Beam Supreme in questa immagine?"
+        mine: "Sì, è la mia scheda"
+        not_mine: "No, o non sono sicuro"
+        install: "Installa %{tag}"
+        approve: "Installare %{tag} su %{name}? Il firmware sulla scheda viene sostituito. La stazione mantiene la sua identità."
+        development: "Installare %{tag}? Questa stazione seguirà automaticamente le versioni di sviluppo. Non puoi cambiare il canale in Briefing."
+        wait: "Aspetta una versione stabile"
+        cancel: "Annulla"
+      gesture: "Briefing non è riuscito ad avviare il programma di installazione della scheda. Tieni premuto BOOT, premi RST, rilascia BOOT e riprova."
+      recover:
+        text: "L'installazione non è terminata. Briefing non scrive altro senza la tua approvazione."
+        check_again: "Verifica di nuovo"
+        identify_again: "Identifica di nuovo"
+        transfer: "Usa un altro computer"
+        stopped: "Briefing si è fermato prima di scrivere qualcosa. Il dispositivo è rimasto com'era."
+      transfer: "Scollega il dispositivo. Sull'altro computer, apri questo indirizzo in Chrome o Edge, poi collega lì il dispositivo."
+      continue_here: "Continua qui"
+      confirm_activation_skypost: "Premi BOOT sulla stazione per attivarla."
+      ready_to_activate: "%{name} è collegato. Attivalo per dargli il suo indirizzo e accendere la radio."
+      find_new: "Nell'elenco, un Go o skyPost nuovo si chiama activate più un codice come 3F2A."
+      find_new_usb: "Collega il dispositivo nuovo a questo computer, poi sceglilo nell'elenco."
+      station: "Dai un nome alla stazione e il Wi-Fi dell'aeroporto. Modalità di ritrasmissione, flussi e antenna restano nella sua pagina."
+      done_skypost: "%{name} ha salvato le impostazioni. Ritrasmette quando ogni riga qui sotto è OK."
+      done_skypost_later: "%{name} è installata e attivata. Il Wi-Fi può aspettare: impostalo qui o nella sua pagina."
     setup_notices:
       port_closed: "Nulla in elenco? Accendi il dispositivo e prova un altro cavo: molti cavi USB-C ricaricano soltanto. Un dispositivo con firmware skyBlip precedente si connette via Bluetooth."
       port_failed: "Impossibile aprire la porta USB:"
-      port_busy: "Un altro programma sta usando il dispositivo. Chiudilo, poi fai di nuovo clic su Installa."
-      port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi fai di nuovo clic su Installa."
-      other_board: "Questa scheda non supporta skyBlip. skyBlip funziona su LilyGO T-Echo o T-Echo Plus e su Seeed MeshTracker X1."
+      port_busy: "Un altro programma sta usando il dispositivo. Chiudilo e riprova."
+      port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi riprova."
+      other_board: "Questa scheda non supporta skyBlip né skyPost. skyBlip funziona su LilyGO T-Echo o T-Echo Plus e su Seeed MeshTracker X1. skyPost funziona su LilyGO T-Beam Supreme."
       not_drive: "Non è l'unità giusta. Scegli l'unità chiamata TECHOBOOT o X1."
       wrong_drive: "Questa unità appartiene a un altro modello skyBlip. Scegli l'unità del dispositivo collegato:"
       downgraded_bootloader: "skyBlip non può avviarsi con questo bootloader, riportato a una versione precedente rispetto a quella di fabbrica (ad esempio per installare SoftRF)."
       missing_softdevice: "skyBlip non può confermare questo bootloader perché INFO_UF2.TXT non riporta la versione SoftDevice. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità."
       other_softdevice: "skyBlip non si avvia con questo bootloader, che non è quello di fabbrica. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità. L'unità indica SoftDevice"
-      skypost_fixed_channel: "Questa è una stazione di terra skyPost. Il suo canale di aggiornamento è fissato dal bootloader e non può essere cambiato qui. Per installare un'altra build via USB, usa l'installer skyPost."
+      skypost_fixed_channel: "È una stazione di terra skyPost. Il suo bootloader fissa il canale di aggiornamento, che qui non si può cambiare."
       drive_closed: "Non hai selezionato alcuna unità. Se non compare, segui le istruzioni qui sotto per tornare alla modalità di installazione USB."
       drive_denied: "Briefing richiede il permesso di salvare sull'unità. Sceglila di nuovo e fai clic su Consenti o Salva modifiche."
       drive_failed: "Impossibile aprire l'unità:"
@@ -444,6 +489,11 @@ it:
       not_listed_usb: "Nulla nell'elenco? Controlla il cavo, attendi qualche secondo e riprova. Se manca ancora, il nuovo firmware non è partito. Installalo di nuovo."
       failed: "Qualcosa non ha funzionato:"
       save_dropped: "Il collegamento si è interrotto prima che il dispositivo applicasse l'impostazione. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
+      board_unsure: "Briefing si è fermato prima di cancellare qualcosa. skyPost funziona solo su LilyGO T-Beam Supreme. Il nome è stampato sulla scheda."
+      waiting_stable: "Briefing non ha installato nulla. Proporrà qui una versione stabile quando sarà pubblicata."
+      not_identified: "Briefing ha perso il riferimento alla scheda. Identificala di nuovo."
+      wrong_build: "Il dispositivo esegue una versione diversa da quella scritta da Briefing:"
+      unconfirmed: "Il dispositivo non ha confermato il nuovo firmware."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -500,6 +550,8 @@ it:
       blue: Il LED sopra il pulsante lampeggia rapidamente in blu.
       skypost_boot: Uno skyPost Deck (LilyGO T-Beam Supreme) visto di fronte, con frecce sul lato sinistro che indicano BOOT (Tieni premuto), RST (Premi) e la porta USB-C.
       reset_tap: Premi RST
+      skypost_press: "Uno skyPost Deck (LilyGO T-Beam Supreme) visto di fronte, con una freccia sul bordo sinistro che indica BOOT."
+      skypost_board: "Un LilyGO T-Beam Supreme visto di fronte."
     tools:
       back: Torna ai tuoi dispositivi
       title: Strumenti per sviluppatori
@@ -511,8 +563,6 @@ it:
       simulator_hint: Il firmware nel tuo browser, con un cielo modificabile.
       ownship: Editor del tuo aeromobile
       ownship_hint: L'aeromobile al centro del radar, uno per tipo.
-      skypost: Stazioni di terra skyPost
-      skypost_hint: Installare e gestire una stazione su un campo di volo.
     skypost:
       disclaimer: "skyPost è una stazione di terra per un campo di volo. Non è uno skyBlip e non va a bordo di un aeromobile."
       app:
@@ -640,7 +690,6 @@ it:
         title: Attribuzione dei dati
         ogn_html: "I dati del filtro non tracciati provengono dal database dei dispositivi %{ogn}, reso disponibile con licenza %{odbl}."
     words:
-      done_setting_up: Fatto
       forget_question: "Dimenticare %{name}?"
       sending_short: "Invio, %{percent} %"
       activate_now: Attiva
@@ -649,10 +698,8 @@ it:
       reconnect_needed: Rifiutato sul dispositivo. Nulla è cambiato. Ricollega prima che il dispositivo possa chiedere di nuovo.
       reset_count: "Ripristina i valori predefiniti (%{count})"
       back_to_settings: Torna alle impostazioni
-      activate_unit: "Attiva %{name}"
       reconnect: "Ricollega"
       firmware: "Firmware"
-      activated: "Attivato: %{name}. La radio è accesa. Aggiungi il nominativo e il tipo di aeromobile."
       connected: Collegato
       usb: USB
       protocols: "Protocolli radio: %{protocols}"
@@ -666,7 +713,7 @@ it:
       connecting: Collegamento in corso
       restarting: Riavvio in corso
       not_activated: Non attivato
-      seen: "visto %{date}"
+      seen: "ultima lettura %{date}"
       not_met: Mai visto in questo browser
       battery: "%{percent} %"
       charging: "%{percent} %, in carica"
@@ -724,6 +771,23 @@ it:
       done: "%{version} in esecuzione."
       asking_server: Richiesta a skyblip.eu
       registering: Assegnazione del numero di serie
+      bluetooth: "Bluetooth"
+      update_unfinished: "Aggiornamento non terminato. Collegalo per verificare."
+      finish_setup: "Configurazione non terminata"
+      station_press: "Premi BOOT sulla stazione."
+      last_check: "Ultimo controllo: %{at}."
+      update_not_finished: "L'aggiornamento a %{expected} non è terminato. Il dispositivo usa %{running}."
+      superseded: "Nel frattempo il dispositivo si è aggiornato da solo a %{running}."
+      self_updating: "La stazione si sta aggiornando da sola via Wi-Fi."
+      station_probation: "%{version} si sta avviando. Controlla il Wi-Fi, il feed del traffico, la radio e l'ora satellitare. Può richiedere dieci minuti."
+      missing_proof:
+        start: "Non ha finito di avviarsi."
+        gnss: "Il suo GPS non ha mai risposto."
+        satellite_time: "Non ha mai ricevuto un segnale di ora satellitare."
+        network: "Ha ricevuto l'ora satellitare, ma il Wi-Fi, il feed del traffico o la radio non erano pronti in tempo."
+        hub: "Il suo sensore di movimento non era pronto in tempo."
+        settling: "Si è fermato prima dell'ultimo controllo."
+        confirm: "Ha superato i controlli, ma non ha potuto registrare il risultato."
     notices:
       no_bluetooth: Questo browser non supporta Web Bluetooth. Usa Chrome o Edge su Android o su un computer.
       not_skyblip: Questo dispositivo non ha il servizio di aggiornamento skyBlip. Non è uno skyBlip.
@@ -857,3 +921,91 @@ it:
       server_invalid: skyblip.eu non è riuscito a leggere la richiesta. Ricarica la pagina e attiva di nuovo.
       server_unreachable: skyblip.eu non ha risposto. Controlla la connessione Internet e attiva di nuovo.
       server_failed: "skyblip.eu non è riuscito a rispondere:"
+    arrivals:
+      waiting: "È arrivato un dispositivo. Briefing lo leggerà al termine dell'operazione in corso."
+      unplugged: "Il dispositivo è stato scollegato prima che Briefing potesse leggerlo."
+      forgotten: "È collegato un dispositivo che hai dimenticato. Scegli Aggiungi un dispositivo per recuperarlo."
+      same_tag: "Un altro dispositivo usa lo stesso codice di uno nel tuo elenco. Dimentica quello che non hai più, poi aggiungi questo."
+      other_device: "Non è il dispositivo memorizzato in questa riga. Aggiungilo come nuovo."
+      other_tab: "Un'altra scheda di Briefing è collegata ai tuoi dispositivi. Collegati qui per prendere il controllo."
+      unidentified: "È collegato un dispositivo che non si è identificato. Scegli Aggiungi un dispositivo per identificarlo."
+    station_status:
+      title: "Stato della stazione"
+      edit_wifi: "Modifica Wi-Fi"
+      is:
+        ok: "OK"
+        waiting: "In attesa"
+        problem: "Da correggere"
+        unknown: "Sconosciuto"
+      link:
+        usb: "Questo browser è collegato via USB."
+        bluetooth: "Questo browser è collegato via Bluetooth."
+      activation: "La stazione non è attivata. Non trasmette."
+      network:
+        saved: "La stazione ha salvato la rete Wi-Fi %{ssid}."
+        missing: "La stazione non ha una rete Wi-Fi."
+      wifi:
+        connected: "Il Wi-Fi è connesso."
+        signal: "Il Wi-Fi è connesso, segnale %{rssi} dBm."
+        connecting: "La stazione si sta collegando alla rete Wi-Fi."
+        disconnected: "Il Wi-Fi non è connesso."
+        unknown: "La stazione non comunica lo stato del Wi-Fi."
+        errors:
+          failed: "La stazione non è riuscita a collegarsi alla rete. Non indica la causa."
+          wrong_password: "La rete ha rifiutato la password Wi-Fi."
+          timed_out: "La rete non ha risposto in tempo. Avvicina la stazione o controlla l'antenna."
+          not_found: "La stazione non vede questa rete. Controlla il nome. La stazione vede solo reti a 2,4 GHz."
+          no_address: "La rete non ha assegnato un indirizzo alla stazione. Controlla il router."
+      feed:
+        connected: "Il flusso di traffico è connesso."
+        disconnected: "Il flusso di traffico non è ancora connesso."
+        unknown: "La stazione non comunica lo stato del flusso di traffico."
+        errors:
+          no_network: "Il flusso di traffico attende il Wi-Fi."
+          name_not_resolved: "La stazione non ha trovato il server del flusso. Controlla l'accesso a Internet della rete."
+          connection_refused: "Il server del flusso ha rifiutato la connessione."
+          timed_out: "Il server del flusso non ha risposto in tempo."
+          closed_by_server: "Il server del flusso ha chiuso la connessione. La stazione riprova."
+          request_rejected: "Il server del flusso ha rifiutato la richiesta della stazione."
+          line_too_long: "Il server del flusso ha inviato una riga che la stazione non può leggere."
+      pps:
+        ok: "La stazione ha l'ora dei satelliti."
+        unmet: "La stazione non riceve il segnale orario dei satelliti (PPS). Metti l'antenna GPS a cielo aperto."
+        unknown: "La stazione non comunica l'ora dei satelliti."
+      radio:
+        ok: "La radio funziona."
+        unmet: "La radio non funziona. Riavvia la stazione."
+        unknown: "La stazione non comunica lo stato della radio."
+      list:
+        ok: "L'elenco firmato degli aeromobili da non ritrasmettere è aggiornato."
+        unmet: "L'elenco firmato degli aeromobili da non ritrasmettere manca o è troppo vecchio. La stazione lo scarica via Wi-Fi."
+        unknown: "La stazione non comunica lo stato dell'elenco degli aeromobili da non ritrasmettere."
+      airtime:
+        ok: "La radio ha ancora tempo di trasmissione."
+        unmet: "La radio ha esaurito il tempo di trasmissione. Riprende da sola."
+        unknown: "La stazione non comunica il tempo di trasmissione."
+      battery_flat: "La batteria è troppo scarica per trasmettere. Collega la stazione all'alimentazione."
+      relay:
+        relaying: "La stazione sta ritrasmettendo il traffico."
+        quiet: "Cielo tranquillo: nessun aeromobile da ritrasmettere. La stazione è pronta."
+        stopped: "La stazione non ritrasmette ancora."
+        unknown: "La stazione non comunica se ritrasmette."
+      unknown: "Questo firmware non comunica qui il suo stato. Sulla stazione, apri la pagina NETWORK per vedere il segnale e Last error."
+    station:
+      settings: "Impostazioni della stazione"
+      network: "Rete"
+      relay: "Ritrasmissione"
+      antenna: "Antenna"
+      network_hint: "Usa una rete a 2,4 GHz. La stazione non può collegarsi a una rete solo a 5 GHz."
+      password_saved: "Salvata sulla stazione"
+      password_keep: "Lasciala vuota per mantenere la password già presente sulla stazione."
+      replace: "Sostituisci"
+      open_hint: "La stazione cancella la password che conserva."
+      wide_warning: "La modalità estesa serve per le prove. Torna a quella normale al termine della prova."
+      antenna_gain: "Guadagno d'antenna (dBd)"
+      cable_loss: "Perdita del cavo (dB)"
+      advanced: "Server di traffico personalizzati"
+      ogn_host: "Server OGN"
+      ogn_port: "Porta OGN"
+      adsbfi_host: "Server adsb.fi"
+      adsbfi_port: "Porta adsb.fi"
