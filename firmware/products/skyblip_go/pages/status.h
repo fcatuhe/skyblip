@@ -51,6 +51,8 @@ struct StatusSnapshot {
     power::ChargeCondition charge{power::ChargeCondition::Unknown};
     uint16_t battery_mv{0};
     uint8_t battery_percent{0};
+    bool rf_weak{false};
+    int16_t rf_diff_db{0};
     CornerPatch marks[2]{};
 };
 

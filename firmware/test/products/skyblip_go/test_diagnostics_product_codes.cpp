@@ -33,6 +33,7 @@ uint8_t wire(go::Page value) {
         case go::Page::SelfTest: return 9;
         case go::Page::Bravo: return 10;
         case go::Page::BravoLog: return 11;
+        case go::Page::RfCheck: return 12;
         case go::Page::kCount: return kUnpinned;
     }
     return kUnpinned;
@@ -87,8 +88,8 @@ TEST_CASE(
     "diagnostics product codes: go::Page's codes are the screen record's page byte, and a page "
     "given "
     "a code here renames that page in every corpus already written unless the schema moves") {
-    codes_pinned<go::Page>(12, 2);
-    CHECK(go::kPageCount == 12);
+    codes_pinned<go::Page>(13, 2);
+    CHECK(go::kPageCount == 13);
 }
 
 TEST_CASE(

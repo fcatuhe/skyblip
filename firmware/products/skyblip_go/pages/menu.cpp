@@ -20,8 +20,8 @@ static_assert(sizeof(kAircraftListRows) / sizeof(kAircraftListRows[0]) == kAircr
 constexpr MenuRow kAircraftEditorRows[] = {
     MenuRow::Detected,   MenuRow::AircraftType, MenuRow::Callsign, MenuRow::AircraftAddress,
     MenuRow::FlarmHeard, MenuRow::FlarmId,      MenuRow::Delete};
-constexpr MenuRow kNearbyMenuRows[] = {MenuRow::Status, MenuRow::Satellites, MenuRow::RadioLog,
-                                       MenuRow::BravoLog, MenuRow::SelfTest};
+constexpr MenuRow kNearbyMenuRows[] = {MenuRow::Status,   MenuRow::RfCheck,  MenuRow::Satellites,
+                                       MenuRow::RadioLog, MenuRow::BravoLog, MenuRow::SelfTest};
 
 template <int Count>
 constexpr Menu menu_of(const MenuRow (&rows)[Count]) {
@@ -192,6 +192,7 @@ const char* menu_row_label(MenuRow row) {
         case MenuRow::Plot: return "PLOT";
         case MenuRow::Alarm: return "ALARM";
         case MenuRow::Status: return "STATUS";
+        case MenuRow::RfCheck: return "RF CHECK";
         case MenuRow::Satellites: return "SATELLITES";
         case MenuRow::RadioLog: return "RADIO LOG";
         case MenuRow::BravoLog: return "BRAVO LOG";
@@ -216,6 +217,7 @@ Page page_behind(MenuRow row) {
         case MenuRow::BravoLog: return Page::BravoLog;
         case MenuRow::Satellites: return Page::Satellites;
         case MenuRow::Status: return Page::Status;
+        case MenuRow::RfCheck: return Page::RfCheck;
         case MenuRow::SelfTest: return Page::SelfTest;
         case MenuRow::Bravo: return Page::Bravo;
         default: return Page::Radar;

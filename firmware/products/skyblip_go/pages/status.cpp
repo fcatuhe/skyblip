@@ -294,6 +294,14 @@ void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
     y += kLineHeight;
 
     battery_row(canvas, y, snapshot);
+    if (snapshot.rf_weak) {
+        char warning[36];
+        int w = format_string(warning, "RF WEAK ");
+        w += format_signed(warning + w, snapshot.rf_diff_db, 1, 0, true);
+        w += format_string(warning + w, "dB CHECK ANT/POS/RX");
+        warning[w] = 0;
+        canvas.draw_text(kLeft, y + 14, warning, true, 1);
+    }
 }
 
 }

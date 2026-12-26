@@ -4,6 +4,7 @@
 #include "products/skyblip_go/pages/bravo_log.h"
 #include "products/skyblip_go/pages/gmeter.h"
 #include "products/skyblip_go/pages/radio_log.h"
+#include "products/skyblip_go/pages/rf_check.h"
 #include "products/skyblip_go/pages/satellites.h"
 #include "products/skyblip_go/pages/self_test.h"
 #include "products/skyblip_go/pages/sixpack.h"
@@ -40,8 +41,8 @@ void lose_the_link(Flight& flight) {
 }
 
 TEST_CASE("bravo corner glass: a lost Bravo says B and why, solid, on every page NO TX marks") {
-    for (const go::Page page : {go::Page::GMeter, go::Page::Status, go::Page::Satellites,
-                                go::Page::RadioLog, go::Page::SelfTest}) {
+    for (const go::Page page : {go::Page::GMeter, go::Page::Status, go::Page::RfCheck,
+                                go::Page::Satellites, go::Page::RadioLog, go::Page::SelfTest}) {
         CAPTURE(static_cast<int>(page));
         Flight flight;
         lose_the_link(flight);
@@ -264,6 +265,15 @@ TEST_CASE("bravo corner glass: NO TX and [B] NO LINK cover zero pixels on every 
         rl.marks[1] = tight_right;
         go::Glass page;
         go::draw_radio_log(page, rl);
+        check_clear(page, tight_left, tight_right);
+        CHECK(reads_in(page, "BAND", 120, 12, go::kGlassWidth, 22));
+    }
+    {
+        go::RfCheckSnapshot rf;
+        rf.marks[0] = tight_left;
+        rf.marks[1] = tight_right;
+        go::Glass page;
+        go::draw_rf_check(page, rf);
         check_clear(page, tight_left, tight_right);
         CHECK(reads_in(page, "BAND", 120, 12, go::kGlassWidth, 22));
     }

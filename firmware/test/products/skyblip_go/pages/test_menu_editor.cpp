@@ -15,12 +15,15 @@ using namespace skyblip::go;
 TEST_CASE("nearby menu: every row opens a page rather than changing a value" *
           doctest::test_suite("main")) {
     const Menu menu = menu_for(Page::Nearby);
-    REQUIRE(menu.row_count == 5);
+    REQUIRE(menu.row_count == 6);
+    CHECK(menu.rows[0] == MenuRow::Status);
+    CHECK(menu.rows[1] == MenuRow::RfCheck);
     for (int i = 0; i < menu.row_count; i++) CHECK(opens_a_page(menu.rows[i]));
     CHECK(page_behind(MenuRow::RadioLog) == Page::RadioLog);
     CHECK(page_behind(MenuRow::BravoLog) == Page::BravoLog);
     CHECK(page_behind(MenuRow::Satellites) == Page::Satellites);
     CHECK(page_behind(MenuRow::Status) == Page::Status);
+    CHECK(page_behind(MenuRow::RfCheck) == Page::RfCheck);
     CHECK(page_behind(MenuRow::SelfTest) == Page::SelfTest);
 
     Bench bench(Page::Nearby);
