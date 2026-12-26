@@ -53,6 +53,7 @@ enum class Command : uint8_t {
     Pair = 40,
     AircraftList = 41,
     Aircraft = 42,
+    StationStatus = 43,
 };
 
 enum class Reason : uint8_t {
@@ -124,6 +125,31 @@ enum class Reason : uint8_t {
     AircraftChanged = 66,
     AircraftFull = 67,
     AircraftTaken = 68,
+};
+
+enum class Capability : uint8_t {
+    StationStatus = 0,
+    Diagnostics = 1,
+    Protocols = 2,
+    Browsers = 3,
+    Capture = 4,
+    Pairing = 5,
+    AircraftList = 6,
+    FlightLog = 7,
+    Nmea = 8,
+    Recovery = 9,
+    PowerOff = 10,
+    GnssColdStart = 11,
+    WifiUpdate = 12,
+};
+
+enum class WifiJoinError : uint8_t {
+    None = 0,
+    Failed = 1,
+    WrongPassword = 2,
+    TimedOut = 3,
+    NotFound = 4,
+    NoAddress = 5,
 };
 
 namespace acknowledgement_key {
@@ -693,6 +719,7 @@ enum : uint32_t {
     kDeviceId = 5,
     kBluetoothTag = 6,
     kUsbLink = 7,
+    kCapabilities = 8,
 };
 }
 
@@ -721,6 +748,35 @@ enum : uint32_t {
     kCallsign = 5,
     kAircraftAddress = 6,
     kFlarmId = 7,
+};
+}
+
+namespace station_status_key {
+enum : uint32_t {
+    kRelay = 1,
+    kPowerLevel = 2,
+    kExternalPower = 3,
+    kCharging = 4,
+    kBatteryPercent = 5,
+    kWifi = 6,
+    kWifiJoinError = 7,
+    kWifiRssiDbm = 8,
+    kFeedSource = 9,
+    kOgnConnected = 10,
+    kAdsbfiConnected = 11,
+    kFeedError = 12,
+    kGnssFix = 13,
+    kSatellites = 14,
+    kPpsLocked = 15,
+    kRadioHealthy = 16,
+    kAirtimeLeft = 17,
+    kAirtimePermille = 18,
+    kListFresh = 19,
+    kListAgeS = 20,
+    kAircraftCount = 21,
+    kUpdateStage = 22,
+    kUpdateProgressPercent = 23,
+    kUpdateCheckedSAgo = 24,
 };
 }
 
@@ -759,6 +815,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Attestation:
         case Command::Identity:
         case Command::Aircraft:
+        case Command::StationStatus:
             return 0x1;
         case Command::Set:
             return 0x3FFFFFFFF9F;

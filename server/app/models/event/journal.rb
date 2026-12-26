@@ -1,7 +1,8 @@
 class Event::Journal
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
   UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
-  DEVICE = /\A(?:go|bravo|post|activate)-\h{1,8}\z/
+  DEVICE = /\A(?:(?:go|bravo|post)-\h{1,8}|activate-(?:(?:go|post)-)?\h{4})\z/
+  LEGACY_PENDING_GO = /\Aactivate-(?=\h{4}\z)/
   PATH = %r{\A(?:[a-z][a-z0-9+.-]*://[^/?#]*)?(/[^?#\s]*)}i
   ASSET_DIGEST = /-\h{8,}(?=\.js\z)/
   ENTRIES = 100
@@ -62,7 +63,7 @@ class Event::Journal
 
     def context_of(entry)
       { browser:, page: entry["page"].to_s[UUID], seq: Integer(entry["seq"], exception: false), path: path_of(entry["path"]),
-        device: entry["device"].to_s[DEVICE] }.compact
+        device: entry["device"].to_s[DEVICE]&.sub(LEGACY_PENDING_GO, "activate-go-") }.compact
     end
 
     def told(properties, keys)
