@@ -424,8 +424,11 @@ de:
       port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und klicken Sie erneut auf Installieren."
       other_board: "Auf dieser Platine läuft skyBlip nicht. skyBlip läuft auf LilyGO T-Echo, T-Echo Plus und Seeed MeshTracker X1."
       not_drive: "Das ist nicht das richtige Laufwerk. Wählen Sie TECHOBOOT oder X1."
+      wrong_drive: "Dieses Laufwerk gehört zu einem anderen skyBlip-Modell. Wählen Sie das Laufwerk des angeschlossenen Geräts:"
       downgraded_bootloader: "skyBlip kann mit diesem Bootloader nicht starten, der gegenüber der Werksversion zurückgestuft wurde (zum Beispiel für SoftRF)."
+      missing_softdevice: "skyBlip kann diesen Bootloader nicht prüfen, weil INFO_UF2.TXT keine SoftDevice-Version nennt. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut."
       other_softdevice: "skyBlip startet mit diesem Bootloader nicht, denn er ist nicht der ab Werk. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut. Das Laufwerk meldet SoftDevice"
+      skypost_fixed_channel: "Das ist eine skyPost-Bodenstation. Ihr Update-Kanal ist durch den Bootloader festgelegt und kann hier nicht geändert werden. Verwenden Sie für eine andere Version über USB das skyPost-Installationsprogramm."
       drive_closed: "Kein Laufwerk ausgewählt. Wenn es fehlt, folgen Sie der Anleitung unten, um das Gerät wieder in den USB-Installationsmodus zu versetzen."
       drive_denied: "Briefing braucht Schreibzugriff auf das Laufwerk. Wählen Sie es erneut und klicken Sie auf Zulassen oder Änderungen speichern."
       drive_failed: "Das Laufwerk ließ sich nicht öffnen:"
@@ -544,6 +547,9 @@ de:
         confirm_on_station: Taste an der Station drücken, um zu bestätigen.
         wrong_product: Dieses Gerät ist keine skyPost-Station.
         wrong_station: "Verbunden mit %{connected}, nicht %{expected}."
+        unassigned_station: "Verbunden mit einer nicht aktivierten skyPost-Station, nicht %{expected}."
+        setup_unassigned: Diese Station einrichten
+        wrong_identity: "Die Hardware-Kennung der verbundenen Station stimmt nicht mit %{expected} überein."
         activate_button: Station aktivieren
         update_firmware: Firmware aktualisieren (.bin)
         update_to: "Auf %{version} aktualisieren"
@@ -593,6 +599,9 @@ de:
           warning: "Nur für LilyGO T-Beam Supreme. Die Firmware wird ersetzt. Lassen Sie das USB-Kabel angeschlossen."
           latest: "T-Beam Supreme über USB flashen"
           local: "Lokale .factory.bin flashen"
+          review: "Bereit zum Flashen von %{file} (%{version}). Dabei wird 0x000000 bis 0x320000 gelöscht, die Stationsidentität bleibt erhalten."
+          confirm_local: "Bestätigen und flashen"
+          cancel_local: "Abbrechen"
           connecting: "Verbindung wird hergestellt"
           loading: "Firmware wird gelesen"
           syncing: "Synchronisierung"
@@ -608,6 +617,10 @@ de:
           write_failed: "Schreiben fehlgeschlagen. Prüfen Sie die Datei und versuchen Sie es erneut."
           verify_failed: "Prüfung fehlgeschlagen. Flashen Sie vor der Aktivierung erneut."
           link_lost: "Schließen Sie andere serielle Anwendungen und verbinden Sie das USB-Kabel erneut."
+          port_busy: "Der USB-Anschluss ist belegt oder gesperrt. Schließen Sie andere serielle Anwendungen (oder prüfen Sie unter Linux die Rechte für dialout/uucp) und versuchen Sie es erneut."
+          other_tab_busy: "Ein anderer Briefing-Tab arbeitet gerade mit einem Gerät. Wechseln Sie zu diesem Tab."
+          download_failed: "Die Firmware-Datei konnte nicht heruntergeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+          checksum_mismatch: "Die SHA-256-Prüfung der heruntergeladenen Firmware ist fehlgeschlagen. Wiederholen Sie den Download."
           invalid: "Wählen Sie eine gültige skyPost .factory.bin oder wiederholen Sie den Download."
         webserial_title: WebSerial-Installation und Aktivierung
         lede: "Das skyPost-Deck-Board per USB in Chrome oder Edge an diesen Computer anschließen. WebSerial flasht die ESP32-S3-Firmware und aktiviert die Station auf skyblip.eu, um ihre Adresse post-00xxxx zuzuweisen."

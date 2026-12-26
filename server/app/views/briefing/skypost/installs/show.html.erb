@@ -21,8 +21,15 @@
     </div>
   <% end %>
   <div class="app-actions">
-    <input type="file" accept=".bin" aria-label="skyPost .factory.bin" data-skypost-install-target="file control" data-action="change->skypost-install#local" disabled>
+    <input type="file" accept=".bin" aria-label="skyPost .factory.bin" data-skypost-install-target="file control" data-action="change->skypost-install#selectLocal" disabled>
     <button type="button" class="button-app" data-skypost-install-target="control" data-action="skypost-install#local" disabled><%= t("briefing.skypost.install.usb.local") %></button>
+  </div>
+  <div class="unit-message" data-skypost-install-target="review" hidden>
+    <p data-skypost-install-target="reviewText"></p>
+    <div class="setup-choice-actions">
+      <button type="button" class="button-app button-app--small" data-skypost-install-target="control" data-action="skypost-install#confirmLocal"><%= t("briefing.skypost.install.usb.confirm_local") %></button>
+      <button type="button" class="button-app button-app--small button-app--quiet" data-skypost-install-target="control" data-action="skypost-install#cancelLocal"><%= t("briefing.skypost.install.usb.cancel_local") %></button>
+    </div>
   </div>
   <progress max="100" value="0" aria-labelledby="skypost-flash" data-skypost-install-target="progress" hidden></progress>
   <p role="status" data-skypost-install-target="status"></p>
@@ -71,8 +78,10 @@
 <section aria-labelledby="skypost-install-linux">
   <h2 class="unit-label" id="skypost-install-linux"><%= t("briefing.setup.linux.title") %></h2>
   <p class="note"><%= t("briefing.setup.linux.dialout") %></p>
+  <p class="note"><%= t("briefing.setup.linux.dialout_debian") %></p>
   <%= render "briefing/copy_code", code: "sudo usermod -aG dialout $USER" %>
-  <p class="note"><%= t("briefing.setup.linux.dialout_note") %></p>
+  <p class="note"><%= t("briefing.setup.linux.dialout_arch") %></p>
+  <%= render "briefing/copy_code", code: "sudo usermod -aG uucp $USER" %>
 </section>
 
 <section class="unit-device" aria-labelledby="skypost-install-endpoints">
