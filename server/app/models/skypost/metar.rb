@@ -26,6 +26,7 @@ class Skypost::Metar
   MAX_FUTURE_SECONDS = 600
   CACHE_TTL = 10.minutes
   QNH_RANGE = 850..1100
+  DEADLINE = 10
   MAX_RESPONSE_BYTES = 256 * 1024
   EARTH_RADIUS_KM = 6371.0
   LINE_PATTERN = /(?:^|\s)([A-Z]{4})\s+(\d{2})(\d{2})(\d{2})Z\b/
@@ -150,16 +151,18 @@ class Skypost::Metar
       raise Unavailable, "Unexpected METAR destination"
     end
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10, write_timeout: 5) do |http|
-      request = Net::HTTP::Get.new(uri)
-      request["User-Agent"] = USER_AGENT
-      http.request(request) do |reply|
-        body = +"".b
-        reply.read_body do |chunk|
-          body << chunk
-          raise Unavailable, "METAR response exceeds size limit" if body.bytesize > MAX_RESPONSE_BYTES
+    response = Timeout.timeout(DEADLINE) do
+      Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10, write_timeout: 5) do |http|
+        request = Net::HTTP::Get.new(uri)
+        request["User-Agent"] = USER_AGENT
+        http.request(request) do |reply|
+          body = +"".b
+          reply.read_body do |chunk|
+            body << chunk
+            raise Unavailable, "METAR response exceeds size limit" if body.bytesize > MAX_RESPONSE_BYTES
+          end
+          reply.body = body
         end
-        reply.body = body
       end
     end
 
@@ -169,7 +172,9 @@ class Skypost::Metar
     else
       raise Unavailable, "METAR feed returned HTTP #{response.code}"
     end
-  rescue Timeout::Error, SocketError, IOError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError,
+  rescue Timeout::Error
+    raise Unavailable, "METAR request did not finish within #{DEADLINE} seconds"
+  rescue SocketError, IOError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError,
          Net::HTTPBadResponse, Net::ProtocolError => error
     raise Unavailable, "METAR request failed: #{error.class}"
   end

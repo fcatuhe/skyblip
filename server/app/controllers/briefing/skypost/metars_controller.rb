@@ -1,6 +1,7 @@
 class Briefing::Skypost::MetarsController < Briefing::Skypost::ApplicationController
   skip_before_action :track_ahoy_visit
   skip_after_action :track_action
+  rate_limit to: 30, within: 1.minute, with: :rate_limited
 
   def show
     latitude = parse_coordinate(params[:lat], -90.0..90.0)
@@ -23,6 +24,11 @@ class Briefing::Skypost::MetarsController < Briefing::Skypost::ApplicationContro
   end
 
   private
+    def rate_limited
+      response.set_header("Retry-After", 1.minute.to_i.to_s)
+      render json: { error: "rate_limited" }, status: :too_many_requests
+    end
+
     def parse_coordinate(raw, range)
       return nil if raw.blank?
 
