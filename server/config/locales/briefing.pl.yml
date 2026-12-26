@@ -56,6 +56,8 @@ pl:
       adapter_linux: "Na Linuksie uruchom również usługę Bluetooth:"
       remember: Automatyczne ponowne łączenie urządzeń
       remember_how: "Wklej ten adres do paska adresu, ustaw wartość na Enabled, a potem kliknij Relaunch. Briefing będzie wtedy sam ponownie łączyć znane urządzenia bez pokazywania listy."
+      remember_works: "Bluetooth działa w tej przeglądarce. Ten krok jest opcjonalny."
+      dismiss: "Ukryj tę wskazówkę"
     copy_code:
       copy: Kopiuj
       copied: Skopiowano

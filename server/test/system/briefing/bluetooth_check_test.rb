@@ -97,4 +97,66 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
     assert_button "Copy the link"
     assert_no_button "Connect a device"
   end
+
+  test "Chrome that works but forgets its devices offers the reconnection flag as a tip, and never holds Connect or Setup back" do
+    %w[macOS Windows Android Linux].each do |platform|
+      in_chrome_on platform, mobile: platform == "Android"
+      in_range a_go
+      with_installers do
+        visit "/briefing"
+        within ".reconnect-tip" do
+          assert_text "Reconnect your devices by themselves"
+          assert_text "Bluetooth works in this browser. This step is optional."
+          assert_button text: %r{\Achrome://flags/#enable-web-bluetooth-new-permissions-backend\s+Copy\z}
+        end
+        assert_no_text "Switch on Bluetooth in this browser"
+        assert_no_selector ".bluetooth-check"
+        assert_button "Connect a device"
+        assert_link "Add a device"
+        screen "24-reconnect-tip" if platform == "macOS"
+
+        visit "/briefing/setup"
+        assert_button "It is switched on nearby"
+      end
+    end
+  end
+
+  test "a hidden tip stays hidden after a reload, and Settings still shows it" do
+    in_chrome_on "macOS"
+    in_range a_go
+    visit "/briefing"
+    click_button "Hide this tip"
+    assert_no_selector ".reconnect-tip"
+
+    visit "/briefing"
+    assert_button "Connect a device"
+    assert_no_selector ".reconnect-tip"
+
+    visit "/briefing/preferences"
+    assert_selector ".reconnect-tip", text: "chrome://flags/#enable-web-bluetooth-new-permissions-backend"
+    assert_no_button "Hide this tip"
+  end
+
+  test "Chrome that remembers its devices shows no tip" do
+    in_chrome_on "macOS"
+    in_range a_go
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: "fakeFleet.remembersGrants()")
+    %w[/briefing /briefing/preferences].each do |path|
+      visit path
+      assert_no_selector ".reconnect-tip"
+    end
+  end
+
+  test "Firefox never shows the tip, and blocked Bluetooth keeps the flag inside its list" do
+    in_firefox
+    in_range a_go
+    visit "/briefing/preferences"
+    assert_no_selector ".reconnect-tip"
+
+    in_chrome_on "Windows"
+    in_range a_go, adapter: false
+    visit "/briefing"
+    within(".bluetooth-check") { assert_selector "[data-check=remember]", text: "Optional" }
+    assert_no_selector ".reconnect-tip"
+  end
 end

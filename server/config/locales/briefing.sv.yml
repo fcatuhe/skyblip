@@ -56,6 +56,8 @@ sv:
       adapter_linux: "På Linux, starta även Bluetooth-tjänsten:"
       remember: Återanslut dina enheter automatiskt
       remember_how: "Kopiera den här adressen till adressfältet, sätt den till Enabled och klicka sedan på Relaunch. Då återansluter Briefing kända enheter utan att visa listan."
+      remember_works: "Bluetooth fungerar i den här webbläsaren. Det här steget är valfritt."
+      dismiss: "Dölj tipset"
     copy_code:
       copy: Kopiera
       copied: Kopierad

@@ -56,6 +56,8 @@ es:
       adapter_linux: "En Linux, inicia también el servicio Bluetooth:"
       remember: "Reconecta tus dispositivos solos"
       remember_how: "Copia esta dirección en la barra de direcciones, ponla en Enabled y pulsa Relaunch. Briefing vuelve a conectar entonces los dispositivos que conoce sin mostrar la lista."
+      remember_works: "El Bluetooth funciona en este navegador. Este paso es opcional."
+      dismiss: "Ocultar este consejo"
     copy_code:
       copy: "Copiar"
       copied: "Copiado"

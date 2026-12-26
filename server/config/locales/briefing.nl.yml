@@ -56,6 +56,8 @@ nl:
       adapter_linux: "Start op Linux ook de Bluetooth-service:"
       remember: Apparaten automatisch opnieuw verbinden
       remember_how: "Kopieer dit adres naar de adresbalk, zet het op Enabled en klik op Relaunch. Briefing verbindt bekende apparaten dan opnieuw zonder de lijst te tonen."
+      remember_works: "Bluetooth werkt in deze browser. Deze stap is optioneel."
+      dismiss: "Tip verbergen"
     copy_code:
       copy: Kopiëren
       copied: Gekopieerd

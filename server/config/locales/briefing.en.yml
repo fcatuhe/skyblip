@@ -56,6 +56,8 @@ en:
       adapter_linux: "On Linux, also start the Bluetooth service:"
       remember: Reconnect your devices by themselves
       remember_how: "Copy this address into the address bar, set it to Enabled, then click Relaunch. Briefing then reconnects the devices it knows without showing the list."
+      remember_works: "Bluetooth works in this browser. This step is optional."
+      dismiss: "Hide this tip"
     copy_code:
       copy: Copy
       copied: Copied
