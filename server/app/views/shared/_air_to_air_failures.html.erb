@@ -1,97 +1,68 @@
 <% compact = local_assigns.fetch(:compact, false) %>
-<% width = compact ? 136 : 194 %>
-<% height = compact ? 66 : 150 %>
-<% step_x = compact ? 140 : 202 %>
-<% step_y = compact ? 70 : 158 %>
-<% middle = width / 2 %>
-<% scene_y = compact ? 25 : 66 %>
 <% range = compact ? 22 : 38 %>
 <% spread = compact ? 44 : 64 %>
-<% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
-<% diamond = ->(cx, cy, css) { tag.path(class: css, d: "M#{cx},#{cy - 6} L#{cx + 5},#{cy} L#{cx},#{cy + 6} L#{cx - 5},#{cy} z") } %>
-<% polar = ->(radius, degrees) { [ middle + radius * Math.cos(degrees * Math::PI / 180), scene_y + radius * Math.sin(degrees * Math::PI / 180) ].map { it.round(1) }.join(",") } %>
-<% cross = ->(cx, cy) { tag.circle(class: "diagram-dot--missed", cx:, cy:, r: 7) + tag.path(class: "diagram-dot-cross", d: "M#{cx - 4},#{cy - 4} L#{cx + 4},#{cy + 4} M#{cx + 4},#{cy - 4} L#{cx - 4},#{cy + 4}") } %>
-<% panels = %i[shadow terrain silos channel] %>
-<figure id="air-to-air-failures" class="diagram <%= "diagram--compact" if compact %>">
-  <svg viewBox="0 0 <%= compact ? "280 140" : "400 312" %>" role="img" aria-labelledby="air-to-air-failures-title air-to-air-failures-description">
-    <title id="air-to-air-failures-title"><%= t "air_to_air_failures.title" %></title>
-    <desc id="air-to-air-failures-description"><%= t "air_to_air_failures.description" %></desc>
-
-    <% panels.each_with_index do |panel, index| %>
-      <g transform="translate(<%= 2 + step_x * (index % 2) %> <%= 2 + step_y * (index / 2) %>)">
-        <rect class="diagram-track" width="<%= width %>" height="<%= height %>" rx="6"/>
-
-        <% case panel %>
-        <% when :shadow %>
-          <path class="diagram-silent" d="M<%= polar.(range / 5.0, -28) %> L<%= polar.(range, -28) %> A<%= range %>,<%= range %> 0 0 1 <%= polar.(range, 48) %> L<%= polar.(range / 5.0, 48) %> z"/>
-          <path class="diagram-ring" d="M<%= polar.(range, 48) %> A<%= range %>,<%= range %> 0 1 1 <%= polar.(range, -28) %> L<%= polar.(range / 5.0, -28) %> A<%= range / 5.0 %>,<%= range / 5.0 %> 0 0 1 <%= polar.(range / 5.0, 48) %> z"/>
-          <%= own.(middle, scene_y) %>
-          <%= diamond.(middle - (compact ? 12 : 16), scene_y - (compact ? 5 : 18), "diagram-dot--flarm") %>
-          <%= diamond.(middle + (compact ? 15 : 26), scene_y + (compact ? 3 : -2), "diagram-dot--missed") %>
-          <% unless compact %>
-            <text class="diagram-label diagram-label--end" x="<%= middle - range - 6 %>" y="<%= scene_y + 4 %>">10 km</text>
-            <line class="diagram-dimension" x1="<%= middle - range %>" y1="<%= scene_y %>" x2="<%= middle - 8 %>" y2="<%= scene_y %>"/>
-            <line class="diagram-dot-cross" x1="<%= middle + 7 %>" y1="<%= scene_y + 5 %>" x2="<%= middle + 42 %>" y2="<%= scene_y + 28 %>"/>
-            <text class="diagram-label diagram-label--start diagram-label--transmit" x="<%= middle + 46 %>" y="<%= scene_y + 34 %>">2 km</text>
-          <% end %>
-        <% when :terrain %>
-          <% base = compact ? 45 : 104 %>
-          <% peak = compact ? 9 : 34 %>
-          <% flight = compact ? 27 : 74 %>
-          <% half = compact ? 26 : 40 %>
-          <% slope_x = middle - (compact ? 15 : 25) %>
-          <path class="diagram-ground" d="M<%= middle - half %>,<%= base %> L<%= middle - 4 %>,<%= peak %> L<%= middle + 3 %>,<%= peak + 4 %> L<%= middle + half %>,<%= base %> z"/>
-          <path class="diagram-ground-line" fill="none" d="M<%= middle - spread - 14 %>,<%= base %> H<%= middle - half %> L<%= middle - 4 %>,<%= peak %> L<%= middle + 3 %>,<%= peak + 4 %> L<%= middle + half %>,<%= base %> H<%= middle + spread + 14 %>"/>
-          <line class="diagram-receive" x1="<%= middle - spread + 9 %>" y1="<%= flight %>" x2="<%= slope_x - 7 %>" y2="<%= flight %>"/>
-          <line class="diagram-lost" x1="<%= slope_x + 7 %>" y1="<%= flight %>" x2="<%= middle + spread - 8 %>" y2="<%= flight %>"/>
-          <%= cross.(slope_x, flight) %>
-          <%= own.(middle - spread, flight) %>
-          <%= diamond.(middle + spread, flight, "diagram-dot--missed") %>
-        <% when :silos %>
-          <% reach = compact ? 27 : 56 %>
-          <line class="diagram-lost" x1="<%= middle %>" y1="<%= scene_y - (compact ? 20 : 34) %>" x2="<%= middle %>" y2="<%= scene_y + (compact ? 20 : 34) %>"/>
-          <% [ -1, 1 ].each do |side| %>
-            <% (compact ? [ 9, 15 ] : [ 14, 22, 30 ]).each do |radius| %>
-              <% arc_x = middle + side * (reach - 0.8 * radius) %>
-              <path class="diagram-change" fill="none" d="M<%= arc_x.round(1) %>,<%= scene_y - 0.6 * radius %> A<%= radius %>,<%= radius %> 0 0 <%= side == 1 ? 0 : 1 %> <%= arc_x.round(1) %>,<%= scene_y + 0.6 * radius %>"/>
-            <% end %>
-          <% end %>
-          <%= cross.(middle, scene_y) %>
-          <%= own.(middle - reach, scene_y) %>
-          <%= diamond.(middle + reach, scene_y, "diagram-dot--missed") %>
-          <% unless compact %>
-            <text class="diagram-label" x="<%= middle - reach %>" y="<%= scene_y + 32 %>">868 MHz</text>
-            <text class="diagram-label" x="<%= middle + reach %>" y="<%= scene_y + 32 %>">1090 MHz</text>
-          <% end %>
-        <% when :channel %>
-          <% pitch = compact ? 38 : 56 %>
-          <% burst_y = scene_y - (compact ? 10 : 18) %>
-          <% burst_height = compact ? 16 : 24 %>
-          <% axis = burst_y + burst_height + (compact ? 5 : 6) %>
-          <% [ -1, 1 ].each do |second| %>
-            <rect class="diagram-combined" x="<%= middle + second * pitch - 8 %>" y="<%= burst_y %>" width="16" height="<%= burst_height %>" rx="2"/>
-          <% end %>
-          <rect class="diagram-silent" x="<%= middle - 14 %>" y="<%= burst_y %>" width="28" height="<%= burst_height %>" rx="2"/>
-          <%= cross.(middle, burst_y + burst_height / 2) %>
-          <line class="diagram-axis" x1="<%= middle - 1.5 * pitch %>" y1="<%= axis %>" x2="<%= middle + 1.5 * pitch %>" y2="<%= axis %>"/>
-          <% [ -1.5, -0.5, 0.5, 1.5 ].each do |tick| %>
-            <line class="diagram-axis" x1="<%= middle + tick * pitch %>" y1="<%= axis %>" x2="<%= middle + tick * pitch %>" y2="<%= axis + 5 %>"/>
-          <% end %>
-          <% unless compact %>
-            <% [ -1, 0, 1 ].each do |second| %>
-              <text class="diagram-note" x="<%= middle + second * pitch %>" y="<%= axis + 17 %>"><%= second + 2 %> s</text>
-            <% end %>
-          <% end %>
-        <% end %>
-
-        <% if compact %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="60"><%= t "air_to_air_failures.#{panel}_short" %></text>
-        <% else %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="18"><%= t "air_to_air_failures.#{panel}" %></text>
-          <text class="diagram-note" x="<%= middle %>" y="124"><%= t "air_to_air_failures.#{panel}_cause" %></text>
-          <text class="diagram-note <%= panel == :channel ? "diagram-note--strong diagram-note--hold" : "diagram-note--missed" %>" x="<%= middle %>" y="141"><%= t "air_to_air_failures.#{panel}_effect" %></text>
-        <% end %>
-      </g>
+<%= failure_diagram "air-to-air-failures", panels: %i[shadow terrain silos channel], compact:, hold_panel: :channel do |panel, _width, middle, scene_y, _base| %>
+  <% case panel %>
+  <% when :shadow %>
+    <% polar = ->(radius, degrees) { [ middle + radius * Math.cos(degrees * Math::PI / 180), scene_y + radius * Math.sin(degrees * Math::PI / 180) ].map { it.round(1) }.join(",") } %>
+    <path class="diagram-silent" d="M<%= polar.(range / 5.0, -28) %> L<%= polar.(range, -28) %> A<%= range %>,<%= range %> 0 0 1 <%= polar.(range, 48) %> L<%= polar.(range / 5.0, 48) %> z"/>
+    <path class="diagram-ring" d="M<%= polar.(range, 48) %> A<%= range %>,<%= range %> 0 1 1 <%= polar.(range, -28) %> L<%= polar.(range / 5.0, -28) %> A<%= range / 5.0 %>,<%= range / 5.0 %> 0 0 1 <%= polar.(range / 5.0, 48) %> z"/>
+    <%= diagram_own(middle, scene_y) %>
+    <%= diagram_diamond(middle - (compact ? 12 : 16), scene_y - (compact ? 5 : 18), "diagram-dot--flarm") %>
+    <%= diagram_diamond(middle + (compact ? 15 : 26), scene_y + (compact ? 3 : -2), "diagram-dot--missed") %>
+    <% unless compact %>
+      <text class="diagram-label diagram-label--end" x="<%= middle - range - 6 %>" y="<%= scene_y + 4 %>">10 km</text>
+      <line class="diagram-dimension" x1="<%= middle - range %>" y1="<%= scene_y %>" x2="<%= middle - 8 %>" y2="<%= scene_y %>"/>
+      <line class="diagram-dot-cross" x1="<%= middle + 7 %>" y1="<%= scene_y + 5 %>" x2="<%= middle + 42 %>" y2="<%= scene_y + 28 %>"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="<%= middle + 46 %>" y="<%= scene_y + 34 %>">2 km</text>
     <% end %>
-  </svg>
-</figure>
+  <% when :terrain %>
+    <% base = compact ? 45 : 104 %>
+    <% peak = compact ? 9 : 34 %>
+    <% flight = compact ? 27 : 74 %>
+    <% half = compact ? 26 : 40 %>
+    <% slope_x = middle - (compact ? 15 : 25) %>
+    <path class="diagram-ground" d="M<%= middle - half %>,<%= base %> L<%= middle - 4 %>,<%= peak %> L<%= middle + 3 %>,<%= peak + 4 %> L<%= middle + half %>,<%= base %> z"/>
+    <path class="diagram-ground-line" fill="none" d="M<%= middle - spread - 14 %>,<%= base %> H<%= middle - half %> L<%= middle - 4 %>,<%= peak %> L<%= middle + 3 %>,<%= peak + 4 %> L<%= middle + half %>,<%= base %> H<%= middle + spread + 14 %>"/>
+    <line class="diagram-receive" x1="<%= middle - spread + 9 %>" y1="<%= flight %>" x2="<%= slope_x - 7 %>" y2="<%= flight %>"/>
+    <line class="diagram-lost" x1="<%= slope_x + 7 %>" y1="<%= flight %>" x2="<%= middle + spread - 8 %>" y2="<%= flight %>"/>
+    <%= diagram_cross(slope_x, flight) %>
+    <%= diagram_own(middle - spread, flight) %>
+    <%= diagram_diamond(middle + spread, flight, "diagram-dot--missed") %>
+  <% when :silos %>
+    <% reach = compact ? 27 : 56 %>
+    <line class="diagram-lost" x1="<%= middle %>" y1="<%= scene_y - (compact ? 20 : 34) %>" x2="<%= middle %>" y2="<%= scene_y + (compact ? 20 : 34) %>"/>
+    <% [ -1, 1 ].each do |side| %>
+      <% (compact ? [ 9, 15 ] : [ 14, 22, 30 ]).each do |radius| %>
+        <% arc_x = middle + side * (reach - 0.8 * radius) %>
+        <path class="diagram-change" fill="none" d="M<%= arc_x.round(1) %>,<%= scene_y - 0.6 * radius %> A<%= radius %>,<%= radius %> 0 0 <%= side == 1 ? 0 : 1 %> <%= arc_x.round(1) %>,<%= scene_y + 0.6 * radius %>"/>
+      <% end %>
+    <% end %>
+    <%= diagram_cross(middle, scene_y) %>
+    <%= diagram_own(middle - reach, scene_y) %>
+    <%= diagram_diamond(middle + reach, scene_y, "diagram-dot--missed") %>
+    <% unless compact %>
+      <text class="diagram-label" x="<%= middle - reach %>" y="<%= scene_y + 32 %>">868 MHz</text>
+      <text class="diagram-label" x="<%= middle + reach %>" y="<%= scene_y + 32 %>">1090 MHz</text>
+    <% end %>
+  <% when :channel %>
+    <% pitch = compact ? 38 : 56 %>
+    <% burst_y = scene_y - (compact ? 10 : 18) %>
+    <% burst_height = compact ? 16 : 24 %>
+    <% axis = burst_y + burst_height + (compact ? 5 : 6) %>
+    <% [ -1, 1 ].each do |second| %>
+      <rect class="diagram-combined" x="<%= middle + second * pitch - 8 %>" y="<%= burst_y %>" width="16" height="<%= burst_height %>" rx="2"/>
+    <% end %>
+    <rect class="diagram-silent" x="<%= middle - 14 %>" y="<%= burst_y %>" width="28" height="<%= burst_height %>" rx="2"/>
+    <%= diagram_cross(middle, burst_y + burst_height / 2) %>
+    <line class="diagram-axis" x1="<%= middle - 1.5 * pitch %>" y1="<%= axis %>" x2="<%= middle + 1.5 * pitch %>" y2="<%= axis %>"/>
+    <% [ -1.5, -0.5, 0.5, 1.5 ].each do |tick| %>
+      <line class="diagram-axis" x1="<%= middle + tick * pitch %>" y1="<%= axis %>" x2="<%= middle + tick * pitch %>" y2="<%= axis + 5 %>"/>
+    <% end %>
+    <% unless compact %>
+      <% [ -1, 0, 1 ].each do |second| %>
+        <text class="diagram-note" x="<%= middle + second * pitch %>" y="<%= axis + 17 %>"><%= second + 2 %> s</text>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,125 +1,88 @@
 <% compact = local_assigns.fetch(:compact, false) %>
-<% width = compact ? 136 : 194 %>
-<% height = compact ? 66 : 150 %>
-<% step_x = compact ? 140 : 202 %>
-<% step_y = compact ? 70 : 158 %>
-<% middle = width / 2 %>
-<% scene_y = compact ? 25 : 66 %>
-<% base = compact ? 44 : 100 %>
-<% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
-<% diamond = ->(cx, cy, css) { tag.path(class: css, d: "M#{cx},#{cy - 6} L#{cx + 5},#{cy} L#{cx},#{cy + 6} L#{cx - 5},#{cy} z") } %>
-<% cross = ->(cx, cy) { tag.circle(class: "diagram-dot--missed", cx:, cy:, r: 7) + tag.path(class: "diagram-dot-cross", d: "M#{cx - 4},#{cy - 4} L#{cx + 4},#{cy + 4} M#{cx + 4},#{cy - 4} L#{cx - 4},#{cy + 4}") } %>
-<% mast = ->(cx, foot, tall) { tag.path(class: "diagram-change", fill: "none", d: "M#{cx - 5},#{foot} L#{cx},#{foot - tall} L#{cx + 5},#{foot} M#{cx - 3},#{foot - tall / 3} H#{cx + 3}") + tag.circle(class: "diagram-own", cx:, cy: foot - tall, r: 2.5) } %>
-<% cylinder = ->(cx, cy, half, rise) { tag.path(class: "diagram-silent", d: "M#{cx - half},#{cy - rise} V#{cy + rise} A#{half},#{half / 3} 0 0 0 #{cx + half},#{cy + rise} V#{cy - rise} A#{half},#{half / 3} 0 0 0 #{cx - half},#{cy - rise} z") + tag.path(class: "diagram-lost", d: "M#{cx - half},#{cy - rise} A#{half},#{half / 3} 0 0 0 #{cx + half},#{cy - rise}") } %>
 <% lobe = ->(x, y, length, degrees, half) { { d: "M#{x},#{y} C#{x + 0.35 * length},#{y - half} #{x + length},#{y - half} #{x + length},#{y} C#{x + length},#{y + half} #{x + 0.35 * length},#{y + half} #{x},#{y} z", transform: "rotate(#{degrees.round(1)} #{x} #{y})" } } %>
-<% panels = %i[phone masts operator servers] %>
-<figure id="mobile-network-failures" class="diagram <%= "diagram--compact" if compact %>">
-  <svg viewBox="0 0 <%= compact ? "280 140" : "400 312" %>" role="img" aria-labelledby="mobile-network-failures-title mobile-network-failures-description">
-    <title id="mobile-network-failures-title"><%= t "mobile_network_failures.title" %></title>
-    <desc id="mobile-network-failures-description"><%= t "mobile_network_failures.description" %></desc>
-    <defs>
-      <marker id="mobile-network-failures-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
-        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
-      </marker>
-    </defs>
-
-    <% panels.each_with_index do |panel, index| %>
-      <g transform="translate(<%= 2 + step_x * (index % 2) %> <%= 2 + step_y * (index / 2) %>)">
-        <rect class="diagram-track" width="<%= width %>" height="<%= height %>" rx="6"/>
-
-        <% case panel %>
-        <% when :phone %>
-          <% phone_width = compact ? 24 : 38 %>
-          <% phone_height = compact ? 40 : 70 %>
-          <% sun_x = middle - (compact ? 36 : 52) %>
-          <% sun_y = scene_y - (compact ? 4 : 10) %>
-          <% sun = compact ? 6 : 9 %>
-          <circle class="diagram-burst" cx="<%= sun_x %>" cy="<%= sun_y %>" r="<%= sun %>"/>
-          <% 8.times do |ray| %>
-            <% angle = ray * Math::PI / 4 %>
-            <line class="diagram-dot-cross" x1="<%= (sun_x + (sun + 3) * Math.cos(angle)).round(1) %>" y1="<%= (sun_y + (sun + 3) * Math.sin(angle)).round(1) %>" x2="<%= (sun_x + (sun + (compact ? 6 : 8)) * Math.cos(angle)).round(1) %>" y2="<%= (sun_y + (sun + (compact ? 6 : 8)) * Math.sin(angle)).round(1) %>"/>
-          <% end %>
-          <rect class="diagram-device" x="<%= middle - phone_width / 2 %>" y="<%= scene_y - phone_height / 2 %>" width="<%= phone_width %>" height="<%= phone_height %>" rx="<%= compact ? 4 : 6 %>"/>
-          <% unless compact %>
-            <line class="diagram-change" x1="<%= middle - 5 %>" y1="<%= scene_y + 29 %>" x2="<%= middle + 5 %>" y2="<%= scene_y + 29 %>"/>
-            <rect class="diagram-silent" x="<%= middle - 13 %>" y="<%= scene_y - 16 %>" width="26" height="26" rx="5"/>
-          <% end %>
-          <%= cross.(middle, scene_y - (compact ? 0 : 3)) %>
-          <% (compact ? [ 9, 16, 23 ] : [ 14, 23, 32 ]).each do |radius| %>
-            <% arc_x = middle + phone_width / 2 + 0.8 * radius + (compact ? 3 : 5) %>
-            <path class="diagram-lost" d="M<%= arc_x.round(1) %>,<%= scene_y - 0.6 * radius %> A<%= radius %>,<%= radius %> 0 0 1 <%= arc_x.round(1) %>,<%= scene_y + 0.6 * radius %>"/>
-          <% end %>
-        <% when :masts %>
-          <% offset = compact ? 47 : 63 %>
-          <% margin = compact ? 15 : 24 %>
-          <% tall = compact ? 15 : 27 %>
-          <% flight = compact ? 10 : 36 %>
-          <% limit = compact ? 20 : 56 %>
-          <% peak = base - (compact ? 14 : 25) %>
-          <% foot = compact ? 32 : 44 %>
-          <% crest = compact ? 17 : 23 %>
-          <% ground = "M#{middle - offset - margin},#{base} H#{middle - foot} L#{middle - crest},#{peak} L#{middle},#{base} L#{middle + crest},#{peak} L#{middle + foot},#{base} H#{middle + offset + margin}" %>
-          <% [ middle - offset, middle + offset ].each do |x| %>
-            <% rise = flight - (base - tall) %>
-            <% run = middle - x %>
-            <%= tag.path class: "diagram-dimension", fill: "none", **lobe.(x, base - tall, Math.hypot(run, rise) - 9, Math.atan2(rise, run) * 180 / Math::PI, compact ? 4 : 6) %>
-            <% [ 32, 148 ].each do |tilt| %>
-              <%= tag.path class: "diagram-ring", **lobe.(x, base - tall, compact ? 18 : 30, tilt, compact ? 5 : 8) %>
-            <% end %>
-          <% end %>
-          <path class="diagram-silent" d="M<%= middle - crest %>,<%= peak %> L<%= middle %>,<%= base %> L<%= middle + crest %>,<%= peak %> z"/>
-          <path class="diagram-ground" d="<%= ground %> v4 H<%= middle - offset - margin %> z"/>
-          <path class="diagram-ground-line" fill="none" d="<%= ground %>"/>
-          <% [ middle - offset, middle + offset ].each do |x| %>
-            <%= mast.(x, base, tall) %>
-          <% end %>
-          <line class="diagram-rule" x1="<%= middle - offset - margin %>" y1="<%= limit %>" x2="<%= middle + offset + margin %>" y2="<%= limit %>"/>
-          <%= own.(middle, flight) %>
-          <% unless compact %>
-            <text class="diagram-label diagram-label--start" x="<%= middle - offset - margin %>" y="<%= limit - 6 %>">300 m</text>
-          <% end %>
-        <% when :operator %>
-          <% side = compact ? 48 : 68 %>
-          <% node_x = middle - (compact ? 20 : 26) %>
-          <% node = compact ? 8 : 12 %>
-          <% cut_x = middle + (compact ? 14 : 20) %>
-          <% border = compact ? 19 : 34 %>
-          <%= mast.(middle - side, scene_y + (compact ? 12 : 20), compact ? 24 : 40) %>
-          <line class="diagram-receive" x1="<%= middle - side + 7 %>" y1="<%= scene_y %>" x2="<%= node_x - node - 2 %>" y2="<%= scene_y %>"/>
-          <rect class="diagram-device" x="<%= node_x - node %>" y="<%= scene_y - 1.4 * node %>" width="<%= 2 * node %>" height="<%= 2.8 * node %>" rx="2"/>
-          <% (compact ? [ -5, 0, 5 ] : [ -9, -3, 3, 9 ]).each do |window| %>
-            <path class="diagram-change" fill="none" d="M<%= node_x - node / 2 - 1 %>,<%= scene_y + window %> h<%= node / 2 - 1 %> M<%= node_x + 2 %>,<%= scene_y + window %> h<%= node / 2 - 1 %>"/>
-          <% end %>
-          <line class="diagram-rule" x1="<%= cut_x %>" y1="<%= scene_y - border %>" x2="<%= cut_x %>" y2="<%= scene_y + border %>"/>
-          <line class="diagram-lost" x1="<%= node_x + node %>" y1="<%= scene_y %>" x2="<%= middle + side - 20 %>" y2="<%= scene_y %>"/>
-          <% (compact ? [ 14 ] : [ 14, 21, 28 ]).each do |queued| %>
-            <circle class="diagram-dot--flarm" cx="<%= cut_x - queued + 2 %>" cy="<%= scene_y %>" r="2.5"/>
-          <% end %>
-          <%= cross.(cut_x, scene_y) %>
-          <path class="diagram-device" transform="translate(<%= middle + side - 2 %> <%= scene_y + 3 %>)" d="<%= compact ? "M-11,7 C-18,7 -18,-3 -11,-4 C-10,-12 -2,-13 1,-7 C4,-11 11,-9 11,-3 C17,-3 17,7 11,7 z" : "M-14,9 C-23,9 -23,-4 -14,-5 C-13,-16 -2,-17 1,-9 C5,-14 14,-12 14,-4 C22,-4 22,9 14,9 z" %>"/>
-        <% when :servers %>
-          <% half = compact ? 13 : 20 %>
-          <% store_x = middle - (compact ? 8 : 14) %>
-          <% users_x = middle + (compact ? 50 : 74) %>
-          <% (compact ? [ -13, 0, 13 ] : [ -24, 0, 24 ]).each do |feed| %>
-            <%= tag.line class: (feed.positive? ? "diagram-lost" : "diagram-receive"), x1: middle - (compact ? 56 : 82), y1: scene_y + feed, x2: store_x - half - 5, y2: scene_y + feed * 0.45, "marker-end": ("url(#mobile-network-failures-link)" unless feed.positive?) %>
-          <% end %>
-          <% (compact ? [ -15, 0, 15 ] : [ -30, -10, 10, 30 ]).each do |user| %>
-            <line class="diagram-lost" x1="<%= store_x + half + 3 %>" y1="<%= scene_y + user * 0.4 %>" x2="<%= users_x - 9 %>" y2="<%= scene_y + user %>"/>
-            <%= diamond.(users_x, scene_y + user, "diagram-dot--missed") %>
-          <% end %>
-          <%= cylinder.(store_x, scene_y, half, compact ? 13 : 24) %>
-          <%= cross.(store_x, scene_y + (compact ? 4 : 6)) %>
-        <% end %>
-
-        <% if compact %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="60"><%= t "mobile_network_failures.#{panel}_short" %></text>
-        <% else %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="18"><%= t "mobile_network_failures.#{panel}" %></text>
-          <text class="diagram-note" x="<%= middle %>" y="124"><%= t "mobile_network_failures.#{panel}_cause" %></text>
-          <text class="diagram-note diagram-note--missed" x="<%= middle %>" y="141"><%= t "mobile_network_failures.#{panel}_effect" %></text>
-        <% end %>
-      </g>
+<%= failure_diagram "mobile-network-failures", panels: %i[phone masts operator servers], compact:, marker: true do |panel, _width, middle, scene_y, base| %>
+  <% case panel %>
+  <% when :phone %>
+    <% phone_width = compact ? 24 : 38 %>
+    <% phone_height = compact ? 40 : 70 %>
+    <% sun_x = middle - (compact ? 36 : 52) %>
+    <% sun_y = scene_y - (compact ? 4 : 10) %>
+    <% sun = compact ? 6 : 9 %>
+    <circle class="diagram-burst" cx="<%= sun_x %>" cy="<%= sun_y %>" r="<%= sun %>"/>
+    <% 8.times do |ray| %>
+      <% angle = ray * Math::PI / 4 %>
+      <line class="diagram-dot-cross" x1="<%= (sun_x + (sun + 3) * Math.cos(angle)).round(1) %>" y1="<%= (sun_y + (sun + 3) * Math.sin(angle)).round(1) %>" x2="<%= (sun_x + (sun + (compact ? 6 : 8)) * Math.cos(angle)).round(1) %>" y2="<%= (sun_y + (sun + (compact ? 6 : 8)) * Math.sin(angle)).round(1) %>"/>
     <% end %>
-  </svg>
-</figure>
+    <rect class="diagram-device" x="<%= middle - phone_width / 2 %>" y="<%= scene_y - phone_height / 2 %>" width="<%= phone_width %>" height="<%= phone_height %>" rx="<%= compact ? 4 : 6 %>"/>
+    <% unless compact %>
+      <line class="diagram-change" x1="<%= middle - 5 %>" y1="<%= scene_y + 29 %>" x2="<%= middle + 5 %>" y2="<%= scene_y + 29 %>"/>
+      <rect class="diagram-silent" x="<%= middle - 13 %>" y="<%= scene_y - 16 %>" width="26" height="26" rx="5"/>
+    <% end %>
+    <%= diagram_cross(middle, scene_y - (compact ? 0 : 3)) %>
+    <% (compact ? [ 9, 16, 23 ] : [ 14, 23, 32 ]).each do |radius| %>
+      <% arc_x = middle + phone_width / 2 + 0.8 * radius + (compact ? 3 : 5) %>
+      <path class="diagram-lost" d="M<%= arc_x.round(1) %>,<%= scene_y - 0.6 * radius %> A<%= radius %>,<%= radius %> 0 0 1 <%= arc_x.round(1) %>,<%= scene_y + 0.6 * radius %>"/>
+    <% end %>
+  <% when :masts %>
+    <% offset = compact ? 47 : 63 %>
+    <% margin = compact ? 15 : 24 %>
+    <% tall = compact ? 15 : 27 %>
+    <% flight = compact ? 10 : 36 %>
+    <% limit = compact ? 20 : 56 %>
+    <% peak = base - (compact ? 14 : 25) %>
+    <% foot = compact ? 32 : 44 %>
+    <% crest = compact ? 17 : 23 %>
+    <% ground = "M#{middle - offset - margin},#{base} H#{middle - foot} L#{middle - crest},#{peak} L#{middle},#{base} L#{middle + crest},#{peak} L#{middle + foot},#{base} H#{middle + offset + margin}" %>
+    <% [ middle - offset, middle + offset ].each do |x| %>
+      <% rise = flight - (base - tall) %>
+      <% run = middle - x %>
+      <%= tag.path class: "diagram-dimension", fill: "none", **lobe.(x, base - tall, Math.hypot(run, rise) - 9, Math.atan2(rise, run) * 180 / Math::PI, compact ? 4 : 6) %>
+      <% [ 32, 148 ].each do |tilt| %>
+        <%= tag.path class: "diagram-ring", **lobe.(x, base - tall, compact ? 18 : 30, tilt, compact ? 5 : 8) %>
+      <% end %>
+    <% end %>
+    <path class="diagram-silent" d="M<%= middle - crest %>,<%= peak %> L<%= middle %>,<%= base %> L<%= middle + crest %>,<%= peak %> z"/>
+    <path class="diagram-ground" d="<%= ground %> v4 H<%= middle - offset - margin %> z"/>
+    <path class="diagram-ground-line" fill="none" d="<%= ground %>"/>
+    <% [ middle - offset, middle + offset ].each do |x| %>
+      <%= diagram_mast(x, base, tall) %>
+    <% end %>
+    <line class="diagram-rule" x1="<%= middle - offset - margin %>" y1="<%= limit %>" x2="<%= middle + offset + margin %>" y2="<%= limit %>"/>
+    <%= diagram_own(middle, flight) %>
+    <% unless compact %>
+      <text class="diagram-label diagram-label--start" x="<%= middle - offset - margin %>" y="<%= limit - 6 %>">300 m</text>
+    <% end %>
+  <% when :operator %>
+    <% side = compact ? 48 : 68 %>
+    <% node_x = middle - (compact ? 20 : 26) %>
+    <% node = compact ? 8 : 12 %>
+    <% cut_x = middle + (compact ? 14 : 20) %>
+    <% border = compact ? 19 : 34 %>
+    <%= diagram_mast(middle - side, scene_y + (compact ? 12 : 20), compact ? 24 : 40) %>
+    <line class="diagram-receive" x1="<%= middle - side + 7 %>" y1="<%= scene_y %>" x2="<%= node_x - node - 2 %>" y2="<%= scene_y %>"/>
+    <rect class="diagram-device" x="<%= node_x - node %>" y="<%= scene_y - 1.4 * node %>" width="<%= 2 * node %>" height="<%= 2.8 * node %>" rx="2"/>
+    <% (compact ? [ -5, 0, 5 ] : [ -9, -3, 3, 9 ]).each do |window| %>
+      <path class="diagram-change" fill="none" d="M<%= node_x - node / 2 - 1 %>,<%= scene_y + window %> h<%= node / 2 - 1 %> M<%= node_x + 2 %>,<%= scene_y + window %> h<%= node / 2 - 1 %>"/>
+    <% end %>
+    <line class="diagram-rule" x1="<%= cut_x %>" y1="<%= scene_y - border %>" x2="<%= cut_x %>" y2="<%= scene_y + border %>"/>
+    <line class="diagram-lost" x1="<%= node_x + node %>" y1="<%= scene_y %>" x2="<%= middle + side - 20 %>" y2="<%= scene_y %>"/>
+    <% (compact ? [ 14 ] : [ 14, 21, 28 ]).each do |queued| %>
+      <circle class="diagram-dot--flarm" cx="<%= cut_x - queued + 2 %>" cy="<%= scene_y %>" r="2.5"/>
+    <% end %>
+    <%= diagram_cross(cut_x, scene_y) %>
+    <path class="diagram-device" transform="translate(<%= middle + side - 2 %> <%= scene_y + 3 %>)" d="<%= compact ? "M-11,7 C-18,7 -18,-3 -11,-4 C-10,-12 -2,-13 1,-7 C4,-11 11,-9 11,-3 C17,-3 17,7 11,7 z" : "M-14,9 C-23,9 -23,-4 -14,-5 C-13,-16 -2,-17 1,-9 C5,-14 14,-12 14,-4 C22,-4 22,9 14,9 z" %>"/>
+  <% when :servers %>
+    <% half = compact ? 13 : 20 %>
+    <% store_x = middle - (compact ? 8 : 14) %>
+    <% users_x = middle + (compact ? 50 : 74) %>
+    <% (compact ? [ -13, 0, 13 ] : [ -24, 0, 24 ]).each do |feed| %>
+      <%= tag.line class: (feed.positive? ? "diagram-lost" : "diagram-receive"), x1: middle - (compact ? 56 : 82), y1: scene_y + feed, x2: store_x - half - 5, y2: scene_y + feed * 0.45, "marker-end": ("url(#mobile-network-failures-link)" unless feed.positive?) %>
+    <% end %>
+    <% (compact ? [ -15, 0, 15 ] : [ -30, -10, 10, 30 ]).each do |user| %>
+      <line class="diagram-lost" x1="<%= store_x + half + 3 %>" y1="<%= scene_y + user * 0.4 %>" x2="<%= users_x - 9 %>" y2="<%= scene_y + user %>"/>
+      <%= diagram_diamond(users_x, scene_y + user, "diagram-dot--missed") %>
+    <% end %>
+    <%= diagram_cylinder(store_x, scene_y, half, compact ? 13 : 24) %>
+    <%= diagram_cross(store_x, scene_y + (compact ? 4 : 6)) %>
+  <% end %>
+<% end %>

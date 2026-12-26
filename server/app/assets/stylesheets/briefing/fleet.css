@@ -16,6 +16,7 @@
   }
 
   .fleet-unit-link {
+    position: relative;
     flex: 1;
     min-inline-size: 0;
     display: grid;
@@ -69,7 +70,6 @@
   }
   .fleet-unit.is-linked > .fleet-unit-link .fleet-dot { background: var(--coverage); border-color: var(--coverage); }
   .fleet-unit.is-busy > .fleet-unit-link .fleet-dot { border-style: dotted; border-color: var(--ink-muted); }
-  .fleet-unit-link { position: relative; }
   .fleet--rail .fleet-unit.has-news > .fleet-unit-link::after {
     content: "";
     position: absolute;

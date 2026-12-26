@@ -39,16 +39,37 @@
   --dev-success: #8fe08f;
   --dev-timestamp: #5d6a77;
   --dev-lamp-dark: #3a3f45;
+  --bg: var(--dev-background);
+  --panel: var(--dev-panel);
+  --line: var(--dev-border);
+  --txt: var(--dev-text);
+  --dim: var(--dev-muted);
+  --accent: var(--dev-accent);
+  background: var(--bg);
+  color: var(--txt);
+  font: 14px/1.45 system-ui, sans-serif;
+  margin: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
 }
-.dev-simulator { --bg:var(--dev-background); --panel:var(--dev-panel); --line:var(--dev-border); --txt:var(--dev-text); --dim:var(--dev-muted); --accent:var(--dev-accent); }
-.dev-simulator { background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif;
-         margin:0; padding:24px; display:flex; flex-direction:column; align-items:center; gap:18px;
-         box-sizing:border-box; max-width:100%; }
-.dev-simulator h1 { font-size:16px; font-weight:600; margin:0; }
-.dev-simulator h1 span { color:var(--dim); font-weight:400; }
+.dev-tools h1 { font-size:16px; font-weight:600; margin:0; }
+.dev-tools h1 span { color:var(--dim); font-weight:400; }
+.dev-tools .layout { display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; justify-content:center; width:100%; }
+.dev-tools .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.dev-tools .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 10px; font-weight:600; }
+.dev-tools .row { display:flex; gap:8px; flex-wrap:wrap; }
+.dev-tools button { background:var(--dev-button); color:var(--dev-button-text); border:1px solid var(--dev-button-border); border-radius:8px;
+           padding:8px 13px; font:13px system-ui; cursor:pointer; }
+.dev-tools button:hover { background:var(--dev-button-hover); }
+.dev-tools .hint { font-size:11px; color:var(--dim); }
+.dev-tools .tape { overflow-y:auto; color:var(--dev-tape-text); background:var(--dev-tape-background); border-radius:6px; padding:8px; margin-top:8px; }
+
+.dev-simulator { box-sizing:border-box; max-width:100%; }
 .dev-simulator h1 a { color:var(--accent); }
-.dev-simulator .layout { display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; justify-content:center;
-         width:100%; max-width:100%; }
+.dev-simulator .layout { max-width:100%; }
 .dev-simulator .device { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px;
             display:flex; flex-direction:column; align-items:center; gap:12px; box-shadow:0 8px 30px var(--dev-shadow-paper);
             box-sizing:border-box; max-width:100%; }
@@ -66,11 +87,8 @@
             color:var(--dim); }
 .dev-simulator .keymap b { color:var(--txt); font-weight:600; }
 .dev-simulator .keymap code { color:var(--accent); }
-.dev-simulator .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-           padding:14px 16px; min-width:300px; box-sizing:border-box; max-width:100%; }
+.dev-simulator .panel { min-width:300px; box-sizing:border-box; max-width:100%; }
 .dev-simulator select { max-width:100%; min-width:0; }
-.dev-simulator .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim);
-              margin:0 0 10px; font-weight:600; }
 .dev-simulator .ctl { display:grid; grid-template-columns:64px 1fr 62px; align-items:center; gap:8px; margin:7px 0; }
 .dev-simulator .ctl label { font-size:12px; color:var(--dim); }
 .dev-simulator .ctl output { font-size:12px; font-variant-numeric:tabular-nums; text-align:right; color:var(--accent); }
@@ -81,10 +99,6 @@
 .dev-simulator .sixpack .dial output { font-size:12px; font-variant-numeric:tabular-nums; color:var(--accent); }
 .dev-simulator .sixpack .dial button { padding:5px 9px; font-size:12px; }
 .dev-simulator input[type=range] { width:100%; accent-color:var(--dev-slider); }
-.dev-simulator .row { display:flex; gap:8px; flex-wrap:wrap; }
-.dev-simulator button { background:var(--dev-button); color:var(--dev-button-text); border:1px solid var(--dev-button-border); border-radius:8px;
-           padding:8px 13px; font:13px system-ui; cursor:pointer; }
-.dev-simulator button:hover { background:var(--dev-button-hover); }
 .dev-simulator button.warn { border-color:var(--dev-button-warning); }
 .dev-simulator .tele { display:grid; grid-template-columns:auto auto; gap:3px 14px; font-size:12px;
           font-variant-numeric:tabular-nums; }
@@ -92,11 +106,8 @@
 .dev-simulator .alarm { padding:3px 8px; border-radius:6px; font-size:12px; font-weight:600; }
 .dev-simulator .alarm.none { background:var(--dev-alarm-idle); color:var(--dim); }
 .dev-simulator .alarm.advisory { background:var(--dev-alarm-advisory); color:var(--dev-advisory-text); }
-.dev-simulator .hint { font-size:11px; color:var(--dim); }
 .dev-simulator .dev-band { display:block; width:100%; height:96px; background:var(--dev-tape-background); border-radius:6px; }
-.dev-simulator .tape { font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre;
-          overflow-x:auto; height:170px; overflow-y:auto; color:var(--dev-tape-text);
-          background:var(--dev-tape-background); border-radius:6px; padding:8px; margin-top:8px; }
+.dev-simulator .tape { font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre; overflow-x:auto; height:170px; }
 .dev-simulator .tape .rx { color:var(--dev-success); }
 .dev-simulator .tape .tx { color:var(--dev-accent); }
 .dev-simulator .tape .deaf { color:var(--dev-danger); }
@@ -115,26 +126,12 @@
 .dev-simulator .dev-lamp[data-lamp="red"] { background:var(--sb-lamp-red); box-shadow:0 0 8px 2px var(--sb-lamp-red-glow); }
 .dev-simulator .dev-lamp[data-lamp="blue"] { background:var(--sb-lamp-blue); box-shadow:0 0 8px 2px var(--sb-lamp-blue-glow); }
 
-
-.dev-console { --bg:var(--dev-background); --panel:var(--dev-panel); --line:var(--dev-border); --txt:var(--dev-text); --dim:var(--dev-muted); --accent:var(--dev-accent);
-          --ok:var(--dev-success); --warn:var(--dev-warning); --bad:var(--dev-danger);
-          --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
-.dev-console { background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,sans-serif;
-         margin:0; padding:24px; display:flex; flex-direction:column; align-items:center; gap:18px; }
-.dev-console h1 { font-size:16px; font-weight:600; margin:0; }
-.dev-console h1 span { color:var(--dim); font-weight:400; }
+.dev-console { --ok:var(--dev-success); --warn:var(--dev-warning); --bad:var(--dev-danger); --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
 .dev-console a { color:var(--accent); }
-.dev-console .layout { display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; justify-content:center;
-            width:100%; max-width:1080px; }
-.dev-console .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-           padding:14px 16px; flex:1 1 420px; min-width:320px; }
-.dev-console .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim);
-              margin:0 0 10px; font-weight:600; }
+.dev-console .layout { max-width:1080px; }
+.dev-console .panel { flex:1 1 420px; min-width:320px; }
 .dev-console .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-.dev-console .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-.dev-console button { background:var(--dev-button); color:var(--dev-button-text); border:1px solid var(--dev-button-border); border-radius:8px;
-           padding:8px 13px; font:13px system-ui; cursor:pointer; }
-.dev-console button:hover { background:var(--dev-button-hover); }
+.dev-console .row { align-items:center; margin-top:8px; }
 .dev-console button:disabled { opacity:.45; cursor:default; }
 .dev-console input[type=text] { flex:1 1 220px; background:var(--dev-tape-background); color:var(--txt); border:1px solid var(--dev-button-border);
                      border-radius:8px; padding:8px 10px; font:12px var(--mono); }
@@ -143,17 +140,14 @@
 .dev-console .state b { color:var(--txt); font-weight:600; }
 .dev-console .state.up b { color:var(--ok); }
 .dev-console .state.down b { color:var(--bad); }
-.dev-console .tape { font:11px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all;
-          height:340px; overflow-y:auto; color:var(--dev-tape-text); background:var(--dev-tape-background); border-radius:6px;
-          padding:8px; margin-top:8px; }
+.dev-console .tape { font:11px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; height:340px; }
 .dev-console .tape .at { color:var(--dev-timestamp); }
 .dev-console .tape .out { color:var(--accent); }
 .dev-console .tape .bad { color:var(--bad); }
 .dev-console .tape .ok { color:var(--ok); }
 .dev-console .tape .warn { color:var(--warn); }
-.dev-console .hint { font-size:11px; color:var(--dim); margin-top:10px; }
+.dev-console .hint { margin-top:10px; }
 .dev-console .hint code { color:var(--accent); font-family:var(--mono); }
-.dev-console .gone { display:none; }
 
 .dev-console .panel-wide { flex-basis: 100%; }
 .dev-console .row label { font-size: var(--text-xs); color: var(--dim); }
