@@ -152,4 +152,22 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     ActionController::Base.perform_caching = was_caching
     Rails.configuration.x.revision = was_revision
   end
+
+  test "a publicly cached llms-full.txt sets no analytics cookies and records no visit" do
+    was = Ahoy.api_only
+    Ahoy::Event.delete_all
+    Ahoy::Visit.delete_all
+    Ahoy.api_only = false
+
+    get "/llms-full.txt",
+      headers: { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" }
+
+    assert_response :success
+    assert_includes response.headers["Cache-Control"], "public"
+    assert_nil response.headers["Set-Cookie"]
+    assert_equal 0, Ahoy::Visit.count
+    assert_equal 0, Ahoy::Event.count
+  ensure
+    Ahoy.api_only = was
+  end
 end

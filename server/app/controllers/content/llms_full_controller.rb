@@ -1,5 +1,7 @@
 class Content::LlmsFullController < ApplicationController
   allow_unauthenticated_access
+  skip_before_action :track_ahoy_visit
+  skip_after_action :track_action
 
   def show
     response.headers["X-Robots-Tag"] = "noindex"
