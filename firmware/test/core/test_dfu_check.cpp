@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "core/dfu/image.h"
+#include "core/util/sha256.h"
 #include "doctest/doctest.h"
 #include "test/support/hex_text.h"
 
