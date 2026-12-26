@@ -1,10 +1,8 @@
 module Analytics
   class Visitor
     class Timeline
-      include SourceFiltering
-      include SessionMarkers
-
       VISITS_PER_PAGE = 10
+      MARKER_OFFSET = 0.001.seconds
 
       attr_reader :page
 
@@ -35,6 +33,28 @@ module Analytics
             .sort_by { |date, _| date }
             .reverse
             .map { |date, day_entries| { date: date, events: day_entries } }
+        end
+
+        def source_events
+          events = visits.flat_map { it.ahoy_visit.events }
+          case source
+          when "browser" then events.select(&:browser?)
+          when "server" then events.reject(&:browser?)
+          else events
+          end
+        end
+
+        def session_markers
+          visits.flat_map do |visit|
+            event_times = visit.ahoy_visit.events.filter_map(&:time)
+            first_time = event_times.min || visit.started_at
+            last_time = event_times.max || visit.started_at
+
+            [
+              Entry.session_start(time: first_time - MARKER_OFFSET, display_time: visit.started_at, duration: visit.visit_duration),
+              Entry.session_end(time: last_time + MARKER_OFFSET, display_time: last_time, duration: visit.visit_duration)
+            ]
+          end
         end
 
         def paginated_visits
