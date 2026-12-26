@@ -722,6 +722,104 @@ TEST_CASE("skypost link: a cancelled prompt closes the upload window opened befo
     CHECK(rig.dfu.triggered == 1);
 }
 
+TEST_CASE("skypost link: a held reply leaves before the requests behind it are read" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+    rig.link.clear();
+    rig.link.hold_session(kBleSession, true);
+    for (const char* request :
+         {"{\"command\":\"get\"}", "{\"command\":\"status\"}", "{\"command\":\"update\"}"})
+        REQUIRE(rig.link.push_rx(link_frame(events::Endpoint::Config, kBleSession, request)));
+    rig.run_ms(500);
+    CHECK(rig.product.link().replying());
+    CHECK(rig.link.sent.empty());
+
+    rig.link.hold_session(kBleSession, false);
+    rig.run_ms(50);
+    REQUIRE(rig.link.sent.size() == 3);
+    CHECK(link_text(rig.link.sent[0].bytes).find("\"command\":\"config\"") != std::string::npos);
+    CHECK(link_text(rig.link.sent[1].bytes).find("\"command\":\"status\"") != std::string::npos);
+    CHECK(link_text(rig.link.sent[2].bytes).find("\"command\":\"update\"") != std::string::npos);
+    CHECK(rig.product.link().link_drops() == 0);
+}
+
+TEST_CASE("skypost link: a verdict reached behind a held reply is sent after it") {
+    const struct {
+        const char* verdict;
+        void (*approach)(TBeamRig&);
+        void (*reach)(TBeamRig&);
+    } rows[] = {
+        {"cancelled",
+         [](TBeamRig& rig) {
+             settle_prompt(rig);
+             rig.contact(true);
+             rig.rest(power::kLongPressHoldMs + 100);
+         },
+         [](TBeamRig& rig) { rig.contact(false); }},
+        {"expired", [](TBeamRig& rig) { rig.rest(skypost::LinkService::kPromptCeilingMs - 1000); },
+         [](TBeamRig& rig) { rig.rest(1500); }}};
+    for (const auto& row : rows) {
+        const std::string verdict = row.verdict;
+        CAPTURE(verdict);
+        TBeamRig rig;
+        rig.bring_up();
+        rig.link.raise_link(kBleSession);
+        ask_for_dfu(rig);
+        row.approach(rig);
+        rig.link.clear();
+        rig.link.hold_session(kBleSession, true);
+        send_config(rig, kBleSession, "{\"command\":\"status\"}");
+        row.reach(rig);
+        CHECK(rig.product.link().prompt() == skypost::PromptKind::None);
+        CHECK(rig.link.sent.empty());
+
+        rig.link.hold_session(kBleSession, false);
+        rig.run_ms(50);
+        REQUIRE(rig.link.sent.size() == 2);
+        CHECK(link_text(rig.link.sent[0].bytes).find("\"command\":\"status\"") !=
+              std::string::npos);
+        CHECK(link_text(rig.link.sent[1].bytes) == config_refusal(row.verdict));
+        CHECK(rig.product.link().link_drops() == 0);
+    }
+}
+
+TEST_CASE("skypost link: a request from a connection that is gone is never answered or claimed" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_link(kBleSession);
+    rig.run_ms(50);
+    rig.link.clear();
+    REQUIRE(rig.link.push_rx(link_frame(events::Endpoint::Config, kBleSession, kDfuRequest)));
+    reconnect(rig, kBleSession);
+    CHECK(rig.link.sent.empty());
+    CHECK(rig.product.link().prompts_staged() == 0);
+    CHECK(rig.product.link().link_drops() == 0);
+
+    rig.link.raise_link(kBlePeerTwo);
+    send_config(rig, kBlePeerTwo, "{\"command\":\"get\"}");
+    CHECK(last_reply(rig, kBlePeerTwo).find("\"command\":\"config\"") != std::string::npos);
+}
+
+TEST_CASE("skypost link: a holder whose disconnect event was lost gives up its claim and prompt") {
+    TBeamRig rig;
+    bring_up_with_wifi_about_to_start(rig);
+    ask_for_dfu(rig);
+    rig.link.drop_link(kBleSession);
+    events::LinkEvent lost{};
+    while (rig.bus.link_events.pop(lost)) continue;
+
+    rig.link.raise_link(kBlePeerTwo);
+    send_config(rig, kBlePeerTwo, "{\"command\":\"get\"}");
+    CHECK(last_reply(rig, kBlePeerTwo).find("\"command\":\"config\"") != std::string::npos);
+    CHECK(rig.product.link().prompt() == skypost::PromptKind::None);
+    rig.rest(20000);
+    CHECK(rig.dfu.triggered == 1);
+}
+
 TEST_CASE("skypost link: Go refuses skyPost-only set keys as invalid without prompting") {
     platform::host::Link link;
     go::Settings settings = go::defaults();

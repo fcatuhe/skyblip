@@ -62,31 +62,38 @@ void LinkService::advertise(uint32_t now_ms) {
     advertised_ = link_.advertise_as(name) == Status::Ok;
 }
 
-void LinkService::tick(uint32_t now_ms) {
+void LinkService::resume_replies(uint32_t now_ms) {
+    const events::Peer holder = channel_.claim().peer();
+    if (channel_.release_departed_holder()) {
+        activation_.forget(holder);
+        forget_holder();
+    }
     channel_.resume(now_ms);
+}
+
+void LinkService::tick(uint32_t now_ms) {
     advertise(now_ms);
-    if (channel_.release_departed_holder()) forget_holder();
     if (awaits_landing()) {
-        install_received_image();
+        if (!channel_.replying()) install_received_image();
     } else if (upload_window_open_ && now_ms - upload_window_opened_ms_ >= kUploadWindowMs) {
         close_upload_window();
-        window_closed_owed_ = true;
-    }
-    if (window_closed_owed_ && !channel_.replying()) {
-        window_closed_owed_ = false;
-        channel_.acknowledge(false, link::Reason::WindowClosed);
+        refusal_owed_ = link::Reason::WindowClosed;
     }
     if (prompt_ != PromptKind::None && now_ms - prompt_since_ms_ >= kPromptCeilingMs) {
         if (prompt_ == PromptKind::Update) close_upload_window();
         clear_prompt();
-        channel_.acknowledge(false, link::Reason::Expired);
+        refusal_owed_ = link::Reason::Expired;
+    }
+    if (refusal_owed_ && !channel_.replying()) {
+        channel_.acknowledge(false, refusal_owed_);
+        refusal_owed_.reset();
     }
 }
 
 void LinkService::forget_holder() {
     clear_prompt();
     refused_on_device_ = false;
-    window_closed_owed_ = false;
+    refusal_owed_.reset();
     if (!awaits_landing()) close_upload_window();
 }
 
@@ -186,7 +193,7 @@ void LinkService::cancel() {
     clear_prompt();
     close_upload_window();
     refused_on_device_ = true;
-    channel_.acknowledge(false, link::Reason::Cancelled);
+    refusal_owed_ = link::Reason::Cancelled;
 }
 
 bool LinkService::prompt_refused() {

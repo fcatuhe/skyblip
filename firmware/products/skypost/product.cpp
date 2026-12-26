@@ -130,8 +130,10 @@ void Station::take_events(uint32_t now_ms, uint64_t now_us) {
             link_.on_link_down({link_event.session_id, link_event.connection, link_event.reason});
         }
     }
+    link_.resume_replies(now_ms);
     events::RxFrame frame{};
-    while (bus_.link_rx.pop(frame)) {
+    while (!link_.replying() && bus_.link_rx.pop(frame)) {
+        if (!link_.from_live_connection(frame)) continue;
         const PromptKind before = link_.prompt();
         link_.on_rx(frame, now_ms);
         if (before == PromptKind::None && link_.prompt() != PromptKind::None) {

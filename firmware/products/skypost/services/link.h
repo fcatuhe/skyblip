@@ -51,6 +51,7 @@ class LinkService {
           control_(control) {}
 
     void begin(uint32_t now_ms);
+    void resume_replies(uint32_t now_ms);
     void tick(uint32_t now_ms);
     void on_link_up(const events::LinkUp& event);
     void on_link_down(const events::LinkDown& event);
@@ -64,6 +65,9 @@ class LinkService {
     const char* prompt_detail() const { return prompt_detail_; }
     bool upload_allowed() const { return upload_window_open_; }
     bool replying() const { return channel_.replying(); }
+    bool from_live_connection(const events::RxFrame& frame) const {
+        return channel_.from_live_connection(frame);
+    }
     bool link_up() const { return channel_.link_up(); }
     uint32_t link_drops() const { return link_drops_; }
 
@@ -120,7 +124,7 @@ class LinkService {
     events::Peer upload_peer_{0, 0};
     bool upload_window_open_{false};
     bool refused_on_device_{false};
-    bool window_closed_owed_{false};
+    std::optional<link::Reason> refusal_owed_{};
     uint32_t upload_window_opened_ms_{0};
     std::optional<dfu::Landing> landing_{};
 
