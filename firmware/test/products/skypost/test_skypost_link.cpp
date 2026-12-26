@@ -285,7 +285,7 @@ TEST_CASE(
 TEST_CASE("skypost link: USB activates without a button press and updates BLE name") {
     TBeamRig rig(std::nullopt);
     rig.bring_up();
-    REQUIRE_FALSE(rig.product.activation().activated());
+    REQUIRE_FALSE(rig.product.link().activated());
     CHECK(rig.link.advertised == "activate 3F2A skyPost");
 
     rig.link.raise_usb_link();
@@ -305,8 +305,8 @@ TEST_CASE("skypost link: USB activates without a button press and updates BLE na
     send_config(rig, kUsbSession, signed_unlock_json(kStationSerial));
     CHECK(last_reply(rig, kUsbSession) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"unlock\"}");
-    CHECK(rig.product.activation().activated());
-    CHECK(rig.product.activation().serial() == kStationSerial);
+    CHECK(rig.product.link().activated());
+    CHECK(rig.product.link().serial() == kStationSerial);
     CHECK(rig.link.advertised == "skyPost Deck 000012");
 
     send_config(rig, kUsbSession,
@@ -340,7 +340,7 @@ TEST_CASE("skypost link: Bluetooth activation requires a button press and isolat
     rig.run_ms(50);
     send_config(rig, kBlePeerTwo, signed_unlock_json(kStationSerial));
     CHECK(last_reply(rig, kBlePeerTwo).find("\"reason\":\"no_session\"") != std::string::npos);
-    CHECK_FALSE(rig.product.activation().activated());
+    CHECK_FALSE(rig.product.link().activated());
 }
 
 TEST_CASE("skypost link: USB DFU opens upload window immediately and installs staged image") {
@@ -850,6 +850,7 @@ TEST_CASE(
     const std::string text = link_text(raw);
     const uint32_t expected_caps =
         (uint32_t{1} << static_cast<uint8_t>(link::Capability::StationStatus)) |
+        (uint32_t{1} << static_cast<uint8_t>(link::Capability::Browsers)) |
         (uint32_t{1} << static_cast<uint8_t>(link::Capability::WifiUpdate));
     CHECK(text.find("\"capabilities\":" + std::to_string(expected_caps)) != std::string::npos);
     CHECK(raw.size() <= size_t(skypost::LinkService::kIdentityFrameBytes));

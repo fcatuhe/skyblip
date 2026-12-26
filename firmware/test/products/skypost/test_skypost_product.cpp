@@ -350,8 +350,8 @@ TEST_CASE(
     rig.link.raise_usb_link();
     rig.run_ms(50);
     CHECK_FALSE(rig.snapshot().station.activated);
-    CHECK(rig.product.activation().product() == dfu::Product::Skypost);
-    CHECK(rig.product.activation().variant() == identity::Variant::Deck);
+    CHECK(rig.product.link().product() == dfu::Product::Skypost);
+    CHECK(rig.product.link().variant() == identity::Variant::Deck);
 
     const std::string ch_raw = usb_exchange(
         rig, [](cbor::Writer& w) { w.add_code(link::kCommandKey, link::Command::Challenge); });
@@ -470,7 +470,7 @@ TEST_CASE("skypost activation: forged codes, consumed nonces and expired challen
     CHECK_FALSE(rig.snapshot().station.activated);
 
     const identity::Nonce expiring = usb_challenge(rig);
-    rig.rest(skypost::ActivationService::kNonceForgetMs);
+    rig.rest(comms::IdentityLink::kNonceForgetMs);
     const identity::UnlockCode late_code =
         platform::host::Identity::unlock_code_for(0x0042, expiring);
     const std::string late_raw = usb_unlock(rig, late_code);
@@ -665,16 +665,16 @@ TEST_CASE(
     "skypost settings: a v1 blob from the test OGN port moves to 14580, while v2 keeps 15580") {
     skypost::Settings stored{};
     stored.ogn_port = 15580;
-    uint8_t blob[skypost::kSettingsBlobBytes]{};
-    REQUIRE(skypost::to_blob(stored, blob, sizeof(blob)) == sizeof(blob));
+    uint8_t blob[skypost::kLegacySettingsBlobBytes]{};
+    REQUIRE(skypost::to_legacy_v2_blob(stored, blob, sizeof(blob)) == sizeof(blob));
 
     skypost::Settings v2{};
-    REQUIRE(skypost::from_blob(blob, sizeof(blob), v2));
+    REQUIRE(skypost::from_legacy_blob(blob, sizeof(blob), v2));
     CHECK(v2.ogn_port == 15580);
 
     blob[4] = 1;
     skypost::Settings v1{};
-    REQUIRE(skypost::from_blob(blob, sizeof(blob), v1));
+    REQUIRE(skypost::from_legacy_blob(blob, sizeof(blob), v1));
     CHECK(v1.ogn_port == 14580);
 }
 
