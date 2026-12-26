@@ -46,12 +46,12 @@ export default class extends DeviceController {
   render() {
     const unit = this.unit
     const state = unit?.state ?? null
-    this.captureCard.render(unit, state)
+    if (this.hasCaptureTarget) this.captureCard.render(unit, state)
     this.#report(unit, state)
   }
 
   #report(unit, state) {
-    this.reportTarget.hidden = !(unit?.linked ?? false) || !state?.dump
+    this.reportTarget.hidden = !(unit?.linked ?? false) || !unit.can("diagnostics") || !state?.dump
     this.reportMessageTarget.hidden = !this.reported
     this.reportMessageTarget.textContent = this.reported ? say(`report.${this.reported.key}`, this.reported.values) : ""
     this.reportMessageTarget.classList.toggle("is-good", this.reported?.good === true)

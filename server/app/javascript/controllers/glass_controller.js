@@ -5,26 +5,27 @@ import { say } from "controllers/briefing/words"
 const TICK_MS = 250
 
 export default class extends Controller {
-  static targets = ["glass", "words", "lamp", "press", "seconds", "remembers"]
+  static targets = ["glass", "words", "lamp", "station", "press", "seconds", "remembers"]
   static values = { module: String }
 
   disconnect() {
     this.#stop()
   }
 
-  show({ title, prompt, argument = "", settings = "", product, lamp = false, remembers = false, sounds = true, paired = false }) {
+  show({ title, prompt, argument = "", settings = "", product, lamp = false, station = false, remembers = false, sounds = true, paired = false }) {
     const asking = `${prompt}|${argument}|${settings}|${product}|${remembers}|${sounds}|${paired}`
     if (this.asking === asking) return
     this.asking = asking
     this.request = { prompt, argument, settings, sounds, paired }
-    this.lamp = lamp
+    this.pictured = lamp || station
     this.element.hidden = false
     this.remembersTarget.hidden = !remembers
     this.lampTarget.hidden = !lamp
+    this.stationTarget.hidden = !station
     this.glassTarget.setAttribute("aria-label", title)
     this.wordsTarget.textContent = title
     this.#showGlass(false)
-    this.pressTarget.textContent = say("words.glass_press", { product })
+    this.pressTarget.textContent = say(station ? "words.station_press" : "words.glass_press", { product })
     this.askedAt = performance.now()
     this.painted = null
     clearInterval(this.ticker)
@@ -48,7 +49,7 @@ export default class extends Controller {
 
   async #paint(seconds) {
     this.painted = seconds
-    if (this.lamp) return
+    if (this.pictured) return
     const asking = this.asking
     const simulator = await this.#simulator()
     if (asking !== this.asking) return
@@ -58,8 +59,8 @@ export default class extends Controller {
   }
 
   #showGlass(drawn) {
-    this.glassTarget.hidden = this.lamp || !drawn
-    this.wordsTarget.hidden = this.lamp || drawn
+    this.glassTarget.hidden = this.pictured || !drawn
+    this.wordsTarget.hidden = this.pictured || drawn
   }
 
   #simulator() {

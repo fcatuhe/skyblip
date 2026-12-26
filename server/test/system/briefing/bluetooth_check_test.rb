@@ -27,7 +27,7 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
     assert_no_selector ".fleet-unsupported"
     assert_button "Connect a device"
     assert_no_button "Connect with a USB cable"
-    assert_link "Set up a device"
+    assert_link "Add a device"
 
     find(".bluetooth-check-summary").click
     assert_selector ".bluetooth-check details[open]"

@@ -21,7 +21,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
 
       click_button "Connect a device"
       assert_current_path "/briefing/devices/go-00012a"
-      assert_selector ".unit-facts", text: "Connected · 82 % · On the ground · 0.1.0+1000, development"
+      assert_selector ".unit-facts", text: "Connected · Bluetooth · 82 % · On the ground · 0.1.0+1000, development"
       assert_selector ".aircraft-row", text: /F-JXYZ\s*Light helicopter/
       assert_select "Alarm", selected: "Soft sound + visual"
       assert_selector ".fleet-unit.is-linked", text: "Go 00012A"
@@ -34,15 +34,15 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_bravo(battery: nil, charging: true)
     on_the_shelf do
       connect_device
-      assert_selector ".unit-facts", text: "Connected · Charging"
+      assert_selector ".unit-facts", text: "Connected · Bluetooth · Charging"
       screen "05a-bravo-charging"
       page.execute_script("Object.assign(#{unit("3F2A")}, { charging: false, charged: true }).status()")
-      assert_selector ".unit-facts", text: "Connected · Charged"
+      assert_selector ".unit-facts", text: "Connected · Bluetooth · Charged"
       screen "05b-bravo-charged"
     end
   end
 
-  test "a device this browser met opens by itself after a reload, with what it last read, and connects from there" do
+  test "a device this browser met waits on Home after a reload, with what it last read on its page, and connects from there" do
     in_range a_go
     on_the_shelf do
       visit "/briefing"
@@ -50,19 +50,17 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector ".unit-banner", text: "0.1.0+1765 is out."
 
       visit "/briefing"
-      assert_current_path "/briefing/devices/go-00012a"
+      assert_selector "h1", text: "Your devices"
+      assert_selector ".fleet-unit", text: /Go 00012A\s*F-JXYZ · Not connected · last read [^\n]*\n0.1.0\+1765 is out/
+      assert_selector ".fleet-set-up.button-app--quiet", text: "Add a device"
+      screen "03-home-remembered"
+
+      click_link "Go 00012A"
       assert_selector ".unit-last", text: /Aircraft\s*F-JXYZ/
       assert_selector ".unit-banner", text: "0.1.0+1765 is out. Your device is running 0.1.0+1000."
       assert_no_link "Update"
       screen "04-device-not-connected"
 
-      find(".app-bar-brand").click
-      assert_selector "h1", text: "Your devices"
-      assert_selector ".fleet-unit", text: /Go 00012A\s*F-JXYZ · Not connected · seen [^\n]*\n0.1.0\+1765 is out/
-      assert_selector ".fleet-set-up.button-app--quiet", text: "Set up a device"
-      screen "03-home-remembered"
-
-      click_link "Go 00012A"
       within(".unit") { click_button "Connect" }
       assert_selector ".aircraft-row", text: "F-JXYZ"
       assert_equal [ [ { "name" => "skyBlip Go 00012A" }, { "name" => "skyBlip Go+ 00012A" } ] ], page.evaluate_script("fakeFleet.asked")
@@ -715,7 +713,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector "h1", text: "Votre skyBlip"
       click_button "Connecter un appareil"
       assert_current_path "/briefing/devices/go-00012a"
-      assert_selector ".unit-facts", text: "Connecté · 82 %"
+      assert_selector ".unit-facts", text: "Connecté · Bluetooth · 82 %"
       assert_selector ".unit-protocols", text: "Protocoles radio : ADS-L 0.1.0, ALP-TAS 0.1.0"
       assert_selector ".unit-banner", text: "0.1.0+1765 est sortie. Vous avez 0.1.0+1000."
       assert_selector ".aircraft-row", text: /F-JXYZ\s*Hélicoptère léger/

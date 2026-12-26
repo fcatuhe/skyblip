@@ -209,6 +209,11 @@ test('Updater gates learning by capabilities on old skyPost without SMP, handles
   assert.equal(asked.includes('protocols'), false);
   assert.equal(asked.includes('diagnostics'), false);
   assert.equal(asked.includes('station_status'), true);
+  assert.deepEqual(['station_status', 'diagnostics', 'browsers'].map(capability => updater.can(capability)), [true, false, false]);
+
+  const reads = asked.filter(command => command === 'station_status').length;
+  await updater.readStationStatus();
+  assert.equal(asked.filter(command => command === 'station_status').length, reads + 1);
 
   await updater.saveSettings({ wifi_ssid: 'Airfield 2', wifi_passphrase: 'super-secret' });
   await new Promise(resolve => setTimeout(resolve, 20));

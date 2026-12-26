@@ -229,6 +229,10 @@ export class Unit {
     return this.needsActivation || this.pending ? { page: 'setup', step: 'connect', product: this.product } : { page: 'device', path: `/briefing/devices/${this.slug}` };
   }
 
+  can(capability) {
+    return this.#updater?.can(capability) ?? false;
+  }
+
   get attempt() {
     return this.#fleet.attempts.of(this);
   }

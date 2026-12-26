@@ -126,7 +126,6 @@ export default class extends DeviceController {
     this.#message(state, fleet)
     if (!fleet) return
     this.#follow(state, fleet)
-    this.#greet(fleet)
     const airborne = state.status?.flight === "airborne" && state.trust !== "trusted"
     const idle = state.phase === "ready" && !airborne && !state.refusedOnDevice
     this.#list(fleet, idle, unit.product)
@@ -134,13 +133,6 @@ export default class extends DeviceController {
     this.#foot(fleet, idle, unit)
     this.#transponder(state, fleet, idle)
     this.#flarm(state, fleet, idle)
-  }
-
-  #greet(fleet) {
-    if (this.greeted) return
-    this.greeted = true
-    const inUse = fleet.list[fleet.inUse]
-    if (new URLSearchParams(location.search).has("activated") && !aircraftName(inUse)) this.#open({ index: fleet.inUse, revision: fleet.revision }, inUse)
   }
 
   #follow(state, fleet) {

@@ -17,8 +17,8 @@ const WORKING = new Set(["asking", "confirming", "uploading", "installing", "reb
 
 export default class extends DeviceController {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerBoth", "bannerAction", "offline", "lastRead", "connect", "connectUsb", "oldUsbNotice", "updateOverUsb", "reconnect",
-                    "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
-  static values = { home: String, activation: String, named: Boolean, prompts: Array }
+                    "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion", "gated", "unsupported"]
+  static values = { home: String, activation: String, named: Boolean, prompts: Array, needs: String }
   static outlets = ["glass"]
 
   connect() {
@@ -42,7 +42,7 @@ export default class extends DeviceController {
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
       } else if (connected !== this.unit) {
-        if (connected.linked || connected.skypostPath) {
+        if (connected.linked) {
           this.failure = { key: "wrong_device", picked: shortName(connected), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
         } else if (connected.state?.notice) {
           this.failure = connected.state.notice
@@ -98,10 +98,6 @@ export default class extends DeviceController {
     Turbo.visit(this.bannerActionTarget.href)
   }
 
-  #activated() {
-    return new URLSearchParams(location.search).has("activated")
-  }
-
   render() {
     const unit = this.unit
     const state = unit?.state ?? null
@@ -117,21 +113,28 @@ export default class extends DeviceController {
     this.disconnectTarget.hidden = !linked || settling || working
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
-    const activated = named && linked && this.#activated()
-    this.#notes(unit, state, activated)
+    this.#gate(unit, linked)
+    this.#notes(unit, state)
     const asking = state?.phase === "confirming" && asks
-    if (this.hasBannerTarget) this.#banner(unit, linked, asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne")
-    this.#rows(state, linked && !asking)
+    if (this.hasBannerTarget) this.#banner(unit, linked, asking || state?.refusedOnDevice || state?.status?.flight === "airborne")
+    this.#rows(unit, state, linked && !asking)
     if (this.promptsValue.length > 0) this.#glass(unit, asking)
     if (named && linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.render())
   }
 
-  #rows(state, shown) {
+  #gate(unit, linked) {
+    if (!this.hasGatedTarget) return
+    const refused = linked && Boolean(unit.state.settings) && !unit.can(this.needsValue)
+    this.gatedTarget.hidden = refused
+    this.unsupportedTarget.hidden = !refused
+  }
+
+  #rows(unit, state, shown) {
     if (this.hasFirmwareRowTarget) this.#firmwareRow(state, shown)
-    if (this.hasDiagnosticsRowTarget) this.diagnosticsRowTarget.hidden = !shown
+    if (this.hasDiagnosticsRowTarget) this.diagnosticsRowTarget.hidden = !shown || !unit.can("diagnostics")
     if (this.hasTerminalRowTarget) this.terminalRowTarget.hidden = !shown
     if (this.hasBrowsersRowTarget) {
-      const browsers = shown && state.trust === "trusted" ? state.browsers : null
+      const browsers = shown && unit.can("browsers") && state.trust === "trusted" ? state.browsers : null
       this.browsersRowTarget.hidden = !browsers
       this.browsersCountTarget.textContent = browsers ? browsers.length : ""
     }
@@ -160,8 +163,7 @@ export default class extends DeviceController {
     const usb = hasUsbLink()
     const oldUsb = unit?.usbKnownMissing ?? false
     const canUsb = usb && !oldUsb
-    const smallMtu = unit?.state?.notice?.key === "small_mtu"
-    const usbFallback = Boolean(this.bleFailed || smallMtu || ["unreachable", "link_lost"].includes(unit?.state?.notice?.key))
+    const usbFallback = Boolean(this.bleFailed || (unit?.transport !== "usb" && ["small_mtu", "unreachable", "link_lost", "timeout", "failed", "claimed", "not_back"].includes(unit?.state?.notice?.key)))
     if (this.hasOldUsbNoticeTarget) this.oldUsbNoticeTarget.hidden = bluetooth || !usb || !oldUsb
     if (this.hasUpdateOverUsbTarget) this.updateOverUsbTarget.hidden = bluetooth || !usb || !oldUsb
     this.connectTarget.hidden = !bluetooth && !canUsb
@@ -189,9 +191,9 @@ export default class extends DeviceController {
     }))
   }
 
-  #notes(unit, state, activated) {
+  #notes(unit, state) {
     const notes = []
-    if (activated) notes.push([say("words.activated", { name: unit.name }), null, "is-good"])
+    if (unit && !unit.linked && unit.attempt?.kind === "update" && !WORKING.has(state?.phase)) notes.push([say("words.update_unfinished")])
     if (unit?.needsActivation) notes.push([say("notices.not_activated"), "activate"])
     if (state?.status?.flight === "airborne") notes.push([say(state.trust === "trusted" ? "words.in_flight_lock_trusted" : "words.in_flight_lock")])
     if (state?.refusedOnDevice) notes.push([say("words.reconnect_needed")])
@@ -208,10 +210,9 @@ export default class extends DeviceController {
     this.notesTarget.replaceChildren(...shown.map(note => this.#note(...note)))
   }
 
-  #note(text, action, tone = null) {
+  #note(text, action) {
     const note = document.createElement("p")
     note.textContent = text
-    if (tone) note.className = tone
     if (action === "activate") {
       const link = document.createElement("a")
       link.className = "button-app button-app--small"
@@ -260,6 +261,7 @@ export default class extends DeviceController {
     const remembers = ["set", "pair"].includes(unit?.state?.task) && unit.state.trust === "proven"
     if (!asking) return this.glass.hide()
     const { task, asked, settings } = unit.state
+    if (unit.product === "skypost") return this.glass.show({ title: PROMPTS[task], prompt: task, product: productWord(unit), station: true, remembers })
     const { sounds, onBravo } = alarmOn(unit.state)
     this.glass.show({
       sounds, paired: onBravo,
