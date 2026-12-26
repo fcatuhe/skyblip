@@ -65,6 +65,43 @@ class JournalTest < ApplicationSystemTestCase
     assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
   end
 
+  test "an eager Turbo frame whose fetch fails before the journal controller connects is left out" do
+    page.driver.browser.page.evaluate_on_new_document(<<~JS)
+      window.__earlyTurboError = null
+      window.__earlyHadJournal = null
+      document.addEventListener("turbo:fetch-request-error", ({ detail }) => {
+        window.__earlyTurboError = detail.error
+        window.__earlyHadJournal = Boolean(window.Stimulus?.getControllerForElementAndIdentifier(document.body, "journal"))
+      })
+      const originalFetch = window.fetch.bind(window)
+      window.fetch = (input, init) => {
+        const url = typeof input === "string" ? input : input?.url
+        if (url?.includes("/briefing/simulator_build")) {
+          const failure = new TypeError("Failed to fetch")
+          failure.stack = `TypeError: Failed to fetch\\n    at W (${location.origin}/assets/turbo.min.js:5:7238)\\n    at z.perform (${location.origin}/assets/turbo.min.js:5:9017)`
+          return Promise.reject(failure)
+        }
+        return originalFetch(input, init)
+      }
+    JS
+
+    visit "/try"
+
+    assert_equal false, page.evaluate_script("window.__earlyHadJournal")
+    assert_equal "Failed to fetch", page.evaluate_script("window.__earlyTurboError?.message")
+
+    page.execute_script(<<~JS)
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: window.__earlyTurboError }))
+      const own = new TypeError("the gauge broke")
+      own.stack = `TypeError: the gauge broke\\n    at read (${location.origin}/assets/application.js:3:7)`
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: own }))
+    JS
+
+    assert_equal "the gauge broke", journaled("browser.failed").payload["message"]
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
+  end
+
   test "a Turbo response aborted or dropped while reading its HTML body is left out, and the site's own rejection is told" do
     visit "/"
 

@@ -1,4 +1,5 @@
 pin "application"
+pin "turbo_errors"
 pin "freshness"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
