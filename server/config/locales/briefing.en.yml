@@ -464,6 +464,7 @@ en:
       station: "Name the station and give it the airfield's Wi-Fi. Relay mode, feeds and antenna stay on its page."
       done_skypost: "%{name} saved its settings. It relays once every line below is OK."
       done_skypost_later: "%{name} is installed and activated. Its Wi-Fi can wait: set it here or on its page."
+      done_skypost_kept: "%{name} keeps the settings it had. It relays once every line below is OK."
     setup_notices:
       port_closed: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running older skyBlip firmware connects over Bluetooth."
       port_failed: "The USB port could not be opened:"
@@ -612,6 +613,7 @@ en:
           wrong_product: This image is not built for skyPost. Choose a skyPost firmware file.
           not_listed_usb: Nothing listed? Check the USB cable and make sure the station runs skyPost firmware.
           download_failed: Could not download the firmware image. Check your internet connection and retry.
+          save_dropped: "The connection dropped before the station applied it. Nothing changed. Reconnect and apply it again, or do it later on its page."
         settings: Site settings
         save: Apply to station
         maintenance: Firmware and data

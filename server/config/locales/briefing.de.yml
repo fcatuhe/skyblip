@@ -464,6 +464,7 @@ de:
       station: "Benennen Sie die Station und geben Sie ihr das WLAN des Flugplatzes. Weiterleitung, Daten und Antenne stehen auf ihrer Seite."
       done_skypost: "%{name} hat die Einstellungen gespeichert. Die Station leitet weiter, sobald jede Zeile unten OK ist."
       done_skypost_later: "%{name} ist installiert und aktiviert. Das WLAN kann warten: Richten Sie es hier oder auf ihrer Seite ein."
+      done_skypost_kept: "%{name} behält ihre bisherigen Einstellungen. Sie leitet weiter, sobald jede Zeile unten OK ist."
     setup_notices:
       port_closed: "Nichts in der Liste? Schalte das Gerät ein und probiere ein anderes Kabel: viele USB-C-Kabel laden nur. Ein Gerät mit älterer skyBlip-Firmware verbindet sich über Bluetooth."
       port_failed: "Der USB-Anschluss ließ sich nicht öffnen:"
@@ -612,6 +613,7 @@ de:
           wrong_product: Dieses Abbild ist nicht für skyPost gebaut. Wähle eine skyPost-Firmware-Datei.
           not_listed_usb: Nichts aufgeführt? Prüfe das USB-Kabel und dass auf der Station skyPost-Firmware läuft.
           download_failed: Firmware-Abbild konnte nicht heruntergeladen werden. Prüfe die Internetverbindung und versuche es erneut.
+          save_dropped: "Die Verbindung brach ab, bevor die Station die Änderung übernahm. Nichts wurde geändert. Verbinden Sie sie neu und wiederholen Sie es, oder holen Sie es später auf ihrer Seite nach."
         settings: Standorteinstellungen
         save: Auf Station anwenden
         maintenance: Firmware und Daten

@@ -464,6 +464,7 @@ fr:
       station: "Nommez la station et donnez-lui le Wi-Fi de l'aérodrome. Le mode de relais, les flux et l'antenne se règlent sur sa page."
       done_skypost: "%{name} a enregistré ses paramètres. Elle relaie dès que chaque ligne ci-dessous est OK."
       done_skypost_later: "%{name} est installée et activée. Son Wi-Fi peut attendre : réglez-le ici ou sur sa page."
+      done_skypost_kept: "%{name} garde les réglages qu'elle avait. Elle relaie dès que chaque ligne ci-dessous est OK."
     setup_notices:
       port_closed: "Rien dans la liste ? Allumez l'appareil et essayez un autre câble : beaucoup de câbles USB-C ne font que charger. Un appareil sur un ancien firmware skyBlip se connecte en Bluetooth."
       port_failed: "Le port USB n\u2019a pas pu s\u2019ouvrir\u00a0:"
@@ -612,6 +613,7 @@ fr:
           wrong_product: "Cette image n\u2019est pas conçue pour skyPost. Choisir un fichier firmware skyPost."
           not_listed_usb: "Rien dans la liste ? Vérifier le câble USB et que la station exécute un firmware skyPost."
           download_failed: "Impossible de télécharger l\u2019image firmware. Vérifier la connexion internet et réessayer."
+          save_dropped: "La connexion a été coupée avant que la station applique les réglages. Rien n'a changé. Reconnectez-la et recommencez, ou faites-le plus tard sur sa page."
         settings: "Réglages du site"
         save: "Appliquer à la station"
         maintenance: "Firmware et données"

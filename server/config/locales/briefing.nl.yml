@@ -464,6 +464,7 @@ nl:
       station: "Geef het station een naam en de wifi van het vliegveld. Doorgeefmodus, gegevens en antenne staan op zijn pagina."
       done_skypost: "%{name} heeft zijn instellingen opgeslagen. Het geeft door zodra elke regel hieronder OK is."
       done_skypost_later: "%{name} is geïnstalleerd en geactiveerd. De wifi kan wachten: stel die hier of op zijn pagina in."
+      done_skypost_kept: "%{name} houdt de instellingen die het had. Het geeft verkeer door zodra elke regel hieronder OK is."
     setup_notices:
       port_closed: "Niets in de lijst? Zet het apparaat aan en probeer een andere kabel: veel USB-C-kabels laden alleen op. Een apparaat met oudere skyBlip-firmware verbindt via Bluetooth."
       port_failed: "De USB-poort kon niet worden geopend:"
@@ -612,6 +613,7 @@ nl:
           wrong_product: Deze image is niet voor skyPost gebouwd. Kies een skyPost-firmwarebestand.
           not_listed_usb: Niets in de lijst? Controleer de USB-kabel en of het station skyPost-firmware draait.
           download_failed: Kan het firmwarebestand niet downloaden. Controleer de internetverbinding en probeer opnieuw.
+          save_dropped: "De verbinding viel weg voordat het station dit toepaste. Er is niets veranderd. Verbind opnieuw en pas het nog eens toe, of doe het later op zijn pagina."
         settings: Locatie-instellingen
         save: Toepassen op station
         maintenance: Firmware en gegevens

@@ -464,6 +464,7 @@ it:
       station: "Dai un nome alla stazione e il Wi-Fi dell'aeroporto. Modalità di ritrasmissione, flussi e antenna restano nella sua pagina."
       done_skypost: "%{name} ha salvato le impostazioni. Ritrasmette quando ogni riga qui sotto è OK."
       done_skypost_later: "%{name} è installata e attivata. Il Wi-Fi può aspettare: impostalo qui o nella sua pagina."
+      done_skypost_kept: "%{name} mantiene le impostazioni che aveva. Ritrasmette quando ogni riga qui sotto è OK."
     setup_notices:
       port_closed: "Nulla in elenco? Accendi il dispositivo e prova un altro cavo: molti cavi USB-C ricaricano soltanto. Un dispositivo con firmware skyBlip precedente si connette via Bluetooth."
       port_failed: "Impossibile aprire la porta USB:"
@@ -612,6 +613,7 @@ it:
           wrong_product: Questa immagine non è per skyPost. Scegli un file firmware skyPost.
           not_listed_usb: Nessun dispositivo in elenco? Controlla il cavo USB e che la stazione esegua firmware skyPost.
           download_failed: Impossibile scaricare il firmware. Controlla la connessione internet e riprova.
+          save_dropped: "La connessione si è interrotta prima che la stazione applicasse le impostazioni. Non è cambiato nulla. Ricollegala e riprova, oppure fallo più tardi nella sua pagina."
         settings: Impostazioni del sito
         save: Applica alla stazione
         maintenance: Firmware e dati

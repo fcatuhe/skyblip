@@ -464,6 +464,7 @@ pl:
       station: "Nazwij stację i podaj jej Wi-Fi lotniska. Tryb retransmisji, źródła i antena są na jej stronie."
       done_skypost: "%{name} zapisała ustawienia. Retransmituje, gdy każdy wiersz poniżej ma stan OK."
       done_skypost_later: "%{name} jest zainstalowana i aktywowana. Wi-Fi może poczekać: ustaw je tutaj lub na jej stronie."
+      done_skypost_kept: "%{name} zachowuje dotychczasowe ustawienia. Retransmituje, gdy każda linia poniżej ma stan OK."
     setup_notices:
       port_closed: "Nic na liście? Włącz urządzenie i wypróbuj inny kabel: wiele kabli USB-C służy tylko do ładowania. Urządzenie ze starszym oprogramowaniem skyBlip łączy się przez Bluetooth."
       port_failed: "Nie udało się otworzyć portu USB:"
@@ -612,6 +613,7 @@ pl:
           wrong_product: Ten obraz nie jest przeznaczony dla skyPost. Wybierz plik firmware skyPost.
           not_listed_usb: Nic nie widać? Sprawdź kabel USB i upewnij się, że stacja działa na firmware skyPost.
           download_failed: Nie udało się pobrać obrazu firmware. Sprawdź połączenie z internetem i spróbuj ponownie.
+          save_dropped: "Połączenie zostało przerwane, zanim stacja zastosowała ustawienia. Nic się nie zmieniło. Połącz ją ponownie i spróbuj jeszcze raz albo zrób to później na jej stronie."
         settings: Ustawienia stanowiska
         save: Zastosuj w stacji
         maintenance: Firmware i dane

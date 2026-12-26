@@ -851,7 +851,7 @@ export default class extends Controller {
     const state = unit.linked ? unit.state : null
     if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") {
       this.clearSecret()
-      return this.#finished()
+      return this.#finished({ saved: true })
     }
     this.stationForm.render(state)
     const working = Boolean(this.saving) && ["asking", "confirming"].includes(state?.phase)
@@ -886,7 +886,7 @@ export default class extends Controller {
     const kind = this.#case()
     const target = this.#aircraftUnit()
     const state = target?.state
-    if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") return this.#finished()
+    if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") return this.#finished({ saved: true })
     if (state?.settings && this.filled !== target) this.#fill(state.settings, target)
     const shown = kind === "tango" && !this.editing ? [] : FIELDS[kind]
     for (const field of this.aircraftFieldsTarget.querySelectorAll("[data-setting]")) field.hidden = !shown.includes(field.dataset.setting)
@@ -931,7 +931,7 @@ export default class extends Controller {
     return typed
   }
 
-  #finished() {
+  #finished({ saved = false } = {}) {
     const kind = this.#case()
     const shown = this.#aircraftUnit() ?? this.unit
     const partner = kind === "tango" ? this.fleet.units.find(unit => unit !== shown && unit.linked && unit.product === PARTNER[shown.product]) : null
@@ -944,9 +944,9 @@ export default class extends Controller {
       partnerName: partner ? shortName(partner) : "",
       other: PARTNER[this.unit.product],
     }
-    this.doneInfo.saved = Boolean(this.saving)
+    this.doneInfo.saved = saved
     this.doneHandedOff = false
-    sharedJournal().record("installer.finished", { kind, saved: Boolean(this.saving) })
+    sharedJournal().record("installer.finished", { kind, saved })
     this.#forget()
     this.saving = false
     this.#stage({ stage: "done" })
@@ -956,7 +956,8 @@ export default class extends Controller {
     if (this.glass) this.glass.hide()
     const { kind, shown, saved, slug, name, listName, partnerName, other } = this.doneInfo
     const station = kind === "skypost"
-    this.doneTextTarget.textContent = say(station && !saved && !shown.state?.settings?.wifi_ssid ? "setup.done_skypost_later" : `setup.done_${kind}`, { name, partner: partnerName })
+    const unsaved = shown.linked && shown.state?.settings?.wifi_ssid ? "setup.done_skypost_kept" : "setup.done_skypost_later"
+    this.doneTextTarget.textContent = say(station && !saved ? unsaved : `setup.done_${kind}`, { name, partner: partnerName })
     this.stationDoneTarget.hidden = !station
     if (station) this.stationReadiness.render(shown)
     this.openTarget.href = this.#path(slug)

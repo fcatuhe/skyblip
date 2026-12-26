@@ -464,6 +464,7 @@ es:
       station: "Pon nombre a la estación y dale el wifi del aeródromo. El modo de retransmisión, las fuentes y la antena están en su página."
       done_skypost: "%{name} guardó sus ajustes. Retransmite cuando cada línea de abajo esté correcta."
       done_skypost_later: "%{name} está instalada y activada. El wifi puede esperar: ajústalo aquí o en su página."
+      done_skypost_kept: "%{name} conserva los ajustes que tenía. Retransmite cuando todas las líneas de abajo estén OK."
     setup_notices:
       port_closed: "¿No aparece nada? Enciende el dispositivo y prueba otro cable: muchos cables USB-C solo cargan. Un equipo con firmware skyBlip antiguo se conecta por Bluetooth."
       port_failed: "No se ha podido abrir el puerto USB:"
@@ -612,6 +613,7 @@ es:
           wrong_product: "Esta imagen no está compilada para skyPost. Elige un archivo de firmware skyPost."
           not_listed_usb: "¿No aparece nada? Comprueba el cable USB y que la estación ejecute firmware skyPost."
           download_failed: "No se pudo descargar la imagen de firmware. Comprueba tu conexión a internet e inténtalo de nuevo."
+          save_dropped: "La conexión se cortó antes de que la estación aplicara los ajustes. No ha cambiado nada. Vuelve a conectarla y aplícalos de nuevo, o hazlo más tarde en su página."
         settings: "Ajustes del emplazamiento"
         save: "Aplicar a la estación"
         maintenance: "Firmware y datos"

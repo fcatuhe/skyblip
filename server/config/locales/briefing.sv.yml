@@ -464,6 +464,7 @@ sv:
       station: "Namnge stationen och ge den flygfältets Wi-Fi. Reläläge, flöden och antenn finns på dess sida."
       done_skypost: "%{name} sparade sina inställningar. Den vidarebefordrar när varje rad nedan är OK."
       done_skypost_later: "%{name} är installerad och aktiverad. Wi-Fi kan vänta: ställ in det här eller på dess sida."
+      done_skypost_kept: "%{name} behåller sina inställningar. Den vidarebefordrar när varje rad nedan är OK."
     setup_notices:
       port_closed: "Inget i listan? Slå på enheten och prova en annan kabel: många USB-C-kablar laddar bara. En enhet med äldre skyBlip-mjukvara ansluter via Bluetooth."
       port_failed: "USB-porten kunde inte öppnas:"
@@ -612,6 +613,7 @@ sv:
           wrong_product: Den här avbildningen är inte byggd för skyPost. Välj en skyPost-firmwarefil.
           not_listed_usb: Syns inget i listan? Kontrollera USB-kabeln och att stationen kör skyPost-firmware.
           download_failed: Kunde inte ladda ner firmwarefilen. Kontrollera internetanslutningen och försök igen.
+          save_dropped: "Anslutningen bröts innan stationen tillämpade ändringen. Inget har ändrats. Anslut igen och försök på nytt, eller gör det senare på dess sida."
         settings: Platsinställningar
         save: Tillämpa på stationen
         maintenance: Firmware och data

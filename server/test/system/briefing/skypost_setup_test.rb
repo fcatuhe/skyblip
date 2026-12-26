@@ -199,6 +199,39 @@ class Briefing::SkypostSetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "a station whose link drops before it saves is never said to have saved" do
+    in_chrome_on "Android", mobile: true
+    in_range a_new_station(pressAfterMs: 30)
+    without_web_serial
+    with_installers do
+      visit "/briefing/setup?installed=skypost&tag=0a44"
+      click_button "Connect"
+      fill_in "Wi-Fi network (SSID)", with: "Clubhouse"
+      page.execute_script("fakeFleet.units[0].pressAfterMs = null")
+      click_button "Apply"
+      assert_selector ".glass-prompt", text: "Press BOOT on the station."
+      page.execute_script("fakeFleet.units[0].drop()")
+      assert_selector ".unit-message", text: "The connection dropped before the station applied it. Nothing changed."
+      click_button "Later"
+      assert_text "is installed and activated. Its Wi-Fi can wait: set it here or on its page."
+      assert_no_text "saved its settings"
+      assert_equal false, journaled("installer.finished").payload["saved"]
+    end
+  end
+
+  test "a station that keeps the Wi-Fi it already had is not said to have saved" do
+    in_chrome_on "Android", mobile: true
+    in_range a_new_station(pressAfterMs: 30, stored: STATION_STORED)
+    without_web_serial
+    with_installers do
+      visit "/briefing/setup?installed=skypost&tag=0a44"
+      click_button "Connect"
+      assert_field "Wi-Fi network (SSID)", with: "Clubhouse"
+      click_button "Done"
+      assert_text "keeps the settings it had. It relays once every line below is OK."
+    end
+  end
+
   test "a phone that opened the station's code activates it with one press on BOOT" do
     in_chrome_on "Android", mobile: true
     in_range a_new_station
