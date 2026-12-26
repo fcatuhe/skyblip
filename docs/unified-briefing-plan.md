@@ -58,9 +58,9 @@ Use `views/briefing/_rail.html.erb:1-60` for both Home and the rail. Reuse the p
 
 Give all three cards the same background, image height and card width. Fit the full relevant silhouette. Stack in the same order on narrow screens. A photo selection supplies a hint to Add. It never authorizes writing. Keep actionable Add controls above the examples.
 
-Populated Home uses compact rows with small thumbnails, the actual connection, last read time and any pending action. Keep paired Bravo nested under its verified Go. Put skyPost below skyBlip. Use **IN THE AIRCRAFT** and **ON THE GROUND** headings only when both groups exist. Order live rows first within each group. A station-only owner sees stations immediately. Use the same order and selection in the rail.
+Populated Home uses compact rows with small thumbnails, the actual connection, last read time and any pending action. Keep paired Bravo nested under its verified Go. Put skyPost below skyBlip. Use **In the aircraft** and **On the ground** only when both groups exist. Leave uppercase styling to CSS. Order live rows first within each group. A station-only owner sees stations immediately. Use the same order and selection in the rail.
 
-Auto-open only on the first committed Home visit, after bounded discovery and the arrival queue settle. Require exactly one row in the whole fleet, a verified live link, no user input, no selected intent, no outstanding attempt and no protected work. Never auto-open from a Turbo preview, a timeout, a remembered offline record, a return to Home or a late arrival. A preview renders inert content and consumes no handoff.
+Auto-open only on the first committed Home visit, after bounded discovery and the arrival queue settle. Require exactly one row in the whole fleet, a verified live link, no user input, no selected intent, no outstanding attempt and no protected work. Never auto-open from a Turbo preview, a timeout, a remembered offline record, a return to Home or a late arrival. A preview renders inert content and consumes no handoff. When the sole live Go or skyPost has no assigned address, open Setup at **Connect**. Otherwise open the device page.
 
 ## Identify hardware before asking for a product
 
@@ -68,9 +68,11 @@ Restore granted runtime serial ports and remembered Bluetooth handles silently w
 
 **Add a device** offers **It is plugged in** and **It is switched on nearby**. Use one chooser per requested transport. Show only actions that the browser can perform. Use one selection in context through identification, setup and navigation. Changing from ROM to runtime can require a new grant.
 
+If the chooser closes or shows no match, keep **I don't see my device** on the same step. Offer **It is off**, **It is new** and **Another app is using it**. Show power and retry instructions for the first. Send a new board to Install or transfer that step to a compatible computer. For the last, explain how to release the other connection and retry. Android Chrome must offer the new-board path even when a blank board never appears in Bluetooth.
+
 1. For BLE or runtime USB `1209:5afe`, request claim-free `Identity` (39) first. Use product, variant, device ID, Bluetooth tag, version, release and USB capability. Read the address separately from configuration. Treat advertised names and USB IDs as hints. In open Add, identify an unexpected product and continue with it. For a named device, channel change, pairing, installed target or active attempt, block a mismatch and offer the identified device or a retry.
 2. Include `239a`, `2886`, native `303a:1001` and runtime USB in the explicit Setup picker. Route known UF2 loaders directly to the drive check. For uncertain application ports, try a short Meshtastic identification at 115200 baud. Deassert DTR and RTS promptly, test driver resets on open and avoid speculative boot commands. Restart recognized nRF boards into DFU only in an explicit install flow. Never send that command to an ESP. Keep unrelated UART bridges out of silent discovery.
-3. For ESP, attempt ROM sync after the passive probe. If reset fails, show the BOOT and RST picture, hold BOOT, tap RST and retry. Read chip ID 9, eFuse MAC and JEDEC flash size before erase. Match the current 8 MiB board profile exactly. Compare the MAC with the expected device when known. Convert six MAC bytes to the zero-padded eight-byte ID and use the final two bytes as the tag. Verify byte order against a real runtime identity before relying on it. See `hardware/platform/zephyr/{device_id.h:18-25,bluetooth_tag.h:15-21,identity.cpp:25-36}` and `firmware/boards/lilygo/t_beam_supreme/t_beam_supreme_procpu.dts:76-119`.
+3. For ESP, attempt ROM sync after the passive probe. If reset fails, show the BOOT and RST picture, hold BOOT, tap RST and retry. Read chip ID 9, eFuse MAC and JEDEC flash size before erase. The bare ROM has no `SPI_FLASH_RDID` SLIP command. After `SPI_ATTACH`, use `WRITE_REG` and `READ_REG` on SPI1 at `0x60002000` to issue JEDEC RDID (`0x9f`) and read 24 bits. Restore the controller state. Check the register sequence and MAC byte order on the bench. See Espressif's [S3 registers](https://github.com/espressif/esptool/blob/0c7cc45fb2a35a8e3208f2079c146abe46739767/esptool/targets/esp32s3.py#L34-L40) and [flash ID read](https://github.com/espressif/esptool/blob/0c7cc45fb2a35a8e3208f2079c146abe46739767/esptool/loader.py#L1241-L1245). Match the current 8 MiB board profile exactly. Compare the MAC with the expected device when known. Convert six MAC bytes to the zero-padded eight-byte ID and use the final two bytes as the tag. See `hardware/platform/zephyr/{device_id.h:18-25,bluetooth_tag.h:15-21,identity.cpp:25-36}` and `firmware/boards/lilygo/t_beam_supreme/t_beam_supreme_procpu.dts:76-119`.
 4. For nRF, read `INFO_UF2.TXT` from the chosen drive. Require matching Board-ID and SoftDevice. T-Echo needs S140 6.1.1 and X1 needs 7.3.0. Give a specific repair explanation for X1 on 6.1.1. Stop on missing, unrecognized or contradictory evidence. Show double RESET for Go or hold the button while plugging in Bravo. Reject a drive that contradicts the preceding probe or a pinned target.
 5. Where board evidence is silent, show the actual supported board and ask for confirmation. A supported chip, MAC and capacity cannot prove a particular PCB. A negative probe cannot be overridden by a click. If the person is unsure, stop before erase. A board that can run several products needs a separate explicit product choice. When skyBlip Panel ships on the T-Beam, a T-Beam match alone cannot select Deck. Keep Heltec and Panel out of install choices until supported builds and bench checks exist.
 
@@ -84,8 +86,8 @@ Keep the same step names, progress, Back behavior, instructions, retry controls 
 | --- | --- | --- |
 | Install | Adopt running firmware. Otherwise identify the board, show target, build and erase scope, ask for approval, write with progress and verify bytes. Record the expected device and build before leaving. | Go and Bravo write a validated UF2. Deck writes a complete confirmed factory image through the ESP ROM. |
 | Connect | Probe the running device again. Match product, known full ID, tag when available, expected build and image confirmation. Rebind the existing session only after a match. If full identity was unavailable before install, require explicit selection when candidates collide. | Activate unassigned Go and Post through the shared challenge, register and unlock exchange. Show the real button picture and remaining prompt time only after a pending reply. Read the resulting address before renaming. Bravo skips activation. |
-| Set up | Gather only applicable values. Show the changes, wait for the real verdict and read back durable, nonsecret values. If an acknowledgement is lost, read before deciding to retry. | Go gets aircraft type, callsign and address. Standalone Bravo gets its applicable address. For Tango select the exact partner first, configure the Go as the source, then verify both ends before reporting pairing. Deck gets station name and Wi-Fi. Leave relay, feed and advanced choices on the device page. |
-| Done | Say what was verified and link to that device. A copied file, dropped link, successful upload or QR scan alone never reaches Done. | Deck separates saved configuration from relay readiness. Show a failed network join and an Edit Wi-Fi action when known. Show "Check the station's screen" on older firmware. A missing sky view does not block desk setup. |
+| Set up | Gather only applicable values. Show the changes, wait for the real verdict and read back durable, nonsecret values. If an acknowledgement is lost, read before deciding to retry. | Go gets aircraft type, callsign and address. Standalone Bravo gets its applicable address. For Tango select the exact partner first, configure the Go as the source, then verify both ends before reporting pairing. Ask for the station name and a **2.4 GHz network** on Deck. Explain that it cannot join a 5 GHz-only network. Leave relay, feed and advanced choices on the device page. |
+| Done | Say what was verified and link to that device. A copied file, dropped link, successful upload or QR scan alone never reaches Done. | Deck separates saved configuration from relay readiness. Show the reported join error and **Edit Wi-Fi** even when satellite time is missing. On older builds, direct the owner to **NETWORK** on the station for signal and **Last error**. A missing sky view does not block desk setup. |
 
 Check the active browser's capabilities at each step. The six profiles below are feature sets for testing. A browser can move between them as grants, adapter state or flags change. See `javascript/skyblip/readiness.js:18-75` and `javascript/skyblip/transport.js:6-15`. Always pass a real serial handle on a serial-only path.
 
@@ -100,10 +102,10 @@ Check the active browser's capabilities at each step. The six profiles below are
 
 Apply the same fallback ladder everywhere. Explain the specific cause once on the current panel. Give one primary next action and put remaining viable choices behind it. Preserve entered nonsecret values. Retry a reversible read, offer the other working transport, repair the adapter or port, transfer to another browser, then offer the applicable by-hand path. Never repeat a destructive write without approval.
 
-- Treat chooser cancellation as a return to the same usable step. Distinguish permission denial, an occupied port, a missing Linux permission, another Briefing tab, an unsupported command, timeout, lost link, low power, firmware refusal and failed download. Recheck adapter availability. Offer USB before phone for small MTU when runtime USB exists. Suppress USB for known BLE-only images. Bound optional requests on older firmware and continue with supported actions.
+- Keep the chooser help and the retry action visible after cancellation. Distinguish permission denial, an occupied port, a missing Linux permission, another Briefing tab, an unsupported command, timeout, lost link, low power, firmware refusal and failed download. Recheck adapter availability. Offer working USB before phone transfer after any Bluetooth failure, including a busy connection, link loss, empty chooser or small MTU. Keep Bluetooth retry available unless the MTU prevents it. Suppress USB for known BLE-only images. Bound optional requests on older firmware and continue with supported actions.
 - For manual UF2, show the matching drive picture and verify the Board-ID and SoftDevice from a selected info file before offering the matching download. Explain how to copy it. A manual copy has no automatic browser trust. Reconnect and verify as usual. The ESP ROM never presents a UF2 drive.
 - Extend `models/briefing/handoff.rb:1-23`, both handoff controllers and `javascript/controllers/setup_controller.js:509-561`. Encode validated product, optional hex tag, full expected build, stage and permitted intent for all three products. Keep secrets, trust, raw handles and raw hardware IDs out of URLs. Use a short-lived target reference when a full ID was pinned and must survive transfer. Treat old codes as hints. Recompute capabilities from the build and receiving browser.
-- Release the original link and claim before showing an actionable QR. The receiver probes anew and verifies identity. A receiver with unusable Bluetooth and no suitable cable must itself offer transfer. Expired and conflicting session records cannot lock the next device to the previous install. Resume at the first unmet step and leave unrelated attempts available on their own rows.
+- Release the original link and claim before showing an actionable QR. Always offer **Continue here**. Invalidate the code and reacquire the lease on return. Reconnect and verify the identity and build before resuming. For a blank board, repeat identification before writing. Allow the owner to leave without scanning. A scan consumes the code once. The receiver probes anew and verifies identity. A receiver without the right APIs, or with an unusable Bluetooth link and no suitable cable, must itself offer transfer. Expired and conflicting session records cannot lock the next device to the previous install. Resume at the first unmet step and leave unrelated attempts available on their own rows.
 
 ## The device page reports only what the device proved
 
@@ -113,7 +115,7 @@ Use one `views/briefing/devices/_page.html.erb:1-31` shell for the main and nest
 - On Forget, close all associated sessions, remove local facts and grants, call Bluetooth device and serial port `forget()` where supported, and suppress restoration across arrivals and reloads if revocation fails or is unavailable. Use a local suppression record keyed to the device or handle. For anonymous port rebindings, probe without re-adding. Only an explicit Add can undo suppression. Explain how to remove remaining browser permissions. Managing keys stored by firmware is a separate action.
 - Show Go's aircraft list and fitted display or sensor controls, Bravo's supported address and alarm controls, and Tango only for eligible airborne pairs. A station has no flight, pairing or aircraft controls. Show network, feeds, relay mode, antenna gain and cable loss as supported. Keep custom feed hosts and ports under advanced settings. Preserve the wide-mode test warning and OGN and ODbL attribution.
 - Keep the passphrase write-only. Show "Saved on the station" only with evidence of a saved credential. Offer Replace and an explicit open-network action to clear it. An empty edit leaves the password unchanged. Preserve SSID case and spaces. Serialize the secret only into the local Set frame. Clear the input on completion, disconnect, navigation and before Turbo caching. Exclude it from Rails requests, cache, journal, QR, terminal, glass prompts, screenshots of prompts and support exports. Allowlist cached fields at the source. See `javascript/skyblip/{skypost.js:10-39,settings.js:1-10,74-79,fleet.js:125-149,terminal.js:23-30}` and `products/skypost/settings.cpp:206-224`.
-- Display the station's reported relay reason first. Distinguish local link, saved settings, Wi-Fi join, feed, PPS, airtime, radio health, fresh signed list, quiet sky and actual relay. A server list date describes publication only. Reuse the station's reason ordering from `products/skypost/state.cpp:5-15`. Show an unknown state on unsupported firmware. Link raw technical data only from Developer tools.
+- List every known unmet condition independently. Distinguish local link, saved settings, Wi-Fi join, feed, PPS, airtime, radio health, fresh signed list, quiet sky and actual relay. A server list date describes publication only. The headline in `products/skypost/state.cpp:5-15` checks PPS before Wi-Fi. Indoors it can say "TX OFF no PPS" while the password is wrong. Show both problems with a separate remedy for each. Show **Edit Wi-Fi** beside the reported cause. Never infer a bad password from a timeout. Mark unsupported facts unknown and point to **NETWORK** and **Last error** in `products/skypost/pages/pages.cpp:326-340`. Link raw technical data only from Developer tools.
 
 ### A firmware attempt stays attached to its device
 
@@ -121,9 +123,9 @@ Use the same Firmware page for current build, channel, changes, file selection, 
 
 1. Resolve the product, image kind, bootloader keys, downgrade policy, build and effective channel. Reuse `javascript/skyblip/channel.js:11-71` for pending choice reconciliation, wait, intermediate upgrade and cable cases. Keep the station's effective production or development track read-only until it durably stores a choice and its autonomous updater uses it. Explain automatic Wi-Fi updates. Display the last check only when reported.
 2. Before a local Deck update, explain that the trial needs Wi-Fi, a feed, healthy radio and a sky view for PPS within ten minutes. Otherwise the station can roll back. Offer to update later. A quiet sky is sufficient. Factory installation uses an already confirmed image. Never require PPS just to finish a factory install.
-3. Bind every download, file read, approval and upload to the intended device ID, operation generation, product and build. Validate asset size, digest, class, key compatibility and version. Keep runtime applications out of factory writers and factory images out of SMP. Show a press only on a device request. Dismiss on approval, refusal, expiry or link loss.
+3. Bind every download, file read, approval and upload to the intended device ID, operation generation, product and build. Validate asset size, digest, class, key compatibility and version. Keep runtime applications out of factory writers and factory images out of SMP. Show a press only on a device request. Dismiss on approval, refusal, expiry or link loss. After a refused press, **Try again** must reconnect and verify the device in a fresh session before requesting another prompt.
 4. Save only sanitized attempt facts such as device ID when known, slug, kind, expected version, stage and start time. Preserve the attempt across navigation, permission changes and restarts. On return say "Update not finished. Connect to check." Never restart the write automatically.
-5. Probe again after reboot. Read `update`, `install_report`, identity and running build. Distinguish confirmed target, still proving, autonomous replacement, explicit rollback, refusal, missing evidence and unreachable device. Do not equate the current 120-second return budget with a station's 600-second proof deadline. Continue showing a pending check when evidence is unavailable. See `javascript/skyblip/update.js:32-35,519-545,800-854` and `products/skypost/services/link.cpp:295-307`.
+5. Probe again after reboot. Read `update`, `install_report`, identity and running build. Distinguish confirmed target, still proving, autonomous replacement, explicit rollback, refusal, missing evidence and unreachable device. When `install_report` identifies the missing proof, name it after rollback. For example, say "It never got a satellite time signal" only when the evidence supports that cause. Otherwise report the rollback and say the cause is unknown. See `products/skypost/services/update.cpp:53-64`. Do not equate the current 120-second return budget with a station's 600-second proof deadline. Continue showing a pending check when evidence is unavailable. See `javascript/skyblip/update.js:32-35,519-545,800-854` and `products/skypost/services/link.cpp:295-307`.
 
 ## Rails and the browser share product and release definitions
 
@@ -135,6 +137,8 @@ Use `activate-go-3f2a` and `activate-post-3f2a` as internal pending keys. Keep `
 
 Build `Briefing::ReleaseManifest` in the Rails models and expose `GET /briefing/releases.json` through a read-only controller. Group by product and artifact kind before choosing latest releases. A newer release without station assets must leave the last eligible station release visible. Model release, beta and development, localized changes, tag, full build, board, kind, class, key, size, SHA-256, URL and runtime USB support. Keep branch and local images explicit. Validate same-origin release paths. Use a locale-aware cache key and five-minute freshness. Never silently substitute a development image for an unavailable production image.
 
+The three stable releases checked for this review, `v0.8.3` through `v0.8.5`, contain no skyPost artifacts. [dev-3952](https://github.com/fcatuhe/skyblip/releases/tag/dev-3952) includes both `skypost-dev-3952.factory.bin` and `skypost-dev-3952.signed.bin`. When a new Deck has only a compatible development build, show its exact name and ask "Install dev-3952? This station will follow development builds automatically. You cannot change the track in Briefing." Offer **Install dev-3952** and **Wait for a stable build**. Use the actual catalog tag in both places. Require explicit approval before writing. Default to an eligible stable build when available. Keep a running station on its existing track. If the production bootloader has no compatible release, explain why and allow waiting. Never bypass signing or downgrade checks.
+
 During migration render `views/briefing/{_shelf.html.erb,installers/show.html.erb,firmwares/show.html.erb}` from that catalog. Preserve the compact legacy OTA projection separately. Move browser consumers off any factory metadata in the old JSON before removing it. Test response sizes with long URLs and release history. Reference `models/release.rb:48-116,235-261` and `models/skypost/manifest.rb:11-43`.
 
 ### Fleet owns links and Installer owns factory writes
@@ -143,9 +147,9 @@ Use the shared `Fleet` lifetime across Turbo visits. Remove the station eviction
 
 Split `Updater` learning into identity, supported capability reads, link facts, product settings and optional SMP. Missing SMP removes update actions without preventing configuration. Gate browser proof, protocols, defaults, reports, diagnostics and browser lists. Queue commands and time out optional replies. Fail closed on missing mandatory evidence. Do not send the airborne sequence wholesale to older stations. See `javascript/skyblip/{update.js:295-331,519-541,activation.js:47-73,145-202,attestation.js:39-46}`.
 
-Make `TabLease` acquire an atomic shared lock before opening a port. Use a setup-wide exclusive lock while the identity or changing USB address is uncertain. Bind the runtime lock to the resolved device. Coordinate idle transfers through BroadcastChannel. In browsers without shared locks, disable speculative takeover and require explicit connection with firmware claim and port-exclusion checks. An unanswered lease request cannot establish ownership. Suppress same-tab and foreign serial watchers through ROM disappearance and runtime verification. Re-probe the new port. Preserve unrelated arrivals and discard late callbacks from any cancelled connection.
+Make `TabLease` acquire an atomic shared lock before opening a port. Use a setup-wide exclusive lock while the identity or changing USB address is uncertain. Bind the runtime lock to the resolved device. Coordinate idle transfers through BroadcastChannel. In browsers without shared locks, disable speculative takeover and require explicit connection with firmware claim and port-exclusion checks. An unanswered lease request cannot establish ownership. Suppress same-tab and foreign serial watchers through ROM disappearance and runtime verification. If the flash aborts during a write or the USB gap, stop the writer, close its handles and release the lease. Leave the interrupted attempt visible. The next owner must probe the port again. It can still be in ROM. Preserve unrelated arrivals and discard late callbacks from any cancelled connection.
 
-Make `Installer` expose identify, review, write, verify and recover through two writers, `uf2` and `esp_rom`. Keep both independent of the serial console. Veto `skyblip:before-reload` while writing. Intercept app navigation, language switches and Turbo visits, preserve the controller across history restoration, and request a browser unload warning. A browser can still close or crash. Reconcile such interruptions from the pending attempt. See `javascript/{freshness.js:4-32,skyblip/fleet.js:384-404,551-598,942-952,skyblip/tab_lease.js:54-107}`.
+Make `Installer` expose identify, review, write, verify and recover through two writers, `uf2` and `esp_rom`. Keep both independent of the serial console. Veto `skyblip:before-reload` from the first destructive action through write verification and re-enumeration. Intercept app navigation, language switches and Turbo visits, preserve the controller across history restoration, and request a browser unload warning. A browser can still close or crash. Reconcile such interruptions from the pending attempt. **Check again** probes the runtime after a lost return. **Identify again** repeats hardware checks after conflicting evidence. Both paths allow transfer and require fresh approval before another write. See `javascript/{freshness.js:4-32,skyblip/fleet.js:384-404,551-598,942-952,skyblip/tab_lease.js:54-107}`.
 
 ## Share the firmware companion service and keep board policy local
 
@@ -164,7 +168,7 @@ Move station handling onto `common::ConfigService` in small extractions. Provide
 
 ### Ship live status before replacing the dispatcher
 
-Publish an additive, capability-gated `StationStatus` read and change notification from the same snapshot used by the OLED. Encode compact values for relay reason, power, network, feed, GNSS and PPS, radio, list age, aircraft count, update stage and last check. Omit unsupported values. Coalesce changes and prioritize pending command replies. Gate diagnostics, protocol lists, browser management and terminal access individually.
+Publish an additive, capability-gated `StationStatus` read and change notification from the same snapshot used by the OLED. Encode compact values for relay reason, power, network, join result and error, feed, GNSS and PPS, radio, list age, aircraft count, update stage and last check. Omit unsupported values. Coalesce changes and prioritize pending command replies. Gate diagnostics, protocol lists, browser management and terminal access individually.
 
 Budget at most **182 bytes of payload** on a 185-byte ATT MTU. The current station uses a 256-byte local buffer and emits two host strings of up to 63 bytes plus a 32-byte SSID, 23-byte name and other keys. That can exceed the payload even with a valid local buffer. Split advanced host settings into separately bounded frames, omit defaults with explicit default semantics, and bound Set as well as Get, Defaults and StationStatus. Test maximum UTF-8 byte lengths. Return `small_mtu` with a cable or handoff path on smaller links. See `core/comms/config.h:18`, `products/skypost/{services/link.h:36,settings.h:24-31,settings.cpp:206-221}` and `core/comms/config.cpp:52-63`.
 
@@ -174,7 +178,7 @@ The current advertising payload uses 25 of 31 bytes. Flags take 3, the NUS UUID 
 
 Validate published size and SHA-256 before any permitted personalization. Both local and downloaded images must pass the same structural checks. Match product, target board layout, version, expected signing key and approved artifact provenance. A local ESP bootloader can replace the root of trust. Require an authenticated known factory digest or an explicitly verified development artifact before programming it. A ROM transfer checksum alone only verifies the transferred bytes.
 
-For ESP, require a valid ESP32-S3 bootloader starting with 0xE9, MCUboot magic 0x96F3B83D at slot zero offset 0x20000, a 0x300000-byte confirmed slot, valid TLV bounds, the 16-byte skyPost image class at TLV 0x75, IMAGE_OK at 24 bytes from the end and the exact trailing magic. Preserve everything from 0x320000 onward, including identity and key partitions. Use the layout in `scripts/factory_image.py:12-45`, `javascript/skyblip/image.js:3-22,63` and the T-Beam DTS cited above.
+For a local or downloaded ESP factory image, require `offset === 0` and `bytes.length === 0x320000` before any erase. This is the exact sum of slot start and slot size. The current `0x800000` limit in `javascript/skyblip/esp_flasher.js:4,215-218` permits writes across protected partitions. Reject short and oversize images. Require a valid ESP32-S3 bootloader starting with 0xE9, MCUboot magic 0x96F3B83D at slot zero offset 0x20000, a 0x300000-byte confirmed slot, valid TLV bounds, the 16-byte skyPost image class at TLV 0x75, IMAGE_OK at 24 bytes from the end and the exact trailing magic. Preserve slot 1 at `0x320000`, storage at `0x620000`, identity at `0x630000` and unit key at `0x631000`. Use the layout in `scripts/factory_image.py:12-45`, `javascript/skyblip/image.js:3-22,63` and the T-Beam DTS cited above.
 
 1. Enable the eight-key `TrustedBrowsers` store, proof, list and revocation on capable Deck builds. Never enroll a peer merely because it connected. On an approved factory install, use the public-key record format in `core/comms/{trusted_browsers.h:16-29,install_trust.h:15-23,install_trust.cpp:24-64}`. Preserve the existing UF2 behavior in `javascript/skyblip/installer.js:139-152`.
 2. Compute the end of the signed image including TLVs relative to slot zero. Round up to a 4,096-byte boundary. Require `page + 4096 <= slot_bytes - 4096`, a fully erased page and no overlap with any reserved MCUboot metadata for that build. Inject the 77-byte record into the merged image at `0x20000 + page`. Never use the final trailer page at 0x31f000. If the key, safe space or support is missing, skip provisioning and explain the button path.
@@ -183,7 +187,7 @@ For ESP, require a valid ESP32-S3 bootloader starting with 0xE9, MCUboot magic 0
 
 ### One owner controls staging through reboot
 
-Share a reservation between autonomous Wi-Fi OTA and local SMP. When local DFU is accepted, quiesce in-flight network writes or report busy before staging `ConfirmDfu`. Reserve for the full 30-second approval interval. Start the upload window only on authorization. On expiry, refusal, cancellation or departure close the gate, invalidate stale chunks and release the reservation. Preserve a completed upload until its verdict has been resolved. Never allow a second writer during verification, swap or trial. Bind cancellation to that connection and prevent repeat prompts until a fresh session.
+Share a reservation between autonomous Wi-Fi OTA and local SMP. If Wi-Fi is downloading or verifying, return busy to local DFU. Wait for the autonomous writer to release staging before allowing a retry. Never relabel an in-flight write as paused. Acquire staging atomically before showing `ConfirmDfu`. Reserve for the full 30-second approval interval. Start the upload window only on authorization. On expiry, refusal, cancellation, upload failure or departure close the gate, invalidate stale chunks and release the reservation. Preserve a completed upload until its verdict has been resolved. Never allow a second writer during verification, swap or trial. Bind cancellation to that connection and prevent repeat prompts until a fresh session.
 
 Keep the six-hour check, 15-minute relay idle condition, healthy station, external power or at least half charge and refused-image memory for autonomous OTA. Use the real update power gate at local approval and again immediately before swap. Never substitute permission to write settings. Check the actual staged version, product, trusted key, size and digest on both paths. Preserve the bootloader's final verification. Record the attempt and make rollback diagnosable even if report persistence fails. A confirmed local update and an independent autonomous update must have distinct outcomes.
 
@@ -198,134 +202,156 @@ Ship in increments with old firmware compatibility throughout. Each row gives th
 | Track | Work and exit condition |
 | --- | --- |
 | 0. Immediate fixes | Land the hotfix table above. Require a regression test for each bug, including board refusal, wrong target, lockout and production image selection. |
-| 1. Contracts and models | Freeze the route and identity grammar, release catalog and compact projection. Define capability and StationStatus frames. Reproduce the TLC results below. Add contract fixtures for old and new firmware before replacing controllers. |
+| 1. Contracts and models | Freeze the route and identity grammar, release catalog and compact projection. Define capability and StationStatus frames. Reproduce the TLC results below. Register every `server/test/tla/unified/*.cfg` and expected violation in `scripts/check_tla.rb`. Enforce exact config coverage. Run everystate in PR CI and the full Java TLC replay nightly. Add contract fixtures for old and new firmware before replacing controllers. |
 | 2. Briefing | Ship the name filters and shared connections first, then Home, shell, Setup, device sections and updates. Test old firmware with optional commands absent. Switch the three HTML routes and migration together. Keep the compact machine APIs accessible. |
-| 3. Firmware in parallel with Track 2 | Pull StationStatus forward. Extract scheduling, claims and identity, then prompts, trusted browsers, settings durability and update ownership. Enable ESP provisioning and Recovery separately after their bench gates. Remove duplicate handlers only after common fixtures pass on all products. |
+| 3. Firmware in parallel with Track 2 | Pull StationStatus forward. Extract scheduling, claims and identity, then prompts, trusted browsers, settings durability and update ownership. Enable ESP provisioning and Recovery separately after their bench gates. Extend `firmware/test/tla/ConfigSession.tla` for reply backpressure, refusal lockout and the ground USB approval rule once François decides. Extend `firmware/test/tla/UpdateFlow.tla` for shared staging, busy refusal, the prompt reservation and release on every abort. Require matching traces in the firmware and Briefing models and passing fixtures on all products before removing duplicate handlers. |
 | 4. Cleanup | Remove the separate layout, obsolete HTML controllers, redirect objects, special transfer and duplicated release selectors. Replace separation assertions. Verify old URLs, locales, device generations, rollback and the physical matrix below. Leave permanent redirects and machine endpoints intact. |
 
 ### Release checks exercise the implementation
 
 Run these checks during implementation. The TLC results below cover the proposed state machines only.
 
-- [ ] From `server/`, run `bin/rails test test/integration/briefing/skypost_test.rb` and `bin/rails test test/system/briefing`. Replace old separation assertions at `server/test/integration/briefing/skypost_test.rb:276-306`. Exercise all routes and direct unsupported resources, noindex, install menu, attribution, compact manifest size, caches, list signature and asset reads.
-- [ ] From `server/`, run `node --test test/javascript/test_*.mjs`. Replace the station eviction cases in `test/javascript/test_fleet.mjs:1069-1206`. Preserve the wrong-device and late-close cases in `test_skypost_link.mjs:393-692` and `test/system/briefing/skypost_connect_test.rb:17-107`. Add the negative traces below to the corresponding fleet, tab lease, installer, UF2, ESP, Tango and update suites. Test user selection, cancellation, delayed responses, forgotten grants, stale storage, input reuse, secret exclusion and lost acknowledgements.
+- [ ] From `server/`, run `bin/rails test test/integration/briefing/skypost_test.rb` and `bin/rails test test/system/briefing`. Replace old separation assertions at `server/test/integration/briefing/skypost_test.rb:276-306`. Test empty Home with three pictures and populated Home with one or both groups. Verify sole unactivated auto-open, the offline barrier and explicit Add after Forget. Exercise all routes and direct unsupported resources, noindex, install menu, attribution, compact manifest size, caches, list signature and asset reads.
+- [ ] From `server/`, run `node --test test/javascript/test_*.mjs`. Replace the station eviction cases in `test/javascript/test_fleet.mjs:1069-1206`. Preserve the wrong-device and late-close cases in `test_skypost_link.mjs:393-692` and `test/system/briefing/skypost_connect_test.rb:17-107`. Add the negative traces below to the corresponding fleet, tab lease, installer, UF2, ESP, Tango and update suites. Test stable, development-only and incompatible catalogs, including explicit consent and waiting. Test user selection, cancellation, delayed responses, forgotten grants, stale storage, input reuse, secret exclusion and lost acknowledgements.
 - [ ] From `firmware/`, run `make test`. Extend `test/products/skypost/{test_skypost_link.cpp,test_skypost_product.cpp,test_skypost_to_go.cpp}` and the common command fixtures. Check registry generation, invalid frames, bounded queues, stale peers, prompt lockout, maximum payloads, wrong keys, power transitions, migrations, rollback and opt-out enforcement. Build production and development images for all three products.
-- [ ] On real T-Echo, Go+, X1 and T-Beam Supreme units, cover factory, running, previous firmware, unknown firmware, multiple units and restored grants. Verify chooser names, actual Meshtastic replies, LEDs and button photos, missing or downgraded SoftDevice, wrong drive, foreign TLV, bad trailer, MAC byte order, JEDEC capacity, ROM reset failure, fresh USB grant and trust erase boundaries. Exercise rejection on an unrelated ESP32-S3 without erasing it.
-- [ ] Run all six profiles on appropriate desktop and mobile browsers. Include Linux Bluetooth disabled, missing adapter, busy serial port, phone transfer in each direction and a second transfer after a small MTU. Test Back, language change, deployment refresh, port removal at the last block and two tabs racing during enumeration. Check keyboard operation, narrow screens and every locale.
-- [ ] Test live settings approval, readback, both Tango partners, forgotten credentials, station Wi-Fi failure, stale list, no PPS and quiet healthy operation. Exercise local BLE and USB updates against concurrent Wi-Fi, cancel at the prompt, lose power before swap, switch targets during download, verify an indoor rollback after ten minutes and verify a successful outdoor trial. Confirm previous settings and identity survive.
+- [ ] On real T-Echo, Go+, X1 and T-Beam Supreme units, cover factory, running, previous firmware, unknown firmware, multiple units and restored grants. Verify chooser names, actual Meshtastic replies, LEDs and button photos, missing or downgraded SoftDevice, wrong drive, foreign TLV, bad trailer, short and oversize images, occupied trust page, MAC byte order, bare ROM SPI1 JEDEC capacity, ROM reset failure, fresh USB grant and trust erase boundaries. Exercise rejection on an unrelated ESP32-S3 without erasing it.
+- [ ] Run all six profiles on appropriate desktop and mobile browsers. Include Linux Bluetooth disabled, missing adapter, busy serial port, phone transfer in each direction and a second transfer after a small MTU. Close an empty chooser on Android and transfer a new board to a computer. Try **Continue here** without scanning and forward again from an incompatible receiver. Check USB after ordinary BLE failure. Test Back, language change and deployment refresh during writing and after the last block. Abort with the port present and absent. Race two tabs during enumeration and require a fresh port probe after abort. Check keyboard operation, narrow screens and every locale.
+- [ ] Test live settings approval, readback, both Tango partners, forgotten credentials, wrong Wi-Fi password with missing PPS, legacy NETWORK guidance, stale list, no PPS and quiet healthy operation. Exercise local BLE and USB updates against concurrent Wi-Fi, request DFU during an active Wi-Fi write, cancel or expire the prompt, verify staging release, reconnect after a refused press, lose power before swap, switch targets during download, verify an indoor rollback after ten minutes with and without a reported cause and verify a successful outdoor trial. Confirm previous settings and identity survive.
 
-## TLC checked six TLA+ models across 78 configurations
+## TLC checked six TLA+ models across 102 configurations
 
-TLC 2.19 checked both positive configurations of each module with deadlock detection enabled. All 12 completed without errors. Each of the 66 negative configurations produced the expected violation. The native everystate checker also reproduced the positive counts and negative properties. The unchanged server suite passed `ruby scripts/check_tla.rb ~/.cache/tla/everystate server/test/tla`.
+TLC 2.19 checked both positive configurations of each module with deadlock detection enabled. All 12 completed without errors. Each of the 90 negative configurations produced the expected violation. The native everystate checker also reproduced the positive counts and negative properties. All 113 existing server configs passed `ruby scripts/check_tla.rb ~/.cache/tla/everystate server/test/tla`.
 
 | Module | Safety distinct states | Liveness distinct states | Expected counterexamples |
 | --- | ---: | ---: | ---: |
-| [UnifiedFleetRouting](../server/test/tla/UnifiedFleetRouting.tla) | 2091 | 2091 | 11 |
-| [UnifiedSetupFlash](../server/test/tla/UnifiedSetupFlash.tla) | 1233 | 1233 | 17 |
-| [UnifiedSetupOnboarding](../server/test/tla/UnifiedSetupOnboarding.tla) | 10910 | 10910 | 12 |
-| [UnifiedTabOwnership](../server/test/tla/UnifiedTabOwnership.tla) | 749 | 749 | 7 |
-| [UnifiedStationUpdate](../server/test/tla/UnifiedStationUpdate.tla) | 1423 | 1423 | 10 |
-| [UnifiedBriefingJourney](../server/test/tla/UnifiedBriefingJourney.tla) | 2488 | 2488 | 9 |
+| [UnifiedFleetRouting](../server/test/tla/UnifiedFleetRouting.tla) | 2375 | 2375 | 14 |
+| [UnifiedSetupFlash](../server/test/tla/UnifiedSetupFlash.tla) | 1923 | 1923 | 22 |
+| [UnifiedSetupOnboarding](../server/test/tla/UnifiedSetupOnboarding.tla) | 10704 | 10704 | 19 |
+| [UnifiedTabOwnership](../server/test/tla/UnifiedTabOwnership.tla) | 807 | 807 | 9 |
+| [UnifiedStationUpdate](../server/test/tla/UnifiedStationUpdate.tla) | 1467 | 1467 | 14 |
+| [UnifiedBriefingJourney](../server/test/tla/UnifiedBriefingJourney.tla) | 6950 | 6950 | 12 |
 
 Each row below identifies every property in the positive configs. The short name omits the common `Unified` prefix. Safety uses `Spec` and liveness uses `FairSpec`.
 
 | Module | Invariants | Temporal properties |
 | --- | --- | --- |
-| FleetRouting | `TypeOK`, `PreviewIsInert`, `NoCrossProductMerge`, `WriteRequiresTarget`, `SoleLiveOnly`, `ForgetHolds`, `LiveWordsNeedALiveLink`, `EveryArrivalIsShown`, `OldFirmwareNeverHangs`, `ReplySlotIsSafe`, `OldEpochIsInert` | `DiscoverySettles`, `EveryArrivalSettles` |
+| FleetRouting | `TypeOK`, `PreviewIsInert`, `NoCrossProductMerge`, `WriteRequiresTarget`, `SoleLiveOnly`, `ForgetHolds`, `LiveWordsNeedALiveLink`, `EveryArrivalIsShown`, `OldFirmwareNeverHangs`, `ReplySlotIsSafe`, `OldEpochIsInert`, `OpenAtRightStep` | `DiscoverySettles`, `EveryArrivalSettles` |
 | SetupFlash | `TypeOK`, `NoDeadEnd`, `NoWriteContradictsEvidence`, `SilentBoardNeedsClaim`, `BoardDoesNotChooseProduct`, `NoCrossFlash`, `FactoryIntact`, `TrustSeeded`, `NoSelfInterrupt`, `WrittenIsNotVerified`, `AdoptBeforeInstall`, `SerialCanFlashEsp`, `TrailerSurvives` | `Finishes` |
-| SetupOnboarding | `TypeOK`, `NoDeadEnd`, `CableBeforePhone`, `ReleaseBeforeHandoff`, `ResumeRequiresProbe`, `StaleInstallCannotBind`, `SkypostNeverAsksAircraft`, `BravoNeverActivates`, `ActivatedOnlyAfterReadback`, `NoSecretExposure`, `DoneMeansVerified`, `DoneSaysOnlyWhatIsKnown`, `NoRepeatUnlock` | `HandoffCompletes`, `OnboardingCompletes` |
-| TabOwnership | `TypeOK`, `SingleOwner`, `NoMidFlashHijack`, `NoStolenWork`, `NoMisleadingError`, `CancelledStaysClosed`, `RightPort` | `TabSettles` |
+| SetupOnboarding | `TypeOK`, `NoDeadEnd`, `CableBeforePhone`, `ReleaseBeforeHandoff`, `ResumeRequiresProbe`, `StaleInstallCannotBind`, `SkypostNeverAsksAircraft`, `BravoNeverActivates`, `ActivatedOnlyAfterReadback`, `NoSecretExposure`, `DoneMeansVerified`, `DoneSaysOnlyWhatIsKnown`, `NoRepeatUnlock`, `FailedJoinIsSaid`, `ClosedChooserHasExit`, `CanContinueHere` | `HandoffCompletes`, `OnboardingCompletes` |
+| TabOwnership | `TypeOK`, `SingleOwner`, `NoMidFlashHijack`, `NoStolenWork`, `NoMisleadingError`, `CancelledStaysClosed`, `RightPort`, `AbortReleases` | `TabSettles` |
 | StationUpdate | `TypeOK`, `OneStagingOwner`, `ProdNeverDowngrades`, `AttemptBoundToTarget`, `TrialNeedsAreSaid`, `PromptShownMeansDeviceAsks`, `CancelClosesWindow`, `NoUnsafeSwap`, `SuccessRequiresConfirmation`, `RefusalLocksPeer`, `PromptReleasesStaging` | `UpdateResolves`, `StationTrialResolves` |
-| BriefingJourney | `TypeOK`, `OneBriefing`, `SameDevice`, `NoSilentAbandonment`, `NoDeadEnd`, `DoneMeansVerified`, `OutcomeIsHonest`, `MatchingArtifact`, `StationTrackIsFixed` | `JourneySettles` |
+| BriefingJourney | `TypeOK`, `OneBriefing`, `SameDevice`, `NoSilentAbandonment`, `NoDeadEnd`, `DoneMeansVerified`, `OutcomeIsHonest`, `MatchingArtifact`, `StationTrackIsFixed`, `DevNeedsConsent`, `CanContinueHere` | `JourneySettles` |
 
 ### The counterexamples isolate each guard
 
-Combine the module name, suffix and `.cfg` to find each negative config. For example, `UnifiedFleetRoutingAsWas.cfg` reproduces an attempted write to an unassigned station B from named station A. Each AsWas config isolates one earlier behavior. The others remove a guard or challenge a stated assumption. Parentheses give distinct states at the first violation in this TLC run. Parallel exploration can change those partial counts. An initial-state violation marked `init` produced no distinct-state total. Only positive counts are regression targets.
+Combine the module name, suffix and `.cfg` to find each negative config. For example, `UnifiedFleetRoutingNoAddress.cfg` reproduces an attempted write to an unassigned station B from named station A. Each suffix names the guard or assumption under test. Parentheses give distinct states at the first violation in this TLC run. Parallel exploration can change those partial counts. An initial-state violation marked `init` produced no distinct-state total. Only positive counts are regression targets.
 
 | Module | Negative suffix and observed count | Violation |
 | --- | --- | --- |
-| FleetRouting | `AsWas` (2085) | `WriteRequiresTarget` |
-| FleetRouting | `NoNamespace` (1694) | `NoCrossProductMerge` |
-| FleetRouting | `NoPreview` (81) | `PreviewIsInert` |
-| FleetRouting | `NoQueue` (709), `NoStation` (1341) | `EveryArrivalIsShown` |
-| FleetRouting | `NoBarrier` (487) | `SoleLiveOnly` |
-| FleetRouting | `NoForget` (1513) | `ForgetHolds` |
-| FleetRouting | `NoWords` (1278) | `LiveWordsNeedALiveLink` |
-| FleetRouting | `NoTimeout` (804) | `OldFirmwareNeverHangs` |
-| FleetRouting | `NoBackpressure` (883) | `ReplySlotIsSafe` |
-| FleetRouting | `NoEpoch` (1426) | `OldEpochIsInert` |
-| SetupFlash | `AsWas` (1035), `NoDriveMatch` (1153), `NoSilicon` (1051) | `NoWriteContradictsEvidence` |
-| SetupFlash | `NoClaim` (1044) | `SilentBoardNeedsClaim` |
-| SetupFlash | `NoIntent` (1215) | `BoardDoesNotChooseProduct` |
-| SetupFlash | `NoAccurateClaim` (1221) | `PhysicalMatch` |
-| SetupFlash | `NoClass` (1071) | `NoCrossFlash` |
-| SetupFlash | `NoTrailer` (1079), `NoDigest` (1095) | `FactoryIntact` |
-| SetupFlash | `NoVeto` (1064) | `NoSelfInterrupt` |
-| SetupFlash | `NoTrust` (972) | `TrustSeeded` |
-| SetupFlash | `NoReadback` (1063) | `WrittenIsNotVerified` |
-| SetupFlash | `NoFallback` (init), `NoGesture` (849), `NoRecovery` (763) | `NoDeadEnd` |
-| SetupFlash | `NoOffset` (975) | `TrailerSurvives` |
+| FleetRouting | `NoAddress` (2365) | `WriteRequiresTarget` |
+| FleetRouting | `NoNamespace` (1942) | `NoCrossProductMerge` |
+| FleetRouting | `NoPreview` (87) | `PreviewIsInert` |
+| FleetRouting | `NoQueue` (793), `NoStation` (1387) | `EveryArrivalIsShown` |
+| FleetRouting | `NoBarrier` (523) | `SoleLiveOnly` |
+| FleetRouting | `NoForget` (1587) | `ForgetHolds` |
+| FleetRouting | `NoWords` (1358) | `LiveWordsNeedALiveLink` |
+| FleetRouting | `NoTimeout` (777) | `OldFirmwareNeverHangs` |
+| FleetRouting | `NoBackpressure` (949) | `ReplySlotIsSafe` |
+| FleetRouting | `NoEpoch` (1510) | `OldEpochIsInert` |
+| FleetRouting | `NoConnect` (1334) | `OpenAtRightStep` |
+| FleetRouting | `NoSettle` (2375) | `DiscoverySettles` |
+| FleetRouting | `NoService` (2375) | `EveryArrivalSettles` |
+| SetupFlash | `NoSoftDevice` (1212), `NoDriveMatch` (1459), `NoSilicon` (1221) | `NoWriteContradictsEvidence` |
+| SetupFlash | `NoClaim` (1265) | `SilentBoardNeedsClaim` |
+| SetupFlash | `NoIntent` (1500) | `BoardDoesNotChooseProduct` |
+| SetupFlash | `NoAccurateClaim` (1534) | `PhysicalMatch` |
+| SetupFlash | `NoClass` (1283) | `NoCrossFlash` |
+| SetupFlash | `NoTrailer` (1315), `NoDigest` (1303), `NoLength` (1280) | `FactoryIntact` |
+| SetupFlash | `NoVeto` (1293), `NoReturnVeto` (1442) | `NoSelfInterrupt` |
+| SetupFlash | `NoTrust` (1161), `NoEmptyPage` (1226) | `TrustSeeded` |
+| SetupFlash | `NoReadback` (1301) | `WrittenIsNotVerified` |
+| SetupFlash | `NoFallback` (init), `NoGesture` (849), `NoRecovery` (738) | `NoDeadEnd` |
+| SetupFlash | `NoOffset` (1118) | `TrailerSurvives` |
 | SetupFlash | `NoSerialOnly` (init) | `SerialCanFlashEsp` |
-| SetupOnboarding | `AsWas` (6161) | `DoneMeansVerified` |
-| SetupOnboarding | `NoReadback` (828) | `ActivatedOnlyAfterReadback` |
-| SetupOnboarding | `NoRelease` (767) | `ReleaseBeforeHandoff` |
-| SetupOnboarding | `NoReprobe` (292) | `ResumeRequiresProbe` |
+| SetupFlash | `NoAdopt` (1261) | `AdoptBeforeInstall` |
+| SetupFlash | `NoReconnect` (1923) | `Finishes` |
+| SetupOnboarding | `NoMutual` (5044) | `DoneMeansVerified` |
+| SetupOnboarding | `NoReadback` (1062) | `ActivatedOnlyAfterReadback` |
+| SetupOnboarding | `NoRelease` (977) | `ReleaseBeforeHandoff` |
+| SetupOnboarding | `NoReprobe` (308), `NoContinueProbe` (328) | `ResumeRequiresProbe` |
 | SetupOnboarding | `NoStaleGuard` (98) | `StaleInstallCannotBind` |
-| SetupOnboarding | `NoPrivacy` (1135) | `NoSecretExposure` |
-| SetupOnboarding | `NoFields` (636) | `SkypostNeverAsksAircraft` |
-| SetupOnboarding | `NoBravo` (324) | `BravoNeverActivates` |
-| SetupOnboarding | `NoWays` (init), `NoForward` (2731) | `NoDeadEnd` |
-| SetupOnboarding | `NoHealth` (3230) | `DoneSaysOnlyWhatIsKnown` |
-| SetupOnboarding | `NoReconcile` (6188) | `NoRepeatUnlock` |
-| TabOwnership | `AsWas` (613) | `NoMidFlashHijack` |
-| TabOwnership | `NoAtomic` (235), `NoLease` (326) | `SingleOwner` |
-| TabOwnership | `NoBusy` (344) | `NoStolenWork` |
-| TabOwnership | `NoTimeout` (238) | `NoMisleadingError` |
-| TabOwnership | `NoCancel` (410) | `CancelledStaysClosed` |
-| TabOwnership | `NoPortProbe` (146) | `RightPort` |
-| StationUpdate | `AsWas` (137) | `ProdNeverDowngrades` |
-| StationUpdate | `NoReservation` (512) | `OneStagingOwner` |
+| SetupOnboarding | `NoPrivacy` (1293) | `NoSecretExposure` |
+| SetupOnboarding | `NoFields` (629) | `SkypostNeverAsksAircraft` |
+| SetupOnboarding | `NoBravo` (339) | `BravoNeverActivates` |
+| SetupOnboarding | `NoWays` (init), `NoForward` (324) | `NoDeadEnd` |
+| SetupOnboarding | `NoHealth` (3286) | `DoneSaysOnlyWhatIsKnown` |
+| SetupOnboarding | `NoReconcile` (4839) | `NoRepeatUnlock` |
+| SetupOnboarding | `NoCable` (431) | `CableBeforePhone` |
+| SetupOnboarding | `NoNewBoard` (394) | `ClosedChooserHasExit` |
+| SetupOnboarding | `NoContinue` (106) | `CanContinueHere` |
+| SetupOnboarding | `NoJoinError` (3405) | `FailedJoinIsSaid` |
+| SetupOnboarding | `NoHandoffProgress` (10704) | `HandoffCompletes` |
+| SetupOnboarding | `NoReadbackProgress` (10704) | `OnboardingCompletes` |
+| TabOwnership | `NoWatcherGuard` (572) | `NoMidFlashHijack` |
+| TabOwnership | `NoAtomic` (305), `NoLease` (387) | `SingleOwner` |
+| TabOwnership | `NoBusy` (383) | `NoStolenWork` |
+| TabOwnership | `NoTimeout` (247) | `NoMisleadingError` |
+| TabOwnership | `NoCancel` (408) | `CancelledStaysClosed` |
+| TabOwnership | `NoPortProbe` (130) | `RightPort` |
+| TabOwnership | `NoAbortRelease` (287) | `AbortReleases` |
+| TabOwnership | `NoRetry` (807) | `TabSettles` |
+| StationUpdate | `NoProductionKey` (148) | `ProdNeverDowngrades` |
+| StationUpdate | `NoReservation` (502), `NoQuiesce` (495) | `OneStagingOwner` |
 | StationUpdate | `NoWarning` (112) | `TrialNeedsAreSaid` |
-| StationUpdate | `NoTarget` (464) | `AttemptBoundToTarget` |
-| StationUpdate | `NoExpiry` (472) | `PromptShownMeansDeviceAsks` |
-| StationUpdate | `NoCancel` (596) | `CancelClosesWindow` |
-| StationUpdate | `NoPower` (870), `NoImage` (392) | `NoUnsafeSwap` |
-| StationUpdate | `NoVerdict` (1037) | `SuccessRequiresConfirmation` |
-| StationUpdate | `NoLockout` (775) | `RefusalLocksPeer` |
-| BriefingJourney | `AsWas` (98) | `OneBriefing` |
-| BriefingJourney | `NoTicket` (199) | `SameDevice` |
-| BriefingJourney | `NoProof` (287) | `DoneMeansVerified` |
-| BriefingJourney | `NoHandoff` (80) | `NoDeadEnd` |
-| BriefingJourney | `NoAttempt` (189), `NoNotice` (186) | `NoSilentAbandonment` |
-| BriefingJourney | `NoResume` (1426) | `JourneySettles` |
-| BriefingJourney | `NoCatalog` (518) | `MatchingArtifact` |
-| BriefingJourney | `NoChannelGate` (642) | `StationTrackIsFixed` |
+| StationUpdate | `NoTarget` (487) | `AttemptBoundToTarget` |
+| StationUpdate | `NoExpiry` (494) | `PromptShownMeansDeviceAsks` |
+| StationUpdate | `NoCancel` (627) | `CancelClosesWindow` |
+| StationUpdate | `NoPower` (847), `NoImage` (397) | `NoUnsafeSwap` |
+| StationUpdate | `NoVerdict` (1088) | `SuccessRequiresConfirmation` |
+| StationUpdate | `NoLockout` (791) | `RefusalLocksPeer` |
+| StationUpdate | `NoReleaseStaging` (466) | `PromptReleasesStaging` |
+| StationUpdate | `NoDeadline` (1467) | `UpdateResolves` |
+| StationUpdate | `NoTrialTimer` (1467) | `StationTrialResolves` |
+| BriefingJourney | `NoShell` (128) | `OneBriefing` |
+| BriefingJourney | `NoTicket` (300) | `SameDevice` |
+| BriefingJourney | `NoProof` (620) | `DoneMeansVerified` |
+| BriefingJourney | `NoHandoff` (111) | `NoDeadEnd` |
+| BriefingJourney | `NoAttempt` (295), `NoNotice` (297) | `NoSilentAbandonment` |
+| BriefingJourney | `NoResume` (3848) | `JourneySettles` |
+| BriefingJourney | `NoCatalog` (1475) | `MatchingArtifact` |
+| BriefingJourney | `NoChannelGate` (2111) | `StationTrackIsFixed` |
+| BriefingJourney | `NoDevConsent` (419) | `DevNeedsConsent` |
+| BriefingJourney | `NoContinue` (194) | `CanContinueHere` |
+| BriefingJourney | `NoVerdict` (3558) | `OutcomeIsHonest` |
 
-The six AsWas cases respectively admit an unassigned station on a named page, accept missing SoftDevice metadata, report a pair without peer readback, allow the USB watcher to intercept re-enumeration, admit an older Wi-Fi candidate on production and leave the common shell. `NoResume` checks only `JourneySettles`, so a generic TLC temporal violation has one possible cause. A syntax error, deadlock or unrelated invariant failure never qualifies.
+Each of the nine temporal properties has a separate negative config. Each such config names exactly one property so the runner can attribute a generic temporal violation. The mutations remove progress guarantees for settlement, queued arrivals, re-enumeration, QR resolution, settings readback, port retry, approval expiry and trial timeout. `NoResume` removes the recovery transition. A syntax error, deadlock or unrelated failure never qualifies.
 
 ### The proof boundary matters for deployment
 
 These are exhaustive checks of bounded transition systems. They do not execute the browser, firmware, radio or bootloader. The journey checks interface assumptions between stages. It does not construct the Cartesian product of the other five models.
 
-- Fleet uses two physical identities across three products, a shared 3F2A tag, two arrival orders, pending and remembered states, a held reply, one stale callback and optional-command timeout. Tab ownership uses two claimants with BLE, USB and serial ROM, plus the same-tab watcher. Atomic acquisition is a design requirement to test in the implementation.
+- Fleet uses two physical identities across three products, a shared 3F2A tag, two arrival orders, pending and remembered states, explicit Add after Forget, a held reply, one stale callback and optional-command timeout. Tab ownership uses two claimants with BLE, USB and serial ROM, plus the same-tab watcher. Tab 1 can abort while writing or while the port is absent. The model combines abort and return to ROM in one transition. Test the actual delay and atomic acquisition on hardware.
 - Flash varies all six profiles, product, board evidence, image defects and one fault at a time. It models trust geometry in 4 KiB pages. `NoCrossFlash` checks the chosen product and physical match under truthful identification of silent boards. `NoAccurateClaim` keeps every implementation guard and checks the stronger unconditional `PhysicalMatch`. A person can identify an unrelated, silent ESP32-S3 as a T-Beam. That counterexample is why the plan requires picture confirmation, a safe exit and independent artifact checks.
-- Flash finishes at a verified runtime, adoption, cancellation or an explicit by-hand, transfer, blocked or recovery action. Onboarding models the receiving browser through Done. It permits one failed probe, disconnect or partner readback, followed by a viable retry. A receiving browser can itself encounter a narrow MTU. `NoForward` reproduces the empty set of actions when the second transfer is missing. Secrets are symbolic fields and sinks. Exercise the real serializers separately.
-- Station update interleaves one local and one autonomous candidate with approval, expiry, cancellation, power loss, trial, rollback and an identity switch. The model compresses 30 seconds and 600 seconds into deadline events. It checks version admission before swap and separates an autonomous replacement from local success. The journey uses a fixed release station as the representative fixed track and exercises one interruption per path.
-- Weak fairness of `Step` assumes that enabled work eventually advances in these finite journeys. The completion runs assume a cooperative user, a compatible receiving browser and eventual replies or timeout. They cannot promise successful installation despite permanent loss of power, repeated denial of permission or an absent device. Explicit recovery is a terminal outcome where indicated. Onboarding requires verified Done.
+- Flash requires an enabled transition in each unfinished phase. Recovery offers a fresh probe or identification and a transfer. After one retry the bounded model offers transfer only. The successful checks end in a verified runtime, adoption, cancellation, manual instructions or transfer. The two veto mutations abandon the attempt before or after the last block.
+- Onboarding models an empty chooser and delegates a new board to Install. It abstracts the completed writer as a return to Connect. Each browser can experience one failed probe, disconnect or partner readback before retry. A first receiver can lack APIs or encounter a narrow MTU. A second transfer reaches a compatible computer. `NoForward` removes that exit. `NoJoinError` masks the failed join specifically when PPS is missing. Secrets are symbolic fields and sinks. Exercise real serializers separately.
+- Station update interleaves one local and one autonomous candidate with approval, expiry, cancellation, power loss, trial, rollback and an identity switch. The model compresses 30 seconds and 600 seconds into deadline events. It checks version admission before swap and separates an autonomous replacement from local success. The journey covers a stable release, a development-only catalog, an existing development station and a production station with no compatible image. It allows one interruption per path. It checks the displayed update verdict against a separate report.
+- Weak fairness of `Step` assumes that continuously enabled work advances. Onboarding and Journey also assume that a receiver eventually takes over if the user keeps opening a code indefinitely. A single code can remain unscanned while the owner chooses **Continue here** and completes setup locally. `HandoffCompletes` requires a fresh matching read after showing a code. `OnboardingCompletes` requires verified Done. These progress checks assume cooperation, eventual replies or timeout and access to a compatible browser when needed. They cannot guarantee completion after permanent power loss, repeated permission denial or an absent device.
 
 ### Run the new configs independently
 
-Keep modules in `server/test/tla/` and their configs in [server/test/tla/unified/](../server/test/tla/unified/). The existing checker enumerates top-level configs and rejects unregistered names at `scripts/check_tla.rb:436-445`. This placement keeps its current checks green within the file scope of this change. The new suite needs a separate run until the checker and CI register it. Follow the runner's scratch directory and deadlock conventions in `scripts/check_tla.rb:303-355`. From `server/test/tla/`, use the corresponding module for each config.
+Keep modules in `server/test/tla/` and their configs in [server/test/tla/unified/](../server/test/tla/unified/). The existing checker enumerates top-level configs and rejects unregistered names at `scripts/check_tla.rb:436-445`. This placement keeps its current checks green within the file scope of this change. Run the suite separately until Track 1 registers it in the checker and CI. Follow the runner's scratch directory and deadlock conventions in `scripts/check_tla.rb:303-355`. From `server/test/tla/`, use the corresponding module for each config.
 
 ```sh
 java -XX:+UseParallelGC -cp /home/francois/.cache/skyblip/tla/tla2tools.jar tlc2.TLC -workers auto -cleanup -config unified/UnifiedFleetRouting.cfg UnifiedFleetRouting.tla
 ```
 
-For a complete replay, run the following Ruby block from the repository root with Java on PATH. It reads the expected outcomes from the tables above. It fails on missing or extra configs, changed positive counts or an unexpected violation.
+For a complete replay, run the following Ruby block from the repository root with Java on PATH. It reads the expected outcomes from the tables above. It fails on missing or extra configs, changed positive counts or an unexpected violation. Leave `EVERYSTATE` unset for TLC. Run the same block again with `EVERYSTATE="$HOME/.cache/tla/everystate"` for the native check.
 
 ```ruby
 require "open3"
 require "tmpdir"
+
+$stdout.sync = true
 
 plan = File.read("docs/unified-briefing-plan.md")
 expected = {}
@@ -333,7 +359,7 @@ plan.scan(/^\| \[(Unified\w+)\].*? \| (\d+) \| (\d+) \| \d+ \|$/) do |name, safe
   expected["#{name}.cfg"] = [name, safety]
   expected["#{name}Live.cfg"] = [name, live]
 end
-plan.scan(/^\| (\w+) \| (`(?:AsWas|No\w+)` [^|]+) \| `(\w+)` \|$/) do |short, configs, property|
+plan.scan(/^\| (\w+) \| (`No\w+` [^|]+) \| `(\w+)` \|$/) do |short, configs, property|
   configs.scan(/`(\w+)`/).flatten.each do |suffix|
     expected["Unified#{short}#{suffix}.cfg"] = ["Unified#{short}", property]
   end
@@ -344,18 +370,23 @@ abort "Config list changed" unless expected.keys.sort == Dir.children("unified")
 jar = File.expand_path("~/.cache/skyblip/tla/tla2tools.jar")
 expected.each do |cfg, (name, want)|
   Dir.mktmpdir do |tmp|
-    log, status = Open3.capture2e("java", "-XX:+UseParallelGC", "-Djava.io.tmpdir=#{tmp}", "-cp", jar, "tlc2.TLC", "-workers", "auto", "-cleanup", "-metadir", "#{tmp}/meta", "-config", "unified/#{cfg}", "#{name}.tla")
+    if ENV["EVERYSTATE"]
+      log, status = Open3.capture2e(File.expand_path(ENV.fetch("EVERYSTATE")), "-DTLA-Library=#{Dir.pwd}", "-workers", "2", "-config", "#{Dir.pwd}/unified/#{cfg}", "#{Dir.pwd}/#{name}.tla", chdir: tmp)
+    else
+      log, status = Open3.capture2e("java", "-XX:+UseParallelGC", "-Djava.io.tmpdir=#{tmp}", "-cp", jar, "tlc2.TLC", "-workers", "auto", "-cleanup", "-metadir", "#{tmp}/meta", "-config", "unified/#{cfg}", "#{name}.tla")
+    end
+    count = log.scan(/(\d+) distinct states found/).last&.first
     got = if status.success? && log.include?("No error has been found.")
-      log.scan(/(\d+) distinct states found/).last&.first
+      count
     elsif [11, 12, 13, 14].include?(status.exitstatus)
-      if cfg == "UnifiedBriefingJourneyNoResume.cfg" && log.include?("Temporal properties were violated")
-        "JourneySettles"
+      if log.match?(/Temporal properties were violated|(?:Temporal property|Property) #{want} was violated/)
+        File.read("unified/#{cfg}")[/^PROPERTIES\s+(\w+)\s*\z/, 1]
       else
         log[/Invariant (\w+) is violated/, 1]
       end
     end
     abort "#{cfg} expected #{want}\n#{log}" unless got == want
-    puts "#{cfg} #{got}"
+    puts "#{cfg} #{got} #{count || "init"}"
   end
 end
 ```
