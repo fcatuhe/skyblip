@@ -1,9 +1,10 @@
 module BriefingHelper
-  DEVICE_NAMES = { "go" => "skyBlip Go", "bravo" => "skyBlip Bravo" }.freeze
-
   def briefing_words
-    t("briefing").slice(:words, :aircraft, :notices, :set_notices, :capture, :capture_notices, :screen_test, :report, :activation_notices, :browsers, :browsers_notices,
-      :setup, :setup_notices, :tango, :pair_notices, :channel)
+    words = t("briefing")
+    words.slice(:words, :aircraft, :notices, :set_notices, :capture, :capture_notices, :screen_test, :report, :activation_notices, :browsers, :browsers_notices,
+      :setup, :setup_notices, :station_status, :arrivals, :tango, :pair_notices, :channel).merge(
+        firmware: words[:firmware].slice(:station_track),
+        skypost: { install: words[:skypost][:install].slice(:usb), station: words[:skypost][:station].slice(:notices) })
   end
 
   def site_root_path
@@ -13,8 +14,12 @@ module BriefingHelper
   def same_page_in_every_locale = I18n.available_locales.index_with { request.path }
 
   def device_name(slug)
-    kind, tag = slug.split("-", 2)
-    "#{DEVICE_NAMES.fetch(kind)} #{tag.upcase}"
+    tag = slug.split("-").last
+    "#{product_label(Briefing::Product.of_slug(slug))} #{tag.upcase}"
+  end
+
+  def product_label(product)
+    product.ground? ? "#{product.name} #{product.variants.first.capitalize}" : product.name
   end
 
   def skypost_station_name(slug, variant: nil)
@@ -23,12 +28,17 @@ module BriefingHelper
     "#{label} #{tag}"
   end
 
-  def firmware_label(release, file)
-    if Release.kind_of(file) == "full"
-      "#{release_label(release)}, #{t("firmwares.full")}"
+  def build_label(build)
+    name = if build[:track] == "beta" && build[:build]
+      t("briefing.words.running", version: build[:build], track: t("briefing.words.track.beta"))
     else
-      release_label(release)
+      build[:track] == "development" ? build[:name] : build[:tag]
     end
+    build[:full] ? "#{name}, #{t("firmwares.full")}" : name
+  end
+
+  def build_version(build)
+    build[:track] == "development" ? build[:version] : build_label(build)
   end
 
   def release_label(release)

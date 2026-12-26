@@ -64,12 +64,6 @@ class Release
 
   def self.kind_of(file) = FULL_FIRMWARE.match?(file) ? "full" : "base"
 
-  def self.firmware_shelf(releases)
-    images = releases.sort_by(&:committed_at).reverse.flat_map { |release| release.firmware_files.map { |file| [ release, file ] } }
-    base, full = images.partition { |_release, file| kind_of(file) == "base" }
-    base + full
-  end
-
   def self.skypost_factory_shelf(releases = all)
     releases.sort_by(&:committed_at).reverse.flat_map do |release|
       release.skypost_factory_files.map { |file| [ release, file ] }
@@ -114,20 +108,6 @@ class Release
     else
       raise Unavailable, "No release holds the simulator"
     end
-  end
-
-  def self.installers(releases = published, channel: nil)
-    newest_first = releases.sort_by(&:committed_at).reverse
-    %w[go bravo].index_with do |product|
-      holding = newest_first.select { |release| release.installer_file(product) }
-      usual = holding.find(&:stable?) || holding.find(&:main_development?)
-      chosen = case channel
-      when "development" then [ holding.find(&:main_development?), *holding.select(&:development?) ]
-      when "beta" then holding.select { it.beta? && (usual.nil? || it.committed_at > usual.committed_at) }.first(1)
-      else []
-      end
-      [ *chosen, usual ].compact.uniq.map { |release| [ release, release.installer_file(product) ] }
-    end.compact_blank
   end
 
   def self.simulator(releases = all)
@@ -274,5 +254,4 @@ class Release
   def asset_sha256(file) = @asset_metadata.dig(file, :sha256)
   def verifiable?(file) = asset_size(file).to_i.positive? && SHA256.match?(asset_sha256(file).to_s)
   def artifact_files(product, kind) = assets.select { self.class.artifact_of(it) == [ product, kind ] }
-  def installer_file(product) = assets.find { |asset| asset[INSTALLER, 1] == product }
 end

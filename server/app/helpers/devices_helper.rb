@@ -51,6 +51,11 @@ module DevicesHelper
 
   def device_photo(device) = PHOTOS.fetch(device)
 
+  def device_image(device, **options)
+    photo = device_photo(device)
+    image_tag(photo.path, width: photo.width, height: photo.height, alt: "", **options)
+  end
+
   def device_marks(device, marks)
     marks.map { |spot, label| Mark.new(spot: SPOTS.fetch(device).fetch(spot), label:) }
   end

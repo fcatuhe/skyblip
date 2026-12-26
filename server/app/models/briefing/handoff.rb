@@ -23,6 +23,7 @@ class Briefing::Handoff
   end
 
   def to_query = { installed: product, tag:, build:, stage:, intent: }.compact
+  alias to_h to_query
 
   def code(url) = self.class.code(url)
 end
