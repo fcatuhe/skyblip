@@ -326,7 +326,8 @@ bool ConfigService::answers(link::Command command) const {
         case link::Command::Health:
         case link::Command::PeerClaim:
         case link::Command::Browser:
-        case link::Command::Aircraft: return false;
+        case link::Command::Aircraft:
+        case link::Command::StationStatus: return false;
     }
     return false;
 }

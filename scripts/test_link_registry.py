@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import os
 import pathlib
 import subprocess
@@ -62,6 +63,35 @@ class Mirrors(unittest.TestCase):
 def status_key(registry, name):
     status = next(frame for frame in registry["frames"] if frame["command"] == "status")
     return next(key for key in status["keys"] if key["name"] == name)
+
+
+def capabilities(registry):
+    identity = next(frame for frame in registry["frames"] if frame["command"] == "identity")
+    return next(key for key in identity["keys"] if key["name"] == "capabilities")
+
+
+class Bits(unittest.TestCase):
+    def setUp(self):
+        self.registry = json.loads(link_registry.REGISTRY.read_text(encoding="utf-8"))
+
+    def test_the_firmware_header_names_each_bit(self):
+        header = link_registry.firmware_header(link_registry.normalised(self.registry))
+        self.assertIn("enum class Capability : uint8_t {\n    StationStatus = 0,", header)
+
+    def test_bits_that_name_no_enum_are_refused(self):
+        capabilities(self.registry)["bits"] = "talents"
+        with self.assertRaises(ValueError):
+            link_registry.normalised(self.registry)
+
+    def test_bits_on_a_key_that_is_not_unsigned_are_refused(self):
+        capabilities(self.registry)["type"] = "integer"
+        with self.assertRaises(ValueError):
+            link_registry.normalised(self.registry)
+
+    def test_a_bit_past_32_is_refused(self):
+        self.registry["enums"]["capability"]["values"][-1]["code"] = 32
+        with self.assertRaises(ValueError):
+            link_registry.normalised(self.registry)
 
 
 class HostKeys(unittest.TestCase):

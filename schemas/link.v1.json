@@ -528,7 +528,8 @@
         {"name": "release", "number": 4, "type": "boolean", "required": true},
         {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true},
         {"name": "bluetooth_tag", "number": 6, "type": "unsigned", "required": true},
-        {"name": "usb_link", "number": 7, "type": "boolean"}
+        {"name": "usb_link", "number": 7, "type": "boolean"},
+        {"name": "capabilities", "number": 8, "type": "unsigned", "bits": "capability"}
       ]
     },
     {
@@ -553,6 +554,35 @@
         {"name": "callsign", "number": 5, "type": "text"},
         {"name": "aircraft_address", "number": 6, "type": "unsigned"},
         {"name": "flarm_id", "number": 7, "type": "unsigned"}
+      ]
+    },
+    {
+      "command": "station_status", "code": 43, "endpoint": "config", "sender": "both",
+      "keys": [
+        {"name": "relay", "number": 1, "type": "enum", "enum": "station_relay", "required": true},
+        {"name": "power_level", "number": 2, "type": "enum", "enum": "power_level"},
+        {"name": "external_power", "number": 3, "type": "boolean"},
+        {"name": "charging", "number": 4, "type": "boolean"},
+        {"name": "battery_percent", "number": 5, "type": "unsigned"},
+        {"name": "wifi", "number": 6, "type": "enum", "enum": "wifi_status"},
+        {"name": "wifi_join_error", "number": 7, "type": "enum", "enum": "wifi_join_error"},
+        {"name": "wifi_rssi_dbm", "number": 8, "type": "integer"},
+        {"name": "feed_source", "number": 9, "type": "enum", "enum": "feed_source"},
+        {"name": "ogn_connected", "number": 10, "type": "boolean"},
+        {"name": "adsbfi_connected", "number": 11, "type": "boolean"},
+        {"name": "feed_error", "number": 12, "type": "enum", "enum": "feed_error"},
+        {"name": "gnss_fix", "number": 13, "type": "boolean"},
+        {"name": "satellites", "number": 14, "type": "unsigned"},
+        {"name": "pps_locked", "number": 15, "type": "boolean"},
+        {"name": "radio_healthy", "number": 16, "type": "boolean"},
+        {"name": "airtime_left", "number": 17, "type": "boolean"},
+        {"name": "airtime_permille", "number": 18, "type": "unsigned"},
+        {"name": "list_fresh", "number": 19, "type": "boolean"},
+        {"name": "list_age_s", "number": 20, "type": "unsigned"},
+        {"name": "aircraft_count", "number": 21, "type": "unsigned"},
+        {"name": "update_stage", "number": 22, "type": "enum", "enum": "station_update"},
+        {"name": "update_progress_percent", "number": 23, "type": "unsigned"},
+        {"name": "update_checked_s_ago", "number": 24, "type": "unsigned"}
       ]
     }
   ],
@@ -950,6 +980,82 @@
         {"name": "ogn", "code": 0, "mirrors": "Ogn"},
         {"name": "adsbfi", "code": 1, "mirrors": "AdsbFi"},
         {"name": "both", "code": 2, "mirrors": "Both"}
+      ]
+    },
+    "capability": {
+      "values": [
+        {"name": "station_status", "code": 0},
+        {"name": "diagnostics", "code": 1},
+        {"name": "protocols", "code": 2},
+        {"name": "browsers", "code": 3},
+        {"name": "capture", "code": 4},
+        {"name": "pairing", "code": 5},
+        {"name": "aircraft_list", "code": 6},
+        {"name": "flight_log", "code": 7},
+        {"name": "nmea", "code": 8},
+        {"name": "recovery", "code": 9},
+        {"name": "power_off", "code": 10},
+        {"name": "gnss_cold_start", "code": 11},
+        {"name": "wifi_update", "code": 12}
+      ]
+    },
+    "station_relay": {
+      "mirrors": {"type": "skypost::RelayStatusReason", "header": "products/skypost/state.h"},
+      "values": [
+        {"name": "battery_flat", "code": 0, "mirrors": "OffBatteryFlat"},
+        {"name": "no_pps", "code": 1, "mirrors": "TxOffNoPps"},
+        {"name": "not_activated", "code": 2, "mirrors": "TxOffNotActivated"},
+        {"name": "airtime", "code": 3, "mirrors": "TxOffAirtime"},
+        {"name": "no_wifi", "code": 4, "mirrors": "NoFeedNoWifi"},
+        {"name": "no_feed", "code": 5, "mirrors": "NoFeedSource"},
+        {"name": "list_old", "code": 6, "mirrors": "TxOffListOld"},
+        {"name": "no_aircraft", "code": 7, "mirrors": "IdleNoAircraft"},
+        {"name": "relaying", "code": 8, "mirrors": "Relaying"}
+      ]
+    },
+    "wifi_status": {
+      "mirrors": {"type": "ports::WifiStatus", "header": "ports/station_network.h"},
+      "values": [
+        {"name": "disconnected", "code": 0, "mirrors": "Disconnected"},
+        {"name": "connecting", "code": 1, "mirrors": "Connecting"},
+        {"name": "connected", "code": 2, "mirrors": "Connected"}
+      ]
+    },
+    "wifi_join_error": {
+      "values": [
+        {"name": "none", "code": 0},
+        {"name": "failed", "code": 1},
+        {"name": "wrong_password", "code": 2},
+        {"name": "timed_out", "code": 3},
+        {"name": "not_found", "code": 4},
+        {"name": "no_address", "code": 5}
+      ]
+    },
+    "feed_error": {
+      "mirrors": {"type": "ports::FeedError", "header": "ports/station_network.h"},
+      "values": [
+        {"name": "none", "code": 0, "mirrors": "None"},
+        {"name": "no_network", "code": 1, "mirrors": "NoNetwork"},
+        {"name": "name_not_resolved", "code": 2, "mirrors": "NameNotResolved"},
+        {"name": "connection_refused", "code": 3, "mirrors": "ConnectionRefused"},
+        {"name": "timed_out", "code": 4, "mirrors": "TimedOut"},
+        {"name": "closed_by_server", "code": 5, "mirrors": "ClosedByServer"},
+        {"name": "request_rejected", "code": 6, "mirrors": "RequestRejected"},
+        {"name": "line_too_long", "code": 7, "mirrors": "LineTooLong"}
+      ]
+    },
+    "station_update": {
+      "mirrors": {"type": "skypost::UpdateStage", "header": "products/skypost/state.h"},
+      "values": [
+        {"name": "on_trial", "code": 0, "mirrors": "OnTrial"},
+        {"name": "up_to_date", "code": 1, "mirrors": "UpToDate"},
+        {"name": "waiting", "code": 2, "mirrors": "Waiting"},
+        {"name": "downloading", "code": 3, "mirrors": "Downloading"},
+        {"name": "verifying", "code": 4, "mirrors": "Verifying"},
+        {"name": "rebooting", "code": 5, "mirrors": "Rebooting"},
+        {"name": "refused_older", "code": 6, "mirrors": "RefusedOlder"},
+        {"name": "failed", "code": 7, "mirrors": "Failed"},
+        {"name": "rolling_back", "code": 8, "mirrors": "RollingBack"}
       ]
     }
   }

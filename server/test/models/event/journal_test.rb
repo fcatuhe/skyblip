@@ -66,6 +66,18 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal({ "reason" => "link_lost", "automatic" => true, "last_command" => "register" }, retried.payload)
   end
 
+  test "a pending Go and a pending skyPost under one tag are told apart, and the unqualified slug is kept as the Go's" do
+    Event::Journal.new(browser: BROWSER, entries: %w[activate-go-3f2a activate-post-3f2a activate-3f2a].map { entry("device.connected", device: it) }).record
+
+    assert_equal %w[activate-go-3f2a activate-post-3f2a activate-go-3f2a], Event.order(:id).map(&:device)
+  end
+
+  test "a pending slug of no product, or whose tag is not four digits, names no device" do
+    %w[activate-bravo-3f2a activate-router-3f2a activate-go-00012a activate-post-3f activate-3f activate-go-].each do |slug|
+      assert_no_match Event::Journal::DEVICE, slug
+    end
+  end
+
   test "an entry that arrives twice is kept once" do
     journal = Event::Journal.new(browser: BROWSER, entries: [ entry("device.connected") ])
 
