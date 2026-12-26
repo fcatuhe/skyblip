@@ -103,6 +103,7 @@ Rails.application.routes.draw do
   namespace :briefing do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
+    resources :releases, only: :index, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
