@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { browserFactsOf, sharedJournal } from "#skyblip/journal"
+import { isTurboError } from "turbo_errors"
 
 const CONTROLS = "a[href], button, summary, input[type=submit], [role=button], [role=tab]"
 const ORIGIN = new RegExp(`${location.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g")
@@ -15,7 +16,6 @@ let leaving = false
 let visit = "load"
 let visitedAt = null
 let told = new Set()
-const handledByTurbo = new WeakSet()
 
 export default class extends Controller {
   static values = { chatter: Boolean }
@@ -58,25 +58,6 @@ function listen(journal) {
   addEventListener("error", event => {
     if (!injected(event)) failed(journal, "error", event.error, event)
   })
-  document.addEventListener("turbo:before-fetch-request", ({ detail }) => {
-    const signal = detail.fetchOptions?.signal
-    signal?.addEventListener("abort", () => ignoreTurbo(signal.reason), { once: true })
-  })
-  document.addEventListener("turbo:before-fetch-response", ({ detail: { fetchResponse } }) => {
-    if (!fetchResponse.isHTML) return
-    const read = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(fetchResponse), "responseHTML")?.get
-    if (!read) return
-    Object.defineProperty(fetchResponse, "responseHTML", {
-      configurable: true,
-      get() {
-        return read.call(this).catch(error => {
-          if (error?.name === "AbortError" || error instanceof TypeError) ignoreTurbo(error)
-          throw error
-        })
-      },
-    })
-  })
-  document.addEventListener("turbo:fetch-request-error", ({ detail }) => ignoreTurbo(detail.error))
   addEventListener("unhandledrejection", event => {
     if (!ignoredRejection(event.reason)) failed(journal, "rejection", event.reason)
   })
@@ -87,12 +68,8 @@ function listen(journal) {
   })
 }
 
-function ignoreTurbo(error) {
-  if (error && typeof error === "object") handledByTurbo.add(error)
-}
-
 function ignoredRejection(reason) {
-  if (handledByTurbo.has(reason)) return true
+  if (isTurboError(reason)) return true
   const frames = framesOf(reason)
   if (anonymousFrames(frames)) return true
   return leaving && reason instanceof TypeError && !frames?.length
