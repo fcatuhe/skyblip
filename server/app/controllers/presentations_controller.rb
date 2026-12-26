@@ -1,5 +1,8 @@
 class PresentationsController < ApplicationController
+  REFUSED_PATH_LIMIT = 300
+
   allow_unauthenticated_access
+  rate_limit to: 30, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   layout "presentation"
 
@@ -18,15 +21,17 @@ class PresentationsController < ApplicationController
   end
 
   def show
-    @presentation = Presentation.includes(:translations).find_by(token: params[:key]) if params[:key].present?
+    key = params[:key] if params[:key].is_a?(String) && params[:key].present?
+    @presentation = Presentation.includes(:translations).find_by(token: key) if key
 
     if @presentation
-      @preview = params[:preview].presence
+      @preview = params[:preview].presence_in(available_locales)
       @translation = resolve_translation(@presentation)
       @presentation_style = Presentation::Style.current
       I18n.locale = @translation.locale
     else
-      Rails.event.notify "presentation.access_refused", path: request.path, reason: params[:key].present? ? "invalid_key" : "missing_key"
+      Rails.event.notify "presentation.access_refused", path: request.path.first(REFUSED_PATH_LIMIT),
+        reason: params[:key].present? ? "invalid_key" : "missing_key"
       render :forbidden, status: :forbidden
     end
   end

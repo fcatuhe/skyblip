@@ -138,4 +138,45 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
       assert_not_includes event.payload.to_json, "wrong-key"
     end
   end
+
+  test "rejects nested hash or array key params as forbidden and ignores non-locale preview params" do
+    presentation = presentations(:safesky)
+    en = presentation.translation_for(:en)
+
+    get "/presentations/#{en.slug}?key[a]=1"
+    assert_response :forbidden
+
+    get "/presentations/#{en.slug}?key[]=wrong&key[]=#{presentation.token}"
+    assert_response :forbidden
+
+    get "/presentations/#{en.slug}?key=#{presentation.token}&preview[a]=1"
+    assert_response :success
+    assert_select ".deck-viewport[data-presentation-preview-value='false']"
+  end
+
+  test "caps the refused event path length" do
+    long_slug = "a" * 400
+
+    assert_difference -> { Event.where(name: "presentation.access_refused").count }, 1 do
+      get "/presentations/#{long_slug}"
+    end
+
+    assert_response :forbidden
+    event = Event.where(name: "presentation.access_refused").last
+    assert_equal 300, event.payload["path"].length
+  end
+
+  test "rate limits presentation lookups to 30 a minute and stops logging refusals once limited" do
+    30.times do
+      get "/presentations/safesky-partnership?key=wrong-key"
+      assert_response :forbidden
+    end
+
+    assert_no_difference -> { Event.where(name: "presentation.access_refused").count } do
+      get "/presentations/safesky-partnership?key=wrong-key"
+    end
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+  end
 end
