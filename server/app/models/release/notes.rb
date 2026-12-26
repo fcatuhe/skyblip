@@ -1,5 +1,6 @@
 class Release::Notes
   NEWS_HEADINGS = { en: "What's new", fr: "Nouveautés", de: "Neuigkeiten", it: "Novità", es: "Novedades", sv: "Nyheter", nl: "Nieuws", pl: "Nowości" }.freeze
+  PRODUCT_HEADINGS = { "go" => "skyBlip Go", "bravo" => "skyBlip Bravo", "skypost" => "skyPost" }.freeze
   TECHNICAL_HEADING = "What's Changed".freeze
   PULL_REQUEST = %r{\A(?<title>.+) by @\S+ in (?<url>https://github\.com/#{Release::REPOSITORY}/pull/\d+)\z}
   Change = Data.define(:text, :url)
@@ -24,7 +25,7 @@ class Release::Notes
   end
 
   def usb_link?(product = nil)
-    headings = product ? [ "skyBlip #{product.capitalize}" ] : @items.keys.select { it.start_with?("skyBlip ") }
+    headings = product ? [ PRODUCT_HEADINGS.fetch(product) ] : @items.keys.select { it.start_with?("skyBlip ") }
     headings.any? { |heading| @items.fetch(heading, []).any? { it.include?("over Bluetooth or USB") } }
   end
 

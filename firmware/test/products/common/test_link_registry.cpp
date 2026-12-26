@@ -42,6 +42,13 @@ const std::set<std::string> kWrittenOnlyByTheHost = {
 const std::set<std::string> kAircraftOperationKeys = {
     "aircraft_revision", "edit_aircraft", "add_aircraft", "use_aircraft", "delete_aircraft"};
 
+const std::set<std::string> kReservedForTheStation = {"identity.capabilities", "station_status"};
+
+bool reserved(const std::string& frame, const std::string& key) {
+    return kReservedForTheStation.count(frame) > 0 ||
+           kReservedForTheStation.count(frame + "." + key) > 0;
+}
+
 class Witness {
    public:
     void hold(const platform::host::Link& link) {
@@ -53,9 +60,11 @@ class Witness {
         std::vector<std::string> out;
         for (const names::Frame& frame : names::kFrames) {
             if (frame.sender == names::Sender::Host || !on_a_phone_endpoint(frame)) continue;
-            if (commands_.count(frame.code) == 0) out.push_back(frame.command);
+            if (commands_.count(frame.code) == 0 && !reserved(frame.command, ""))
+                out.push_back(frame.command);
             for (int i = 0; i < frame.count; i++) {
                 const names::Key& key = frame.keys[i];
+                if (reserved(frame.command, key.name)) continue;
                 if (key.number != link::kCommandKey && keys_.count(&key) == 0 &&
                     kWrittenOnlyByTheHost.count(key.name) == 0)
                     out.push_back(std::string(frame.command) + "." + key.name);
@@ -414,6 +423,9 @@ const std::vector<Answer> kAnswers = {
     {"ownship", kConfig,
      "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"unknown_command\"}",
      "unknown_command"},
+    {"station_status", kConfig,
+     "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"unknown_command\"}",
+     "unknown_command"},
     {"capture", kConfig, prompt("confirm_capture"), "invalid"},
     {"pair", kConfig, prompt("confirm_pair"), "invalid"},
     {"aircraft_list", kConfig, reply("aircraft"), "invalid"},
@@ -600,4 +612,42 @@ TEST_CASE("link registry: the unit reads the keys a set carries alone, and takes
         CHECK(unit.answered(before, kConfig,
                             "{\"command\":\"acknowledgement\",\"acknowledge\":true}"));
     }
+}
+
+TEST_CASE("link registry: a station status with every key at its widest fits the smallest link") {
+    const names::Frame* frame = frame_coded(static_cast<uint32_t>(link::Command::StationStatus));
+    REQUIRE(frame != nullptr);
+    uint8_t bytes[comms::kSmallestSupportedPayloadBytes];
+    cbor::Writer writer(bytes, static_cast<int>(sizeof(bytes)));
+    writer.add_code(link::kCommandKey, link::Command::StationStatus);
+    for (int i = 1; i < frame->count; i++) {
+        const names::Key& key = frame->keys[i];
+        CAPTURE(key.name);
+        if (key.type == names::Type::Boolean) {
+            writer.add_boolean(key.number, true);
+        } else if (key.type == names::Type::Integer) {
+            writer.add_integer(key.number, INT32_MIN);
+        } else {
+            REQUIRE((key.type == names::Type::Unsigned || key.type == names::Type::Enum));
+            writer.add_unsigned(key.number, UINT32_MAX);
+        }
+    }
+    CHECK_FALSE(writer.refused());
+    const int length = writer.finish();
+    CHECK(length == 114);
+    const cbor::Reader reader(ConstByteSpan(bytes, static_cast<size_t>(length)));
+    CHECK(reader.valid());
+    CHECK(reader.count() == frame->count);
+}
+
+TEST_CASE("link registry: a skyPost without a station status refuses it as unknown_command") {
+    TBeamRig rig;
+    rig.boot();
+    rig.link.raise_usb_link();
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"station_status\"}"));
+    rig.second();
+    CHECK(link_text(rig.link.last().bytes) ==
+          "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":"
+          "\"unknown_command\"}");
 }

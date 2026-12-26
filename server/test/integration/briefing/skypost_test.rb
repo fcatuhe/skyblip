@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../test_helpers/release_entries"
 
 class Briefing::SkypostTest < ActionDispatch::IntegrationTest
+  include ReleaseEntries
+
   DISCLAIMER = "skyPost is a ground station for an airfield. It is not a skyBlip and does not go in an aircraft."
 
   SAMPLE_CSV = <<~CSV
@@ -173,35 +176,56 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
 
     stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
 
-    get briefing_skypost_manifest_path(format: :json)
+    [ "/briefing/skypost/manifest", "/briefing/skypost/manifest.json" ].each do |path|
+      get path
 
-    assert_response :success
-    body = response.parsed_body
-    assert_equal "skypost", body["product"]
-    assert_equal "release", body.dig("latest", "production", "track")
-    assert_equal Release::KEYS.fetch("production"), body.dig("latest", "production", "key")
-    assert_equal "skypost-deck-0.9.0.signed.bin", body.dig("latest", "production", "file")
-    assert_equal 500000, body.dig("latest", "production", "size")
-    assert_equal prod_sha, body.dig("latest", "production", "sha256")
-    assert_equal "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.signed.bin", body.dig("latest", "production", "url")
-
-    assert_equal "development", body.dig("latest", "development", "track")
-    assert_equal Release::KEYS.fetch("development"), body.dig("latest", "development", "key")
-    assert_equal "dev-4001", body.dig("latest", "development", "tag")
-    assert_equal 510000, body.dig("latest", "development", "size")
-    assert_equal dev_sha, body.dig("latest", "development", "sha256")
-    assert_equal 3, body["releases"].size
-    production = body.dig("latest", "production")
-    assert_equal "skypost-deck-0.9.0.factory.bin", production["factory_file"]
-    assert_equal 650000, production["factory_size"]
-    assert_equal "1" * 64, production["factory_sha256"]
-    assert_equal "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.factory.bin", production["factory_url"]
-    assert_not body.dig("latest", "development").key?("factory_file")
+      assert_response :success
+      assert_equal "application/json", response.media_type
+      assert_equal "max-age=300, public", response.headers["Cache-Control"]
+      assert_equal({
+        "product" => "skypost",
+        "latest" => {
+          "production" => { "version" => "0.9.0+4000", "size" => 500000, "sha256" => prod_sha, "url" => "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.signed.bin" },
+          "development" => { "version" => "0.9.1+4001", "size" => 510000, "sha256" => dev_sha, "url" => "http://www.example.com/releases/dev-4001/skypost-deck-dev-4001.signed.bin" }
+        }
+      }, response.parsed_body)
+    end
 
     get briefing_skypost_install_path
     assert_response :success
     assert_select "button[data-action='skypost-install#latest']", text: "Flash T-Beam Supreme over USB"
     assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
+  end
+
+  test "the manifest stays under 1,000 bytes whatever the release history, and says null for a track with no build" do
+    long = "x" * 90
+    history = (1..100).map do |number|
+      release_entry("dev-#{5000 + number}", build: "0.9.1+#{5000 + number}", at: (Time.utc(2026, 12, 1) + number.hours).iso8601,
+        assets: [ "skypost-deck-#{long}-#{number}.signed.bin", "skypost-deck-#{long}-#{number}.factory.bin" ])
+    end
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: history.to_json)
+
+    get "/briefing/skypost/manifest"
+
+    assert_response :success
+    assert_operator response.body.bytesize, :<, 1000
+    assert_nil response.parsed_body.fetch("latest").fetch("production")
+    assert_equal "0.9.1+5100", response.parsed_body.dig("latest", "development", "version")
+
+    stable = release_entry("v0.9.0", build: "0.9.0+4000", assets: [ "skypost-deck-#{long}.signed.bin" ])
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: [ stable, *history ].to_json)
+    get "/briefing/skypost/manifest"
+
+    assert_equal %w[0.9.0+4000 0.9.1+5100], response.parsed_body["latest"].values_at("production", "development").map { it["version"] }
+    assert_operator response.body.bytesize, :<, 1000
+  end
+
+  test "the manifest answers 503 without a public cache when GitHub is unavailable" do
+    vcr("github/unavailable") { get "/briefing/skypost/manifest" }
+
+    assert_response :service_unavailable
+    assert_equal({ "error" => "unavailable" }, response.parsed_body)
+    assert_not_includes response.headers["Cache-Control"].to_s, "public"
   end
 
   test "the install page prefers stable factory images over newer beta, main dev, and branch builds" do
