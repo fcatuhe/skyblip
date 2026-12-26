@@ -160,6 +160,35 @@ class Briefing::SkypostDeviceTest < ApplicationSystemTestCase
     end
   end
 
+  test "a station that went back to its previous firmware names the proof it missed" do
+    in_chrome_on "Linux"
+    in_range a_station(image: "reverted", from: "0.8.5+3950", to: "0.9.0+4000",
+      installReport: { check: "matched", swap: "test", request_error: 0, boots: 1, probation_boots: 1, proof: "gnss_heard", reset: "watchdog" })
+    with_station_update("dev-4000") do
+      visit "/briefing/devices/post-000020/firmware"
+      click_button "Connect"
+      assert_text "It got satellite time, but its Wi-Fi, traffic feed or radio was not ready in time."
+    end
+  end
+
+  test "an update cut short says so on Home and on the page until a connection checks it" do
+    in_chrome_on "Linux"
+    in_range a_station
+    remembering({ slug: "post-000020", name: "skyPost Deck 000020", product: "skypost", variant: "deck", running: "0.8.5+3950", seen: 1_785_628_800_000 },
+      attempts: [ { slug: "post-000020", kind: "update", expectedVersion: "0.9.0+4000", stage: "writing", startedAt: 1_785_628_800_000 } ])
+    with_station_update("dev-4000") do
+      visit "/briefing"
+      assert_selector ".fleet-unit", text: "Update not finished. Connect to check."
+
+      visit "/briefing/devices/post-000020/firmware"
+      assert_text "Update not finished. Connect to check."
+      click_button "Connect"
+      assert_text "The update to 0.9.0+4000 did not finish. The device runs 0.8.5+3950."
+      assert_no_text "Update not finished. Connect to check."
+      assert_button "Install 0.9.0+4000"
+    end
+  end
+
   test "picking a station when pairing a Bravo names the wrong device" do
     in_chrome_on "Linux"
     in_range

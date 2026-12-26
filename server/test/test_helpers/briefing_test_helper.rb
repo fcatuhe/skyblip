@@ -26,6 +26,13 @@ module BriefingTestHelper
       page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: script)
     end
 
+    def remembering(*devices, attempts: [])
+      source = { "skyblip.devices.v1" => devices, "skyblip.attempts.v1" => attempts }.map do |key, records|
+        "localStorage.getItem(#{key.to_json}) ?? localStorage.setItem(#{key.to_json}, #{records.to_json.to_json});"
+      end
+      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: source.join("\n"))
+    end
+
     def in_chrome_on(platform, mobile: false)
       client_hints platform:, mobile:, brands: [ { brand: "Chromium", version: "142" }, { brand: "Google Chrome", version: "142" } ]
     end

@@ -111,11 +111,6 @@ class Briefing::HomeTest < ApplicationSystemTestCase
   end
 
   private
-    def remembering(*records)
-      source = "localStorage.getItem('skyblip.devices.v1') ?? localStorage.setItem('skyblip.devices.v1', #{records.to_json.to_json})"
-      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source:)
-    end
-
     def remember(*records)
       page.execute_script("localStorage.setItem('skyblip.devices.v1', #{records.to_json.to_json})")
     end
