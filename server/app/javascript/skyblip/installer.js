@@ -1,10 +1,11 @@
+import { ESP32_S3_USB_FILTER } from '#skyblip/esp_flasher';
 import { versionText } from '#skyblip/image';
 import { IDENTIFY_WITHIN_MS, MeshtasticLink } from '#skyblip/meshtastic';
 import { BLOCK_BYTES, LAYOUTS, Uf2Error, boardOf, encodeUf2, imageOf, parseUf2, trustRecord, withTrustRecord } from '#skyblip/uf2';
 
 import { SKYBLIP_USB_FILTER } from '#skyblip/usb_link';
 
-export const USB_FILTERS = [{ usbVendorId: 0x239a }, { usbVendorId: 0x2886 }, SKYBLIP_USB_FILTER];
+export const USB_FILTERS = [{ usbVendorId: 0x239a }, { usbVendorId: 0x2886 }, ESP32_S3_USB_FILTER, SKYBLIP_USB_FILTER];
 export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
@@ -19,6 +20,9 @@ const PORT_INFO = {
   },
   0x2886: {
     0x0057: { firmware: 'bootloader', product: 'bravo' },
+  },
+  0x303a: {
+    0x1001: { firmware: 'esp_rom', product: 'skypost' },
   },
   0x1209: {
     0x5afe: { firmware: 'skyblip', product: null },
@@ -52,13 +56,15 @@ export class Installer {
   #browserKey;
   #identifyWithinMs;
   #journal;
+  #beginFlash;
   #watching = null;
   #since = performance.now();
   #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, usbLink: false, trusted: false, port: null, notice: null };
 
-  constructor({ onChange, serial, pickDrive, download, browserKey, identifyWithinMs = IDENTIFY_WITHIN_MS, journal = null }) {
+  constructor({ onChange, serial, pickDrive, download, browserKey, identifyWithinMs = IDENTIFY_WITHIN_MS, journal = null, beginFlash = null }) {
     this.#onChange = onChange;
     this.#journal = journal;
+    this.#beginFlash = beginFlash;
     this.#identifyWithinMs = identifyWithinMs;
     this.#serial = serial;
     this.#pickDrive = pickDrive;
@@ -82,6 +88,7 @@ export class Installer {
     const usb = portOf(port.getInfo?.());
     this.#record('installer.port_chosen', { usb_vendor: usb.vendor, usb_product: usb.id, firmware: usb.firmware });
     if (usb.firmware === 'skyblip') return this.#set({ phase: 'running_skyblip', port, product: null, notice: null });
+    if (usb.firmware === 'esp_rom') return this.#set({ phase: 'esp_rom', port, product: 'skypost', notice: null });
     this.#watch(port);
     if (usb.firmware === 'bootloader') return this.#set({ phase: 'drive', product: usb.product, drive: 'ready' });
     this.#set({ phase: 'reading' });
@@ -124,7 +131,17 @@ export class Installer {
     if (!board.product) return this.#set({ phase: 'drive', notice: { key: board.id ? 'other_board' : 'not_drive', detail: board.id } });
     const product = board.product;
     this.#record('installer.drive_chosen', { board: board.id, product, softdevice: board.softdevice });
-    if (!board.fits) return this.#set({ phase: 'drive', notice: board.downgraded ? { key: 'downgraded_bootloader' } : { key: 'other_softdevice', detail: board.softdevice } });
+    if (this.#state.product && product !== this.#state.product) {
+      return this.#set({ phase: 'drive', notice: { key: 'wrong_drive', detail: board.id } });
+    }
+    if (!board.fits) {
+      const notice = board.downgraded
+        ? { key: 'downgraded_bootloader' }
+        : board.softdevice === null
+          ? { key: 'missing_softdevice' }
+          : { key: 'other_softdevice', detail: board.softdevice };
+      return this.#set({ phase: 'drive', notice });
+    }
     this.#set({ phase: 'downloading', product, board: board.id, tag: product === this.#state.product ? this.#state.tag : null });
     let image;
     try {
@@ -132,8 +149,19 @@ export class Installer {
     } catch (error) {
       return this.#set({ phase: 'drive', notice: { key: error instanceof Uf2Error ? `image_${error.key}` : 'download_failed', detail: error.message } });
     }
-    this.#set({ phase: 'writing', version: image.version, build: image.build, usbLink: image.usbLink, trusted: image.trusted });
-    await this.#write(drive, image.bytes);
+    let guard = null;
+    if (this.#beginFlash) {
+      guard = await this.#beginFlash();
+      if (!guard?.ok) {
+        return this.#set({ phase: 'drive', notice: { key: guard?.reason || 'other_tab_busy' } });
+      }
+    }
+    try {
+      this.#set({ phase: 'writing', version: image.version, build: image.build, usbLink: image.usbLink, trusted: image.trusted });
+      await this.#write(drive, image.bytes);
+    } finally {
+      guard?.release?.();
+    }
   }
 
   async #image(product) {

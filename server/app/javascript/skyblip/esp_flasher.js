@@ -1,7 +1,21 @@
+import { imageEnd, readImage, versionText } from '#skyblip/image';
 import { hasWebSerial } from '#skyblip/readiness';
 
 export const ESP32_S3_USB_FILTER = { usbVendorId: 0x303a, usbProductId: 0x1001 };
+export const SKYPOST_SLOT0_OFFSET = 0x20000;
+export const SKYPOST_SLOT0_BYTES = 0x300000;
+export const SKYPOST_FACTORY_BYTES = SKYPOST_SLOT0_OFFSET + SKYPOST_SLOT0_BYTES;
 const FLASH_SIZE = 0x800000;
+const ESP_IMAGE_MAGIC = 0xe9;
+const ESP32_S3_CHIP_ID = 9;
+const MCUBOOT_IMAGE_MAGIC = 0x96f3b83d;
+const HEADER_MIN_BYTES = 32;
+const TLV_INFO_BYTES = 4;
+const PROTECTED_TLV_MAGIC = 0x6908;
+const TLV_MAGIC = 0x6907;
+const IMAGE_OK_FROM_END = 24;
+const IMAGE_OK_SET = 0x01;
+const TRAILER_MAGIC = Uint8Array.of(0x77, 0xc2, 0x95, 0xf3, 0x60, 0xd2, 0xef, 0x7f, 0x35, 0x52, 0x50, 0x0f, 0x2c, 0xb6, 0x79, 0x80);
 const BLOCK = 1024;
 const WRITE_REG = 0x09;
 const RTC_CNTL_OPTION1_REG = 0x6000812c;
@@ -14,10 +28,77 @@ const RTC_WDT_RESET = ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export class EspFlashError extends Error {
-  constructor(key, cause) {
-    super(key, { cause });
+  constructor(key, cause, reason = null) {
+    super(reason ? `${key}: ${reason}` : key, { cause });
     this.key = key;
+    this.reason = reason;
   }
+}
+
+function invalidFactory(reason) {
+  return new EspFlashError('invalid', null, reason);
+}
+
+function walkTlvArea(view, start, expectedMagic, maxEnd) {
+  if (start + TLV_INFO_BYTES > maxEnd) throw invalidFactory('tlv_header_oob');
+  if (view.getUint16(start, true) !== expectedMagic) throw invalidFactory('tlv_magic');
+  const total = view.getUint16(start + 2, true);
+  if (total < TLV_INFO_BYTES) throw invalidFactory('tlv_size');
+  const end = start + total;
+  if (end > maxEnd) throw invalidFactory('tlv_bounds');
+  for (let at = start + TLV_INFO_BYTES; at < end;) {
+    if (at + TLV_INFO_BYTES > end) throw invalidFactory('tlv_entry_header');
+    const length = view.getUint16(at + 2, true);
+    const next = at + TLV_INFO_BYTES + length;
+    if (next > end) throw invalidFactory('tlv_entry_bounds');
+    at = next;
+  }
+  return { total, end };
+}
+
+export function validateSkypostFactoryImage(image, { offset = 0 } = {}) {
+  if (!Number.isInteger(offset) || offset !== 0) throw invalidFactory('offset');
+  const bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
+  if (bytes.length !== SKYPOST_FACTORY_BYTES) throw invalidFactory('size');
+  const bootView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes[0] !== ESP_IMAGE_MAGIC || bootView.getUint16(12, true) !== ESP32_S3_CHIP_ID) {
+    throw invalidFactory('bootloader_header');
+  }
+
+  const slot0 = bytes.subarray(SKYPOST_SLOT0_OFFSET, SKYPOST_FACTORY_BYTES);
+  const slotView = new DataView(slot0.buffer, slot0.byteOffset, slot0.byteLength);
+  if (slotView.getUint32(0, true) !== MCUBOOT_IMAGE_MAGIC) throw invalidFactory('mcuboot_magic');
+
+  const headerSize = slotView.getUint16(8, true);
+  const protectTlvSize = slotView.getUint16(10, true);
+  const imageSize = slotView.getUint32(12, true);
+  if (headerSize < HEADER_MIN_BYTES || imageSize === 0) throw invalidFactory('mcuboot_header');
+  const tlvMaxEnd = SKYPOST_SLOT0_BYTES - IMAGE_OK_FROM_END;
+  const tlvStart = headerSize + imageSize;
+  if (tlvStart > tlvMaxEnd) throw invalidFactory('image_bounds');
+
+  const protectedArea = walkTlvArea(slotView, tlvStart, PROTECTED_TLV_MAGIC, tlvMaxEnd);
+  if (protectTlvSize !== protectedArea.total) throw invalidFactory('protected_tlv_size');
+  const unprotectedArea = walkTlvArea(slotView, protectedArea.end, TLV_MAGIC, tlvMaxEnd);
+  const end = imageEnd(slot0);
+  if (end === null || end !== unprotectedArea.end) throw invalidFactory('tlv_end');
+
+  const parsed = readImage(slot0);
+  if (!parsed || parsed.product !== 'skypost') throw invalidFactory('image_class');
+
+  if (slot0[slot0.length - IMAGE_OK_FROM_END] !== IMAGE_OK_SET) throw invalidFactory('not_confirmed');
+  const trailerOffset = slot0.length - TRAILER_MAGIC.length;
+  for (let i = 0; i < TRAILER_MAGIC.length; i++) {
+    if (slot0[trailerOffset + i] !== TRAILER_MAGIC[i]) throw invalidFactory('trailer_magic');
+  }
+
+  return {
+    version: versionText(parsed.version),
+    key: parsed.key,
+    product: parsed.product,
+    bytes: bytes.length,
+    imageEnd: end,
+  };
 }
 
 export async function requestEspPort() {
@@ -25,7 +106,13 @@ export async function requestEspPort() {
   try {
     return await navigator.serial.requestPort({ filters: [ESP32_S3_USB_FILTER] });
   } catch (error) {
-    throw new EspFlashError(error.name === 'NotFoundError' ? 'cancelled' : 'link_lost', error);
+    if (error.name === 'NotFoundError' || error.name === 'AbortError') {
+      throw new EspFlashError('cancelled', error);
+    }
+    if (error.name === 'NetworkError' || error.name === 'InvalidStateError') {
+      throw new EspFlashError('port_busy', error);
+    }
+    throw new EspFlashError('link_lost', error);
   }
 }
 
@@ -213,14 +300,19 @@ class Rom {
 }
 
 export async function flashEsp32S3({ port, image, offset = 0, onStage = () => {}, onProgress = () => {} }) {
-  const bytes = new Uint8Array(image);
-  if (!bytes.length || !Number.isInteger(offset) || offset < 0 || offset % 4096 || offset + bytes.length > FLASH_SIZE) {
-    throw new EspFlashError('write_failed');
-  }
+  const bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
+  validateSkypostFactoryImage(bytes, { offset });
   let reader, writer, opened;
   try {
     onStage('connecting');
-    await port.open({ baudRate: 115200 });
+    try {
+      await port.open({ baudRate: 115200 });
+    } catch (error) {
+      if (error?.name === 'NetworkError' || error?.name === 'InvalidStateError') {
+        throw new EspFlashError('port_busy', error);
+      }
+      throw error;
+    }
     opened = true;
     await reset(port);
     reader = port.readable.getReader();

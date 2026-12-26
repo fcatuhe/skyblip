@@ -5,6 +5,7 @@
   const named = (name, message) => Object.assign(new Error(message), { name });
   const MAGIC = encoder.encode('skyblip:trust:v1');
   const BOARDS = { go: 'nRF52840-TEcho-v1', bravo: 'nRF52840-MeshTracker-X1-v1' };
+  const SOFTDEVICES = { go: 'S140 version 6.1.1', bravo: 'S140 7.3.0' };
   const SKYBLIP_VID = 0x1209;
   const SKYBLIP_PID = 0x5afe;
   const wireFrame = () => import('#skyblip/wire_frame');
@@ -138,7 +139,8 @@
   class Drive {
     constructor(device) {
       this.device = device;
-      this.files = new Map([['INFO_UF2.TXT', `UF2 Bootloader 0.6.1\nModel: ${device.product === 'go' ? 'LilyGo T-Echo' : 'Seeed MeshTracker X1'}\nBoard-ID: ${BOARDS[device.product]}\n${device.softdevice ? `SoftDevice: ${device.softdevice}\n` : ''}`]]);
+      const softdevice = device.softdevice === undefined ? SOFTDEVICES[device.product] : device.softdevice;
+      this.files = new Map([['INFO_UF2.TXT', `UF2 Bootloader 0.6.1\nModel: ${device.product === 'go' ? 'LilyGo T-Echo' : 'Seeed MeshTracker X1'}\nBoard-ID: ${BOARDS[device.product]}\n${softdevice ? `SoftDevice: ${softdevice}\n` : ''}`]]);
       this.name = device.product === 'go' ? 'TECHOBOOT' : 'X1';
     }
 
@@ -195,6 +197,7 @@
       const ports = {
         go: { meshtastic: [0x239a, 0x4405], silent: [0x239a, 0x4405], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] },
         bravo: { meshtastic: [0x239a, 0x8029], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] },
+        skypost: { esp_rom: [0x303a, 0x1001] },
       };
       const [usbVendorId, usbProductId] = ports[device.product][device.mode] ?? [device.product === 'go' ? 0x239a : 0x2886, 0x1234];
       return (device.served = Object.assign(new EventTarget(), {
