@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "core/util/sha256.h"
 #include "protocols/common/little_endian.h"
 
 namespace skyblip::dfu {
@@ -84,15 +85,6 @@ bool find_key_hash(const uint8_t* tlvs, size_t bytes, ports::SigningKeyHash& out
 bool find_image_class(const uint8_t* tlvs, size_t bytes, ImageClass& out) {
     const uint8_t* value =
         find_entry(tlvs, bytes, 0, kProtectedTlvMagic, kTlvImageClass, out.size());
-    if (value == nullptr) return false;
-    std::memcpy(out.data(), value, out.size());
-    return true;
-}
-
-bool find_image_digest(const uint8_t* tlvs, size_t bytes, Sha256::Digest& out) {
-    if (tlvs == nullptr) return false;
-    const uint8_t* value = find_entry(tlvs, bytes, past_protected_area(tlvs, bytes), kTlvMagic,
-                                      kTlvImageDigest, out.size());
     if (value == nullptr) return false;
     std::memcpy(out.data(), value, out.size());
     return true;

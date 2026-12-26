@@ -66,8 +66,6 @@ void fuzz_image_and_tlvs(const uint8_t* data, size_t size) {
     (void)dfu::find_key_hash(data, size, key);
     dfu::ImageClass image_class{};
     (void)dfu::find_image_class(data, size, image_class);
-    Sha256::Digest digest{};
-    (void)dfu::find_image_digest(data, size, digest);
 
     SliceReader reader(data, size);
     (void)dfu::check_image(reader);
