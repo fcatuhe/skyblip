@@ -26,6 +26,7 @@ class SettingsStore {
     virtual bool keeps_aircraft() const { return false; }
     virtual std::optional<uint32_t> aircraft_revision() const { return std::nullopt; }
     virtual void write_aircraft_fields(cbor::Writer&, uint32_t) const {}
+    virtual bool config_fits(const cbor::Reader&, int) const { return true; }
     virtual void restore_defaults() = 0;
     virtual int record_count() const { return 1; }
     virtual bool needs(int) const { return false; }

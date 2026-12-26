@@ -112,6 +112,11 @@ class Dfu : public ports::Dfu {
     bool erase_running_slot_page(uint32_t offset) override {
         const struct flash_area* area = nullptr;
         if (flash_area_open(PARTITION_ID(slot0_partition), &area) != 0) return false;
+        if (offset % kRunningSlotPageBytes != 0 || area->fa_size < kRunningSlotPageBytes * 2 ||
+            offset > area->fa_size - kRunningSlotPageBytes * 2) {
+            flash_area_close(area);
+            return false;
+        }
         const bool erased = flash_area_erase(area, offset, kRunningSlotPageBytes) == 0;
         flash_area_close(area);
         return erased;

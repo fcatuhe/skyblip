@@ -109,7 +109,9 @@ void ConfigService::forget_browser(const cbor::Reader& frame) {
 }
 
 void ConfigService::remember_browser() {
-    if (prompt_enrolls_ && browsers_.remember(channel_.claim().peer())) browsers_dirty_ = true;
+    if (!channel_.is_wired(channel_.claim().peer()) && prompt_enrolls_ &&
+        browsers_.remember(channel_.claim().peer()))
+        browsers_dirty_ = true;
 }
 
 }
