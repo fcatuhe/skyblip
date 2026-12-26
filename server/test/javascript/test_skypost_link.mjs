@@ -718,3 +718,115 @@ test('SkypostLink disconnects a connection that finishes opening after disconnec
   assert.equal(link.linked, false);
   assert.equal(dev.gatt.connected, false);
 });
+
+test('SkypostLink blocks all writes when an unassigned station B connects on station A named page', async () => {
+  const unassignedB = new FakeStation({ usb: true, activated: false });
+  const portB = unassignedB.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [portB] } },
+    configurable: true,
+    writable: true,
+  });
+
+  const { link, until } = harness({ expectedSlug: 'post-00012a' });
+  await link.connect(usbHandleFor(portB));
+  await until(state => state.phase === 'ready');
+
+  assert.equal(link.state.wrongProduct, false);
+  assert.equal(link.state.unassignedStation, true);
+  assert.equal(link.state.wrongStation, true);
+  assert.equal(link.state.canSave, false);
+  assert.equal(link.state.canActivate, false);
+  assert.equal(link.state.canInstall, false);
+
+  assert.equal(await link.saveSettings({ station_name: 'HIJACK' }), false);
+  assert.equal(await link.activate(new FakeServer()), false);
+  const skypostImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 2048, { product: 'skypost' });
+  assert.equal(await link.installFirmware(skypostImage), false);
+  assert.ok(!unassignedB.commands.includes('set'));
+  assert.ok(!unassignedB.commands.includes('challenge'));
+  assert.ok(!unassignedB.commands.includes('dfu'));
+  link.disconnect();
+});
+
+test('SkypostLink blocks writes when live hardware identity does not match expectedDeviceId', async () => {
+  const station = new FakeStation({ usb: true });
+  const port = station.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [port] } },
+    configurable: true,
+    writable: true,
+  });
+
+  const { link, until } = harness();
+  const mismatch = new SkypostLink({
+    expectedSlug: 'post-00012a',
+    expectedDeviceId: 'deadbeefdeadbeef',
+    onChange: () => {},
+  });
+  await mismatch.connect(usbHandleFor(port));
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(mismatch.state.wrongIdentity, true);
+  assert.equal(mismatch.state.wrongStation, true);
+  assert.equal(mismatch.state.canSave, false);
+  assert.equal(mismatch.state.canInstall, false);
+  assert.equal(await mismatch.saveSettings({ station_name: 'NOPE' }), false);
+  assert.ok(!station.commands.includes('set'));
+  mismatch.disconnect();
+  void link;
+  void until;
+});
+
+test('SkypostLink rechecks live identity and session generation after await before sending DFU or writes', async () => {
+  const stationA = new FakeStation({ usb: true });
+  const portA = stationA.usbPort();
+  const stationB = new FakeStation({ usb: true });
+  stationB.address = 0x00012a;
+  const portB = stationB.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [portA, portB] } },
+    configurable: true,
+    writable: true,
+  });
+
+  const { link, until } = harness({ expectedSlug: 'post-00012a' });
+  await link.connect(usbHandleFor(portA));
+  await until(state => state.phase === 'ready' && state.canInstall);
+  const targetA = link.target();
+  assert.equal(link.matchesTarget(targetA), true);
+
+  // Swap to a new session while a file read / download was awaiting with targetA.
+  await link.connect(usbHandleFor(portB));
+  await until(state => state.phase === 'ready' && state.canInstall);
+  assert.equal(link.matchesTarget(targetA), false);
+  const skypostImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 2048, { product: 'skypost' });
+  assert.equal(await link.installFirmware(skypostImage, targetA), false);
+  assert.equal(await link.saveSettings({ station_name: 'STALE' }, targetA), false);
+  assert.ok(!stationB.commands.includes('dfu'));
+  assert.ok(!stationB.commands.includes('set'));
+
+  // Intercept crypto.subtle.digest to simulate a reconnect during await sha256(bytes) inside installFirmware.
+  const origDigest = crypto.subtle.digest.bind(crypto.subtle);
+  let releaseHash;
+  let hashStarted;
+  const hashGate = new Promise(resolve => (hashStarted = resolve));
+  crypto.subtle.digest = (algo, data) => {
+    hashStarted();
+    return new Promise(resolve => {
+      releaseHash = () => resolve(origDigest(algo, data));
+    });
+  };
+  try {
+    const installPromise = link.installFirmware(skypostImage);
+    await hashGate;
+    await link.connect(usbHandleFor(portA));
+    await until(state => state.phase === 'ready' && state.canInstall);
+    releaseHash();
+    assert.equal(await installPromise, false);
+    assert.ok(!stationA.commands.includes('dfu'));
+    assert.ok(!stationB.commands.includes('dfu'));
+  } finally {
+    crypto.subtle.digest = origDigest;
+    link.disconnect();
+  }
+});

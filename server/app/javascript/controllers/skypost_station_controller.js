@@ -28,6 +28,7 @@ export default class extends Controller {
   ]
   static values = {
     slug: String,
+    deviceId: String,
     challenges: String,
     registrations: String,
     stationsBase: String,
@@ -43,6 +44,7 @@ export default class extends Controller {
     this.downloadingFirmware = false
     this.link = new SkypostLink({
       expectedSlug: this.hasSlugValue ? this.slugValue : null,
+      expectedDeviceId: this.hasDeviceIdValue ? this.deviceIdValue : null,
       onChange: state => this.#render(state),
     })
     this.#render(this.link.state)
@@ -106,7 +108,8 @@ export default class extends Controller {
 
   save(event) {
     event.preventDefault()
-    if (!this.link.state.canSave) return
+    const expected = this.link.target()
+    if (!expected || !this.link.state.canSave) return
     this.localNotice = null
     const openWifi = this.hasOpenWifiTarget && this.openWifiTarget.checked
     const values = {
@@ -117,15 +120,16 @@ export default class extends Controller {
       relay_mode: this.relayModeTarget.value,
       feed_source: this.feedSourceTarget.value,
     }
-    this.link.saveSettings(values)
+    this.link.saveSettings(values, expected)
   }
 
   activate() {
-    if (!this.link.state.canActivate) return
+    const expected = this.link.target()
+    if (!expected || !this.link.state.canActivate) return
     this.localNotice = null
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     const server = httpServer({ challenges: this.challengesValue, registrations: this.registrationsValue, token })
-    this.link.activate(server)
+    this.link.activate(server, expected)
   }
 
   chooseFirmware() {
@@ -136,16 +140,20 @@ export default class extends Controller {
 
   async firmwareSelected() {
     const file = this.firmwareFileTarget.files?.[0]
-    if (!file || !this.link.state.canInstall || this.downloadingFirmware) return
+    this.firmwareFileTarget.value = ""
+    const expected = this.link.target()
+    if (!file || !expected || !this.link.state.canInstall || this.downloadingFirmware) return
     this.localNotice = null
     const bytes = new Uint8Array(await file.arrayBuffer())
-    await this.link.installFirmware(bytes)
+    if (!this.link.matchesTarget(expected) || !this.link.state.canInstall) return
+    await this.link.installFirmware(bytes, expected)
   }
 
   async installLatest() {
     const state = this.link.state
+    const expected = this.link.target()
     const offered = offeredReleaseOf(this.manifest, state.identity, state.running)
-    if (!offered || !state.canInstall || this.downloadingFirmware) return
+    if (!offered || !expected || !state.canInstall || this.downloadingFirmware) return
     const path = sameOriginAssetPath(offered.url)
     if (!path) {
       this.localNotice = { key: "download_failed" }
@@ -168,11 +176,11 @@ export default class extends Controller {
       return
     }
     this.downloadingFirmware = false
-    if (!this.link.state.canInstall) {
+    if (!this.link.matchesTarget(expected) || !this.link.state.canInstall) {
       this.#render(this.link.state)
       return
     }
-    await this.link.installFirmware(bytes)
+    await this.link.installFirmware(bytes, expected)
   }
 
   #render(state) {
@@ -253,14 +261,15 @@ export default class extends Controller {
       this.uploadButtonTarget.classList.toggle("button-app--quiet", Boolean(offered))
     }
 
-    if (this.hasAddressTarget && state.address && !blocked) this.addressTarget.textContent = state.address
-    if (this.hasActivationTarget && linked && !blocked) {
+    const verified = linked && !blocked && state.phase !== "connecting" && state.phase !== "learning"
+    if (this.hasAddressTarget && state.address && verified) this.addressTarget.textContent = state.address
+    if (this.hasActivationTarget && verified) {
       this.activationTarget.textContent = state.address
         ? say("skypost.station.activated")
         : say("words.not_activated")
     }
     if (this.hasLinkStateTarget) this.#renderLinkState(state, linked, liveSlug)
-    if (this.hasFirmwareTarget && state.running && !blocked) this.firmwareTarget.textContent = state.running
+    if (this.hasFirmwareTarget && state.running && verified) this.firmwareTarget.textContent = state.running
     if (this.hasNoticeTarget) this.#renderNotice(state, liveSlug)
   }
 
@@ -298,6 +307,14 @@ export default class extends Controller {
       this.linkStateTarget.textContent = say("skypost.station.wrong_product")
       return
     }
+    if (state.unassignedStation) {
+      this.linkStateTarget.textContent = say("skypost.station.unassigned_station", { expected: this.slugValue })
+      return
+    }
+    if (state.wrongIdentity) {
+      this.linkStateTarget.textContent = say("skypost.station.wrong_identity", { expected: this.slugValue })
+      return
+    }
     if (state.wrongStation) {
       this.linkStateTarget.textContent = say("skypost.station.wrong_station", { connected: liveSlug, expected: this.slugValue })
       return
@@ -320,10 +337,22 @@ export default class extends Controller {
     } catch {}
   }
 
+  #installPath() {
+    if (this.hasInstallPathValue) return this.installPathValue
+    if (this.hasStationsBaseValue) return this.stationsBaseValue.replace(/\/stations$/, "/install")
+    return "/briefing/skypost/install"
+  }
+
   #renderNotice(state, liveSlug) {
     let text = ""
+    let offerSetup = false
     if (state.wrongProduct) {
       text = say("skypost.station.wrong_product")
+    } else if (state.unassignedStation) {
+      text = say("skypost.station.unassigned_station", { expected: this.slugValue })
+      offerSetup = true
+    } else if (state.wrongIdentity) {
+      text = say("skypost.station.wrong_identity", { expected: this.slugValue })
     } else if (state.wrongStation) {
       text = say("skypost.station.wrong_station", { connected: liveSlug, expected: this.slugValue })
     } else if (this.downloadingFirmware) {
@@ -346,6 +375,16 @@ export default class extends Controller {
       text = sayNotice(state.notice, ...scopes)
     }
     this.noticeTarget.hidden = !text
-    this.noticeTarget.textContent = text
+    if (offerSetup) {
+      this.noticeTarget.textContent = `${text} `
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "button-app button-app--small"
+      button.textContent = say("skypost.station.setup_unassigned")
+      button.addEventListener("click", () => this.#visitStation(this.#installPath(), null))
+      this.noticeTarget.append(button)
+    } else {
+      this.noticeTarget.textContent = text
+    }
   }
 }
