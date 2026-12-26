@@ -2,6 +2,8 @@ require "test_helper"
 require "capybara/cuprite"
 require "puma/log_writer"
 
+require_relative "test_helpers/system_test_server"
+require_relative "test_helpers/settled_clicks"
 require_relative "test_helpers/briefing_test_helper"
 require_relative "test_helpers/admin_system_test_helper"
 
@@ -73,6 +75,12 @@ module WarmHttpCacheCupriteReset
 end
 
 Capybara::Cuprite::Driver.prepend(WarmHttpCacheCupriteReset)
+Capybara.default_max_wait_time = 10
+Capybara.server_host = SystemTestServer::HOST
+Capybara.register_server(:held_port) { |app| ApplicationSystemTestCase.server.run(app) }
+Capybara.server = :held_port
+
+ActiveSupport::Testing::Parallelization.run_cleanup_hooks.unshift(proc { ApplicationSystemTestCase.stop_server })
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   SCREEN_SIZE = [ 1400, 1400 ].freeze
@@ -84,6 +92,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     options: {
       incognito: false,
       process_timeout: 30,
+      timeout: 15,
       url_blacklist: [ %r{\Ahttps?://(?!127\.0\.0\.1|localhost)} ]
     }
 
@@ -113,6 +122,20 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       policyViolations.push(`${effectiveDirective} ${blockedURI}`))
   JS
 
+  cattr_accessor :server
+
+  def self.hold_port
+    self.server ||= SystemTestServer.new.tap { Capybara.server_port = it.port }
+  end
+
+  def self.stop_server
+    if server
+      Capybara.current_session.quit
+      server.stop
+    end
+  end
+
+  setup { self.class.hold_port }
   setup { page.driver.browser.page.evaluate_on_new_document(PAGE_PRELUDE) }
 
   def before_teardown
@@ -123,21 +146,22 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
+  def after_teardown
+    super
+  ensure
+    VCR.eject_cassette while VCR.current_cassette
+  end
+
   STIMULUS_CONNECTED = <<~JS.freeze
     window.Stimulus !== undefined && [ ...document.querySelectorAll("[data-controller]") ].every(element =>
       element.dataset.controller.split(/\s+/).filter(Boolean).every(identifier =>
         Stimulus.getControllerForElementAndIdentifier(element, identifier) !== null))
   JS
 
-  COLD_BROWSER_WAIT = 10
-
-  cattr_accessor :browser_warm, default: false
-
   def visit(...)
     super
-    page.document.synchronize(browser_warm ? Capybara.default_max_wait_time : COLD_BROWSER_WAIT) do
+    page.document.synchronize do
       raise Capybara::ExpectationNotMet, "Stimulus has not connected every controller" unless page.evaluate_script(STIMULUS_CONNECTED)
     end
-    self.browser_warm = true
   end
 end

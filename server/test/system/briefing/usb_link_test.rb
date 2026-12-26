@@ -65,7 +65,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     in_chrome_on "Linux"
     in_range
     without_web_bluetooth
-    plugged_in_skyblip a_go(uploadPauseMs: 300, rebootMs: 200, probationMs: 200)
+    plugged_in_skyblip a_go(holds: %w[upload])
     on_the_shelf do
       visit "/briefing"
       click_button "Connect a device"
@@ -82,6 +82,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
       assert_selector ".firmware-progress-text", text: "Keep this screen open and the cable plugged in."
       screen "04-firmware-usb-uploading"
+      release "00012A", "upload"
       assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 20
 
       click_link "Back to settings"

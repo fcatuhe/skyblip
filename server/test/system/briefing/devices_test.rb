@@ -191,8 +191,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       screen "16-trusted-browsers"
 
       click_link "Back to skyBlip Go 00012A"
-      assert_current_path "/briefing/devices/go-00012a"
-      assert_no_selector "html[aria-busy]", visible: :all
       select "Soft sound + visual", from: "Alarm"
       click_button "Apply 1 change"
       assert_selector ".unit-message", text: "Applied on the device."

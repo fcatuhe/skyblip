@@ -83,8 +83,7 @@
         defaults: {},
         mtu: 247,
         pressAfterMs: null,
-        uploadDelayMs: 0,
-        uploadPauseMs: 0,
+        holds: [],
         rebootMs: 60,
         probationMs: 80,
         vectors: null,
@@ -123,7 +122,21 @@
       this.held = new Uint8Array(0);
       this.usb = null;
       this.onRebooted = null;
+      this.paused = {};
       this.device = this.#device();
+    }
+
+    release(...stages) {
+      this.holds = this.holds.filter(stage => !stages.includes(stage));
+      for (const stage of stages) {
+        this.paused[stage]?.();
+        delete this.paused[stage];
+      }
+    }
+
+    #reach(stage, proceed) {
+      if (this.holds.includes(stage)) this.paused[stage] = proceed;
+      else proceed();
     }
 
     #device() {
@@ -563,7 +576,7 @@
       const bravo = fleet.units.find(unit => unit.product === 'bravo' && unit.bluetoothTag === tag && !unit.rebooting);
       if (!bravo) return later(() => this.acknowledge(false, 'not_found'), this.pairDelayMs);
       bravo.requestFrom = this;
-      if (bravo.armedFor === this.bluetoothTag) later(() => bravo.pressPairing(), this.pairDelayMs);
+      if (bravo.armedFor === this.bluetoothTag) later(() => this.#reach('pairing', () => bravo.pressPairing()), this.pairDelayMs);
     }
 
     pressPairing() {
@@ -669,15 +682,7 @@
       packet[2] = payload.length >> 8;
       packet[3] = payload.length & 0xff;
       packet.set(payload, SMP_HEADER);
-      let delay = 0;
-      if (id === 1 && group === 1) {
-        delay = this.uploadDelayMs;
-        if (this.uploadPauseMs > 0 && !this.pausedUpload && this.slot && this.reached >= this.slot.length / 4) {
-          this.pausedUpload = true;
-          delay = this.uploadPauseMs;
-        }
-      }
-      later(() => {
+      const send = () => later(() => {
         if (this.usb) {
           const usb = this.usb;
           for (let at = 0; at < packet.length && this.connected; at += 495) {
@@ -691,7 +696,9 @@
             this.listeners.smp.forEach(listener => listener({ target: { value } }));
           }
         }
-      }, delay);
+      });
+      if (group === 1 && id === 1 && this.slot && this.reached >= this.slot.length / 4) this.#reach('upload', send);
+      else send();
     }
 
     upload({ off, len, data }, readImage, versionText) {
@@ -699,7 +706,6 @@
       if (off === 0) {
         this.slot = new Uint8Array(len);
         this.reached = 0;
-        this.pausedUpload = false;
       }
       if (off !== this.reached) return { off: this.reached };
       this.slot.set(data, off);
@@ -720,7 +726,7 @@
     reboot(version) {
       this.drop();
       this.rebooting = true;
-      later(() => {
+      later(() => this.#reach('reboot', () => {
         this.rebooting = false;
         this.from = this.running;
         this.to = version;
@@ -728,12 +734,12 @@
         this.running = version;
         this.image = 'probation';
         this.onRebooted?.();
-        later(() => {
+        later(() => this.#reach('probation', () => {
           this.image = 'confirmed';
           if (this.imu !== null && this.landed?.imu.full) this.imu = this.landed.imu.pin.slice(0, 16);
           if (this.connected) this.sendUpdate();
-        }, this.probationMs);
-      }, this.rebootMs);
+        }), this.probationMs);
+      }), this.rebootMs);
     }
   }
 

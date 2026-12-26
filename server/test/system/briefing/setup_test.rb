@@ -191,7 +191,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
   test "a Go set up first, then its Bravo, pair with no press, and the Go names the aircraft from its transponder later" do
     in_range
-    plugged_in a_meshtastic_go(unit: a_new_go(pairDelayMs: 300))
+    plugged_in a_meshtastic_go(unit: a_new_go(holds: %w[pairing]))
     with_installers do
       install_and_connect
       click_button "Done"
@@ -202,6 +202,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       install_and_connect
       assert_text "Pairing Go 000003 with Bravo 5C1D. Keep both close."
       screen "30-go-then-bravo-pairing"
+      release "Go 000003", "pairing"
 
       assert_text "Nothing to type. In the aircraft, switch the transponder to ALT: the Go offers its address, callsign and type from what Bravo hears"
       assert_equal 0x5c1d, page.evaluate_script("#{unit("Go 000003")}.pairedTag")
