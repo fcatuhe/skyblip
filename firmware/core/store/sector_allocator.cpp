@@ -63,6 +63,7 @@ void SectorAllocator::open_session(SectorOwner owner, uint32_t session_id) {
 void SectorAllocator::close_session(SectorOwner owner) {
     if (owner == SectorOwner::None) return;
     writing_[ring_of(owner)] = Writing{};
+    spares_[ring_of(owner)] = Spare{};
 }
 
 Claim SectorAllocator::claim(SectorOwner owner, uint32_t session_id) {
@@ -92,6 +93,12 @@ Claim SectorAllocator::claim(SectorOwner owner, uint32_t session_id) {
 void SectorAllocator::abandon(uint32_t sector) {
     if (sector >= sector_count_) return;
     label(table_, sector, kFree);
+}
+
+void SectorAllocator::skip(uint32_t sector) {
+    if (sector >= sector_count_) return;
+    newest_ = sector;
+    claimed_ = true;
 }
 
 bool SectorAllocator::owns_session(SectorOwner owner, uint32_t session_id) const {
@@ -131,6 +138,17 @@ uint32_t SectorAllocator::recycled_sectors(SectorOwner owner, uint32_t session_i
     if (owner == SectorOwner::None) return 0;
     const Recycled& recycled = recycled_[ring_of(owner)];
     return recycled.session_id == session_id ? recycled.sectors : 0;
+}
+
+bool SectorAllocator::next_spare(SectorOwner owner, uint32_t& sector) const {
+    if (!configured() || owner == SectorOwner::None) return false;
+    const Spare& spare = spares_[ring_of(owner)];
+    if (spare.erased) return false;
+    if (spare.reserved) {
+        sector = spare.sector;
+        return true;
+    }
+    return choose(owner, sector);
 }
 
 Claim SectorAllocator::prepare(SectorOwner owner) {

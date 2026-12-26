@@ -477,6 +477,27 @@ TEST_CASE("sector pool: a partition larger than the pool can track is refused, n
     CHECK_FALSE(pool.claim(SectorOwner::Flights, kSomeSession).granted);
 }
 
+TEST_CASE("sector pool: next_spare previews without evicting and close_session frees the spare") {
+    Pool pool;
+    REQUIRE(pool.configure(3, 1));
+    pool.open_session(SectorOwner::Flights, kBaseUtcS);
+    claimed_sector(pool, SectorOwner::Flights, kBaseUtcS);
+    uint32_t preview = 99;
+    REQUIRE(pool.next_spare(SectorOwner::Flights, preview));
+    CHECK(preview == 1);
+    CHECK(pool.owned(SectorOwner::Flights) == 1);
+
+    const store::Claim spare = pool.prepare(SectorOwner::Flights);
+    REQUIRE(spare.granted);
+    CHECK(spare.sector == preview);
+    pool.note_erased(SectorOwner::Flights);
+    CHECK_FALSE(pool.next_spare(SectorOwner::Flights, preview));
+
+    pool.close_session(SectorOwner::Flights);
+    CHECK(claimed_sector(pool, SectorOwner::Diagnostics, 7) == 1);
+    CHECK(claimed_sector(pool, SectorOwner::Diagnostics, 7) == 2);
+}
+
 TEST_CASE("sector pool: one ring erased gives its sectors back and leaves the other standing") {
     Pool pool;
     REQUIRE(pool.configure(8, 2));

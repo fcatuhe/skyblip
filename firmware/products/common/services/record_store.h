@@ -44,6 +44,7 @@ class RecordStore {
     void end_session() {
         writing_ = false;
         index_stale_ = true;
+        spare_ready_ = false;
         pool_.allocator().close_session(owner_);
     }
 
@@ -52,7 +53,7 @@ class RecordStore {
     void rebuild_index();
 
     void prepare_spare(uint32_t now_ms);
-    bool room_beyond_this_sector();
+    bool room_beyond_this_sector() const;
     uint32_t slots_left() const;
 
     void begin_erase();
