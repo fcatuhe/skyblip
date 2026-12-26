@@ -16,17 +16,25 @@ constexpr int16_t kAntennaGainFloorCentiDbd = -1000;
 constexpr int16_t kAntennaGainCeilingCentiDbd = 1500;
 constexpr int16_t kCableLossCeilingCentiDb = 1000;
 constexpr uint8_t kSlugHexDigits = 6;
-constexpr uint8_t kBlobMagic[4] = {'S', 'K', 'P', 'S'};
+constexpr uint8_t kLegacyMagic[4] = {'S', 'K', 'P', 'S'};
 constexpr uint8_t kLegacyTestOgnBlobVersion = 1;
-constexpr uint8_t kBlobVersion = 2;
+constexpr uint8_t kLegacyV2BlobVersion = 2;
 constexpr uint16_t kLegacyTestOgnPort = 15580;
 constexpr uint16_t kLiveOgnPort = 14580;
-constexpr size_t kBlobHeaderBytes = 16;
-static_assert(kBlobHeaderBytes + sizeof(Settings::wifi_ssid) + sizeof(Settings::wifi_passphrase) +
+constexpr size_t kLegacyHeaderBytes = 16;
+constexpr size_t kPayloadHeaderBytes = 11;
+static_assert(kLegacyHeaderBytes + sizeof(Settings::wifi_ssid) + sizeof(Settings::wifi_passphrase) +
                       sizeof(Settings::station_name) + sizeof(Settings::ogn_host) +
                       sizeof(Settings::adsbfi_host) ==
-                  kSettingsBlobBytes,
-              "settings blob size matches its fields");
+                  kLegacySettingsBlobBytes,
+              "legacy settings blob size matches its fields");
+static_assert(kPayloadHeaderBytes + sizeof(Settings::wifi_ssid) +
+                      sizeof(Settings::wifi_passphrase) + sizeof(Settings::station_name) +
+                      sizeof(Settings::ogn_host) + sizeof(Settings::adsbfi_host) ==
+                  kSettingsPayloadBytes,
+              "sealed settings payload size matches its fields");
+static_assert(kBlobVersion != kLegacyMagic[0],
+              "sealed blob version byte stays distinct from legacy SKPS magic");
 
 template <size_t Capacity>
 void copy_text(uint8_t*& cursor, const char (&text)[Capacity]) {
@@ -109,6 +117,46 @@ bool read_optional_i16(const cbor::Reader& frame, uint32_t key, int16_t& out,
     return true;
 }
 
+void pack_payload(const Settings& settings, uint8_t* out) {
+    uint8_t* cursor = out;
+    *cursor++ = static_cast<uint8_t>(settings.relay_mode);
+    *cursor++ = static_cast<uint8_t>(settings.feed_source);
+    *cursor++ = 0;
+    wire::put_uint16(cursor, settings.ogn_port);
+    cursor += 2;
+    wire::put_uint16(cursor, settings.adsbfi_port);
+    cursor += 2;
+    wire::put_uint16(cursor, static_cast<uint16_t>(settings.antenna_gain_centi_dbd));
+    cursor += 2;
+    wire::put_uint16(cursor, static_cast<uint16_t>(settings.cable_loss_centi_db));
+    cursor += 2;
+    copy_text(cursor, settings.wifi_ssid);
+    copy_text(cursor, settings.wifi_passphrase);
+    copy_text(cursor, settings.station_name);
+    copy_text(cursor, settings.ogn_host);
+    copy_text(cursor, settings.adsbfi_host);
+}
+
+bool unpack_payload(const uint8_t* payload, Settings& out) {
+    if (payload[2] != 0) return false;
+    Settings parsed{};
+    parsed.relay_mode = static_cast<uplink::RelayMode>(payload[0]);
+    parsed.feed_source = static_cast<FeedSource>(payload[1]);
+    parsed.ogn_port = wire::get_uint16(payload + 3);
+    parsed.adsbfi_port = wire::get_uint16(payload + 5);
+    parsed.antenna_gain_centi_dbd = static_cast<int16_t>(wire::get_uint16(payload + 7));
+    parsed.cable_loss_centi_db = static_cast<int16_t>(wire::get_uint16(payload + 9));
+    const uint8_t* cursor = payload + kPayloadHeaderBytes;
+    read_text(cursor, parsed.wifi_ssid);
+    read_text(cursor, parsed.wifi_passphrase);
+    read_text(cursor, parsed.station_name);
+    read_text(cursor, parsed.ogn_host);
+    read_text(cursor, parsed.adsbfi_host);
+    if (!valid(parsed)) return false;
+    out = parsed;
+    return true;
+}
+
 }
 
 size_t station_slug(std::optional<uint16_t> serial, char* out, size_t cap) {
@@ -152,49 +200,39 @@ bool valid(const Settings& settings) {
 
 size_t to_blob(const Settings& settings, uint8_t* out, size_t capacity) {
     if (out == nullptr || capacity < kSettingsBlobBytes || !valid(settings)) return 0;
-    uint8_t* cursor = out;
-    std::memcpy(cursor, kBlobMagic, sizeof(kBlobMagic));
-    cursor += sizeof(kBlobMagic);
-    *cursor++ = kBlobVersion;
-    *cursor++ = static_cast<uint8_t>(settings.relay_mode);
-    *cursor++ = static_cast<uint8_t>(settings.feed_source);
-    *cursor++ = 0;
-    wire::put_uint16(cursor, settings.ogn_port);
-    cursor += 2;
-    wire::put_uint16(cursor, settings.adsbfi_port);
-    cursor += 2;
-    wire::put_uint16(cursor, static_cast<uint16_t>(settings.antenna_gain_centi_dbd));
-    cursor += 2;
-    wire::put_uint16(cursor, static_cast<uint16_t>(settings.cable_loss_centi_db));
-    cursor += 2;
-    copy_text(cursor, settings.wifi_ssid);
-    copy_text(cursor, settings.wifi_passphrase);
-    copy_text(cursor, settings.station_name);
-    copy_text(cursor, settings.ogn_host);
-    copy_text(cursor, settings.adsbfi_host);
-    return static_cast<size_t>(cursor - out);
+    uint8_t payload[kSettingsPayloadBytes];
+    pack_payload(settings, payload);
+    settings::seal(kBlobVersion, payload, sizeof(payload), out, capacity);
+    return kSettingsBlobBytes;
 }
 
-bool from_blob(const uint8_t* data, size_t bytes, Settings& out) {
-    if (data == nullptr || bytes != kSettingsBlobBytes) return false;
-    if (std::memcmp(data, kBlobMagic, sizeof(kBlobMagic)) != 0) return false;
+Status from_blob(const uint8_t* data, size_t bytes, Settings& out) {
+    if (data == nullptr || bytes < settings::kBlobOverhead) return Status::Crc;
+    if (!settings::sealed(data, bytes)) return Status::Crc;
+    const uint8_t version = settings::blob_version(data);
+    if (version != kBlobVersion) return Status::Unsupported;
+    uint8_t payload[kSettingsPayloadBytes];
+    const Status opened = settings::open(data, bytes, sizeof(payload), payload);
+    if (!is_ok(opened)) return opened;
+    if (!unpack_payload(payload, out)) return Status::Invalid;
+    return Status::Ok;
+}
+
+size_t to_legacy_v2_blob(const Settings& settings, uint8_t* out, size_t capacity) {
+    if (out == nullptr || capacity < kLegacySettingsBlobBytes || !valid(settings)) return 0;
+    std::memcpy(out, kLegacyMagic, sizeof(kLegacyMagic));
+    out[4] = kLegacyV2BlobVersion;
+    pack_payload(settings, out + 5);
+    return kLegacySettingsBlobBytes;
+}
+
+bool from_legacy_blob(const uint8_t* data, size_t bytes, Settings& out) {
+    if (data == nullptr || bytes != kLegacySettingsBlobBytes) return false;
+    if (std::memcmp(data, kLegacyMagic, sizeof(kLegacyMagic)) != 0) return false;
     const uint8_t version = data[4];
-    if (version != kBlobVersion && version != kLegacyTestOgnBlobVersion) return false;
-    if (data[7] != 0) return false;
+    if (version != kLegacyV2BlobVersion && version != kLegacyTestOgnBlobVersion) return false;
     Settings parsed{};
-    parsed.relay_mode = static_cast<uplink::RelayMode>(data[5]);
-    parsed.feed_source = static_cast<FeedSource>(data[6]);
-    parsed.ogn_port = wire::get_uint16(data + 8);
-    parsed.adsbfi_port = wire::get_uint16(data + 10);
-    parsed.antenna_gain_centi_dbd = static_cast<int16_t>(wire::get_uint16(data + 12));
-    parsed.cable_loss_centi_db = static_cast<int16_t>(wire::get_uint16(data + 14));
-    const uint8_t* cursor = data + kBlobHeaderBytes;
-    read_text(cursor, parsed.wifi_ssid);
-    read_text(cursor, parsed.wifi_passphrase);
-    read_text(cursor, parsed.station_name);
-    read_text(cursor, parsed.ogn_host);
-    read_text(cursor, parsed.adsbfi_host);
-    if (!valid(parsed)) return false;
+    if (!unpack_payload(data + 5, parsed)) return false;
     if (version == kLegacyTestOgnBlobVersion &&
         std::strcmp(parsed.ogn_host, "aprs.glidernet.org") == 0 &&
         parsed.ogn_port == kLegacyTestOgnPort)
@@ -203,12 +241,9 @@ bool from_blob(const uint8_t* data, size_t bytes, Settings& out) {
     return true;
 }
 
-int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
-                    uint8_t* out, int capacity) {
+void write_settings_fields(cbor::Writer& writer, const Settings& values,
+                           settings::AirAddress address, bool emit_defaults) {
     const Settings defaults{};
-    const bool emit_defaults = command == link::Command::Defaults;
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, command);
     if (address) writer.add_unsigned(link::config_key::kAddress, *address);
     writer.add_text(link::config_key::kStationName, values.station_name);
     writer.add_text(link::config_key::kWifiSsid, values.wifi_ssid);
@@ -224,7 +259,29 @@ int format_settings(link::Command command, const Settings& values, settings::Air
         writer.add_unsigned(link::config_key::kAdsbfiPort, values.adsbfi_port);
     writer.add_integer(link::config_key::kAntennaGainCentiDbd, values.antenna_gain_centi_dbd);
     writer.add_integer(link::config_key::kCableLossCentiDb, values.cable_loss_centi_db);
+}
+
+int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
+                    uint8_t* out, int capacity) {
+    cbor::Writer writer(out, capacity);
+    writer.add_code(link::kCommandKey, command);
+    write_settings_fields(writer, values, address, command == link::Command::Defaults);
     return writer.finish();
+}
+
+void describe_settings_change(const Settings& previous, const Settings& candidate, char* out,
+                              int capacity) {
+    if (out == nullptr || capacity <= 0) return;
+    const char* text = "Config";
+    if (std::strcmp(candidate.wifi_ssid, previous.wifi_ssid) != 0)
+        text = candidate.wifi_ssid;
+    else if (std::strcmp(candidate.station_name, previous.station_name) != 0)
+        text = candidate.station_name;
+    else if (candidate.relay_mode != previous.relay_mode)
+        text = candidate.relay_mode == uplink::RelayMode::Wide ? "WIDE" : "NORMAL";
+    const size_t length = std::min(std::strlen(text), static_cast<size_t>(capacity - 1));
+    std::memcpy(out, text, length);
+    out[length] = '\0';
 }
 
 bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
