@@ -72,8 +72,13 @@ class LinkService {
 
     static bool answers(link::Command command);
     void advertise(uint32_t now_ms);
+    void close_upload_gate();
     void close_upload_window();
     void open_upload_window(uint32_t now_ms);
+    bool awaits_landing() const { return upload_window_open_ && dfu_.upload_finished(); }
+    void forget_holder();
+    bool prompt_refused();
+    std::optional<link::Reason> dfu_refusal(const ports::ImageVersion& version) const;
     void stage(PromptKind kind, link::Reason reason, const char* detail);
     void clear_prompt();
     void handle_identity(const events::Peer& peer);
@@ -112,7 +117,9 @@ class LinkService {
     Settings pending_set_{};
     ports::ImageVersion requested_version_{};
     ports::ImageVersion approved_version_{};
+    events::Peer upload_peer_{0, 0};
     bool upload_window_open_{false};
+    bool refused_on_device_{false};
     bool window_closed_owed_{false};
     uint32_t upload_window_opened_ms_{0};
     std::optional<dfu::Landing> landing_{};

@@ -35,6 +35,7 @@ constexpr uint32_t kDayS = 86400;
 constexpr ports::ImageVersion kNewer{0, 5, 0, 120};
 constexpr ports::ImageVersion kOlder{0, 3, 9, 90};
 constexpr uint32_t kQuarterHourMs = 900000;
+constexpr uint32_t kDayMs = kDayS * 1000;
 constexpr dfu::ImageClass kGoClass{0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
                                    0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11};
 
@@ -942,6 +943,26 @@ TEST_CASE("skypost update: a unit on the production key refuses an older image" 
         development.rest(kQuarterHourMs + 60000);
         CHECK(development.dfu.triggered == 1);
     }
+}
+
+TEST_CASE("skypost update: losing Wi-Fi ends a download, which starts over 10 minutes later") {
+    TBeamRig rig;
+    rig.offer(kNewer);
+    rig.bring_up();
+    while (rig.snapshot().update.stage != UpdateStage::Downloading && rig.now_ms < kDayMs)
+        rig.rest(100);
+    REQUIRE(rig.snapshot().update.stage == UpdateStage::Downloading);
+    rig.wifi.in_range = false;
+    rig.rest(1000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Failed);
+
+    rig.wifi.in_range = true;
+    rig.rest(skypost::UpdateService::kUpdateRetryPeriodMs - 10000);
+    CHECK(rig.dfu.triggered == 0);
+    rig.rest(20000);
+    CHECK(rig.dfu.triggered == 1);
+    CHECK(
+        std::equal(rig.server.image.begin(), rig.server.image.end(), rig.staging.bytes().begin()));
 }
 
 TEST_CASE("skypost update: an image whose hash differs is never booted" *

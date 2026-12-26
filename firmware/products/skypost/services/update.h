@@ -49,7 +49,8 @@ class UpdateService {
     void begin(uint32_t now_ms, power::ResetReason reset_reason = power::ResetReason::Unknown,
                std::optional<ports::ImageVersion> rolled_back = std::nullopt);
     void tick(uint32_t now_ms, const StationHealth& health, const InstallTerms& terms);
-    void set_local_upload_active(bool active);
+    [[nodiscard]] bool reserve_staging();
+    void release_staging() { staging_reserved_ = false; }
     bool install_staged(const ports::ImageVersion& version);
 
     const UpdateState& state() const { return state_; }
@@ -68,6 +69,7 @@ class UpdateService {
     static_assert(kChunkBytes % kWriteAlignBytes == 0, "a full chunk needs no padding");
 
     void prove(uint32_t now_ms, const StationHealth& health);
+    bool writes_staging() const;
     void check(uint32_t now_ms);
     void judge(const ports::UpdateManifest& offered, uint32_t now_ms);
     void download(uint32_t now_ms);
@@ -104,7 +106,7 @@ class UpdateService {
     uint32_t stored_bytes_{0};
     uint32_t hashed_bytes_{0};
     Sha256 hash_{};
-    bool local_upload_active_{false};
+    bool staging_reserved_{false};
 };
 
 }

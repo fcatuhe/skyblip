@@ -31,7 +31,11 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
         prove(now_ms, health);
         return;
     }
-    if (local_upload_active_ || !health.wifi_connected || !running_known_) return;
+    if (staging_reserved_ || !running_known_) return;
+    if (!health.wifi_connected) {
+        if (writes_staging()) rest(UpdateStage::Failed, now_ms, kUpdateRetryPeriodMs);
+        return;
+    }
 
     const bool may_install =
         terms.idle_ms >= kIdleBeforeInstallMs && terms.power_allows && health.proven();
@@ -169,17 +173,16 @@ void UpdateService::verify(uint32_t now_ms) {
     }
 }
 
-void UpdateService::set_local_upload_active(bool active) {
-    local_upload_active_ = active;
-    if (!active) return;
-    if (state_.stage == UpdateStage::Waiting || state_.stage == UpdateStage::Downloading ||
-        state_.stage == UpdateStage::Verifying) {
-        filled_bytes_ = 0;
-        stored_bytes_ = 0;
-        hashed_bytes_ = 0;
-        hash_.reset();
-        state_.stage = UpdateStage::UpToDate;
-    }
+bool UpdateService::writes_staging() const {
+    return state_.stage == UpdateStage::Downloading || state_.stage == UpdateStage::Verifying;
+}
+
+bool UpdateService::reserve_staging() {
+    const bool swapping =
+        state_.stage == UpdateStage::Rebooting || state_.stage == UpdateStage::RollingBack;
+    if (!state_.confirmed || writes_staging() || swapping) return false;
+    staging_reserved_ = true;
+    return true;
 }
 
 bool UpdateService::install_staged(const ports::ImageVersion& version) {

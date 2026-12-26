@@ -37,7 +37,7 @@ const char* settings_detail(const Settings& previous, const Settings& candidate)
 
 void LinkService::begin(uint32_t now_ms) {
     channel_.tick(now_ms);
-    clear_prompt();
+    forget_holder();
     close_upload_window();
     landing_.reset();
     advertised_ = false;
@@ -65,12 +65,8 @@ void LinkService::advertise(uint32_t now_ms) {
 void LinkService::tick(uint32_t now_ms) {
     channel_.resume(now_ms);
     advertise(now_ms);
-    if (channel_.release_departed_holder()) {
-        clear_prompt();
-        if (!dfu_.upload_finished()) close_upload_window();
-        window_closed_owed_ = false;
-    }
-    if (upload_window_open_ && dfu_.upload_finished()) {
+    if (channel_.release_departed_holder()) forget_holder();
+    if (awaits_landing()) {
         install_received_image();
     } else if (upload_window_open_ && now_ms - upload_window_opened_ms_ >= kUploadWindowMs) {
         close_upload_window();
@@ -81,9 +77,17 @@ void LinkService::tick(uint32_t now_ms) {
         channel_.acknowledge(false, link::Reason::WindowClosed);
     }
     if (prompt_ != PromptKind::None && now_ms - prompt_since_ms_ >= kPromptCeilingMs) {
+        if (prompt_ == PromptKind::Update) close_upload_window();
         clear_prompt();
         channel_.acknowledge(false, link::Reason::Expired);
     }
+}
+
+void LinkService::forget_holder() {
+    clear_prompt();
+    refused_on_device_ = false;
+    window_closed_owed_ = false;
+    if (!awaits_landing()) close_upload_window();
 }
 
 void LinkService::on_link_up(const events::LinkUp& event) {
@@ -98,11 +102,7 @@ void LinkService::on_link_up(const events::LinkUp& event) {
 void LinkService::on_link_down(const events::LinkDown& event) {
     const events::Peer peer{event.session_id, event.connection};
     activation_.forget(peer);
-    if (channel_.disconnect(peer)) {
-        clear_prompt();
-        if (!dfu_.upload_finished()) close_upload_window();
-        window_closed_owed_ = false;
-    }
+    if (channel_.disconnect(peer)) forget_holder();
 }
 
 void LinkService::on_rx(const events::RxFrame& frame, uint32_t now_ms) {
@@ -143,10 +143,7 @@ void LinkService::on_rx(const events::RxFrame& frame, uint32_t now_ms) {
         channel_.acknowledge(false, link::Reason::Invalid);
         return;
     }
-    if (stages_prompt(command) && prompt_ != PromptKind::None) {
-        channel_.acknowledge(false, link::Reason::PromptPending);
-        return;
-    }
+    if (stages_prompt(command) && prompt_refused()) return;
     switch (command) {
         case link::Command::Get: handle_get(); return;
         case link::Command::Defaults: handle_defaults(); return;
@@ -172,7 +169,8 @@ void LinkService::confirm() {
         case PromptKind::Settings: apply_set(staged); return;
         case PromptKind::Register: complete_register(); return;
         case PromptKind::Update:
-            if (!power_.may_write_settings()) {
+            if (!power_.may_update()) {
+                close_upload_window();
                 channel_.acknowledge(false, link::Reason::LowPower);
                 return;
             }
@@ -186,7 +184,21 @@ void LinkService::confirm() {
 void LinkService::cancel() {
     if (prompt_ == PromptKind::None) return;
     clear_prompt();
+    close_upload_window();
+    refused_on_device_ = true;
     channel_.acknowledge(false, link::Reason::Cancelled);
+}
+
+bool LinkService::prompt_refused() {
+    if (prompt_ != PromptKind::None) {
+        channel_.acknowledge(false, link::Reason::PromptPending);
+        return true;
+    }
+    if (refused_on_device_) {
+        channel_.acknowledge(false, link::Reason::RefusedOnDevice);
+        return true;
+    }
+    return false;
 }
 
 bool LinkService::answers(link::Command command) {
@@ -228,19 +240,23 @@ void LinkService::clear_prompt() {
 
 void LinkService::open_upload_window(uint32_t now_ms) {
     approved_version_ = requested_version_;
+    upload_peer_ = channel_.claim().peer();
     upload_window_open_ = true;
     upload_window_opened_ms_ = now_ms;
     landing_.reset();
     dfu_.forget_upload();
     dfu_.publish_approved_version(approved_version_);
     dfu_.publish_upload_allowed(true);
-    update_.set_local_upload_active(true);
+}
+
+void LinkService::close_upload_gate() {
+    upload_window_open_ = false;
+    dfu_.publish_upload_allowed(false);
 }
 
 void LinkService::close_upload_window() {
-    upload_window_open_ = false;
-    dfu_.publish_upload_allowed(false);
-    update_.set_local_upload_active(false);
+    close_upload_gate();
+    update_.release_staging();
 }
 
 void LinkService::handle_identity(const events::Peer& peer) {
@@ -361,14 +377,14 @@ void LinkService::handle_dfu(const cbor::Reader& reader) {
         channel_.acknowledge(false, link::Reason::NoVersion);
         return;
     }
-    ports::ImageVersion running{};
-    if (dfu_.running_version(running) &&
-        dfu::version_refusal(running, version, !dfu_.release_build()) != nullptr) {
-        channel_.acknowledge(false, link::Reason::Older);
+    if (awaits_landing() || !update_.reserve_staging()) {
+        channel_.acknowledge(false, link::Reason::Busy);
         return;
     }
-    if (!power_.may_write_settings()) {
-        channel_.acknowledge(false, link::Reason::LowPower);
+    const std::optional<link::Reason> refusal = dfu_refusal(version);
+    if (refusal) {
+        if (!upload_window_open_) update_.release_staging();
+        channel_.acknowledge(false, refusal);
         return;
     }
     requested_version_ = version;
@@ -377,7 +393,17 @@ void LinkService::handle_dfu(const cbor::Reader& reader) {
         channel_.acknowledge(true, link::Reason::Dfu);
         return;
     }
+    close_upload_gate();
     stage(PromptKind::Update, link::Reason::ConfirmDfu, text);
+}
+
+std::optional<link::Reason> LinkService::dfu_refusal(const ports::ImageVersion& version) const {
+    ports::ImageVersion running{};
+    if (dfu_.running_version(running) &&
+        dfu::version_refusal(running, version, !dfu_.release_build()) != nullptr)
+        return link::Reason::Older;
+    if (!power_.may_update()) return link::Reason::LowPower;
+    return std::nullopt;
 }
 
 void LinkService::handle_challenge() {
@@ -488,7 +514,7 @@ void LinkService::handle_attest(const cbor::Reader& reader) {
 }
 
 void LinkService::install_received_image() {
-    close_upload_window();
+    close_upload_gate();
     ports::ImageVersion staged{};
     if (!dfu_.staged_version(staged)) {
         refuse_landing(link::Reason::NothingStaged);
@@ -496,25 +522,26 @@ void LinkService::install_received_image() {
         refuse_landing(link::Reason::NotApproved);
     } else if (!dfu::staged_trusted(dfu_)) {
         refuse_landing(link::Reason::WrongKey);
-    } else if (!power_.may_write_settings()) {
-        channel_.acknowledge(false, link::Reason::LowPower);
+    } else if (!power_.may_update()) {
+        channel_.acknowledge_to(upload_peer_, false, link::Reason::LowPower);
     } else if (!update_.install_staged(staged)) {
-        channel_.acknowledge(false, link::Reason::Flash);
+        channel_.acknowledge_to(upload_peer_, false, link::Reason::Flash);
     } else {
-        channel_.acknowledge(true, link::Reason::Install);
+        channel_.acknowledge_to(upload_peer_, true, link::Reason::Install);
     }
+    if (!update_.reboot_requested()) update_.release_staging();
 }
 
 void LinkService::refuse_landing(link::Reason reason) {
     landing_ = dfu::landing_of(dfu_);
-    channel_.acknowledge(false, reason);
+    channel_.acknowledge_to(upload_peer_, false, reason);
 }
 
 int LinkService::format_update(uint8_t* out, int capacity) const {
     comms::UpdateFrame fields{};
     fields.image_state = update_.image_state();
     fields.record = update_.update_record() ? &*update_.update_record() : nullptr;
-    fields.swap_powered = power_.may_write_settings();
+    fields.swap_powered = power_.may_update();
     fields.dfu = &dfu_;
     return comms::encode_update(fields, out, capacity);
 }

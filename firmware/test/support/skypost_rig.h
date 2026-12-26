@@ -232,7 +232,9 @@ struct SkypostRig {
     void second() { run_ms(1000); }
     void seconds(uint32_t count) { run_ms(count * 1000); }
     void rest(uint32_t span_ms) {
-        for (const uint32_t end_ms = now_ms + span_ms; now_ms < end_ms; now_ms += 100) pass();
+        const uint32_t end_ms = now_ms + span_ms;
+        if (now_ms % 100 != 0) run_ms(std::min(span_ms, 100 - now_ms % 100));
+        for (; now_ms < end_ms; now_ms += 100) pass();
     }
 
     void bring_up() {
