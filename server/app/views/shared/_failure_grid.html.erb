@@ -1,0 +1,36 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% width = compact ? 136 : 194 %>
+<% height = compact ? 66 : 150 %>
+<% step_x = compact ? 140 : 202 %>
+<% step_y = compact ? 70 : 158 %>
+<% middle = width / 2 %>
+<% scene_y = compact ? 25 : 66 %>
+<% base = compact ? 44 : 100 %>
+<% scope = id.tr("-", "_") %>
+<figure id="<%= id %>" class="diagram <%= "diagram--compact" if compact %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "400 312" %>" role="img" aria-labelledby="<%= id %>-title <%= id %>-description">
+    <title id="<%= id %>-title"><%= t "#{scope}.title" %></title>
+    <desc id="<%= id %>-description"><%= t "#{scope}.description" %></desc>
+    <% if local_assigns[:marker] %>
+      <defs>
+        <marker id="<%= id %>-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+          <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+        </marker>
+      </defs>
+    <% end %>
+
+    <% panels.each_with_index do |panel, index| %>
+      <g transform="translate(<%= 2 + step_x * (index % 2) %> <%= 2 + step_y * (index / 2) %>)">
+        <rect class="diagram-track" width="<%= width %>" height="<%= height %>" rx="6"/>
+        <%= capture(panel, width, middle, scene_y, base, &block) %>
+        <% if compact %>
+          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="60"><%= t "#{scope}.#{panel}_short" %></text>
+        <% else %>
+          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="18"><%= t "#{scope}.#{panel}" %></text>
+          <text class="diagram-note" x="<%= middle %>" y="124"><%= t "#{scope}.#{panel}_cause" %></text>
+          <text class="diagram-note <%= panel == local_assigns[:hold_panel] ? "diagram-note--strong diagram-note--hold" : "diagram-note--missed" %>" x="<%= middle %>" y="141"><%= t "#{scope}.#{panel}_effect" %></text>
+        <% end %>
+      </g>
+    <% end %>
+  </svg>
+</figure>

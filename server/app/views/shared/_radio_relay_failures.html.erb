@@ -1,124 +1,87 @@
 <% compact = local_assigns.fetch(:compact, false) %>
-<% width = compact ? 136 : 194 %>
-<% height = compact ? 66 : 150 %>
-<% step_x = compact ? 140 : 202 %>
-<% step_y = compact ? 70 : 158 %>
-<% middle = width / 2 %>
-<% scene_y = compact ? 25 : 66 %>
-<% base = compact ? 44 : 100 %>
-<% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
-<% diamond = ->(cx, cy, css) { tag.path(class: css, d: "M#{cx},#{cy - 6} L#{cx + 5},#{cy} L#{cx},#{cy + 6} L#{cx - 5},#{cy} z") } %>
-<% cross = ->(cx, cy) { tag.circle(class: "diagram-dot--missed", cx:, cy:, r: 7) + tag.path(class: "diagram-dot-cross", d: "M#{cx - 4},#{cy - 4} L#{cx + 4},#{cy + 4} M#{cx + 4},#{cy - 4} L#{cx - 4},#{cy + 4}") } %>
-<% mast = ->(cx, foot, tall) { tag.path(class: "diagram-change", fill: "none", d: "M#{cx - 5},#{foot} L#{cx},#{foot - tall} L#{cx + 5},#{foot} M#{cx - 3},#{foot - tall / 3} H#{cx + 3}") + tag.circle(class: "diagram-own", cx:, cy: foot - tall, r: 2.5) } %>
-<% cylinder = ->(cx, cy, half, rise) { tag.path(class: "diagram-silent", d: "M#{cx - half},#{cy - rise} V#{cy + rise} A#{half},#{half / 3} 0 0 0 #{cx + half},#{cy + rise} V#{cy - rise} A#{half},#{half / 3} 0 0 0 #{cx - half},#{cy - rise} z") + tag.path(class: "diagram-lost", d: "M#{cx - half},#{cy - rise} A#{half},#{half / 3} 0 0 0 #{cx + half},#{cy - rise}") } %>
-<% panels = %i[station terrain backhaul uplink] %>
-<figure id="radio-relay-failures" class="diagram <%= "diagram--compact" if compact %>">
-  <svg viewBox="0 0 <%= compact ? "280 140" : "400 312" %>" role="img" aria-labelledby="radio-relay-failures-title radio-relay-failures-description">
-    <title id="radio-relay-failures-title"><%= t "radio_relay_failures.title" %></title>
-    <desc id="radio-relay-failures-description"><%= t "radio_relay_failures.description" %></desc>
-    <defs>
-      <marker id="radio-relay-failures-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
-        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
-      </marker>
-    </defs>
-
-    <% panels.each_with_index do |panel, index| %>
-      <g transform="translate(<%= 2 + step_x * (index % 2) %> <%= 2 + step_y * (index / 2) %>)">
-        <rect class="diagram-track" width="<%= width %>" height="<%= height %>" rx="6"/>
-
-        <% case panel %>
-        <% when :station %>
-          <% reach = compact ? 58 : 78 %>
-          <% tall = compact ? 19 : 34 %>
-          <% box = compact ? 15 : 24 %>
-          <% box_x = middle + (compact ? 9 : 13) %>
-          <path class="diagram-silent" d="M<%= middle - reach %>,<%= base %> A<%= reach %>,<%= compact ? 39 : 70 %> 0 0 1 <%= middle + reach %>,<%= base %> z"/>
-          <line class="diagram-ground-line" x1="<%= middle - reach - 8 %>" y1="<%= base %>" x2="<%= middle + reach + 8 %>" y2="<%= base %>"/>
-          <%= mast.(middle, base, tall) %>
-          <rect class="diagram-device" x="<%= box_x %>" y="<%= base - box %>" width="<%= box %>" height="<%= box %>" rx="2"/>
-          <path class="diagram-dot--adsl" transform="translate(<%= box_x + box / 2.0 %> <%= base - box / 2.0 %>) scale(<%= compact ? 0.75 : 1.25 %>)" d="M1,-7 L-5,1 H-1 L-2,7 L5,-2 H1 z"/>
-          <%= cross.(middle, base - tall) %>
-          <% (compact ? [ [ -36, 29 ], [ -20, 15 ], [ 32, 20 ] ] : [ [ -52, 78 ], [ -30, 50 ], [ 42, 58 ] ]).each do |dx, y| %>
-            <%= diamond.(middle + dx, y, "diagram-dot--missed") %>
-          <% end %>
-        <% when :terrain %>
-          <% mast_x = compact ? 56 : 74 %>
-          <% tall = compact ? 16 : 30 %>
-          <% reach = compact ? 50 : 68 %>
-          <% ridge = compact ? "70,44 L80,25 L89,44" : "96,100 L108,66 L120,100" %>
-          <path class="diagram-ring" d="M<%= mast_x - reach %>,<%= base %> A<%= reach %>,<%= compact ? 40 : 70 %> 0 0 1 <%= mast_x + reach %>,<%= base %> z"/>
-          <path class="diagram-silent" d="<%= compact ? "M80,25 L98.2,22.7 A50,40 0 0 1 106,44 H89 z" : "M108,66 L131.8,63.2 A68,70 0 0 1 142,100 H120 z" %>"/>
-          <path class="diagram-ground" d="M<%= ridge %> z"/>
-          <path class="diagram-ground-line" fill="none" d="M6,<%= base %> L<%= ridge %> H<%= width - 6 %>"/>
-          <%= mast.(mast_x, base, tall) %>
-          <% if compact %>
-            <%= diamond.(24, 28, "diagram-dot--flarm") %>
-            <%= own.(66, 15) %>
-            <%= diamond.(96, 35, "diagram-dot--missed") %>
-          <% else %>
-            <line class="diagram-receive" x1="41" y1="65" x2="67" y2="69" marker-end="url(#radio-relay-failures-link)"/>
-            <line class="diagram-receive" x1="77" y1="65" x2="87" y2="53" marker-end="url(#radio-relay-failures-link)"/>
-            <%= diamond.(33, 64, "diagram-dot--flarm") %>
-            <%= own.(92, 44) %>
-            <%= diamond.(128, 86, "diagram-dot--missed") %>
-            <text class="diagram-label diagram-label--end" x="<%= width - 6 %>" y="46">&ge; 10 km</text>
-          <% end %>
-        <% when :backhaul %>
-          <% mast_x = compact ? 46 : 68 %>
-          <% tall = compact ? 20 : 40 %>
-          <% antenna = base - tall %>
-          <% heard = compact ? [ 12, 14 ] : [ 18, 46 ] %>
-          <% own_at = compact ? [ 78, 12 ] : [ 114, 40 ] %>
-          <% link_y = base - (compact ? 11 : 16) %>
-          <% wifi_x = mast_x + (compact ? 17 : 26) %>
-          <% cut_x = mast_x + (compact ? 38 : 60) %>
-          <% store_x = width - (compact ? 20 : 26) %>
-          <% half = compact ? 12 : 17 %>
-          <line class="diagram-receive" x1="<%= heard[0] + 8 %>" y1="<%= heard[1] + 2 %>" x2="<%= mast_x - 6 %>" y2="<%= antenna - 2 %>" marker-end="url(#radio-relay-failures-link)"/>
-          <line class="diagram-receive" x1="<%= mast_x + 6 %>" y1="<%= antenna - 2 %>" x2="<%= own_at[0] - 8 %>" y2="<%= own_at[1] + 4 %>" marker-end="url(#radio-relay-failures-link)"/>
-          <%= diamond.(*heard, "diagram-dot--flarm") %>
-          <%= own.(*own_at) %>
-          <%= mast.(mast_x, base, tall) %>
-          <% (compact ? [ 5, 10 ] : [ 6, 12, 18 ]).each do |radius| %>
-            <path class="diagram-dot-cross" fill="none" d="M<%= wifi_x - 0.7 * radius %>,<%= link_y + 6 - 0.7 * radius %> A<%= radius %>,<%= radius %> 0 0 1 <%= wifi_x + 0.7 * radius %>,<%= link_y + 6 - 0.7 * radius %>"/>
-          <% end %>
-          <circle class="diagram-dot--adsl" cx="<%= wifi_x %>" cy="<%= link_y + 6 %>" r="2"/>
-          <line class="diagram-lost" x1="<%= wifi_x + (compact ? 10 : 16) %>" y1="<%= link_y %>" x2="<%= store_x - half - 2 %>" y2="<%= link_y %>"/>
-          <%= cross.(cut_x, link_y) %>
-          <%= cylinder.(store_x, link_y - (compact ? 3 : 4), half, compact ? 9 : 15) %>
-          <line class="diagram-ground-line" x1="6" y1="<%= base %>" x2="<%= mast_x + (compact ? 12 : 16) %>" y2="<%= base %>"/>
-        <% when :uplink %>
-          <% left = compact ? 12 : 14 %>
-          <% second = width - 2 * left %>
-          <% bar_y = compact ? 9 : 48 %>
-          <% bar_height = compact ? 18 : 26 %>
-          <% slot_x = left + 0.2 * second %>
-          <% slot_width = 0.25 * second %>
-          <% pitch = compact ? 5 : 7.5 %>
-          <rect class="diagram-track" x="<%= left %>" y="<%= bar_y %>" width="<%= second %>" height="<%= bar_height %>" rx="2"/>
-          <rect class="diagram-window" x="<%= slot_x.round(1) %>" y="<%= bar_y %>" width="<%= slot_width.round(1) %>" height="<%= bar_height %>" rx="2"/>
-          <% 10.times do |target| %>
-            <circle class="diagram-dot--flarm" cx="<%= (slot_x + slot_width / 2 + pitch * (target % 5 - 2)).round(1) %>" cy="<%= bar_y + bar_height / 2 + (target < 5 ? -1 : 1) * (compact ? 4 : 5) %>" r="<%= compact ? 1.75 : 2.5 %>"/>
-          <% end %>
-          <% 3.times do |target| %>
-            <%= diamond.((compact ? 79 : 112) + (compact ? 17 : 25) * target, bar_y + bar_height / 2, "diagram-dot--missed") %>
-          <% end %>
-          <% if compact %>
-            <text class="diagram-label" x="50" y="41">200-450 ms</text>
-          <% else %>
-            <text class="diagram-label" x="<%= (slot_x + slot_width / 2).round(1) %>" y="90">200-450 ms</text>
-            <text class="diagram-note diagram-note--end" x="<%= width - left %>" y="90">1 s</text>
-          <% end %>
-        <% end %>
-
-        <% if compact %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="60"><%= t "radio_relay_failures.#{panel}_short" %></text>
-        <% else %>
-          <text class="diagram-note diagram-note--strong" x="<%= middle %>" y="18"><%= t "radio_relay_failures.#{panel}" %></text>
-          <text class="diagram-note" x="<%= middle %>" y="124"><%= t "radio_relay_failures.#{panel}_cause" %></text>
-          <text class="diagram-note diagram-note--missed" x="<%= middle %>" y="141"><%= t "radio_relay_failures.#{panel}_effect" %></text>
-        <% end %>
-      </g>
+<%= failure_diagram "radio-relay-failures", panels: %i[station terrain backhaul uplink], compact:, marker: true do |panel, width, middle, _scene_y, base| %>
+  <% case panel %>
+  <% when :station %>
+    <% reach = compact ? 58 : 78 %>
+    <% tall = compact ? 19 : 34 %>
+    <% box = compact ? 15 : 24 %>
+    <% box_x = middle + (compact ? 9 : 13) %>
+    <path class="diagram-silent" d="M<%= middle - reach %>,<%= base %> A<%= reach %>,<%= compact ? 39 : 70 %> 0 0 1 <%= middle + reach %>,<%= base %> z"/>
+    <line class="diagram-ground-line" x1="<%= middle - reach - 8 %>" y1="<%= base %>" x2="<%= middle + reach + 8 %>" y2="<%= base %>"/>
+    <%= diagram_mast(middle, base, tall) %>
+    <rect class="diagram-device" x="<%= box_x %>" y="<%= base - box %>" width="<%= box %>" height="<%= box %>" rx="2"/>
+    <path class="diagram-dot--adsl" transform="translate(<%= box_x + box / 2.0 %> <%= base - box / 2.0 %>) scale(<%= compact ? 0.75 : 1.25 %>)" d="M1,-7 L-5,1 H-1 L-2,7 L5,-2 H1 z"/>
+    <%= diagram_cross(middle, base - tall) %>
+    <% (compact ? [ [ -36, 29 ], [ -20, 15 ], [ 32, 20 ] ] : [ [ -52, 78 ], [ -30, 50 ], [ 42, 58 ] ]).each do |dx, y| %>
+      <%= diagram_diamond(middle + dx, y, "diagram-dot--missed") %>
     <% end %>
-  </svg>
-</figure>
+  <% when :terrain %>
+    <% mast_x = compact ? 56 : 74 %>
+    <% tall = compact ? 16 : 30 %>
+    <% reach = compact ? 50 : 68 %>
+    <% ridge = compact ? "70,44 L80,25 L89,44" : "96,100 L108,66 L120,100" %>
+    <path class="diagram-ring" d="M<%= mast_x - reach %>,<%= base %> A<%= reach %>,<%= compact ? 40 : 70 %> 0 0 1 <%= mast_x + reach %>,<%= base %> z"/>
+    <path class="diagram-silent" d="<%= compact ? "M80,25 L98.2,22.7 A50,40 0 0 1 106,44 H89 z" : "M108,66 L131.8,63.2 A68,70 0 0 1 142,100 H120 z" %>"/>
+    <path class="diagram-ground" d="M<%= ridge %> z"/>
+    <path class="diagram-ground-line" fill="none" d="M6,<%= base %> L<%= ridge %> H<%= width - 6 %>"/>
+    <%= diagram_mast(mast_x, base, tall) %>
+    <% if compact %>
+      <%= diagram_diamond(24, 28, "diagram-dot--flarm") %>
+      <%= diagram_own(66, 15) %>
+      <%= diagram_diamond(96, 35, "diagram-dot--missed") %>
+    <% else %>
+      <line class="diagram-receive" x1="41" y1="65" x2="67" y2="69" marker-end="url(#radio-relay-failures-link)"/>
+      <line class="diagram-receive" x1="77" y1="65" x2="87" y2="53" marker-end="url(#radio-relay-failures-link)"/>
+      <%= diagram_diamond(33, 64, "diagram-dot--flarm") %>
+      <%= diagram_own(92, 44) %>
+      <%= diagram_diamond(128, 86, "diagram-dot--missed") %>
+      <text class="diagram-label diagram-label--end" x="<%= width - 6 %>" y="46">&ge; 10 km</text>
+    <% end %>
+  <% when :backhaul %>
+    <% mast_x = compact ? 46 : 68 %>
+    <% tall = compact ? 20 : 40 %>
+    <% antenna = base - tall %>
+    <% heard = compact ? [ 12, 14 ] : [ 18, 46 ] %>
+    <% own_at = compact ? [ 78, 12 ] : [ 114, 40 ] %>
+    <% link_y = base - (compact ? 11 : 16) %>
+    <% wifi_x = mast_x + (compact ? 17 : 26) %>
+    <% cut_x = mast_x + (compact ? 38 : 60) %>
+    <% store_x = width - (compact ? 20 : 26) %>
+    <% half = compact ? 12 : 17 %>
+    <line class="diagram-receive" x1="<%= heard[0] + 8 %>" y1="<%= heard[1] + 2 %>" x2="<%= mast_x - 6 %>" y2="<%= antenna - 2 %>" marker-end="url(#radio-relay-failures-link)"/>
+    <line class="diagram-receive" x1="<%= mast_x + 6 %>" y1="<%= antenna - 2 %>" x2="<%= own_at[0] - 8 %>" y2="<%= own_at[1] + 4 %>" marker-end="url(#radio-relay-failures-link)"/>
+    <%= diagram_diamond(*heard, "diagram-dot--flarm") %>
+    <%= diagram_own(*own_at) %>
+    <%= diagram_mast(mast_x, base, tall) %>
+    <% (compact ? [ 5, 10 ] : [ 6, 12, 18 ]).each do |radius| %>
+      <path class="diagram-dot-cross" fill="none" d="M<%= wifi_x - 0.7 * radius %>,<%= link_y + 6 - 0.7 * radius %> A<%= radius %>,<%= radius %> 0 0 1 <%= wifi_x + 0.7 * radius %>,<%= link_y + 6 - 0.7 * radius %>"/>
+    <% end %>
+    <circle class="diagram-dot--adsl" cx="<%= wifi_x %>" cy="<%= link_y + 6 %>" r="2"/>
+    <line class="diagram-lost" x1="<%= wifi_x + (compact ? 10 : 16) %>" y1="<%= link_y %>" x2="<%= store_x - half - 2 %>" y2="<%= link_y %>"/>
+    <%= diagram_cross(cut_x, link_y) %>
+    <%= diagram_cylinder(store_x, link_y - (compact ? 3 : 4), half, compact ? 9 : 15) %>
+    <line class="diagram-ground-line" x1="6" y1="<%= base %>" x2="<%= mast_x + (compact ? 12 : 16) %>" y2="<%= base %>"/>
+  <% when :uplink %>
+    <% left = compact ? 12 : 14 %>
+    <% second = width - 2 * left %>
+    <% bar_y = compact ? 9 : 48 %>
+    <% bar_height = compact ? 18 : 26 %>
+    <% slot_x = left + 0.2 * second %>
+    <% slot_width = 0.25 * second %>
+    <% pitch = compact ? 5 : 7.5 %>
+    <rect class="diagram-track" x="<%= left %>" y="<%= bar_y %>" width="<%= second %>" height="<%= bar_height %>" rx="2"/>
+    <rect class="diagram-window" x="<%= slot_x.round(1) %>" y="<%= bar_y %>" width="<%= slot_width.round(1) %>" height="<%= bar_height %>" rx="2"/>
+    <% 10.times do |target| %>
+      <circle class="diagram-dot--flarm" cx="<%= (slot_x + slot_width / 2 + pitch * (target % 5 - 2)).round(1) %>" cy="<%= bar_y + bar_height / 2 + (target < 5 ? -1 : 1) * (compact ? 4 : 5) %>" r="<%= compact ? 1.75 : 2.5 %>"/>
+    <% end %>
+    <% 3.times do |target| %>
+      <%= diagram_diamond((compact ? 79 : 112) + (compact ? 17 : 25) * target, bar_y + bar_height / 2, "diagram-dot--missed") %>
+    <% end %>
+    <% if compact %>
+      <text class="diagram-label" x="50" y="41">200-450 ms</text>
+    <% else %>
+      <text class="diagram-label" x="<%= (slot_x + slot_width / 2).round(1) %>" y="90">200-450 ms</text>
+      <text class="diagram-note diagram-note--end" x="<%= width - left %>" y="90">1 s</text>
+    <% end %>
+  <% end %>
+<% end %>
