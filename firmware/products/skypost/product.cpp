@@ -13,6 +13,7 @@ Station::Station(const StationPorts& station_ports, StationBus& station_bus,
     : ports_(station_ports),
       bus_(station_bus),
       activation_(ports_.identity, ports_.random, ports_.dfu, figures.variant),
+      baro_(ports_.server),
       power_(ports_.power_manager, figures.pack),
       feed_({ports_.wifi, ports_.ogn, ports_.adsbfi, ports_.server},
             ports_.identity.trusted_server_key(), table_),
@@ -81,7 +82,6 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     sync_prompt(now_ms);
     take_events(now_ms, now_us);
     gnss_.tick(now_ms);
-    baro_.tick(now_ms, gnss_.state());
     power_.tick(now_ms);
     if (power_.state().battery_flat) {
         switch_off(now_ms);
@@ -91,6 +91,7 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
 
     const std::optional<UtcInstant> utc = gnss_.utc_at(now_us);
     feed_.tick(now_ms, gnss_.state(), utc);
+    baro_.tick(now_ms, gnss_.state(), feed_.state().wifi_connected(), utc);
     if (!reboot_requested_ms_) uplink_.tick(now_ms, now_us, gnss_, feed_.list(utc).fresh);
     const StationHealth health{feed_.state().wifi_connected(), feed_.state().connected(),
                                gnss_.state().pps_locked, uplink_.state().radio_healthy};

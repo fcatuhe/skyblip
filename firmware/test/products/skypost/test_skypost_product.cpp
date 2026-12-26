@@ -1209,3 +1209,30 @@ TEST_CASE("skypost baro: a 2D fix never seeds QNH and a stale barometer clears i
     CHECK_FALSE(rig.snapshot().baro.fresh);
     CHECK_FALSE(rig.snapshot().baro.qnh_mpa.has_value());
 }
+
+TEST_CASE("skypost baro: fetches the closest METAR by GPS position and expires stale observations" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.altitude_msl_mm = 49000;
+    rig.pressure_mpa = 102820000;
+    ports::MetarReport report{};
+    std::strcpy(report.icao, "LFBD");
+    report.distance_km = 2;
+    report.observed_utc_s = kBaseUtcS;
+    report.qnh_hpa = 1034;
+    rig.server.metar = report;
+    rig.bring_up();
+
+    CHECK(rig.server.metar_fetches == 1);
+    CHECK(rig.server.last_metar_latitude_1e7 == kFixLatitude1e7);
+    CHECK(rig.server.last_metar_longitude_1e7 == kFixLongitude1e7);
+    CHECK(rig.snapshot().baro.metar.fresh);
+    CHECK(std::strcmp(rig.snapshot().baro.metar.icao, "LFBD") == 0);
+    CHECK(rig.snapshot().baro.metar.qnh_hpa == 1034);
+
+    rig.server.metar->observed_utc_s =
+        kBaseUtcS - skypost::BaroService::kMetarObservationStaleCeilingS - 60;
+    rig.rest(skypost::BaroService::kMetarRefreshPeriodMs + 1000);
+    CHECK(rig.server.metar_fetches >= 2);
+    CHECK_FALSE(rig.snapshot().baro.metar.fresh);
+}

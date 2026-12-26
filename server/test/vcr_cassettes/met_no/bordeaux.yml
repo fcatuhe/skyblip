@@ -1,0 +1,32 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=LFBD,LFBC,LFBS,LFBE,LFBG
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - skyblip/1.0 (https://skyblip.eu)
+      Host:
+      - api.met.no
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - text/plain; charset=UTF-8
+    body:
+      encoding: UTF-8
+      string: |
+        LFBD 252330Z 07004KT 9999 OVC005 07/07 Q1034=
+        LFBD 260000Z 06006KT 030V090 9999 OVC005 07/07 Q1034=
+        LFBC 260000Z 08005KT 9999 BKN006 06/06 Q1033=
+  recorded_at: Sat, 26 Dec 2026 00:30:00 GMT
+recorded_with: VCR 6.4.0

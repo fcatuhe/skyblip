@@ -111,7 +111,7 @@ class Station : private StationControl {
 
     ActivationService activation_;
     GnssService gnss_{};
-    BaroService baro_{};
+    BaroService baro_;
     PowerService power_;
     FeedService feed_;
     UplinkService uplink_;

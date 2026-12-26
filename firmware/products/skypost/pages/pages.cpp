@@ -303,12 +303,13 @@ Sheet qnh(const StationSnapshot& snapshot) {
     const GnssState& gnss = snapshot.gnss;
     Sheet sheet;
     sheet.title("QNH");
+    std::optional<uint32_t> local_deci_hpa{};
     if (baro.qnh_mpa) {
-        const uint32_t deci_hpa = wire::divide_rounded<uint32_t>(*baro.qnh_mpa, 10000u);
+        local_deci_hpa = wire::divide_rounded<uint32_t>(*baro.qnh_mpa, 10000u);
         Row& headline = sheet.row("QNH ");
         headline.banner = true;
-        headline.number(deci_hpa / 10u);
-        sheet.row().number(deci_hpa, 2, 1).text(" hPa");
+        headline.number(*local_deci_hpa / 10u);
+        sheet.row().number(*local_deci_hpa, 2, 1).text(" hPa");
     } else {
         sheet.row("QNH ----");
         if (!baro.seen) {
@@ -321,6 +322,23 @@ Sheet qnh(const StationSnapshot& snapshot) {
             sheet.row("Out range");
         }
     }
+    if (baro.metar.fresh) {
+        sheet.row(baro.metar.icao).text(" ").number(baro.metar.qnh_hpa);
+        if (local_deci_hpa) {
+            const int32_t diff_deci_hpa =
+                std::clamp(static_cast<int32_t>(*local_deci_hpa) -
+                               static_cast<int32_t>(baro.metar.qnh_hpa) * 10,
+                           -999, 999);
+            sheet.row("Diff ").signed_number(diff_deci_hpa, 2, 1, true);
+        } else {
+            const uint32_t km = std::min<uint32_t>(baro.metar.distance_km, 999u);
+            sheet.row(baro.metar.icao).text(" ").number(km).text("km");
+        }
+    } else {
+        sheet.row("METAR --");
+        sheet.row("Diff --");
+    }
+    sheet.divide();
     if (baro.fresh) {
         const uint32_t qfe_deci_hpa =
             std::min<uint32_t>(wire::divide_rounded<uint32_t>(baro.pressure_mpa, 10000u), 99999u);
@@ -357,7 +375,6 @@ Sheet qnh(const StationSnapshot& snapshot) {
     } else {
         sheet.row("Geo --");
     }
-    sheet.divide();
     add_fix(sheet, gnss);
     if (gnss.vdop_e2 > 0) {
         const uint32_t vdop_e1 =
@@ -366,7 +383,6 @@ Sheet qnh(const StationSnapshot& snapshot) {
     } else {
         sheet.row("VDOP --");
     }
-    sheet.row(!baro.seen ? "Baro none" : (baro.fresh ? "Baro ok" : "Baro stale"));
     return sheet;
 }
 

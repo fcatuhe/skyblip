@@ -1,0 +1,29 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.met.no/weatherapi/tafmetar/1.0/metar.txt?icao=LFBD,LFBC,LFBS,LFBE,LFBG
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - skyblip/1.0 (https://skyblip.eu)
+      Host:
+      - api.met.no
+  response:
+    status:
+      code: 503
+      message: Service Unavailable
+    headers:
+      Content-Type:
+      - text/plain
+    body:
+      encoding: UTF-8
+      string: Service Unavailable
+  recorded_at: Sat, 26 Dec 2026 00:30:00 GMT
+recorded_with: VCR 6.4.0

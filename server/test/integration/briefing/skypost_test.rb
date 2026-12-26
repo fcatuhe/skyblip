@@ -305,4 +305,36 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
 
     assert_match Event::Journal::DEVICE, "post-00012a"
   end
+
+  test "the metar endpoint returns the closest European station QNH, validates coordinates, and handles upstream failure" do
+    get briefing_skypost_metar_path(format: :json)
+    assert_response :bad_request
+
+    get briefing_skypost_metar_path(lat: "999", lon: "0", format: :json)
+    assert_response :bad_request
+
+    get briefing_skypost_metar_path(lat: "0", lon: "0", format: :json)
+    assert_response :not_found
+
+    travel_to Time.utc(2026, 12, 26, 0, 30, 0) do
+      Rails.cache.clear
+      vcr("met_no/bordeaux") do
+        get briefing_skypost_metar_path(lat: "44.8283", lon: "-0.7156", format: :json)
+      end
+
+      assert_response :success
+      assert_includes response.headers["Cache-Control"], "max-age=600"
+      body = response.parsed_body
+      assert_equal "LFBD", body["icao"]
+      assert_equal 2, body["distance_km"]
+      assert_equal 1034, body["qnh_hpa"]
+      assert_equal Time.utc(2026, 12, 26, 0, 0, 0).to_i, body["observed_utc_s"]
+
+      Rails.cache.clear
+      vcr("met_no/unavailable") do
+        get briefing_skypost_metar_path(lat: "44.8283", lon: "-0.7156", format: :json)
+      end
+      assert_response :service_unavailable
+    end
+  end
 end

@@ -55,6 +55,11 @@ StationSnapshot usual() {
     snapshot.baro.temperature_dc = 234;
     snapshot.baro.pressure_altitude_m = -126;
     snapshot.baro.qnh_mpa = 103420000;
+    snapshot.baro.metar.fresh = true;
+    std::strcpy(snapshot.baro.metar.icao, "LFBD");
+    snapshot.baro.metar.distance_km = 2;
+    snapshot.baro.metar.observed_utc_s = kBaseUtcS;
+    snapshot.baro.metar.qnh_hpa = 1034;
     snapshot.feed.wifi.status = ports::WifiStatus::Connected;
     snapshot.feed.wifi.rssi_dbm = -61;
     snapshot.feed.wifi.ip_v4 = 0xC0A80117;
@@ -100,6 +105,11 @@ StationSnapshot widest() {
     snapshot.baro.temperature_dc = -400;
     snapshot.baro.pressure_altitude_m = 10109;
     snapshot.baro.qnh_mpa = 110000000;
+    snapshot.baro.metar.fresh = true;
+    std::strcpy(snapshot.baro.metar.icao, "LFBD");
+    snapshot.baro.metar.distance_km = 999;
+    snapshot.baro.metar.observed_utc_s = kBaseUtcS;
+    snapshot.baro.metar.qnh_hpa = 950;
     snapshot.feed.wifi.rssi_dbm = -100;
     snapshot.feed.wifi.ip_v4 = 0xFFFFFFFF;
     std::strcpy(snapshot.feed.wifi.ssid, "0123456789ABCDEFGHIJ0123456789AB");
@@ -184,8 +194,8 @@ TEST_CASE("skypost pages: the home page opens on the station's name and what it 
 TEST_CASE("skypost pages: the QNH page shows the pressure, the altitude and their sensors" *
           doctest::test_suite("main")) {
     reads_all(Page::Qnh, usual(),
-              {"QNH", "1034.2 HPA", "QFE 1028.5", "PA -126M", "T 23.4 C", "MSL 49M", "HAE 97M",
-               "GEO +48M", "3D 11 SAT", "VDOP 1.4", "BARO OK"});
+              {"QNH", "1034.2 HPA", "LFBD 1034", "DIFF +0.2", "QFE 1028.5", "PA -126M", "T 23.4 C",
+               "MSL 49M", "HAE 97M", "GEO +48M", "3D 11 SAT", "VDOP 1.4"});
     Oled oled;
     render(oled, Page::Qnh, usual());
     CHECK(reads(oled, "QNH 1034", false));
@@ -195,18 +205,20 @@ TEST_CASE("skypost pages: the QNH page shows the pressure, the altitude and thei
     reads_all(Page::Qnh, snapshot, {"GEO +48M?"});
 
     snapshot.baro.qnh_mpa.reset();
-    reads_all(Page::Qnh, snapshot, {"QNH ----", "OUT RANGE"});
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "OUT RANGE", "LFBD 1034", "LFBD 2KM"});
 
     snapshot.gnss.altitude_msl_mm.reset();
-    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO 3D ALT", "MSL --"});
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO 3D ALT", "MSL --", "LFBD 2KM"});
 
+    snapshot.baro.metar.fresh = false;
     snapshot.baro.fresh = false;
     snapshot.baro.pressure_altitude_m.reset();
     snapshot.baro.temperature_dc.reset();
-    reads_all(Page::Qnh, snapshot, {"QNH ----", "BARO STALE", "QFE --", "PA --", "T --"});
+    reads_all(Page::Qnh, snapshot,
+              {"QNH ----", "BARO STALE", "METAR --", "QFE --", "PA --", "T --"});
 
     snapshot.baro.seen = false;
-    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO BARO", "BARO NONE"});
+    reads_all(Page::Qnh, snapshot, {"QNH ----", "NO BARO", "METAR --", "DIFF --"});
 }
 
 TEST_CASE("skypost pages: the power page gives the cell, the charge and the hours left" *
