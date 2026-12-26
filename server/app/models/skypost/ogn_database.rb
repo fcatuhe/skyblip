@@ -9,13 +9,22 @@ class Skypost::OgnDatabase
   MAX_SOURCE_BYTES = 16 * 1024 * 1024
   DEVICE_TYPES = { "I" => 5, "F" => 6, "O" => 7 }.freeze
   ADDRESS = /\A\h{6}\z/
+  CALLSIGN = /\A[A-Z0-9-]{1,8}\z/
   HTML = /\A\s*<(?:!doctype|html|head|body|\?xml)/i
 
   def self.fetch_not_tracked(url: SOURCE_URL)
-    parse(fetch(URI(url)))
+    fetch_all(url:).fetch(:not_tracked)
+  end
+
+  def self.fetch_all(url: SOURCE_URL)
+    parse_all(fetch(URI(url)))
   end
 
   def self.parse(csv)
+    parse_all(csv).fetch(:not_tracked)
+  end
+
+  def self.parse_all(csv)
     text = csv.to_s.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     raise InvalidSource, "OGN DDB response is blank" if text.strip.empty?
     raise InvalidSource, "OGN DDB response is HTML" if HTML.match?(text) || text.lstrip.start_with?("<")
@@ -24,13 +33,16 @@ class Skypost::OgnDatabase
     columns = parse_header(lines.shift)
     type_index = columns.index("DEVICE_TYPE")
     id_index = columns.index("DEVICE_ID")
+    registration_index = columns.index("REGISTRATION")
     tracked_index = columns.index("TRACKED")
+    identified_index = columns.index("IDENTIFIED")
     if type_index.nil? || id_index.nil? || tracked_index.nil?
       raise InvalidSource, "OGN DDB header is missing required columns"
     end
 
-    required_columns = [ type_index, id_index, tracked_index ].max + 1
+    required_columns = [ type_index, id_index, tracked_index, registration_index, identified_index ].compact.max + 1
     entries = []
+    identities = {}
     data_rows = 0
 
     lines.each do |line|
@@ -40,20 +52,34 @@ class Skypost::OgnDatabase
       device_type = clean_field(fields[type_index])
       device_id = clean_field(fields[id_index])
       tracked = clean_field(fields[tracked_index])
+      identified = identified_index ? clean_field(fields[identified_index]) : "N"
+      registration = registration_index ? clean_field(fields[registration_index]).upcase : ""
 
       unless device_type.match?(/\A[A-Z]\z/) && device_id.match?(ADDRESS) && (tracked == "Y" || tracked == "N")
         raise InvalidSource, "OGN DDB contains a malformed row"
       end
 
       data_rows += 1
-      if tracked == "N" && (amt = DEVICE_TYPES[device_type])
-        entries << (((amt & 0x3F) << 24) | (device_id.hex & 0xFFFFFF))
+      amt = DEVICE_TYPES[device_type]
+      next unless amt
+
+      packed = ((amt & 0x3F) << 24) | (device_id.hex & 0xFFFFFF)
+      if tracked == "N"
+        entries << packed
+        identities.delete(packed)
+      elsif identified == "Y" && CALLSIGN.match?(registration)
+        identities[packed] = registration
       end
     end
 
     raise InvalidSource, "OGN DDB contains no device rows" if data_rows.zero?
 
-    entries.uniq.sort
+    not_tracked = entries.uniq.sort
+    not_tracked.each { |packed| identities.delete(packed) }
+    {
+      not_tracked:,
+      identities: identities.sort_by(&:first)
+    }
   end
 
   def self.parse_header(line)

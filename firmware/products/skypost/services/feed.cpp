@@ -102,6 +102,7 @@ void FeedService::tick(uint32_t now_ms, const GnssState& gnss,
         if (reads_adsbfi(settings_.feed_source) && links_.adsbfi != nullptr) tick_adsbfi(moment);
     }
     tick_list(now_ms);
+    tick_callsigns(now_ms);
 }
 
 void FeedService::tick_ogn(const Moment& moment) {
@@ -213,17 +214,18 @@ void FeedService::relay_adsbfi_answer(size_t bytes, const Moment& moment) {
     adsbfi_answered_ms_ = moment.now_ms;
     if (!moment.utc) return;
     const UtcInstant utc = *moment.utc;
-    for (int i = 0; i < count; i++)
-        relay(uplink::observation_of(records_[static_cast<size_t>(i)], answered_utc_s,
-                                     answered_into_ms, moment.geoid_separation_m, utc.utc_s,
-                                     utc.into_ms),
-              moment, utc);
+    for (int i = 0; i < count; i++) {
+        const adsbfi::Record& record = records_[static_cast<size_t>(i)];
+        relay(uplink::observation_of(record, answered_utc_s, answered_into_ms,
+                                     moment.geoid_separation_m, utc.utc_s, utc.into_ms),
+              moment, utc, record.callsign);
+    }
 }
 
 void FeedService::relay(const model::AircraftObservation& observation, const Moment& moment,
-                        const UtcInstant& utc) {
+                        const UtcInstant& utc, const char* callsign) {
     if (table_.ingest(observation, utc.utc_s, utc.into_ms, moment.position, not_tracked_,
-                      settings_.relay_mode))
+                      settings_.relay_mode, callsign))
         aircraft_.add(moment.now_ms);
 }
 
@@ -261,6 +263,29 @@ void FeedService::retry_list(uint32_t now_ms) {
     list_done_ms_ = now_ms;
     list_rest_ms_ = kListRetryPeriodMs;
     list_bytes_ = 0;
+}
+
+void FeedService::tick_callsigns(uint32_t now_ms) {
+    if (!not_tracked_.loaded()) return;
+    if (query_count_ == 0) {
+        if (!elapsed(callsigns_done_ms_, now_ms, callsigns_rest_ms_)) return;
+        query_count_ = table_.pending_callsign_queries(query_ids_.data(), query_ids_.size());
+        if (query_count_ == 0) return;
+    }
+    std::array<ports::CallsignEntry, uplink::kCallsignQueryMaxIds> found{};
+    size_t found_count = 0;
+    const Status status = links_.server.fetch_callsigns(query_ids_.data(), query_count_,
+                                                        found.data(), found.size(), found_count);
+    if (status == Status::WouldBlock) return;
+    if (is_ok(status)) {
+        table_.mark_callsigns_queried(query_ids_.data(), query_count_);
+        table_.apply_callsigns(found.data(), found_count);
+        callsigns_rest_ms_ = kCallsignQueryFloorMs;
+    } else {
+        callsigns_rest_ms_ = kCallsignQueryRetryPeriodMs;
+    }
+    callsigns_done_ms_ = now_ms;
+    query_count_ = 0;
 }
 
 ListState FeedService::list(const std::optional<UtcInstant>& utc) const {

@@ -18,6 +18,7 @@
 #include "protocols/adsl/packet.h"
 #include "protocols/adsl/reed_solomon.h"
 #include "protocols/adsl/uplink.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 #include "protocols/adsl_edge/registration.h"
 #include "protocols/common/crc.h"
 #include "simulator/world/alptas_out.h"
@@ -175,8 +176,15 @@ void hear_uplink(const uint8_t* packet, size_t bytes, const Receiver& receiver, 
     static const protocol::AdslUplink uplink;
     model::AircraftObservation relayed[protocol::AdslUplink::kMaxTargets];
     protocol::AdslUplink::DecodeStatistics statistics{};
-    (void)uplink.decode(packet, bytes, receiver.utc_s, into_ms, relayed,
-                        protocol::AdslUplink::kMaxTargets, statistics);
+    const Status status = uplink.decode(packet, bytes, receiver.utc_s, into_ms, relayed,
+                                        protocol::AdslUplink::kMaxTargets, statistics);
+    if (status == Status::Invalid || status == Status::Unsupported) {
+        static const adsl_edge::CallsignUplink callsigns;
+        adsl_edge::CallsignRecord records[adsl_edge::kCallsignUplinkMaxTargets];
+        adsl_edge::CallsignUplinkStatistics name_stats{};
+        (void)callsigns.decode(packet, bytes, records, adsl_edge::kCallsignUplinkMaxTargets,
+                               name_stats);
+    }
 }
 
 }
@@ -203,7 +211,14 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         case protocol::System::AdslDirect: hear_adsl(frame, receiver); break;
         case protocol::System::Alptas: hear_alptas(frame, receiver); break;
         case protocol::System::AdslUplink: hear_uplink(burst, bytes, receiver, into_ms); break;
-        case protocol::System::Unknown: protocol::framed_noise(frame); break;
+        case protocol::System::Unknown:
+            if (band == model::Band::O && bytes >= 1 &&
+                static_cast<size_t>(burst[0]) + 1 <= bytes &&
+                adsl_edge::callsign_uplink_layout(burst[0]).records > 0)
+                hear_uplink(burst, bytes, receiver, into_ms);
+            else
+                protocol::framed_noise(frame);
+            break;
     }
     return 0;
 }

@@ -126,7 +126,10 @@ void TrafficService::on_frame(const events::RfEvent& event, uint32_t now_ms) {
     protocol::Frame frame{};
     const protocol::System system =
         protocol::receive_burst(event.band, event.data.data(), event.bytes, frame);
-    if (system == protocol::System::AdslUplink) {
+    if (system == protocol::System::AdslUplink ||
+        (event.band == model::Band::O && event.bytes >= 1 &&
+         static_cast<size_t>(event.data[0]) + 1 <= event.bytes &&
+         adsl_edge::callsign_uplink_layout(event.data[0]).records > 0)) {
         on_uplink(event, stamp, now_ms);
         return;
     }
@@ -195,6 +198,28 @@ void TrafficService::on_uplink(const events::RfEvent& event, const events::Stamp
         context_.state.air.uplink_bad++;
         log(event, stamp, radio::Verdict::BadCrc);
         return;
+    }
+    if (decoded == Status::Invalid || decoded == Status::Unsupported) {
+        adsl_edge::CallsignRecord names[adsl_edge::kCallsignUplinkMaxTargets];
+        adsl_edge::CallsignUplinkStatistics name_stats{};
+        const wire::Status named =
+            callsign_uplink_codec_.decode(event.data.data(), event.bytes, names,
+                                          adsl_edge::kCallsignUplinkMaxTargets, name_stats);
+        if (named == wire::Status::Ok) {
+            model::AircraftObservation relay{};
+            relay.source = model::Source::AdslUplink;
+            log(event, stamp, radio::Verdict::Named, &relay);
+            const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
+            for (int i = 0; i < name_stats.targets; i++)
+                context_.state.callsigns.learn(names[i].address_mapping_table, names[i].address,
+                                               names[i].callsign, utc_s);
+            return;
+        }
+        if (named == wire::Status::Crc) {
+            context_.state.air.uplink_bad++;
+            log(event, stamp, radio::Verdict::BadCrc);
+            return;
+        }
     }
     if (decoded != Status::Ok) {
         count_refusal(radio::Verdict::Unsupported);

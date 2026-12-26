@@ -25,6 +25,7 @@ class UplinkService {
    public:
     static constexpr int kMaxPacketsPerSecond = 4;
     static constexpr uint32_t kRadioRetryPeriodMs = 10000;
+    static constexpr uint32_t kCallsignBurstPeriodMs = 10000;
 
     UplinkService(ports::Rf& rf, ports::Random& random, uplink::RelayTable& table,
                   int8_t radio_ceiling_dbm)
@@ -56,6 +57,7 @@ class UplinkService {
         uint64_t first_try_us{0};
         uint32_t air_us{0};
         int aircraft{0};
+        bool has_ages{false};
         std::array<int32_t, uplink::RelayTable::kBatchTargets> age_ms{};
     };
 
@@ -67,7 +69,11 @@ class UplinkService {
 
     bool gate_open(const GnssService& gnss, bool list_fresh, uint32_t now_ms) const;
     void open_second(uint64_t edge_us);
-    bool compose(Burst& burst, const GnssService& gnss);
+    bool compose(Burst& burst, const GnssService& gnss, uint32_t now_ms);
+    bool compose_traffic(Burst& burst, const UtcInstant& sent_at,
+                         const uplink::StationPosition& position);
+    bool compose_callsigns(Burst& burst, const UtcInstant& sent_at,
+                           const uplink::StationPosition& position, uint32_t now_ms);
     Status arm(const Burst& burst);
     void defer(const events::RfEvent& event, uint64_t now_us);
     void settle(uint64_t end_us);
@@ -99,6 +105,7 @@ class UplinkService {
 
     uint32_t begun_ms_{0};
     uint32_t sent_ms_{0};
+    std::optional<uint32_t> callsign_burst_ms_{};
 };
 
 }

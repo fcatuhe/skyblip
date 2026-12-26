@@ -277,6 +277,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kWideRadiusM` | 100000 | metres | - |
 | `kWideCeilingM` | 10000 | metres | Ceiling |
 | `kResendPeriodMs` | 2000 (2 s) | milliseconds | Period |
+| `kCallsignResendPeriodMs` | 60000 (1 min) | milliseconds | Period |
 
 ## `firmware/products/common`
 
@@ -441,6 +442,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kAdsbFiLiveCeilingMs` | 15000 (15 s) | milliseconds | Ceiling |
 | `kListRefreshPeriodMs` | 86400000 (1440 min) | milliseconds | Period |
 | `kListRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
+| `kCallsignQueryFloorMs` | 2000 (2 s) | milliseconds | Floor |
+| `kCallsignQueryRetryPeriodMs` | 30000 (30 s) | milliseconds | Period |
 | `kUtcCarryMaxAgeUs` | `uint64_t{timing::kPpsHoldoverMs} * 1000` | microseconds | MaxAge |
 | `kFixStaleMs` | 5000 (5 s) | milliseconds | Stale |
 | `kPromptCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
@@ -457,6 +460,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kFullAirMs` | `(adsl::kUplinkBurstUs + 999) / 1000` | milliseconds | - |
 | `kBackoffUnitUs` | 1000 (1 ms) | microseconds | - |
 | `kRadioRetryPeriodMs` | 10000 (10 s) | milliseconds | Period |
+| `kCallsignBurstPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kFirstJitterUs` | 10000 (10 ms) | microseconds | - |
 | `kArmFloorUs` | 8000 (8 ms) | microseconds | Floor |
 | `kArmCeilingUs` | 25000 (25 ms) | microseconds | Ceiling |

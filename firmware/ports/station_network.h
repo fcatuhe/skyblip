@@ -73,6 +73,13 @@ struct MetarReport {
     uint16_t qnh_hpa{0};
 };
 
+struct CallsignEntry {
+    static constexpr size_t kTextBytes = 8;
+
+    uint32_t packed_id{0};
+    char callsign[kTextBytes + 1]{};
+};
+
 class OtaTransport {
    public:
     virtual ~OtaTransport() = default;
@@ -82,6 +89,8 @@ class OtaTransport {
     virtual Status download_chunk(const UpdateManifest& manifest, uint32_t offset_bytes,
                                   ByteSpan out, size_t& out_bytes) = 0;
     virtual Status fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7, MetarReport& out) = 0;
+    virtual Status fetch_callsigns(const uint32_t* packed_ids, size_t id_count, CallsignEntry* out,
+                                   size_t capacity, size_t& out_count) = 0;
 };
 
 }

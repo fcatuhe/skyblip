@@ -244,6 +244,22 @@ TEST_CASE("adsbfi frame: what is not the answer's JSON is refused") {
     CHECK(parse_response(nullptr, 4, utc_s, ms, nullptr, 0, count) == Status::Invalid);
 }
 
+TEST_CASE("adsbfi: reads flight callsign, trims spaces, and falls back to registration r" *
+          doctest::test_suite("main")) {
+    const std::string json = R"({"now":1700000000,"aircraft":[)"
+                             R"({"hex":"4ca123","flight":" ryr123  ","r":"EI-DWL"},)"
+                             R"({"hex":"4b0e3a","flight":"   ","r":"HB-1234"},)"
+                             R"({"hex":"3c6586","flight":"BAD/CHAR","r":"D-EABC"},)"
+                             R"({"hex":"3dd123","r":"TOOLONG99"}]})";
+    const Answer parsed = read(json);
+    REQUIRE(parsed.status == Status::Ok);
+    REQUIRE(parsed.count == 4);
+    CHECK(std::strcmp(parsed.records[0].callsign, "RYR123") == 0);
+    CHECK(std::strcmp(parsed.records[1].callsign, "HB-1234") == 0);
+    CHECK(std::strcmp(parsed.records[2].callsign, "D-EABC") == 0);
+    CHECK(parsed.records[3].callsign[0] == '\0');
+}
+
 TEST_CASE("adsbfi version: the stack names what it reads") {
     CHECK(std::strcmp(kVersion, "0.1.0") == 0);
     CHECK(std::strcmp(kSpecification, "adsb.fi v2 OpenData JSON aircraft records") == 0);

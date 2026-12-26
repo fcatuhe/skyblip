@@ -165,6 +165,23 @@ class OtaTransport : public ports::OtaTransport {
         return Status::Ok;
     }
 
+    Status fetch_callsigns(const uint32_t* packed_ids, size_t id_count, ports::CallsignEntry* out,
+                           size_t capacity, size_t& out_count) override {
+        out_count = 0;
+        const Status status = answer();
+        if (!is_ok(status)) return status;
+        callsign_fetches++;
+        for (size_t i = 0; i < id_count && out_count < capacity; i++) {
+            for (const ports::CallsignEntry& entry : callsigns) {
+                if (entry.packed_id == packed_ids[i]) {
+                    out[out_count++] = entry;
+                    break;
+                }
+            }
+        }
+        return Status::Ok;
+    }
+
     void offer(const ports::ImageVersion& version, const std::vector<uint8_t>& bytes) {
         image = bytes;
         ports::UpdateManifest manifest{};
@@ -180,6 +197,8 @@ class OtaTransport : public ports::OtaTransport {
     int32_t last_metar_latitude_1e7{0};
     int32_t last_metar_longitude_1e7{0};
     int metar_fetches{0};
+    std::vector<ports::CallsignEntry> callsigns{};
+    int callsign_fetches{0};
     std::vector<uint8_t> not_tracked{};
     std::vector<uint8_t> image{};
 

@@ -11,6 +11,7 @@
 #include <cstring>
 
 #include "core/dfu/image.h"
+#include "core/uplink/callsign_directory.h"
 #include "core/uplink/metar_report.h"
 #include "hardware/platform/zephyr/loop_wake.h"
 
@@ -749,6 +750,21 @@ Status UpdateServer::fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7,
     if (!gathered) return status;
     return uplink::parse_metar_report(reinterpret_cast<const char*>(answer_.data()), answer_bytes_,
                                       out);
+}
+
+Status UpdateServer::fetch_callsigns(const uint32_t* packed_ids, size_t id_count,
+                                     ports::CallsignEntry* out, size_t capacity,
+                                     size_t& out_count) {
+    out_count = 0;
+    char path[uplink::kCallsignsPathBytes];
+    if (uplink::format_callsigns_path(path, sizeof(path), packed_ids, id_count) == 0)
+        return Status::Invalid;
+    if (!claim(Task::Callsigns, path, 0)) return Status::WouldBlock;
+    bool gathered = false;
+    const Status status = gather(answer_.size(), gathered);
+    if (!gathered) return status;
+    return uplink::parse_callsigns_response(reinterpret_cast<const char*>(answer_.data()),
+                                            answer_bytes_, out, capacity, out_count);
 }
 
 Status StationNetwork::begin(const char* callsign, const char* version) {

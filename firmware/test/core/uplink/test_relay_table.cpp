@@ -345,3 +345,75 @@ TEST_CASE("relay table: an aircraft nobody hears again leaves once its fix is ov
     relay.table.drop_aged(kUtcS + 10, 1);
     CHECK(relay.table.size() == 0);
 }
+
+TEST_CASE(
+    "relay table: callsigns are queried for OGN DDB tables only, applied, batched and encoded" *
+    doctest::test_suite("main")) {
+    Relay relay;
+    model::AircraftObservation flarm = aircraft(0xDDF99F, 1000);
+    model::AircraftObservation adsb = aircraft(0x4CA123, 2000);
+    adsb.address_mapping_table = adsl::kAddressTableIcao;
+    model::AircraftObservation skyblip = aircraft(0x001234, 500);
+    skyblip.address_mapping_table = settings::kSkyblipAddressMappingTable;
+
+    REQUIRE(relay.table.ingest(flarm, kUtcS, 0, kStation, relay.not_tracked, RelayMode::Normal));
+    REQUIRE(relay.table.ingest(adsb, kUtcS, 0, kStation, relay.not_tracked, RelayMode::Normal,
+                               "RYR123"));
+    REQUIRE(relay.table.ingest(skyblip, kUtcS, 0, kStation, relay.not_tracked, RelayMode::Normal));
+
+    uint32_t queries[4]{};
+    const size_t query_count = relay.table.pending_callsign_queries(queries, 4);
+    REQUIRE(query_count == 1);
+    CHECK(queries[0] == ((uint32_t{adsl::kAddressTableFlarm} << 24) | 0xDDF99Fu));
+
+    relay.table.mark_callsigns_queried(queries, query_count);
+    CHECK(relay.table.pending_callsign_queries(queries, 4) == 0);
+
+    ports::CallsignEntry resolved{};
+    resolved.packed_id = (uint32_t{adsl::kAddressTableFlarm} << 24) | 0xDDF99Fu;
+    std::strcpy(resolved.callsign, "F-CGLD");
+    relay.table.apply_callsigns(&resolved, 1);
+
+    adsl_edge::CallsignRecord batch[RelayTable::kCallsignBatchTargets]{};
+    const int count = relay.table.select_callsign_batch(kUtcS, 300, kStation, batch,
+                                                        RelayTable::kCallsignBatchTargets);
+    REQUIRE(count == 2);
+    CHECK(batch[0].address == 0xDDF99Fu);
+    CHECK(std::strcmp(batch[0].callsign, "F-CGLD") == 0);
+    CHECK(batch[1].address == 0x4CA123u);
+    CHECK(std::strcmp(batch[1].callsign, "RYR123") == 0);
+
+    CHECK(relay.table.select_callsign_batch(kUtcS + 59, 300, kStation, batch,
+                                            RelayTable::kCallsignBatchTargets) == 0);
+
+    uint8_t packet[RelayTable::kPacketBytes]{};
+    REQUIRE(relay.table.encode_callsign_batch(batch, count, kStationAddress, packet) == Status::Ok);
+    adsl_edge::CallsignRecord heard[RelayTable::kCallsignBatchTargets]{};
+    adsl_edge::CallsignUplinkStatistics stats{};
+    REQUIRE(adsl_edge::CallsignUplink{}.decode(packet, sizeof(packet), heard,
+                                               RelayTable::kCallsignBatchTargets,
+                                               stats) == wire::Status::Ok);
+    REQUIRE(stats.targets == 2);
+    CHECK(std::strcmp(heard[0].callsign, "F-CGLD") == 0);
+    CHECK(std::strcmp(heard[1].callsign, "RYR123") == 0);
+}
+
+TEST_CASE("relay table: callsign batch repeats after 60 s and drops opted-out aircraft") {
+    Relay relay;
+    REQUIRE(relay.table.ingest(aircraft(0x111111, 1000), kUtcS, 0, kStation, relay.not_tracked,
+                               RelayMode::Normal, "D-1111"));
+    adsl_edge::CallsignRecord batch[RelayTable::kCallsignBatchTargets]{};
+    REQUIRE(relay.table.select_callsign_batch(kUtcS, 0, kStation, batch,
+                                              RelayTable::kCallsignBatchTargets) == 1);
+    REQUIRE(relay.table.ingest(aircraft(0x111111, 1000), kUtcS + 60, 0, kStation, relay.not_tracked,
+                               RelayMode::Normal, "D-1111"));
+    CHECK(relay.table.select_callsign_batch(kUtcS + 60, 0, kStation, batch,
+                                            RelayTable::kCallsignBatchTargets) == 1);
+
+    block(relay.not_tracked, (uint32_t{adsl::kAddressTableFlarm} << 24) | 0x111111u);
+    relay.table.drop_listed(relay.not_tracked);
+    uint32_t queries[4]{};
+    CHECK(relay.table.pending_callsign_queries(queries, 4) == 0);
+    CHECK(relay.table.select_callsign_batch(kUtcS + 120, 0, kStation, batch,
+                                            RelayTable::kCallsignBatchTargets) == 0);
+}
