@@ -60,6 +60,7 @@ class CaptureService : public runtime::Service {
     diagnostics::Record boot_record(const diagnostics::Instant& at) const;
     diagnostics::Record config_record(const diagnostics::Instant& at) const;
     bool close(uint32_t now_ms);
+    bool announce_rotation_on_close(uint32_t now_ms);
     bool write_end(uint32_t now_ms);
     void drain(uint32_t now_ms);
     uint32_t next_run(uint32_t most);
@@ -90,6 +91,7 @@ class CaptureService : public runtime::Service {
     bus::CaptureStop stopped_{bus::CaptureStop::None};
     bool open_{false};
     bool ended_{false};
+    uint8_t close_rotation_step_{0};
 
     diagnostics::Record run_[kMaxRunSlots]{};
     uint8_t scratch_[kMaxRunSlots * kStoreRecordBytes]{};

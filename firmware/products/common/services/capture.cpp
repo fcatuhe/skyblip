@@ -69,6 +69,7 @@ void CaptureService::open(uint32_t now_ms) {
     steady_written_ms_ = now_ms;
     open_ = true;
     ended_ = false;
+    close_rotation_step_ = 0;
     lost_records_ = 0;
     recycled_records_ = 0;
     store_.begin_session(session_id_);
@@ -112,11 +113,71 @@ diagnostics::Record CaptureService::config_record(const diagnostics::Instant& at
 }
 
 bool CaptureService::close(uint32_t now_ms) {
+    if (!ended_ && stopped_ != bus::CaptureStop::NoSectors && !announce_rotation_on_close(now_ms))
+        return false;
     if (!write_end(now_ms)) return false;
     open_ = false;
     store_.end_session();
     store_.rebuild_index();
     return true;
+}
+
+bool CaptureService::announce_rotation_on_close(uint32_t now_ms) {
+    for (;;) {
+        lost_records_ += store_.take_lost_records();
+        if (close_rotation_step_ == 0 && lost_records_ == 0) {
+            if (store_.slots_left() > 0 || store_.spare_ready() ||
+                !store_.room_beyond_this_sector())
+                return true;
+            store_.prepare_spare(now_ms);
+            if (!store_.spare_ready()) return false;
+            continue;
+        }
+        if (close_rotation_step_ == 0) {
+            if (store_.slots_left() < kRotationRecords + 1 && !store_.room_beyond_this_sector())
+                return true;
+            if (store_.run_slots() >= kRotationRecords) {
+                diagnostics::Gap gap{};
+                gap.dropped = lost_records_;
+                gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
+                gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
+                const diagnostics::Instant at = context_.instant(now_ms);
+                diagnostics::encode_record(diagnostics::record_of(gap, at), scratch_);
+                diagnostics::encode_record(boot_record(at), scratch_ + size_t{kStoreRecordBytes});
+                diagnostics::encode_record(config_record(at),
+                                           scratch_ + 2 * size_t{kStoreRecordBytes});
+                const Append wrote = store_.append(scratch_, kRotationRecords, now_ms);
+                if (wrote == Append::Deferred) return false;
+                if (wrote != Append::Ok) return true;
+                recycled_records_ += lost_records_;
+                lost_records_ = 0;
+                continue;
+            }
+            diagnostics::Gap gap{};
+            gap.dropped = lost_records_;
+            gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
+            gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
+            diagnostics::encode_record(diagnostics::record_of(gap, context_.instant(now_ms)),
+                                       scratch_);
+            const Append wrote = store_.append(scratch_, now_ms);
+            if (wrote == Append::Deferred) return false;
+            if (wrote != Append::Ok) return true;
+            recycled_records_ += lost_records_;
+            lost_records_ = 0;
+            close_rotation_step_ = 1;
+            continue;
+        }
+        const diagnostics::Instant at = context_.instant(now_ms);
+        diagnostics::encode_record(close_rotation_step_ == 1 ? boot_record(at) : config_record(at),
+                                   scratch_);
+        const Append wrote = store_.append(scratch_, now_ms);
+        if (wrote == Append::Deferred) return false;
+        if (wrote != Append::Ok) {
+            close_rotation_step_ = 0;
+            return true;
+        }
+        close_rotation_step_ = close_rotation_step_ == 1 ? 2 : 0;
+    }
 }
 
 bool CaptureService::write_end(uint32_t now_ms) {
@@ -160,7 +221,7 @@ void CaptureService::drain(uint32_t now_ms) {
         written += count;
         if (!announce_rotation(now_ms)) return;
     }
-    store_.prepare_spare(now_ms);
+    if (context_.diagnostics.armed()) store_.prepare_spare(now_ms);
 }
 
 uint32_t CaptureService::next_run(uint32_t most) {
@@ -175,6 +236,9 @@ uint32_t CaptureService::next_run(uint32_t most) {
 bool CaptureService::announce_rotation(uint32_t now_ms) {
     lost_records_ += store_.take_lost_records();
     if (lost_records_ == 0 || store_.run_slots() < kRotationRecords) return true;
+    const bool fits_before_tail = store_.slots_left() >= kRotationRecords + kTailSlotsReserved;
+    if (!fits_before_tail && !store_.room_beyond_this_sector()) return true;
+    lost_records_ += store_.take_lost_records();
     diagnostics::Gap gap{};
     gap.dropped = lost_records_;
     gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
@@ -197,7 +261,7 @@ void CaptureService::stop_on_refusal(uint32_t now_ms) {
 }
 
 bool CaptureService::write_gap(uint32_t now_ms) {
-    if (store_.slots_left() == 0) return true;
+    if (store_.slots_left() < kTailSlotsReserved) return true;
     diagnostics::Gap gap{};
     gap.dropped = static_cast<uint32_t>(context_.diagnostics.queued());
     gap.total = context_.diagnostics.dropped() + gap.dropped;
