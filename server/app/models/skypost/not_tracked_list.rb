@@ -24,9 +24,11 @@ class Skypost::NotTrackedList
 
   def self.refresh(url: SOURCE_URL, server_key: Identity::ServerKey.current, generated_at: Time.current)
     previous = current
-    entries = Skypost::OgnDatabase.fetch_not_tracked(url:)
-    list = build_entries(entries, generated_at:, server_key:, previous_count: previous&.count)
+    parsed = Skypost::OgnDatabase.fetch_all(url:)
+    list = build_entries(parsed.fetch(:not_tracked), generated_at:, server_key:, previous_count: previous&.count)
     store(list.binary)
+    directory = Skypost::IdentityDirectory.build(parsed.fetch(:identities), generated_at:)
+    Skypost::IdentityDirectory.store(directory.binary)
     list
   end
 

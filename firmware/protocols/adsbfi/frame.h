@@ -9,11 +9,14 @@
 namespace skyblip::adsbfi {
 
 struct Record {
+    static constexpr size_t kCallsignBytes = 8;
+
     uint32_t address{0};
     bool non_icao{false};
     bool on_ground{false};
     uint8_t emitter_type_code{0};
     uint8_t emitter_category{0};
+    char callsign[kCallsignBytes + 1]{};
     bool position_valid{false};
     int32_t latitude_1e7{0};
     int32_t longitude_1e7{0};

@@ -8,6 +8,8 @@
 #include "core/protocol/adsl_uplink.h"
 #include "core/uplink/not_tracked.h"
 #include "core/util/result.h"
+#include "ports/station_network.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 
 namespace skyblip::uplink {
 
@@ -38,11 +40,14 @@ class RelayTable {
    public:
     static constexpr int kCapacity = 64;
     static constexpr int kBatchTargets = protocol::AdslUplink::kMaxTargets;
+    static constexpr int kCallsignBatchTargets = adsl_edge::kCallsignUplinkMaxTargets;
     static constexpr int kPacketBytes = protocol::AdslUplink::kPacketBytes;
     static constexpr int32_t kResendPeriodMs = 2000;
+    static constexpr int32_t kCallsignResendPeriodMs = 60000;
 
     bool ingest(const model::AircraftObservation& observation, uint32_t now_utc_s, int32_t now_ms,
-                const StationPosition& station, const NotTrackedList& not_tracked, RelayMode mode);
+                const StationPosition& station, const NotTrackedList& not_tracked, RelayMode mode,
+                const char* callsign = nullptr);
 
     int select_batch(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station,
                      model::AircraftObservation* out, int max_count);
@@ -50,6 +55,16 @@ class RelayTable {
     Status encode_batch(const model::AircraftObservation* targets, int count, uint32_t tx_utc_s,
                         int32_t tx_ms, uint32_t station_address,
                         uint8_t out_packet[kPacketBytes]) const;
+
+    size_t pending_callsign_queries(uint32_t* out_packed_ids, size_t max_count) const;
+    void mark_callsigns_queried(const uint32_t* packed_ids, size_t count);
+    void apply_callsigns(const ports::CallsignEntry* entries, size_t count);
+
+    int select_callsign_batch(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station,
+                              adsl_edge::CallsignRecord* out, int max_count);
+
+    Status encode_callsign_batch(const adsl_edge::CallsignRecord* records, int count,
+                                 uint32_t station_address, uint8_t out_packet[kPacketBytes]) const;
 
     void drop_aged(uint32_t now_utc_s, int32_t now_ms);
     void drop_listed(const NotTrackedList& not_tracked);
@@ -63,10 +78,15 @@ class RelayTable {
         int64_t sent_ms{0};
         bool sent{false};
         bool used{false};
+        char callsign[adsl_edge::kCallsignUplinkTextBytes + 1]{};
+        int64_t callsign_sent_ms{0};
+        bool callsign_sent{false};
+        bool callsign_queried{false};
     };
 
     std::array<Entry, kCapacity> entries_{};
     protocol::AdslUplink uplink_{};
+    adsl_edge::CallsignUplink callsign_uplink_{};
 
     Entry* find(const model::AircraftObservation& observation);
     Entry* room_for(const model::AircraftObservation& observation, const StationPosition& station);

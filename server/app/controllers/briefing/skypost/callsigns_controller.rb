@@ -1,0 +1,33 @@
+class Briefing::Skypost::CallsignsController < Briefing::Skypost::ApplicationController
+  skip_before_action :track_ahoy_visit
+  skip_after_action :track_action
+
+  HEX_ID = /\A[0-9A-Fa-f]{8}\z/
+
+  def show
+    packed_ids = parse_ids(params[:ids])
+    if packed_ids.nil?
+      render json: { error: "invalid_ids" }, status: :bad_request
+      return
+    end
+
+    directory = Skypost::IdentityDirectory.current
+    if directory
+      expires_in 1.hour, public: true
+      render json: directory.lookup(packed_ids)
+    else
+      render json: { error: "unavailable" }, status: :service_unavailable
+    end
+  end
+
+  private
+    def parse_ids(raw)
+      return nil if raw.blank?
+
+      tokens = raw.to_s.split(",", -1)
+      return nil if tokens.empty? || tokens.size > Skypost::IdentityDirectory::MAX_LOOKUP_IDS
+      return nil unless tokens.all? { |token| HEX_ID.match?(token) }
+
+      tokens.map { |token| token.to_i(16) }.uniq
+    end
+end

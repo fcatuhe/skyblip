@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -139,13 +140,46 @@ TEST_CASE("skypost to go: OGN and adsb.fi traffic reach the Go in one packet" *
         field.station.adsbfi.deliver(adsbfi_answer(answered_utc_s, "\"lat\":48.55,\"lon\":8.45")));
     field.second();
 
-    CHECK(field.sent == 1);
-    CHECK(field.heard == 1);
+    CHECK(field.sent == 2);
+    CHECK(field.heard == 2);
     const model::AircraftObservation* tow_plane = field.seen(adsl::kAddressTableIcao, 0x4B0E3A);
     REQUIRE(tow_plane != nullptr);
     const model::AircraftObservation* airliner = field.seen(adsl::kAddressTableIcao, 0x4CA123);
     REQUIRE(airliner != nullptr);
     CHECK(std::abs(airliner->altitude_m - 1935) <= 8);
+    const char* callsign = field.go.state().callsigns.find(adsl::kAddressTableIcao, 0x4CA123);
+    REQUIRE(callsign != nullptr);
+    CHECK(std::strcmp(callsign, "RYR123") == 0);
+}
+
+TEST_CASE("skypost to go: OGN callsigns fetched from the directory reach the Go over O-band" *
+          doctest::test_suite("main")) {
+    Field field;
+    ports::CallsignEntry tow_name{};
+    tow_name.packed_id = (uint32_t{adsl::kAddressTableIcao} << 24) | 0x4B0E3Au;
+    std::strcpy(tow_name.callsign, "HB-TOW");
+    ports::CallsignEntry glider_name{};
+    glider_name.packed_id = (uint32_t{adsl::kAddressTableFlarm} << 24) | 0xDDF99Fu;
+    std::strcpy(glider_name.callsign, "F-CGLD");
+    field.station.server.callsigns = {tow_name, glider_name};
+    field.bring_up();
+
+    for (int i = 0; i < 3; i++) {
+        const uint32_t fixed_utc_s = field.station.utc_s() - 1;
+        field.station.ogn.deliver(
+            restamped(TBeamRig::kCapturedGlider, {fixed_utc_s, 485300000, 85000000}));
+        field.station.ogn.deliver(restamped(kCapturedTowPlane, {fixed_utc_s, 485200000, 85100000}));
+        field.second();
+    }
+
+    CHECK(field.station.server.callsign_fetches >= 1);
+    const char* tow_callsign = field.go.state().callsigns.find(adsl::kAddressTableIcao, 0x4B0E3A);
+    REQUIRE(tow_callsign != nullptr);
+    CHECK(std::strcmp(tow_callsign, "HB-TOW") == 0);
+    const char* glider_callsign =
+        field.go.state().callsigns.find(adsl::kAddressTableFlarm, 0xDDF99F);
+    REQUIRE(glider_callsign != nullptr);
+    CHECK(std::strcmp(glider_callsign, "F-CGLD") == 0);
 }
 
 TEST_CASE("skypost to go: an aircraft on the not-tracked list never reaches the Go" *

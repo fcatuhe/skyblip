@@ -187,3 +187,23 @@ TEST_CASE("ota transport: metar reports are fetched by position and fail cleanly
     ota.reachable = false;
     CHECK(ota.fetch_metar(448283000, -7156000, report) == Status::Down);
 }
+
+TEST_CASE("ota transport: callsigns are looked up by packed ID and fail cleanly when down") {
+    platform::host::OtaTransport ota;
+    ports::CallsignEntry entry{};
+    entry.packed_id = 0x063DD123u;
+    std::strcpy(entry.callsign, "F-CABC");
+    ota.callsigns = {entry};
+
+    const uint32_t ids[] = {0x063DD123u, 0x05000001u};
+    ports::CallsignEntry found[2]{};
+    size_t count = 0;
+    REQUIRE(ota.fetch_callsigns(ids, 2, found, 2, count) == Status::Ok);
+    REQUIRE(count == 1);
+    CHECK(found[0].packed_id == 0x063DD123u);
+    CHECK(std::strcmp(found[0].callsign, "F-CABC") == 0);
+
+    ota.reachable = false;
+    CHECK(ota.fetch_callsigns(ids, 2, found, 2, count) == Status::Down);
+    CHECK(count == 0);
+}

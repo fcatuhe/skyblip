@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstring>
 
 #include "core/flight/state.h"
+#include "core/protocol/callsign.h"
 #include "core/settings/address.h"
 #include "core/units/units.h"
+#include "protocols/adsl/packet.h"
 #include "protocols/adsl/uplink.h"
 #include "protocols/common/geometry.h"
 
@@ -49,6 +52,36 @@ bool can_be_carried(const model::AircraftObservation& observation) {
     return observation.address != 0 && observation.position_valid && observation.speed_valid;
 }
 
+bool ogn_ddb_table(uint8_t address_mapping_table) {
+    return address_mapping_table == adsl::kAddressTableIcao ||
+           address_mapping_table == adsl::kAddressTableFlarm ||
+           address_mapping_table == adsl::kAddressTableOgnTracker;
+}
+
+uint32_t pack_identity(uint8_t address_mapping_table, uint32_t address) {
+    return (uint32_t{address_mapping_table & 0x3Fu} << 24) | (address & settings::kAddressMask);
+}
+
+bool valid_callsign(const char* text) {
+    if (text == nullptr || text[0] == '\0') return false;
+    size_t length = 0;
+    while (text[length] != '\0') {
+        if (length >= adsl_edge::kCallsignUplinkTextBytes ||
+            !protocol::is_callsign_character(text[length]))
+            return false;
+        length++;
+    }
+    return true;
+}
+
+void store_callsign(char out[adsl_edge::kCallsignUplinkTextBytes + 1], bool& sent,
+                    const char* callsign) {
+    if (!valid_callsign(callsign) || std::strcmp(out, callsign) == 0) return;
+    const size_t bytes = std::strlen(callsign);
+    std::memcpy(out, callsign, bytes + 1);
+    sent = false;
+}
+
 model::AircraftObservation carried(const model::AircraftObservation& observation, int32_t age_ms) {
     model::AircraftObservation out = observation;
     out.fix_age_ms = age_ms;
@@ -76,7 +109,7 @@ model::AircraftObservation carried(const model::AircraftObservation& observation
 
 bool RelayTable::ingest(const model::AircraftObservation& observation, uint32_t now_utc_s,
                         int32_t now_ms, const StationPosition& station,
-                        const NotTrackedList& not_tracked, RelayMode mode) {
+                        const NotTrackedList& not_tracked, RelayMode mode, const char* callsign) {
     const int64_t instant_ms = utc_ms(now_utc_s, now_ms);
     prune(instant_ms);
     Entry* entry = find(observation);
@@ -95,6 +128,7 @@ bool RelayTable::ingest(const model::AircraftObservation& observation, uint32_t 
     entry->observation = observation;
     entry->fix_ms = fix_ms;
     entry->used = true;
+    store_callsign(entry->callsign, entry->callsign_sent, callsign);
     return true;
 }
 
@@ -144,6 +178,94 @@ Status RelayTable::encode_batch(const model::AircraftObservation* targets, int c
     if (!current) return Status::Stale;
     return uplink_.encode(targets, count, tx_utc_s, tx_ms, station_address,
                           settings::kSkyblipAddressMappingTable, out_packet);
+}
+
+size_t RelayTable::pending_callsign_queries(uint32_t* out_packed_ids, size_t max_count) const {
+    size_t count = 0;
+    for (const Entry& entry : entries_) {
+        if (count >= max_count) break;
+        if (!entry.used || entry.callsign[0] != '\0' || entry.callsign_queried) continue;
+        if (!ogn_ddb_table(entry.observation.address_mapping_table)) continue;
+        out_packed_ids[count++] =
+            pack_identity(entry.observation.address_mapping_table, entry.observation.address);
+    }
+    return count;
+}
+
+void RelayTable::mark_callsigns_queried(const uint32_t* packed_ids, size_t count) {
+    for (Entry& entry : entries_) {
+        if (!entry.used) continue;
+        const uint32_t id =
+            pack_identity(entry.observation.address_mapping_table, entry.observation.address);
+        if (std::find(packed_ids, packed_ids + count, id) != packed_ids + count)
+            entry.callsign_queried = true;
+    }
+}
+
+void RelayTable::apply_callsigns(const ports::CallsignEntry* entries, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        for (Entry& slot : entries_) {
+            if (!slot.used || slot.callsign[0] != '\0') continue;
+            const uint32_t id =
+                pack_identity(slot.observation.address_mapping_table, slot.observation.address);
+            if (id == entries[i].packed_id) {
+                store_callsign(slot.callsign, slot.callsign_sent, entries[i].callsign);
+                break;
+            }
+        }
+    }
+}
+
+int RelayTable::select_callsign_batch(uint32_t tx_utc_s, int32_t tx_ms,
+                                      const StationPosition& station,
+                                      adsl_edge::CallsignRecord* out, int max_count) {
+    struct Candidate {
+        Entry* entry;
+        int64_t distance_m;
+    };
+    const int64_t instant_ms = utc_ms(tx_utc_s, tx_ms);
+    prune(instant_ms);
+
+    std::array<Candidate, kCapacity> due{};
+    int due_count = 0;
+    for (Entry& entry : entries_) {
+        if (!entry.used || entry.callsign[0] == '\0') continue;
+        const int64_t since_ms = instant_ms - entry.callsign_sent_ms;
+        const bool rested =
+            !entry.callsign_sent || since_ms < 0 || since_ms >= kCallsignResendPeriodMs;
+        if (rested)
+            due[static_cast<size_t>(due_count++)] = {&entry,
+                                                     distance_m(station, entry.observation)};
+    }
+    const int count = std::min({due_count, std::max(max_count, 0), kCallsignBatchTargets});
+    std::partial_sort(
+        due.begin(), due.begin() + count, due.begin() + due_count,
+        [](const Candidate& a, const Candidate& b) {
+            if (a.entry->callsign_sent != b.entry->callsign_sent) return !a.entry->callsign_sent;
+            if (a.entry->callsign_sent && a.entry->callsign_sent_ms != b.entry->callsign_sent_ms)
+                return a.entry->callsign_sent_ms < b.entry->callsign_sent_ms;
+            return a.distance_m < b.distance_m;
+        });
+    for (int i = 0; i < count; i++) {
+        Entry& entry = *due[static_cast<size_t>(i)].entry;
+        adsl_edge::CallsignRecord record{};
+        record.address = entry.observation.address;
+        record.address_mapping_table = entry.observation.address_mapping_table;
+        std::memcpy(record.callsign, entry.callsign, sizeof(record.callsign));
+        out[i] = record;
+        entry.callsign_sent = true;
+        entry.callsign_sent_ms = instant_ms;
+    }
+    return count;
+}
+
+Status RelayTable::encode_callsign_batch(const adsl_edge::CallsignRecord* records, int count,
+                                         uint32_t station_address,
+                                         uint8_t out_packet[kPacketBytes]) const {
+    if (count <= 0) return Status::Empty;
+    if (count > kCallsignBatchTargets) return Status::Full;
+    return status_of(callsign_uplink_.encode(station_address, settings::kSkyblipAddressMappingTable,
+                                             records, count, out_packet));
 }
 
 void RelayTable::drop_aged(uint32_t now_utc_s, int32_t now_ms) { prune(utc_ms(now_utc_s, now_ms)); }

@@ -337,4 +337,34 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
       assert_response :service_unavailable
     end
   end
+
+  test "the callsigns endpoint returns identified OGN callsigns, omits opted-out IDs, and validates input" do
+    get briefing_skypost_callsigns_path(format: :json)
+    assert_response :bad_request
+
+    get briefing_skypost_callsigns_path(ids: "not-hex", format: :json)
+    assert_response :bad_request
+
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "skypost-identities.bin")
+      with_config(skypost_identity_directory: path) do
+        get briefing_skypost_callsigns_path(ids: "063DD123", format: :json)
+        assert_response :service_unavailable
+
+        csv = <<~CSV
+          #DEVICE_TYPE,DEVICE_ID,AIRCRAFT_MODEL,REGISTRATION,CN,TRACKED,IDENTIFIED
+          'F','3DD123','ASK-21','F-CABC','CD','Y','Y'
+          'O','AABBCC','LS-8','D-1234','AB','Y','N'
+          'I','3C6586','Cessna 172','D-EABC','','N','Y'
+        CSV
+        directory = Skypost::IdentityDirectory.build(Skypost::OgnDatabase.parse_all(csv).fetch(:identities))
+        Skypost::IdentityDirectory.store(directory.binary)
+
+        get briefing_skypost_callsigns_path(ids: "063DD123,07AABBCC,053C6586", format: :json)
+        assert_response :success
+        assert_includes response.headers["Cache-Control"], "max-age=3600"
+        assert_equal({ "063DD123" => "F-CABC" }, response.parsed_body)
+      end
+    end
+  end
 end

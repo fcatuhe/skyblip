@@ -83,7 +83,8 @@ class Skypost::NotTrackedListTest < ActiveSupport::TestCase
   test "refuses a drop below 50 percent of the previous valid list and keeps serving the previous list on disk" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "skypost-not-tracked.bin")
-      with_config(skypost_not_tracked_list: path) do
+      identities_path = File.join(dir, "skypost-identities.bin")
+      with_config(skypost_not_tracked_list: path, skypost_identity_directory: identities_path) do
         initial_csv = csv_with_not_tracked(10)
         stub_request(:get, Skypost::NotTrackedList::SOURCE_URL).to_return(status: 200, body: initial_csv)
         first = Skypost::NotTrackedList.refresh
@@ -118,7 +119,8 @@ class Skypost::NotTrackedListTest < ActiveSupport::TestCase
   test "refresh job refreshes the list and production schedules it daily" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "skypost-not-tracked.bin")
-      with_config(skypost_not_tracked_list: path) do
+      identities_path = File.join(dir, "skypost-identities.bin")
+      with_config(skypost_not_tracked_list: path, skypost_identity_directory: identities_path) do
         stub_request(:get, Skypost::NotTrackedList::SOURCE_URL).to_return(status: 200, body: SAMPLE_CSV)
 
         Skypost::RefreshNotTrackedListJob.perform_now
@@ -127,6 +129,10 @@ class Skypost::NotTrackedListTest < ActiveSupport::TestCase
         assert_not_nil current
         assert_equal 4, current.count
         assert current.verified_by?(Identity::ServerKey.current.public_key)
+
+        directory = Skypost::IdentityDirectory.current
+        assert_not_nil directory
+        assert_equal({ "054CA111" => "EI-ABC" }, directory.lookup([ (5 << 24) | 0x4CA111, (6 << 24) | 0x112233 ]))
       end
     end
 
