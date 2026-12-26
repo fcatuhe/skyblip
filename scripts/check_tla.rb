@@ -7,6 +7,7 @@ require "tmpdir"
 
 USAGE = "usage: scripts/check_tla.rb [--cache-dir DIR] CHECKER FOLDER..."
 ROOT = File.expand_path("..", __dir__)
+EXCLUDED_SUBDIRS = [ "conform" ].freeze
 EXPECTED = {
   "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds, 17411 ],
   "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds, 1388295 ],
@@ -297,28 +298,133 @@ EXPECTED = {
   "server/test/tla/UnitReportingBravoFixed.cfg" => [ "UnitReporting.tla", :holds, 615427 ],
   "server/test/tla/UnitReportingBravoLastSeenAsWas.cfg" => [ "UnitReporting.tla", :breaks, "LastSeenNewest" ],
   "server/test/tla/UnitReportingGoChannel.cfg" => [ "UnitReporting.tla", :holds, 1481336 ],
-  "server/test/tla/UnitReportingGoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ]
+  "server/test/tla/UnitReportingGoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ],
+  "server/test/tla/unified/UnifiedBriefingJourney.cfg" => [ "../UnifiedBriefingJourney.tla", :holds, 6950 ],
+  "server/test/tla/unified/UnifiedBriefingJourneyLive.cfg" => [ "../UnifiedBriefingJourney.tla", :holds, 6950 ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoAttempt.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "NoSilentAbandonment" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoCatalog.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "MatchingArtifact" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoChannelGate.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "StationTrackIsFixed" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoContinue.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "CanContinueHere" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoDevConsent.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "DevNeedsConsent" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoHandoff.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoNotice.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "NoSilentAbandonment" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoProof.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "DoneMeansVerified" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoResume.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "JourneySettles" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoShell.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "OneBriefing" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoTicket.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "SameDevice" ],
+  "server/test/tla/unified/UnifiedBriefingJourneyNoVerdict.cfg" => [ "../UnifiedBriefingJourney.tla", :breaks, "OutcomeIsHonest" ],
+  "server/test/tla/unified/UnifiedFleetRouting.cfg" => [ "../UnifiedFleetRouting.tla", :holds, 2375 ],
+  "server/test/tla/unified/UnifiedFleetRoutingLive.cfg" => [ "../UnifiedFleetRouting.tla", :holds, 2375 ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoAddress.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "WriteRequiresTarget" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoBackpressure.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "ReplySlotIsSafe" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoBarrier.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "SoleLiveOnly" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoConnect.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "OpenAtRightStep" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoEpoch.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "OldEpochIsInert" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoForget.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "ForgetHolds" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoNamespace.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "NoCrossProductMerge" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoPreview.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "PreviewIsInert" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoQueue.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "EveryArrivalIsShown" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoService.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "EveryArrivalSettles" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoSettle.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "DiscoverySettles" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoStation.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "EveryArrivalIsShown" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoTimeout.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "OldFirmwareNeverHangs" ],
+  "server/test/tla/unified/UnifiedFleetRoutingNoWords.cfg" => [ "../UnifiedFleetRouting.tla", :breaks, "LiveWordsNeedALiveLink" ],
+  "server/test/tla/unified/UnifiedSetupFlash.cfg" => [ "../UnifiedSetupFlash.tla", :holds, 1923 ],
+  "server/test/tla/unified/UnifiedSetupFlashLive.cfg" => [ "../UnifiedSetupFlash.tla", :holds, 1923 ],
+  "server/test/tla/unified/UnifiedSetupFlashNoAccurateClaim.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "PhysicalMatch" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoAdopt.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "AdoptBeforeInstall" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoClaim.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "SilentBoardNeedsClaim" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoClass.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoCrossFlash" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoDigest.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "FactoryIntact" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoDriveMatch.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoWriteContradictsEvidence" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoEmptyPage.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "TrustSeeded" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoFallback.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoGesture.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoIntent.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "BoardDoesNotChooseProduct" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoLength.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "FactoryIntact" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoOffset.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "TrailerSurvives" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoReadback.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "WrittenIsNotVerified" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoReconnect.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "Finishes" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoRecovery.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoReturnVeto.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoSelfInterrupt" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoSerialOnly.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "SerialCanFlashEsp" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoSilicon.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoWriteContradictsEvidence" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoSoftDevice.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoWriteContradictsEvidence" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoTrailer.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "FactoryIntact" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoTrust.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "TrustSeeded" ],
+  "server/test/tla/unified/UnifiedSetupFlashNoVeto.cfg" => [ "../UnifiedSetupFlash.tla", :breaks, "NoSelfInterrupt" ],
+  "server/test/tla/unified/UnifiedSetupOnboarding.cfg" => [ "../UnifiedSetupOnboarding.tla", :holds, 10704 ],
+  "server/test/tla/unified/UnifiedSetupOnboardingLive.cfg" => [ "../UnifiedSetupOnboarding.tla", :holds, 10704 ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoBravo.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "BravoNeverActivates" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoCable.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "CableBeforePhone" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoContinue.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "CanContinueHere" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoContinueProbe.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "ResumeRequiresProbe" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoFields.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "SkypostNeverAsksAircraft" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoForward.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoHandoffProgress.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "HandoffCompletes" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoHealth.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "DoneSaysOnlyWhatIsKnown" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoJoinError.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "FailedJoinIsSaid" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoMutual.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "DoneMeansVerified" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoNewBoard.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "ClosedChooserHasExit" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoPrivacy.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "NoSecretExposure" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoReadback.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "ActivatedOnlyAfterReadback" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoReadbackProgress.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "OnboardingCompletes" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoReconcile.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "NoRepeatUnlock" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoRelease.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "ReleaseBeforeHandoff" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoReprobe.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "ResumeRequiresProbe" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoStaleGuard.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "StaleInstallCannotBind" ],
+  "server/test/tla/unified/UnifiedSetupOnboardingNoWays.cfg" => [ "../UnifiedSetupOnboarding.tla", :breaks, "NoDeadEnd" ],
+  "server/test/tla/unified/UnifiedStationUpdate.cfg" => [ "../UnifiedStationUpdate.tla", :holds, 1467 ],
+  "server/test/tla/unified/UnifiedStationUpdateLive.cfg" => [ "../UnifiedStationUpdate.tla", :holds, 1467 ],
+  "server/test/tla/unified/UnifiedStationUpdateNoCancel.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "CancelClosesWindow" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoDeadline.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "UpdateResolves" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoExpiry.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "PromptShownMeansDeviceAsks" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoImage.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "NoUnsafeSwap" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoLockout.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "RefusalLocksPeer" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoPower.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "NoUnsafeSwap" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoProductionKey.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "ProdNeverDowngrades" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoQuiesce.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "OneStagingOwner" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoReleaseStaging.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "PromptReleasesStaging" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoReservation.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "OneStagingOwner" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoTarget.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "AttemptBoundToTarget" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoTrialTimer.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "StationTrialResolves" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoVerdict.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "SuccessRequiresConfirmation" ],
+  "server/test/tla/unified/UnifiedStationUpdateNoWarning.cfg" => [ "../UnifiedStationUpdate.tla", :breaks, "TrialNeedsAreSaid" ],
+  "server/test/tla/unified/UnifiedTabOwnership.cfg" => [ "../UnifiedTabOwnership.tla", :holds, 807 ],
+  "server/test/tla/unified/UnifiedTabOwnershipLive.cfg" => [ "../UnifiedTabOwnership.tla", :holds, 807 ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoAbortRelease.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "AbortReleases" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoAtomic.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "SingleOwner" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoBusy.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "NoStolenWork" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoCancel.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "CancelledStaysClosed" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoLease.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "SingleOwner" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoPortProbe.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "RightPort" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoRetry.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "TabSettles" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoTimeout.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "NoMisleadingError" ],
+  "server/test/tla/unified/UnifiedTabOwnershipNoWatcherGuard.cfg" => [ "../UnifiedTabOwnership.tla", :breaks, "NoMidFlashHijack" ]
 }
 
-def tlc_outcome(jar, folder, spec, config, workers:, fast_startup: false)
+def tlc_outcome(jar, spec_dir, spec_name, config_arg, workers:, fast_startup: false)
   Dir.mktmpdir do |scratch|
     meta = File.join(scratch, "meta")
     tmp = File.join(scratch, "tmp")
     Dir.mkdir(meta)
     Dir.mkdir(tmp)
-    jvm = [ "java", "-Djava.io.tmpdir=#{tmp}", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}" ]
+    jvm = [
+      "java", "-Djava.io.tmpdir=#{tmp}", "-DTLA-Library=#{spec_dir}",
+      "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}"
+    ]
     jvm << "-XX:TieredStopAtLevel=1" if fast_startup
     output, status = Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
-                                     "-metadir", meta, "-config", config, spec, chdir: folder)
+                                     "-metadir", meta, "-config", config_arg, spec_name, chdir: spec_dir)
     return classify(output, status.exitstatus, tlc: true)
   end
 end
 
-def native_outcome(checker, folder, spec, config, workers:)
+def native_outcome(checker, spec_dir, spec_name, config_arg, workers:)
   Dir.mktmpdir do |scratch|
     output, status = Open3.capture2e(
-      checker, "-DTLA-Library=#{folder}", "-workers", workers.to_s,
-      "-config", File.join(folder, config), File.join(folder, spec),
+      checker, "-DTLA-Library=#{spec_dir}", "-workers", workers.to_s,
+      "-config", File.expand_path(config_arg, spec_dir), File.join(spec_dir, spec_name),
       chdir: scratch
     )
     return classify(output, status.exitstatus, tlc: false)
@@ -348,18 +454,38 @@ def classify(output, exit_status, tlc:)
   [ :error, "exit=#{exit_status}\n#{output}" ]
 end
 
-def matches_expected?(found, expected_kind, expected_detail)
+def config_properties(config)
+  properties = []
+  in_properties = false
+  File.read(File.join(ROOT, config)).each_line do |line|
+    cleaned = line.sub(/\\\*.*/, "").strip
+    next if cleaned.empty?
+    if (match = cleaned.match(/\APROPERT(?:Y|IES)\b(.*)/))
+      in_properties = true
+      properties.concat(match[1].scan(/[A-Za-z0-9_]+/))
+    elsif cleaned.match?(/\A[A-Z][A-Z0-9_]*\b/)
+      in_properties = false
+    elsif in_properties
+      properties.concat(cleaned.scan(/[A-Za-z0-9_]+/))
+    end
+  end
+  properties
+end
+
+def matches_expected?(found, expected_kind, expected_detail, config)
   kind, detail = found
   return false unless kind == expected_kind
-  return true if expected_kind == :breaks && detail == :temporal_any
+  if expected_kind == :breaks && detail == :temporal_any
+    return config_properties(config).include?(expected_detail)
+  end
   detail == expected_detail
 end
 
-def outcome(checker, folder, spec, config, workers:, fast_startup: false)
+def outcome(checker, spec_dir, spec_name, config_arg, workers:, fast_startup: false)
   if checker.end_with?(".jar")
-    tlc_outcome(checker, folder, spec, config, workers:, fast_startup:)
+    tlc_outcome(checker, spec_dir, spec_name, config_arg, workers:, fast_startup:)
   else
-    native_outcome(checker, folder, spec, config, workers:)
+    native_outcome(checker, spec_dir, spec_name, config_arg, workers:)
   end
 end
 
@@ -434,8 +560,11 @@ folders = args.drop(1).map { |folder| File.expand_path(folder) }
 abort USAGE if folders.empty?
 
 configs = folders.flat_map do |folder|
-  Dir.children(folder).grep(/\.cfg\z/).sort.map { |config| File.join(folder, config).delete_prefix("#{ROOT}/") }
-end
+  Dir.glob("**/*.cfg", base: folder)
+     .reject { |relative| (relative.split("/")[0...-1] & EXCLUDED_SUBDIRS).any? }
+     .sort
+     .map { |config| File.join(folder, config).delete_prefix("#{ROOT}/") }
+end.uniq
 folder_prefixes = folders.map { |folder| "#{folder.delete_prefix("#{ROOT}/")}/" }
 scoped_expected = EXPECTED.keys.select { |key| folder_prefixes.any? { |prefix| key.start_with?(prefix) } }
 
@@ -456,27 +585,31 @@ pending = []
 
 configs.each_with_index do |config, index|
   spec, expected_kind, expected_detail = EXPECTED.fetch(config)
-  folder = File.join(ROOT, File.dirname(config))
+  config_path = File.join(ROOT, config)
+  spec_path = File.expand_path(spec, File.dirname(config_path))
+  spec_dir = File.dirname(spec_path)
+  spec_name = File.basename(spec_path)
+  config_arg = config_path.start_with?("#{spec_dir}/") ? config_path.delete_prefix("#{spec_dir}/") : config_path
   cache_file = cache_dir && File.join(
     cache_dir,
-    "#{config_digest(script_digest, checker_digest, spec_digest_for(folder, spec, spec_digests), config, expected_kind, expected_detail)}.ok"
+    "#{config_digest(script_digest, checker_digest, spec_digest_for(spec_dir, spec_name, spec_digests), config, expected_kind, expected_detail)}.ok"
   )
   if cache_file && File.exist?(cache_file)
     results[index] = [ expected_kind, expected_detail, :cached ]
   else
     weight = config_weight(config, expected_kind, expected_detail)
-    pending << [ config, index, folder, spec, expected_kind, expected_detail, cache_file, weight, heavy_config?(config, expected_kind) ]
+    pending << [ config, index, spec_dir, spec_name, config_arg, expected_kind, expected_detail, cache_file, weight, heavy_config?(config, expected_kind) ]
   end
 end
 
-pending.sort_by! { |item| [ -item[7], item[1] ] }
-total_weight = pending.sum { |item| item[7] }
+pending.sort_by! { |item| [ -item[8], item[1] ] }
+total_weight = pending.sum { |item| item[8] }
 
 mutex = Thread::Mutex.new
 available = Thread::ConditionVariable.new
 free_cores = cpus
 
-threads = pending.map do |config, index, folder, spec, expected_kind, expected_detail, cache_file, weight, is_heavy|
+threads = pending.map do |config, index, spec_dir, spec_name, config_arg, expected_kind, expected_detail, cache_file, weight, is_heavy|
   workers = if pending.size == 1
     cpus
   elsif tlc_mode
@@ -493,8 +626,8 @@ threads = pending.map do |config, index, folder, spec, expected_kind, expected_d
     free_cores -= workers
   end
   Thread.new do
-    found = outcome(checker, folder, spec, File.basename(config), workers:, fast_startup: !is_heavy)
-    File.write(cache_file, "ok\n") if cache_file && matches_expected?(found, expected_kind, expected_detail)
+    found = outcome(checker, spec_dir, spec_name, config_arg, workers:, fast_startup: !is_heavy)
+    File.write(cache_file, "ok\n") if cache_file && matches_expected?(found, expected_kind, expected_detail, config)
     results[index] = found
   ensure
     mutex.synchronize do
@@ -512,7 +645,7 @@ failed = configs.each_with_index.filter_map do |config, index|
     warn "#{config}: #{expected_kind} (#{expected_detail}, cached)"
     next nil
   end
-  ok = matches_expected?(found, expected_kind, expected_detail)
+  ok = matches_expected?(found, expected_kind, expected_detail, config)
   if found[0] == :error
     warn "#{config}: checker did not finish\n#{found[1]}"
   else

@@ -337,58 +337,16 @@ These are exhaustive checks of bounded transition systems. They do not execute t
 - Station update interleaves one local and one autonomous candidate with approval, expiry, cancellation, power loss, trial, rollback and an identity switch. The model compresses 30 seconds and 600 seconds into deadline events. It checks version admission before swap and separates an autonomous replacement from local success. The journey covers a stable release, a development-only catalog, an existing development station and a production station with no compatible image. It allows one interruption per path. It checks the displayed update verdict against a separate report.
 - Weak fairness of `Step` assumes that continuously enabled work advances. Onboarding and Journey also assume that a receiver eventually takes over if the user keeps opening a code indefinitely. A single code can remain unscanned while the owner chooses **Continue here** and completes setup locally. `HandoffCompletes` requires a fresh matching read after showing a code. `OnboardingCompletes` requires verified Done. These progress checks assume cooperation, eventual replies or timeout and access to a compatible browser when needed. They cannot guarantee completion after permanent power loss, repeated permission denial or an absent device.
 
-### Run the new configs independently
+### Run the unified configs through `check_tla.rb`
 
-Keep modules in `server/test/tla/` and their configs in [server/test/tla/unified/](../server/test/tla/unified/). The existing checker enumerates top-level configs and rejects unregistered names at `scripts/check_tla.rb:436-445`. This placement keeps its current checks green within the file scope of this change. Run the suite separately until Track 1 registers it in the checker and CI. Follow the runner's scratch directory and deadlock conventions in `scripts/check_tla.rb:303-355`. From `server/test/tla/`, use the corresponding module for each config.
+All 102 configs in [server/test/tla/unified/](../server/test/tla/unified/) are registered in [scripts/check_tla.rb](../scripts/check_tla.rb) alongside the existing 113 top-level server configs, with exact coverage enforcement and parent `Unified*.tla` resolution via `-DTLA-Library`. Pull request CI runs the full 215-config server suite with `everystate` in [.github/workflows/server.yml](../.github/workflows/server.yml), and [.github/workflows/nightly.yml](../.github/workflows/nightly.yml) replays the full firmware and server suites with Java TLC (`tla2tools.jar`).
+
+Run all 215 server configs locally with `everystate`, or run the 102 unified configs alone with either checker:
 
 ```sh
-java -XX:+UseParallelGC -cp /home/francois/.cache/skyblip/tla/tla2tools.jar tlc2.TLC -workers auto -cleanup -config unified/UnifiedFleetRouting.cfg UnifiedFleetRouting.tla
-```
-
-For a complete replay, run the following Ruby block from the repository root with Java on PATH. It reads the expected outcomes from the tables above. It fails on missing or extra configs, changed positive counts or an unexpected violation. Leave `EVERYSTATE` unset for TLC. Run the same block again with `EVERYSTATE="$HOME/.cache/tla/everystate"` for the native check.
-
-```ruby
-require "open3"
-require "tmpdir"
-
-$stdout.sync = true
-
-plan = File.read("docs/unified-briefing-plan.md")
-expected = {}
-plan.scan(/^\| \[(Unified\w+)\].*? \| (\d+) \| (\d+) \| \d+ \|$/) do |name, safety, live|
-  expected["#{name}.cfg"] = [name, safety]
-  expected["#{name}Live.cfg"] = [name, live]
-end
-plan.scan(/^\| (\w+) \| (`No\w+` [^|]+) \| `(\w+)` \|$/) do |short, configs, property|
-  configs.scan(/`(\w+)`/).flatten.each do |suffix|
-    expected["Unified#{short}#{suffix}.cfg"] = ["Unified#{short}", property]
-  end
-end
-
-Dir.chdir("server/test/tla")
-abort "Config list changed" unless expected.keys.sort == Dir.children("unified").grep(/\.cfg$/).sort
-jar = File.expand_path("~/.cache/skyblip/tla/tla2tools.jar")
-expected.each do |cfg, (name, want)|
-  Dir.mktmpdir do |tmp|
-    if ENV["EVERYSTATE"]
-      log, status = Open3.capture2e(File.expand_path(ENV.fetch("EVERYSTATE")), "-DTLA-Library=#{Dir.pwd}", "-workers", "2", "-config", "#{Dir.pwd}/unified/#{cfg}", "#{Dir.pwd}/#{name}.tla", chdir: tmp)
-    else
-      log, status = Open3.capture2e("java", "-XX:+UseParallelGC", "-Djava.io.tmpdir=#{tmp}", "-cp", jar, "tlc2.TLC", "-workers", "auto", "-cleanup", "-metadir", "#{tmp}/meta", "-config", "unified/#{cfg}", "#{name}.tla")
-    end
-    count = log.scan(/(\d+) distinct states found/).last&.first
-    got = if status.success? && log.include?("No error has been found.")
-      count
-    elsif [11, 12, 13, 14].include?(status.exitstatus)
-      if log.match?(/Temporal properties were violated|(?:Temporal property|Property) #{want} was violated/)
-        File.read("unified/#{cfg}")[/^PROPERTIES\s+(\w+)\s*\z/, 1]
-      else
-        log[/Invariant (\w+) is violated/, 1]
-      end
-    end
-    abort "#{cfg} expected #{want}\n#{log}" unless got == want
-    puts "#{cfg} #{got} #{count || "init"}"
-  end
-end
+ruby scripts/check_tla.rb ~/.cache/tla/everystate server/test/tla
+ruby scripts/check_tla.rb ~/.cache/tla/everystate server/test/tla/unified
+ruby scripts/check_tla.rb ~/.cache/skyblip/tla/tla2tools.jar server/test/tla/unified
 ```
 
 ## Astra 6.3, Opus 5.6 and Neon converged on one product-aware flow
