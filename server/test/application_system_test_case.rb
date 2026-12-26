@@ -145,6 +145,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
+  def after_teardown
+    super
+  ensure
+    VCR.eject_cassette while VCR.current_cassette
+  end
+
   STIMULUS_CONNECTED = <<~JS.freeze
     window.Stimulus !== undefined && [ ...document.querySelectorAll("[data-controller]") ].every(element =>
       element.dataset.controller.split(/\s+/).filter(Boolean).every(identifier =>

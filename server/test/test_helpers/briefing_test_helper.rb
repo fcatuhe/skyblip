@@ -54,20 +54,20 @@ module BriefingTestHelper
     def a_bravo(**options) = { name: "skyBlip Bravo 3F2A", product: "bravo", address: nil, running: "0.1.0+40", key: "212602F2", imu: nil, **options }
 
     def on_the_shelf
-      VCR.use_cassette("github/firmware", allow_playback_repeats: true) do
-        VCR.use_cassette("github/releases", allow_playback_repeats: true) do
-          yield
-          assert_no_selector "html[aria-busy], turbo-frame#firmware_shelf:not([complete])", visible: :all
-        end
-      end
+      replay_until_reset "github/firmware", "github/releases"
+      yield
+      assert_no_selector "html[aria-busy], turbo-frame#firmware_shelf:not([complete])", visible: :all
     end
 
     def with_installers(cassette = "github/installers")
-      VCR.use_cassette(cassette, allow_playback_repeats: true) do
-        yield
-        assert_no_selector "html[aria-busy], turbo-frame#installers:not([complete])", visible: :all
-        assert_no_selector "turbo-frame#firmware_shelf:not([complete])", visible: :all
-      end
+      replay_until_reset cassette
+      yield
+      assert_no_selector "html[aria-busy], turbo-frame#installers:not([complete])", visible: :all
+      assert_no_selector "turbo-frame#firmware_shelf:not([complete])", visible: :all
+    end
+
+    def replay_until_reset(*cassettes)
+      (cassettes - VCR.cassettes.map(&:name)).each { |name| VCR.insert_cassette(name, allow_playback_repeats: true) }
     end
 
     def unit(name) = "fakeFleet.unit(#{name.to_json})"
