@@ -6,12 +6,12 @@ nl:
       description: Activeer, stel in en update je skyBlip via Bluetooth.
     menu:
       open: Menu
-      set_up: Apparaat instellen
-      activate: Een nieuwe Go activeren
+      set_up: "Apparaat toevoegen"
       tools: Ontwikkelaarshulpmiddelen
       preferences: Instellingen
       install: App installeren
       site: skyblip.eu
+      devices: "Jouw apparaten"
     preferences:
       title: Instellingen
       language: Taal
@@ -26,13 +26,21 @@ nl:
       no_bluetooth_tools: De simulator en de eigen-toestelsymbooleditor werken hier.
       title: Jouw apparaten
       first_title: Jouw skyBlip
-      first_hint: "Nieuw apparaat? Stel het in via USB. Draait het al op skyBlip? Zet het aan en maak verbinding."
+      first_hint: "Sluit een nieuw apparaat aan om het te installeren. Werkt het al? Zet het aan en maak verbinding."
       connect_new: Apparaat verbinden
       use_usb: "Verbinden met een USB-kabel"
-      set_up: Apparaat instellen
+      set_up: "Apparaat toevoegen"
       no_bluetooth: "Deze browser kan geen verbinding maken met Bluetooth-apparaten. Chrome en Edge ondersteunen Bluetooth op Android, Windows, macOS en Linux."
       copy_link: Link kopiëren
       copied: Gekopieerd
+      groups:
+        aircraft: "In het luchtvaartuig"
+        ground: "Op de grond"
+      products:
+        title: "Welke heb je?"
+        go: "Toont en deelt verkeer in jouw luchtvaartuig. De Go+ volgt dezelfde stappen."
+        bravo: "Voegt ADS-B-verkeer toe aan een Go."
+        skypost: "Geeft verkeer door op een vliegveld. Alleen voor gebruik op de grond."
     bluetooth_check:
       collapsed_summary: "Liever verbinden via Bluetooth?"
       title: Schakel Bluetooth in deze browser in
@@ -48,6 +56,8 @@ nl:
       adapter_linux: "Start op Linux ook de Bluetooth-service:"
       remember: Apparaten automatisch opnieuw verbinden
       remember_how: "Kopieer dit adres naar de adresbalk, zet het op Enabled en klik op Relaunch. Briefing verbindt bekende apparaten dan opnieuw zonder de lijst te tonen."
+      remember_works: "Bluetooth werkt in deze browser. Deze stap is optioneel."
+      dismiss: "Tip verbergen"
     copy_code:
       copy: Kopiëren
       copied: Gekopieerd
@@ -66,6 +76,7 @@ nl:
       firmware: Firmware
       update: Updaten
       device: "Apparaat"
+      unsupported: "De firmware van dit apparaat biedt deze pagina niet."
     settings:
       setup: "Instellen"
       plot: "Weergave"
@@ -265,6 +276,11 @@ nl:
         bravo: "Zonder Bluetooth: koppel het apparaat los, houd de knop ingedrukt, sluit het aan op een computer en laat los zodra de LED boven de knop wit wordt. Het verschijnt als een USB-schijf met de naam X1: sleep het .uf2-bestand van een release daarop."
       recover: Opnieuw opstarten als USB-schijf
       report_received_html: "skyBlip heeft de details van deze fout ontvangen. Als je ons schrijft, vertel ons wat je deed en geef je supportcode %{code} door."
+      station_track:
+        release: "Stabiel. Werkt zichzelf bij via wifi."
+        development: "Ontwikkeling. Werkt zichzelf bij via wifi."
+      trial: "Na een update heeft het station tien minuten om zich te bewijzen. Het heeft wifi nodig, een verkeersfeed, een werkende radio en vrij zicht op de hemel voor satelliettijd (PPS). Anders gaat het terug naar de vorige firmware."
+      later: "Later bijwerken"
     channel:
       title: "Firmwarekanaal"
       back: "Terug naar firmware"
@@ -310,19 +326,17 @@ nl:
       closed: verbinding gesloten
       failed: mislukt
     activation:
-      title: Een nieuwe Go activeren
-      hint: Op het scherm staat NOT ACTIVATED en een code zoals 3F2A. Kies die code in de lijst.
-      find: Nieuwe Go zoeken
       activate: Activeren
       kept_summary: Wat skyblip.eu bewaart
       kept: skyblip.eu bewaart de fabrieks-ID, publieke sleutel, het serienummer en de firmware van het apparaat. De Go zendt uit in ADS-L, dus activatie wijst hem een adres toe uit de reeks van skyBlip in het ADS-L-register. Geen account nodig.
     setup:
-      title: Apparaat instellen
+      title: "Apparaat toevoegen"
       steps:
         install: Installeren
         connect: Verbinden
-        aircraft: Jouw luchtvaartuig
-      start: "Sluit je Go of Bravo met een USB-kabel aan op deze computer. Briefing installeert skyBlip erop en maakt daarna verbinding."
+        setup: "Instellen"
+        done: "Klaar"
+      start: "Sluit het apparaat met een USB-kabel aan op deze computer, of zet het in de buurt aan. Briefing herkent het model."
       phone_ahead: "Bluetooth staat uit of ontbreekt op deze computer. Je kunt vanaf hier installeren en daarna afronden op een Android-telefoon met de code bij de laatste stap."
       linux:
         title: "Op Linux? Poort- en schijfrechten"
@@ -332,8 +346,6 @@ nl:
         dialout_arch: "Arch Linux:"
         snap: "Gebruik je Chromium uit de Snap Store? Geef toegang tot USB-schijven:"
         drive: "Niet te zien in het venster? Open de schijf eenmaal in je bestandsbeheer zodat Linux haar aankoppelt en kies haar daarna in het zijpaneel."
-      install: Installeren
-      connect_running: Verbinden via Bluetooth
       no_device: "Nog geen Go of Bravo?"
       see_hardware: Bekijk de hardware en prijzen
       downgraded_bootloader_html: "Upgrade hem terug in een ander tabblad met de %{flasher} van Vlad Belayev. Sluit de X1 aan, kies <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) en vink <strong>Install SoftRF afterwards</strong> uit."
@@ -367,15 +379,9 @@ nl:
       install_again: "Opnieuw installeren"
       handoff:
         use_phone: "Doorgaan op een Android-telefoon"
-        activation: "Briefing heeft deze browser losgekoppeld. Scan deze code met een Android-telefoon, open de link in Chrome en verbind met je Go."
+        activation: "Briefing heeft deze browser losgekoppeld. Scan deze code met een Android-telefoon, open de link in Chrome en verbind met %{name}."
         code: "Code die deze installatie op je telefoon opent"
         type: "Geen camera? Open skyblip.eu/setup in Chrome op de telefoon."
-      phone:
-        installed: "skyBlip vanaf een computer geïnstalleerd? Zet het apparaat aan en verbind het vanaf deze telefoon om de installatie af te ronden."
-        connect: "Verbinden"
-        list: "In de lijst heet een nieuwe Go activate, vier tekens en dan skyBlip. Een Bravo heet skyBlip Bravo gevolgd door vier tekens."
-        new_title: "Nieuw apparaat?"
-        new: "skyBlip wordt geïnstalleerd vanaf een computer met een USB-kabel, in Chrome of Edge. Open skyblip.eu/setup op de computer. Zonder Bluetooth toont die een code waarmee je terugkomt op deze telefoon."
       connect: Verbinden
       verify: "Verbinden om te controleren"
       choose_in_list: "Kies %{name} in de lijst."
@@ -387,6 +393,7 @@ nl:
         android_note_go: "Kies %{name} in de lijst. Een nieuwe Go vraagt om één druk op de knop."
         usb_title: "iPhone of geen Android-telefoon"
         usb_body: "Een iPhone kan geen verbinding maken met Briefing. Rond af op deze computer en laat de kabel zitten."
+        android_note_skypost: "Kies %{name} in de lijst. Een nieuw station vraagt om één druk op BOOT."
       done_phone:
         title: "Gebruik je Android-telefoon op het vliegveld"
         body: "Wijzig instellingen vanuit Chrome op je telefoon. %{name} accepteert instellingen van één browser tegelijk, dus deze computer verbreekt eerst de verbinding."
@@ -417,18 +424,59 @@ nl:
       done_bravo: "%{name} is klaar."
       open: "%{name} openen"
       images_unavailable: De skyBlip-images konden niet worden geladen. Controleer de verbinding en herlaad de pagina.
+      start_usb: "Sluit het apparaat met een USB-kabel aan op deze computer. Briefing herkent het model."
+      start_nearby: "Zet het apparaat aan en maak vanaf hier verbinding. Een nieuw apparaat installeer je eerst vanaf een computer."
+      reading: "Het apparaat wordt gelezen."
+      plugged: "Het is aangesloten"
+      nearby: "Het staat aan in de buurt"
+      change_product: "Kies een ander"
+      lost:
+        title: "Ik zie mijn apparaat niet"
+        off_title: "Het staat uit"
+        switched_off: "Zet het aan, houd het dichtbij en probeer het opnieuw. Is de batterij leeg, laat het dan eerst enkele minuten aan de kabel."
+        new_title: "Het is nieuw"
+        new_here: "Een nieuw apparaat staat niet in de Bluetooth-lijst. Sluit het met een USB-datakabel aan op deze computer en kies Het is aangesloten."
+        new_elsewhere: "Een nieuw apparaat staat niet in de Bluetooth-lijst. Je installeert het vanaf een computer met een USB-kabel, in Chrome of Edge. Open skyblip.eu/setup op de computer. Zonder Bluetooth toont die een code die je naar deze telefoon terugbrengt."
+        busy_title: "Een andere app gebruikt het"
+        busy: "Sluit de andere app of het Briefing-tabblad dat het gebruikt. Is het gekoppeld in de Bluetooth-instellingen van een telefoon of computer, verwijder het daar. Probeer het dan opnieuw."
+      board:
+        ask: "Briefing vond een ESP32-S3 met 8 MB geheugen. De chip meldt niet op welk bord hij zit. Is dat van jou de LilyGO T-Beam Supreme op deze foto?"
+        mine: "Ja, dit is mijn bord"
+        not_mine: "Nee, of niet zeker"
+        install: "%{tag} installeren"
+        approve: "%{tag} op %{name} installeren? Dit vervangt de firmware op het bord. Het station behoudt zijn identiteit."
+        development: "%{tag} installeren? Dit station volgt dan automatisch ontwikkelversies. Je kunt het kanaal niet wijzigen in Briefing."
+        wait: "Wachten op een stabiele versie"
+        cancel: "Annuleren"
+      gesture: "Briefing kon het installatieprogramma van het bord niet starten. Houd BOOT ingedrukt, tik op RST, laat BOOT los en probeer het opnieuw."
+      recover:
+        text: "De installatie is niet voltooid. Briefing schrijft niets meer zonder jouw toestemming."
+        check_again: "Opnieuw controleren"
+        identify_again: "Opnieuw herkennen"
+        transfer: "Een andere computer gebruiken"
+        stopped: "Briefing is gestopt voordat er iets werd geschreven. Het apparaat is onveranderd."
+      transfer: "Koppel het apparaat los. Open op de andere computer dit adres in Chrome of Edge en sluit het apparaat daar aan."
+      continue_here: "Hier doorgaan"
+      confirm_activation_skypost: "Druk op BOOT op het station om het te activeren."
+      ready_to_activate: "%{name} is verbonden. Activeer het om het een adres te geven en de radio aan te zetten."
+      find_new: "In de lijst heet een nieuwe Go of skyPost activate met een code zoals 3F2A."
+      find_new_usb: "Sluit het nieuwe apparaat aan op deze computer en kies het in de lijst."
+      station: "Geef het station een naam en de wifi van het vliegveld. Doorgeefmodus, gegevens en antenne staan op zijn pagina."
+      done_skypost: "%{name} heeft zijn instellingen opgeslagen. Het geeft door zodra elke regel hieronder OK is."
+      done_skypost_later: "%{name} is geïnstalleerd en geactiveerd. De wifi kan wachten: stel die hier of op zijn pagina in."
+      done_skypost_kept: "%{name} houdt de instellingen die het had. Het geeft verkeer door zodra elke regel hieronder OK is."
     setup_notices:
       port_closed: "Niets in de lijst? Zet het apparaat aan en probeer een andere kabel: veel USB-C-kabels laden alleen op. Een apparaat met oudere skyBlip-firmware verbindt via Bluetooth."
       port_failed: "De USB-poort kon niet worden geopend:"
-      port_busy: "Een ander programma gebruikt het apparaat. Sluit dat en klik opnieuw op Installeren."
-      port_busy_linux: "Een ander programma gebruikt het apparaat, of Linux staat deze browser niet toe de poort te openen. Sluit programma's die het gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en klik opnieuw op Installeren."
-      other_board: "Dit bord draait geen skyBlip. skyBlip werkt op een LilyGO T-Echo of T-Echo Plus, en op een Seeed MeshTracker X1."
+      port_busy: "Een ander programma gebruikt het apparaat. Sluit het en probeer het opnieuw."
+      port_busy_linux: "Een ander programma gebruikt het apparaat, of Linux staat deze browser niet toe de poort te openen. Sluit programma's die het gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en probeer het opnieuw."
+      other_board: "Op dit bord draait geen skyBlip of skyPost. skyBlip draait op een LilyGO T-Echo of T-Echo Plus en op een Seeed MeshTracker X1. skyPost draait op een LilyGO T-Beam Supreme."
       not_drive: "Dat is niet de juiste schijf. Kies de schijf met de naam TECHOBOOT of X1."
       wrong_drive: "Die schijf hoort bij een ander skyBlip-model. Kies de schijf van het apparaat dat je hebt aangesloten:"
       downgraded_bootloader: "skyBlip kan niet starten op deze bootloader, die is gedowngraded ten opzichte van de fabrieksversie (bijvoorbeeld om SoftRF te installeren)."
       missing_softdevice: "skyBlip kan deze bootloader niet bevestigen omdat INFO_UF2.TXT geen SoftDevice-versie vermeldt. Zet de fabrieksbootloader terug volgens de handleiding van de fabrikant en kies de schijf opnieuw."
       other_softdevice: "skyBlip start niet op deze bootloader, omdat het niet de fabrieksbootloader is. Zet de fabrieksbootloader terug volgens de handleiding van de fabrikant en kies de schijf opnieuw. De schijf meldt SoftDevice"
-      skypost_fixed_channel: "Dit is een skyPost-grondstation. Het updatekanaal ligt vast in de bootloader en kan hier niet worden gewijzigd. Gebruik het skyPost-installatieprogramma om een andere build via USB te installeren."
+      skypost_fixed_channel: "Dit is een skyPost-grondstation. De bootloader bepaalt het updatekanaal, dus je kunt het hier niet wijzigen."
       drive_closed: "Er is geen schijf geselecteerd. Ontbreekt de schijf, volg dan de instructies hieronder om je apparaat opnieuw in de USB-installatiemodus te zetten."
       drive_denied: "Briefing heeft toestemming nodig om op de schijf op te slaan. Kies haar opnieuw en klik op Toestaan of Wijzigingen opslaan."
       drive_failed: "De schijf kon niet worden geopend:"
@@ -444,6 +492,11 @@ nl:
       not_listed_usb: "Niets in de lijst? Controleer de kabel, wacht een paar seconden en probeer opnieuw. Ontbreekt het nog steeds, dan is de nieuwe firmware niet gestart. Installeer opnieuw."
       failed: "Er is iets misgegaan:"
       save_dropped: "De verbinding viel weg voordat het apparaat dit toepaste. Er is niets gewijzigd. Stel het luchtvaartuig later in op de pagina van het apparaat."
+      board_unsure: "Briefing is gestopt voordat er iets werd gewist. skyPost draait alleen op een LilyGO T-Beam Supreme. De naam staat op het bord."
+      waiting_stable: "Briefing heeft niets geïnstalleerd. Zodra er een stabiele versie is, staat die hier."
+      not_identified: "Briefing is het bord kwijt. Herken het opnieuw."
+      wrong_build: "Op het apparaat draait een andere versie dan Briefing schreef:"
+      unconfirmed: "Het apparaat heeft zijn nieuwe firmware niet bevestigd."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -500,6 +553,8 @@ nl:
       blue: De LED boven de knop knippert snel blauw.
       skypost_boot: Een skyPost Deck (LilyGO T-Beam Supreme) van voren gezien, met pijlen langs de linkerrand naar BOOT (Ingedrukt houden), RST (Indrukken) en de USB-C-poort.
       reset_tap: Druk op RST
+      skypost_press: "Een skyPost Deck (LilyGO T-Beam Supreme) van voren, met een pijl aan de linkerrand naar BOOT."
+      skypost_board: "Een LilyGO T-Beam Supreme van voren."
     tools:
       back: Terug naar jouw apparaten
       title: Ontwikkelaarshulpmiddelen
@@ -511,8 +566,6 @@ nl:
       simulator_hint: De firmware in je browser, met een bewerkbare lucht.
       ownship: Eigen-toestelsymbooleditor
       ownship_hint: Het luchtvaartuig in het midden van de radar, één per type.
-      skypost: skyPost-grondstations
-      skypost_hint: Een station op een vliegveld installeren en beheren.
     skypost:
       disclaimer: "skyPost is een grondstation voor een vliegveld. Het is geen skyBlip en gaat niet mee in een luchtvaartuig."
       app:
@@ -560,6 +613,7 @@ nl:
           wrong_product: Deze image is niet voor skyPost gebouwd. Kies een skyPost-firmwarebestand.
           not_listed_usb: Niets in de lijst? Controleer de USB-kabel en of het station skyPost-firmware draait.
           download_failed: Kan het firmwarebestand niet downloaden. Controleer de internetverbinding en probeer opnieuw.
+          save_dropped: "De verbinding viel weg voordat het station dit toepaste. Er is niets veranderd. Verbind opnieuw en pas het nog eens toe, of doe het later op zijn pagina."
         settings: Locatie-instellingen
         save: Toepassen op station
         maintenance: Firmware en gegevens
@@ -640,7 +694,6 @@ nl:
         title: Bronvermelding
         ogn_html: "De filtergegevens voor niet-gevolgde toestellen zijn afkomstig uit de %{ogn}-apparatendatabase, beschikbaar onder de %{odbl}."
     words:
-      done_setting_up: Klaar
       forget_question: "%{name} vergeten?"
       sending_short: "Verzenden, %{percent} %"
       activate_now: Activeren
@@ -649,10 +702,8 @@ nl:
       reconnect_needed: Geweigerd op het apparaat. Er is niets gewijzigd. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
       reset_count: "Terug naar standaardwaarden (%{count})"
       back_to_settings: Terug naar instellingen
-      activate_unit: "%{name} activeren"
       reconnect: "Opnieuw verbinden"
       firmware: "Firmware"
-      activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
       connected: Verbonden
       usb: USB
       protocols: "Radioprotocollen: %{protocols}"
@@ -666,7 +717,7 @@ nl:
       connecting: Verbinden
       restarting: Opnieuw opstarten
       not_activated: Niet geactiveerd
-      seen: "gezien %{date}"
+      seen: "laatst uitgelezen %{date}"
       not_met: Nog niet gezien in deze browser
       battery: "%{percent} %"
       charging: "%{percent} %, wordt opgeladen"
@@ -724,6 +775,23 @@ nl:
       done: "Draait %{version}."
       asking_server: skyblip.eu raadplegen
       registering: Serienummer ophalen
+      bluetooth: "Bluetooth"
+      update_unfinished: "Update niet voltooid. Maak verbinding om te controleren."
+      finish_setup: "Instellen niet voltooid"
+      station_press: "Druk op BOOT op het station."
+      last_check: "Laatste controle: %{at}."
+      update_not_finished: "De update naar %{expected} is niet voltooid. Op het apparaat draait %{running}."
+      superseded: "Het apparaat heeft zichzelf intussen bijgewerkt naar %{running}."
+      self_updating: "Het station werkt zichzelf bij via wifi."
+      station_probation: "%{version} start op. Het station controleert wifi, verkeersfeed, radio en satelliettijd. Dit kan tien minuten duren."
+      missing_proof:
+        start: "Het opstarten is niet voltooid."
+        gnss: "De gps heeft nooit geantwoord."
+        satellite_time: "Het heeft nooit een satelliettijdsignaal ontvangen."
+        network: "Het had satelliettijd, maar wifi, verkeersfeed of radio was niet op tijd klaar."
+        hub: "De bewegingssensor was niet op tijd klaar."
+        settling: "Het stopte vóór de laatste controle."
+        confirm: "De controles zijn geslaagd, maar het resultaat kon niet worden opgeslagen."
     notices:
       no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
       not_skyblip: Dit apparaat heeft geen skyBlip-updateservice. Het is geen skyBlip.
@@ -857,3 +925,91 @@ nl:
       server_invalid: skyblip.eu kon het verzoek niet lezen. Herlaad de pagina en activeer opnieuw.
       server_unreachable: skyblip.eu antwoordde niet. Controleer de internetverbinding en activeer opnieuw.
       server_failed: "skyblip.eu gaf geen geldig antwoord:"
+    arrivals:
+      waiting: "Er is een apparaat bijgekomen. Briefing leest het na de huidige bewerking."
+      unplugged: "Het apparaat werd losgekoppeld voordat Briefing het kon lezen."
+      forgotten: "Er is een vergeten apparaat aangesloten. Kies Apparaat toevoegen om het terug te halen."
+      same_tag: "Een ander apparaat gebruikt dezelfde code als een in jouw lijst. Vergeet het apparaat dat je niet meer hebt en voeg dit toe."
+      other_device: "Dit is niet het apparaat van deze rij. Voeg het toe als nieuw apparaat."
+      other_tab: "Een ander Briefing-tabblad is verbonden met jouw apparaten. Maak hier verbinding om over te nemen."
+      unidentified: "Er is een apparaat aangesloten dat zich niet meldt. Kies Apparaat toevoegen om het te herkennen."
+    station_status:
+      title: "Status van het station"
+      edit_wifi: "Wifi bewerken"
+      is:
+        ok: "OK"
+        waiting: "Wacht"
+        problem: "Te verhelpen"
+        unknown: "Onbekend"
+      link:
+        usb: "Deze browser is verbonden via USB."
+        bluetooth: "Deze browser is verbonden via Bluetooth."
+      activation: "Het station is niet geactiveerd. Het zendt niet uit."
+      network:
+        saved: "Het station heeft wifi-netwerk %{ssid} opgeslagen."
+        missing: "Het station heeft geen wifi-netwerk."
+      wifi:
+        connected: "Wifi is verbonden."
+        signal: "Wifi is verbonden, signaal %{rssi} dBm."
+        connecting: "Het station maakt verbinding met het wifi-netwerk."
+        disconnected: "Wifi is niet verbonden."
+        unknown: "Het station meldt zijn wifi niet."
+        errors:
+          failed: "Het station kon geen verbinding maken met het netwerk. Het geeft geen oorzaak."
+          wrong_password: "Het netwerk weigerde het wifi-wachtwoord."
+          timed_out: "Het netwerk antwoordde niet op tijd. Zet het station dichterbij of controleer de antenne."
+          not_found: "Het station ziet dit netwerk niet. Controleer de naam. Het station ziet alleen 2,4GHz-netwerken."
+          no_address: "Het netwerk gaf het station geen adres. Controleer de router."
+      feed:
+        connected: "De verkeersgegevens zijn verbonden."
+        disconnected: "De verkeersgegevens zijn nog niet verbonden."
+        unknown: "Het station meldt zijn verkeersgegevens niet."
+        errors:
+          no_network: "De verkeersgegevens wachten op wifi."
+          name_not_resolved: "Het station vond de gegevensserver niet. Controleer de internettoegang van het netwerk."
+          connection_refused: "De gegevensserver weigerde de verbinding."
+          timed_out: "De gegevensserver antwoordde niet op tijd."
+          closed_by_server: "De gegevensserver sloot de verbinding. Het station probeert het opnieuw."
+          request_rejected: "De gegevensserver wees het verzoek van het station af."
+          line_too_long: "De gegevensserver stuurde een regel die het station niet kan lezen."
+      pps:
+        ok: "Het station heeft satelliettijd."
+        unmet: "Het station krijgt geen tijdsignaal van satellieten (PPS). Geef de gps-antenne vrij zicht op de hemel."
+        unknown: "Het station meldt zijn satelliettijd niet."
+      radio:
+        ok: "De radio werkt."
+        unmet: "De radio werkt niet. Herstart het station."
+        unknown: "Het station meldt zijn radio niet."
+      list:
+        ok: "De ondertekende lijst van niet door te geven luchtvaartuigen is actueel."
+        unmet: "De ondertekende lijst van niet door te geven luchtvaartuigen ontbreekt of is te oud. Het station haalt hem op via wifi."
+        unknown: "Het station meldt zijn lijst van niet door te geven luchtvaartuigen niet."
+      airtime:
+        ok: "De radio heeft nog zendtijd."
+        unmet: "De radio heeft zijn zendtijd verbruikt. Hij zendt vanzelf weer uit."
+        unknown: "Het station meldt zijn zendtijd niet."
+      battery_flat: "De batterij is te zwak om uit te zenden. Sluit het station aan op stroom."
+      relay:
+        relaying: "Het station geeft verkeer door."
+        quiet: "Rustige lucht: geen luchtvaartuig om door te geven. Het station is klaar."
+        stopped: "Het station geeft nog niet door."
+        unknown: "Het station meldt niet of het doorgeeft."
+      unknown: "Deze firmware meldt zijn toestand hier niet. Open op het station de pagina NETWORK voor het signaal en Last error."
+    station:
+      settings: "Instellingen van het station"
+      network: "Netwerk"
+      relay: "Doorgeven"
+      antenna: "Antenne"
+      network_hint: "Gebruik een 2,4GHz-netwerk. Het station kan niet verbinden met een netwerk dat alleen 5 GHz is."
+      password_saved: "Opgeslagen op het station"
+      password_keep: "Laat leeg om het wachtwoord op het station te behouden."
+      replace: "Vervangen"
+      open_hint: "Het station wist het opgeslagen wachtwoord."
+      wide_warning: "De brede modus is voor tests. Zet hem na de test terug op normaal."
+      antenna_gain: "Antenneversterking (dBd)"
+      cable_loss: "Kabelverlies (dB)"
+      advanced: "Eigen gegevensservers"
+      ogn_host: "OGN-server"
+      ogn_port: "OGN-poort"
+      adsbfi_host: "adsb.fi-server"
+      adsbfi_port: "adsb.fi-poort"

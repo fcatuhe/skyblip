@@ -45,14 +45,17 @@ module WarmHttpCacheCupriteReset
     def reset_browser
       context = browser.default_context
       if context.implicit?
-        base = @options[:base_url] || capybara_base_url
-        if base && (page_target = context.targets.values.find(&:page?))
-          page_target.page.command("Storage.clearDataForOrigin", origin: base, storageTypes: CLEAR_STORAGE_TYPES)
-        end
         browser.command("Browser.resetPermissions")
         replace_implicit_pages(browser)
+        clear_storage_no_open_page_can_write_back(context)
       end
       super
+    end
+
+    def clear_storage_no_open_page_can_write_back(context)
+      if (base = @options[:base_url] || capybara_base_url)
+        context.default_target.command("Storage.clearDataForOrigin", origin: base, storageTypes: CLEAR_STORAGE_TYPES)
+      end
     end
 
     def replace_implicit_pages(target_browser)

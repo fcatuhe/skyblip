@@ -326,7 +326,7 @@ export class Updater {
     if (this.#leaving || !this.#device) return;
     if (!device.hasSmp && !this.#answersWithoutSmp()) return this.#notSkyblip(device);
     try {
-      if (this.#can('browsers')) await this.#trust.prove();
+      if (this.can('browsers')) await this.#trust.prove();
     } catch (error) {
       if (error && typeof error === 'object' && !('stage' in error)) error.stage = 'trust';
       throw error;
@@ -351,7 +351,7 @@ export class Updater {
     return productOf(this.#state) === 'skypost';
   }
 
-  #can(capability) {
+  can(capability) {
     const known = this.#state.identity?.capabilities;
     return known ? known.includes(capability) : !this.#station;
   }
@@ -393,7 +393,7 @@ export class Updater {
     if (!this.#device) return;
     this.#set({ notice: null });
     try {
-      if (this.#can('browsers')) await this.#trust.prove();
+      if (this.can('browsers')) await this.#trust.prove();
     } catch (error) {
       if (!this.#leaving) this.#fail(error);
       return;
@@ -478,6 +478,11 @@ export class Updater {
     return this.#send({ command: 'update' });
   }
 
+  readStationStatus() {
+    if (!this.#state.stationStatus || this.#state.phase !== 'ready' || this.#state.task) return;
+    return this.#send({ command: 'station_status' });
+  }
+
   saveSettings(values) {
     const changed = settingsCodec(productOf(this.#state)).changes(this.#state.settings, values);
     if (Object.keys(changed).length === 0) return;
@@ -521,7 +526,7 @@ export class Updater {
   }
 
   readDiagnostics() {
-    if (!this.#can('diagnostics')) return;
+    if (!this.can('diagnostics')) return;
     this.#dumpAsked = true;
     this.#dumpPending = true;
     return this.#send({ command: 'diagnostics' });
@@ -553,7 +558,7 @@ export class Updater {
   }
 
   async #browsing(exchange) {
-    if (this.#state.phase !== 'ready' || !this.#trust.trusted || !this.#can('browsers')) return;
+    if (this.#state.phase !== 'ready' || !this.#trust.trusted || !this.can('browsers')) return;
     this.#set({ phase: 'asking', task: 'browsers' });
     await exchange();
     if (this.#state.task === 'browsers') this.#set({ phase: 'ready', task: null });
@@ -595,7 +600,7 @@ export class Updater {
   }
 
   #reads() {
-    const reads = ['update', 'install_report', ...(this.#can('protocols') ? ['protocols'] : []), 'status', 'get', 'defaults'];
+    const reads = ['update', 'install_report', ...(this.can('protocols') ? ['protocols'] : []), 'status', 'get', 'defaults'];
     const statesRelay = this.#state.identity?.capabilities?.includes('station_status') ?? true;
     return this.#station && statesRelay ? [...reads, 'station_status'] : reads;
   }

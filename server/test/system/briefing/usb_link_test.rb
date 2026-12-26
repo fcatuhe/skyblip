@@ -12,15 +12,15 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_selector ".bluetooth-check.is-collapsed details:not([open])"
       assert_button "Connect a device"
       assert_no_button "Connect with a USB cable"
-      assert_link "Set up a device"
+      assert_link "Add a device"
       screen "01-home-usb-only"
 
-      click_link "Set up a device"
+      click_link "Add a device"
       assert_current_path "/briefing/setup"
       assert_no_text "Bluetooth is off or missing"
       assert_no_text "Turn on Web Bluetooth"
 
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
       click_button "Choose the drive"
       assert_text "skyBlip is copied to Go 3F2A. Choose where to finish the setup."
@@ -106,20 +106,17 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     in_range
     without_web_bluetooth
     plugged_in_skyblip a_new_go
-    on_the_shelf do
+    with_installers do
       visit "/briefing/activate"
       assert_no_text "This browser does not support Web Bluetooth."
-      assert_button "Find the new Go"
+      assert_selector ".setup-steps [aria-current=step]", text: "Connect"
+      assert_text "Plug the new device into this computer, then choose it in the list."
       assert_no_button "Connect with a USB cable"
       screen "05-activate-usb"
 
-      click_button "Find the new Go"
-      assert_selector ".unit-facts", text: "Connected · USB · 82 % · On the ground · 0.1.0+1000, development · Not activated"
-
-      click_button "Activate"
-      assert_current_path "/briefing/devices/go-000003?activated=1"
-      assert_selector ".unit-facts", text: "Connected · USB"
-      assert_selector ".unit-row", text: "0.1.0+1765 is out"
+      click_button "Connect"
+      assert_text "Name your aircraft."
+      assert_no_selector ".glass-prompt:not([hidden])"
       assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
     end
   end
@@ -149,7 +146,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     on_the_shelf do
       with_installers("github/usb_installers") do
         visit "/briefing/setup"
-        click_button "Install"
+        click_button "It is plugged in"
         assert_current_path "/briefing/devices/go-00012a"
         assert_selector ".unit-facts", text: "Connected · USB"
         assert_selector ".unit-row", text: /is out|up to date/, wait: 15
@@ -203,7 +200,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_current_path "/briefing/setup"
       assert_text "On Linux? Port and drive permissions"
       page.execute_script("fakeUsb.plugged = null; fakeUsb.skyblips = []; fakeUsb.permitted = [];")
-      click_button "Install"
+      click_button "It is plugged in"
       assert_button "Install it by hand instead"
       click_button "Install it by hand instead"
       assert_text "Follow the steps for your model to start its installer, then choose the USB drive named TECHOBOOT or X1:"
@@ -213,21 +210,22 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     end
   end
 
-  test "activation over USB rejects a Bravo and an already-activated Go instead of pretending they activated" do
+  test "a Bravo or an activated Go picked on /briefing/activate opens its own page instead of pretending it activated" do
     in_chrome_on "Windows"
     in_range
     without_web_bluetooth
-    plugged_in_skyblip a_bravo
-    visit "/briefing/activate"
-    click_button "Find the new Go"
-    assert_selector ".unit-message", text: "is a Bravo and does not need activation."
-    assert_current_path "/briefing/activate"
-
-    plugged_in_skyblip a_go
-    visit "/briefing/activate"
-    click_button "Find the new Go"
-    assert_selector ".unit-message", text: "is already activated."
-    assert_current_path "/briefing/activate"
+    plugged_in_skyblip a_bravo, a_go
+    on_the_shelf do
+      with_installers do
+        [ [ "Bravo 3F2A", "/briefing/devices/bravo-3f2a" ], [ "Go 00012A", "/briefing/devices/go-00012a" ] ].each do |name, path|
+          visit "/briefing/activate"
+          page.execute_script("fakeUsb.pick = #{name.to_json}")
+          within("[data-panel=connect]") { click_button "Connect" }
+          assert_current_path path
+          assert_selector ".unit-facts", text: "Connected · USB"
+        end
+      end
+    end
   end
 
   test "Setup never auto-opens a permitted USB port, even after a replug or reload, and offers Install again on an empty USB list" do
@@ -237,7 +235,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(usbPermitted: true)
     with_installers("github/usb_installers") do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "skyBlip is copied to Go 3F2A. Choose where to finish the setup."
       page.execute_script("fakeUsb.plugSkyblip(fakeUsb.skyblips[0])")
@@ -263,7 +261,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(flashDelayMs: 60_000)
     with_installers("github/usb_installers") do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_button "Connect to verify"
       assert_no_button "Connect with a USB cable"
@@ -328,7 +326,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(unit: a_new_go(pairDelayMs: 100))
     with_installers("github/usb_installers") do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       click_button "Connect to verify"
       click_button "Done"
@@ -336,7 +334,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_current_path "/briefing/setup?for=go-000003"
 
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo.to_json})")
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       click_button "Connect to verify"
       assert_text "Nothing to type."

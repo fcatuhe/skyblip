@@ -6,7 +6,7 @@ class Briefing::SetupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#installers[src='/briefing/installer']"
-    assert_select "button", text: "Install"
+    assert_equal [ "It is plugged in", "It is switched on nearby" ], css_select("[data-panel=start] .app-actions button").map(&:text)
   end
 
   test "the channel page's cable link asks the installers for that channel, and only for a channel there is" do
@@ -31,6 +31,14 @@ class Briefing::SetupsControllerTest < ActionDispatch::IntegrationTest
 
     get "/briefing/setup", params: { installed: "router", tag: "3F2A" }
     assert_select "[data-setup-installed-value]", count: 0
+  end
+
+  test "a product hint pictures the product, and an unknown one is dropped" do
+    get "/briefing/setup", params: { product: "skypost" }
+    assert_select "[data-setup-product-value=skypost] .setup-hint img"
+
+    get "/briefing/setup", params: { product: "router" }
+    assert_select "[data-setup-product-value], .setup-hint", count: 0
   end
 
   test "skyblip.eu/setup, the address a pilot types on the other device, opens the setup" do

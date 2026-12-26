@@ -18,6 +18,15 @@ class Briefing::ReleaseManifest
     }.as_json
   end
 
+  def images
+    builds = Briefing::Product.all.sort_by(&:code).flat_map { |product| artifact(product, "signed")[:builds].map { |build| build.merge(product: product.code) } }
+    newest_first(builds).partition { !it[:full] }.flatten
+  end
+
+  def installers(channel: nil)
+    Briefing::Product.all.to_h { |product| [ product.code, offered(artifact(product, product.artifact_kinds.first), channel) ] }.compact_blank
+  end
+
   private
     def artifact(product, kind)
       shelf = Release.shelf(@releases.select { usual_file(it, product, kind) })
@@ -30,6 +39,19 @@ class Briefing::ReleaseManifest
         builds: shelf.sort_by(&:committed_at).reverse.flat_map { |release| files(release, product, kind).map { entry(release, it, product, kind) } }
       }
     end
+
+    def offered(artifact, channel)
+      latest = artifact[:latest]
+      usual = latest[:release] || latest[:development]
+      chosen = case channel
+      when "development" then [ latest[:development], *artifact[:builds].select { it[:track] == "development" } ]
+      when "beta" then [ (latest[:beta] if usual.nil? || latest[:beta].to_h[:committed_at].to_s > usual[:committed_at]) ]
+      else []
+      end
+      [ *chosen, usual ].compact.uniq
+    end
+
+    def newest_first(builds) = builds.sort_by.with_index { |build, index| [ -Time.iso8601(build[:committed_at]).to_i, index ] }
 
     def latest(release, product, kind)
       entry(release, usual_file(release, product, kind), product, kind) if release
@@ -45,7 +67,7 @@ class Briefing::ReleaseManifest
         version: release.version, build: release.build, committed_at: release.committed_at.utc.iso8601,
         board: product.board, kind:, full: Release.kind_of(file) == "full", class: product.image_class, key: release.key,
         file:, size: release.asset_size(file), sha256: release.asset_sha256(file),
-        url: routes.release_asset_path(release_tag: release.tag, file:), usb_link: release.usb_link?(product.code)
+        url: routes.release_asset_path(release_tag: release.tag, file:), release_url: release.url, usb_link: release.usb_link?(product.code)
       }
     end
 

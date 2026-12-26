@@ -2,12 +2,12 @@
   <% if @unavailable %>
     <p class="note" role="status" data-installers-unavailable><%= t("briefing.setup.images_unavailable") %></p>
   <% else %>
-    <% @installers.each do |product, choices| %>
+    <% @installers.each do |product, builds| %>
       <div class="field" data-installer="<%= product %>" hidden>
         <label for="installer-<%= product %>"><%= t("briefing.setup.version") %></label>
         <select id="installer-<%= product %>">
-          <% choices.each do |release, file| %>
-            <option value="<%= release_asset_path(release.tag, file) %>" data-version="<%= version_name(release) %>" data-usb-link="<%= release.usb_link?(product) %>"><%= release_label(release) %></option>
+          <% builds.each do |build| %>
+            <option value="<%= build[:url] %>" data-tag="<%= build[:tag] %>" data-track="<%= build[:track] %>" data-version="<%= build_version(build) %>" data-sha256="<%= build[:sha256] %>" data-usb-link="<%= build[:usb_link] %>"><%= build_label(build) %></option>
           <% end %>
         </select>
       </div>

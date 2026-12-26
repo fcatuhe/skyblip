@@ -5,6 +5,8 @@ class Briefing::Product
 
   def self.codes = all.map(&:code)
 
+  def self.intents = all.flat_map(&:intents).uniq
+
   def self.find(code) = all.find { it.code == code.to_s }
 
   def self.of_slug(slug) = all.find { it.slug?(slug) }

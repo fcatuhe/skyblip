@@ -1,19 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
-import { joinFleet } from "#skyblip/legacy_station"
+import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
-import { handOffStationDevice } from "#skyblip/skypost"
 import { tangoGroups } from "#skyblip/tango"
-import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
+import { battery, newsOf, seen, shortName, transportOf } from "controllers/briefing/facts"
 import { stayAwake } from "controllers/briefing/wake"
 import { say, sayNotice } from "controllers/briefing/words"
 
-let started = false
+const UPDATING = ["asking", "confirming", "uploading", "installing", "rebooting"]
 
 export default class extends Controller {
-  static targets = ["list", "row", "unsupported", "first", "title", "connectNew", "connectNewUsb", "setUp", "notice"]
+  static targets = ["group", "groupTitle", "list", "row", "unsupported", "first", "picker", "title", "connectNew", "connectNewUsb", "setUp", "notice"]
   static values = { variant: String, current: String, devices: String, activation: String }
 
   connect() {
@@ -28,6 +26,10 @@ export default class extends Controller {
   disconnect() {
     if (this.currentValue === "setup") this.fleet?.setAutoUsb(true)
     this.session.leave()
+  }
+
+  noteInput() {
+    this.fleet.noteInput()
   }
 
   async connectNew({ params: { via } = {} } = {}) {
@@ -88,26 +90,20 @@ export default class extends Controller {
   }
 
   #open(unit, via = "ble") {
-    if (unit.skypostPath) {
-      this.bleFailed = false
-      handOffStationDevice(unit.handle, { slug: unit.skypostSlug })
-      return Turbo.visit(unit.skypostPath)
-    }
     const notice = unit.state?.notice
     if (!unit.linked || notice?.key === "claimed") {
       if (via === "ble" && !["other_tab_busy", "other_tab_usb"].includes(notice?.key)) this.bleFailed = true
       return this.#say(sayNotice(notice ?? { key: via === "usb" ? "usb_unreachable" : "unreachable" }, "notices"))
     }
     this.bleFailed = false
-    if (unit.slug.startsWith("activate-") || unit.needsActivation) return Turbo.visit(this.activationValue)
+    if (unit.pending || unit.needsActivation) return Turbo.visit(this.activationValue)
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
 
-  #openTheOnlyOne() {
-    if (started) return
-    started = true
-    const [only, ...others] = this.fleet.remembered
-    if (this.variantValue === "home" && only && others.length === 0) Turbo.visit(this.#path(only), { action: "replace" })
+  async #openTheOnlyOne() {
+    const found = await this.fleet.homeDestination({ home: this.variantValue === "home" })
+    if (!found || !this.element.isConnected) return
+    Turbo.visit(found.page === "setup" ? this.activationValue : this.#path(found.unit), { action: "replace" })
   }
 
   #render() {
@@ -115,15 +111,10 @@ export default class extends Controller {
     const bluetooth = readiness.ready
     const usb = hasUsbLink()
     const canLink = bluetooth || usb
-    const units = this.fleet.units.filter(unit => unit.product !== "skypost" && (unit.remembered || (unit.pending && unit.linked)))
-    const known = this.fleet.remembered.length > 0
+    const units = this.fleet.units.filter(unit => unit.remembered || (unit.pending && (unit.linked || unit.attempt)))
+    const known = units.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
-    const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, bluetooth, usb, partners))
-    const drawn = rows.map(row => row.outerHTML).join("")
-    if (drawn !== this.drawn) {
-      this.drawn = drawn
-      this.listTarget.replaceChildren(...rows)
-    }
+    this.#groups(units, bluetooth, usb)
     const settingUp = ["activate", "setup"].includes(this.currentValue)
     const protectedWork = this.fleet.hasProtectedWork
     this.connectNewTarget.hidden = !canLink || settingUp
@@ -134,12 +125,30 @@ export default class extends Controller {
     this.connectNewUsbTarget.disabled = protectedWork
     this.setUpTarget.hidden = !canLink || settingUp || this.variantValue !== "home"
     this.setUpTarget.classList.toggle("button-app--quiet", known)
+    this.#notice()
     if (this.variantValue === "home") {
       this.unsupportedTarget.hidden = canLink || readiness.fixable
       this.unsupportedTarget.classList.toggle("is-phone", browserSupport() === "phone" && !onAndroid(navigator))
       this.firstTarget.hidden = !canLink || units.length > 0
+      this.pickerTarget.hidden = units.length > 0
       this.titleTarget.hidden = units.length === 0
     }
+  }
+
+  #groups(units, bluetooth, usb) {
+    const rows = { aircraft: [], ground: [] }
+    const live = ({ unit, partners }) => [unit, ...partners].some(each => each.linked)
+    const groups = tangoGroups(units)
+    for (const group of [...groups.filter(live), ...groups.filter(group => !live(group))]) {
+      rows[group.unit.product === "skypost" ? "ground" : "aircraft"].push(this.#row(group.unit, bluetooth, usb, group.partners))
+    }
+    const both = Object.values(rows).every(each => each.length > 0)
+    for (const element of this.groupTargets) element.hidden = rows[element.dataset.group].length === 0
+    for (const title of this.groupTitleTargets) title.hidden = !both
+    const drawn = Object.values(rows).map(each => each.map(row => row.outerHTML).join("")).join("|")
+    if (drawn === this.drawn) return
+    this.drawn = drawn
+    for (const list of this.listTargets) list.replaceChildren(...rows[list.dataset.group])
   }
 
   #row(unit, bluetooth, usb, partners = []) {
@@ -148,20 +157,23 @@ export default class extends Controller {
     row.dataset.slug = unit.slug
     row.classList.toggle("is-linked", unit.linked)
     row.classList.toggle("is-busy", unit.busy)
-    row.classList.toggle("has-news", this.#news(unit))
+    row.classList.toggle("has-news", this.#attention(unit))
+    for (const photo of row.querySelectorAll("[data-product]")) {
+      if (photo.dataset.product !== unit.product) photo.remove()
+    }
     const link = slot("link")
-    link.href = unit.slug.startsWith("activate-") ? this.activationValue : this.#path(unit)
-    if (unit.slug === this.currentValue || (this.currentValue === "activate" && unit.slug.startsWith("activate-"))) link.setAttribute("aria-current", "page")
+    link.href = unit.pending ? this.activationValue : this.#path(unit)
+    if (unit.slug === this.currentValue || (this.currentValue === "activate" && unit.pending)) link.setAttribute("aria-current", "page")
     slot("name").textContent = shortName(unit)
     slot("facts").textContent = this.#facts(unit)
-    const updating = ["asking", "confirming", "uploading", "installing", "rebooting"].includes(unit.state?.phase)
-    const news = updating ? null : newsOf(unit)
-    slot("news").hidden = !news
-    slot("attention").hidden = !this.#news(unit) || updating
-    slot("news").textContent = news ? say("words.firmware_out", { version: news }) : ""
+    const updating = UPDATING.includes(unit.state?.phase)
+    const pending = updating ? null : this.#pending(unit)
+    slot("news").hidden = !pending
+    slot("attention").hidden = !this.#attention(unit) || updating
+    slot("news").textContent = pending ?? ""
     const canConnect = bluetooth || (usb && !unit.usbKnownMissing)
     const connect = slot("connect")
-    connect.hidden = !canConnect || unit.linked || unit.slug.startsWith("activate-")
+    connect.hidden = !canConnect || unit.linked || unit.pending
     connect.disabled = unit.busy
     connect.setAttribute("aria-label", `${connect.textContent.trim()} ${unit.name}`)
     if (partners.length > 0) {
@@ -194,16 +206,22 @@ export default class extends Controller {
     const callsign = unit.record.settings?.callsign || null
     const progress = unit.state?.progress
     if (phase === "uploading" && progress) return say("words.sending_short", { percent: Math.floor(100 * progress.sent / progress.total) })
-    if (unit.linked) return [say("words.connected"), unit.transport === "usb" ? say("words.usb") : null, battery(unit.state.status)].filter(Boolean).join(" · ")
+    if (unit.linked) return [say("words.connected"), transportOf(unit), battery(unit.state.status)].filter(Boolean).join(" · ")
     if (phase === "connecting" || phase === "rebooting") return say(phase === "connecting" ? "words.connecting" : "words.restarting")
     const facts = this.variantValue === "home" ? [callsign, say("words.not_connected"), seen(unit.record)] : [callsign ?? say("words.not_connected")]
     return facts.filter(Boolean).join(" · ")
   }
 
-  #news(unit) {
+  #pending(unit) {
+    if (!unit.linked && unit.attempt?.kind === "update") return say("words.update_unfinished")
+    if (unit.pending || unit.needsActivation) return say("words.finish_setup")
+    const news = newsOf(unit)
+    return news ? say("words.firmware_out", { version: news }) : null
+  }
+
+  #attention(unit) {
     const state = unit.state
-    if (unit.slug.startsWith("activate-")) return false
-    return Boolean(newsOf(unit) || state?.refusedOnDevice || state?.image?.settings || (unit.linked && state.motionSensorWithoutFirmware) || unit.needsActivation)
+    return Boolean(this.#pending(unit) || state?.refusedOnDevice || state?.image?.settings || (unit.linked && state.motionSensorWithoutFirmware))
   }
 
   #path(unit) {
@@ -211,7 +229,14 @@ export default class extends Controller {
   }
 
   #say(text) {
+    this.said = text
+    this.#notice()
+  }
+
+  #notice() {
+    const arrival = this.fleet.arrivals.at(-1)
+    const text = this.said || (arrival ? sayNotice(arrival, "arrivals", "notices") : "")
     this.noticeTarget.hidden = !text
-    this.noticeTarget.textContent = text ?? ""
+    this.noticeTarget.textContent = text
   }
 }

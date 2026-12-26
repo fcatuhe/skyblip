@@ -35,7 +35,7 @@ export class CaptureCard {
   render(unit, state) {
     const c = this.#controller
     const linked = unit?.linked ?? false
-    c.captureTarget.hidden = !linked || !state?.capture
+    c.captureTarget.hidden = !linked || !unit.can("capture") || !state?.capture
     const notice = inSection(state?.notice, "capture", state) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
     c.captureMessageTarget.hidden = !notice
     c.captureMessageTarget.textContent = notice

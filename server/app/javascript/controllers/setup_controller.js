@@ -1,27 +1,35 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
-import { bluetoothReadiness, hasUsbLink, installedNames } from "#skyblip/fleet"
-import { joinFleet } from "#skyblip/legacy_station"
-import { handOffStationDevice } from "#skyblip/skypost"
+import { bluetoothReadiness, hasUsbLink, installedNames, joinFleet } from "#skyblip/fleet"
 import { DRIVE_NAMES, Installer } from "#skyblip/installer"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport, onDesktopLinux } from "#skyblip/readiness"
 import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
 import { PARTNER, PairingFailed, pairTango, sides, tagText } from "#skyblip/tango"
 import { storedBrowserKey } from "#skyblip/trust"
-import { shortName } from "controllers/briefing/facts"
+import { PRODUCT_WORDS, shortName } from "controllers/briefing/facts"
+import { StationForm } from "controllers/briefing/station_form"
+import { StationReadiness } from "controllers/briefing/station_readiness"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const PANELS = {
-  idle: "start", choosing_port: "start", reading: "start", running_skyblip: "start", esp_rom: "start",
+  idle: "start", choosing_port: "start", reading: "start", running_skyblip: "start",
+  identified: "board", confirm_board: "board", choose_product: "board", review: "board", gesture: "gesture",
   drive: "drive", choosing_drive: "drive", downloading: "writing", writing: "writing",
+  recover: "recover", blocked: "recover", transfer: "transfer",
 }
-const STEPS = { start: "install", drive: "install", writing: "install", connect: "connect", phone: "connect", finish: "connect", aircraft: "aircraft", done: "aircraft" }
+const STEPS = {
+  start: "install", board: "install", gesture: "install", drive: "install", writing: "install", recover: "install", transfer: "install",
+  connect: "connect", finish: "connect", aircraft: "setup", station: "setup", done: "done",
+}
 const INSTALLED_KEY = "skyblip.setup.installed.v1"
 const SETUP_NOTICES = ["setup_notices", "notices"]
+const BOARD_NOTICES = ["skypost.install.usb", "setup_notices", "notices"]
+const ASKED_ON_PANEL = new Set(["confirm_board", "choose_product", "sync_failed"])
+const ACTIVATES = new Set(["go", "skypost"])
 const ACTIVATING = { asking: "words.asking_server", registering: "words.registering", unlocking: "words.registering" }
-const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
+const WRONG_BOARD = new Set(["other_board", "wrong_board", "wrong_chip", "wrong_flash_size", "wrong_product"])
 const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "usb_link_lost"])
 const AUTO_RETRY = new Set(["link_lost", "failed"])
 const PHONE_FAILURES = new Set(["link_lost", "usb_link_lost", "unreachable", "usb_unreachable", "usb_unreachable_linux", "failed"])
@@ -29,18 +37,23 @@ const RETRY_DELAY_MS = globalThis.__skyblipTestTimings?.retryDelayMs ?? 400
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
 export default class extends Controller {
-  static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connectPrimary", "connect", "connectSecondary", "connectHint",
-                    "choices", "androidCard", "usbCard", "usbCardConnect", "handoff", "handoffCode", "handoffText", "handoffNote",
-                    "finishText", "pressBravo", "retry", "reconnect", "useUsb", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
+  static targets = ["steps", "panel", "startText", "plugged", "nearby", "lost", "newHere", "newElsewhere", "driveText", "byHand", "chooseDrive", "writingText", "writingBar",
+                    "boardText", "boardYes", "boardNo", "boardInstall", "boardWait", "boardCancel", "recoverText", "checkAgain", "installAgain",
+                    "connectText", "connectPrimary", "connect", "connectSecondary", "connectHint",
+                    "choices", "androidCard", "usbCard", "usbCardConnect", "handoff", "handoffCode", "handoffText", "handoffNote", "continueHere",
+                    "finishText", "pressBravo", "activate", "retry", "reconnect", "useUsb", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
+                    "stationForm", "stationFields", "saveStation", "stationReconnect", "stationLater", "stationDone", "readiness",
                     "doneText", "open", "setUpPartner", "phoneCard", "phoneOffer", "phoneOfferText", "disconnectForPhone", "phoneHandoff", "doneCode", "doneHandoffText", "guides",
-                    "unsupportedText", "message", "messageText", "connectRunning", "enterDrive", "noDevice", "downgradedBootloader", "installers",
-                    "linux", "bluetoothFirst", "phoneAhead", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationCode"]
-  static values = { devices: String, setup: String, partner: String, channel: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }
+                    "unsupportedText", "message", "messageText", "enterDrive", "noDevice", "downgradedBootloader", "installers",
+                    "linux", "bluetoothFirst", "phoneAhead", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationHandoffText", "activationCode"]
+  static values = { devices: String, setup: String, product: String, intent: String, partner: String, channel: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }
   static outlets = ["glass"]
 
   connect() {
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
+    this.stationForm = new StationForm(this.stationFormTarget)
+    this.stationReadiness = new StationReadiness(this.readinessTarget)
     this.installer = new Installer({
       onChange: state => this.#installerChanged(state),
       serial: navigator.serial,
@@ -58,6 +71,9 @@ export default class extends Controller {
 
   disconnect() {
     this.left = true
+    this.clearSecret()
+    this.stationReadiness.stop()
+    this.installer.releaseGuard()
     this.session.leave()
   }
 
@@ -69,9 +85,10 @@ export default class extends Controller {
     this.glass = null
   }
 
-  restart() {
+  findPlugged() {
     this.failure = null
-    return this.installer.restart()
+    this.boardConfirmed = false
+    return this.installer.identify()
   }
 
   install() {
@@ -86,26 +103,77 @@ export default class extends Controller {
 
   another() {
     this.#forget()
-    return this.restart()
+    return this.findPlugged()
+  }
+
+  confirmBoard() {
+    this.boardConfirmed = true
+    this.#render()
+  }
+
+  refuseBoard() {
+    this.#startOver({ key: "board_unsure" })
+  }
+
+  waitForStable() {
+    this.#startOver({ key: "waiting_stable" })
+  }
+
+  identifyAgain() {
+    this.#startOver(null)
+  }
+
+  afterGesture() {
+    return this.installer.identify({ port: this.installer.state.port, manual: true })
+  }
+
+  async installBoard() {
+    const boardConfirmed = Boolean(this.boardConfirmed)
+    await this.installer.review({ product: "skypost", boardConfirmed })
+    if (this.installer.state.phase === "review") await this.installer.write()
+  }
+
+  checkAgain() {
+    this.installer.recover("check_again")
+  }
+
+  installAgain() {
+    const { port, deviceId } = this.installer.state
+    if (!port) return this.findPlugged()
+    return this.installer.identify({ port, expectedDeviceId: deviceId })
+  }
+
+  transfer() {
+    this.installer.recover("transfer")
+  }
+
+  #startOver(failure) {
+    this.boardConfirmed = false
+    this.#forget()
+    this.failure = failure
+    this.installer.recover("identify")
   }
 
   async connectInstalled({ currentTarget = null, params: { via } = {} } = {}) {
     this.failure = null
     this.autoRetried = false
     const waiting = this.#awaiting() ?? { product: this.unit?.product ?? null, tag: this.unit?.tag ?? null, build: null }
+    const activating = waiting.from === "activate"
     const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink() && this.#imageHasUsb(waiting))
     const button = currentTarget ?? (via === "usb" ? (this.onboarding ? this.useUsbTarget : this.usbCardConnectTarget) : this.connectTarget)
     button.disabled = true
+    this.connecting = true
     try {
       const unit = useUsb
-        ? await this.fleet.connectNewUsb({ filter: "installed" })
-        : await this.fleet.connectNew(installedNames(waiting.product, waiting.tag))
+        ? await this.fleet.connectNewUsb({ filter: activating ? "activation" : "installed" })
+        : await this.fleet.connectNew(activating ? { activation: true } : installedNames(waiting.product, waiting.tag))
       if (!unit) {
         this.#notListed(useUsb)
-      } else if (unit.skypostPath) {
-        this.#connectFailed({ key: "not_verified" }, unit.slug)
       } else if (!unit.linked || unit.state?.notice?.key === "claimed") {
         this.#connectFailed(this.#unreached(unit), unit.slug)
+      } else if (activating) {
+        this.connectFailed = false
+        this.#enterUnit(unit)
       } else if (this.#verified(unit, waiting)) {
         this.connectFailed = false
         this.onboarding = null
@@ -115,6 +183,8 @@ export default class extends Controller {
       this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
       button.disabled = false
+      this.connecting = false
+      this.resumedHere = false
     }
     this.#render()
   }
@@ -127,12 +197,8 @@ export default class extends Controller {
     try {
       const unit = await this.fleet.connectNewUsb({ port, filter: "new" })
       if (this.left) return
-      if (unit?.product === "skypost" || unit?.skypostPath) {
-        if (this.channelValue) {
-          this.failure = { key: "skypost_fixed_channel" }
-        } else if (this.#enterUnit(unit)) {
-          return
-        }
+      if (this.channelValue && unit?.product === "skypost") {
+        this.failure = { key: "skypost_fixed_channel" }
       } else if (this.channelValue) {
         const product = unit?.linked ? unit.product : null
         const tag = unit?.linked ? unit.tag : null
@@ -150,12 +216,13 @@ export default class extends Controller {
     if (!this.left) this.#render()
   }
 
-  async connectRunning() {
+  async findNearby() {
     this.failure = null
     this.autoRetried = false
     try {
       const unit = await this.fleet.connectNew()
-      if (this.#enterUnit(unit)) return
+      if (!unit) this.#notListed()
+      else if (this.#enterUnit(unit)) return
     } catch (error) {
       this.#connectFailed({ key: "failed", detail: error.message })
     }
@@ -163,16 +230,11 @@ export default class extends Controller {
   }
 
   #enterUnit(unit) {
-    if (unit?.skypostPath) {
-      handOffStationDevice(unit.handle, { slug: unit.skypostSlug })
-      Turbo.visit(unit.skypostPath)
-      return true
-    }
     if (unit && (!unit.linked || unit.state?.notice?.key === "claimed")) {
       this.#connectFailed(this.#unreached(unit), unit.slug)
       return false
     }
-    if (unit?.needsActivation || unit?.slug.startsWith("activate-")) {
+    if (unit?.needsActivation || unit?.pending) {
       this.#onboard(unit)
       return true
     }
@@ -193,6 +255,7 @@ export default class extends Controller {
     } else {
       this.failure = failure
       if (!["other_tab_busy", "other_tab_usb"].includes(failure.key)) this.connectFailed = true
+      this.installer.releaseGuard()
     }
     sharedJournal().record("installer.noticed", { key: failure.key, detail: failure.detail ?? failure.diagnostic ?? null, phase: "connect" }, { device })
   }
@@ -204,8 +267,34 @@ export default class extends Controller {
     } else {
       this.failure = failure
       this.connectFailed = true
+      this.installer.releaseGuard()
     }
     sharedJournal().record("installer.noticed", { key: failure.key, phase: "connect" })
+  }
+
+  activate() {
+    this.onboarding = null
+    this.#onboard(this.unit)
+  }
+
+  async continueHere() {
+    this.handedOff = false
+    this.handoffCodeTarget.removeAttribute("src")
+    this.connectFailed = false
+    this.failure = null
+    this.resumedHere = bluetoothReadiness().ready || (hasUsbLink() && this.#imageHasUsb(this.#awaiting()))
+    this.#render()
+    if (this.resumedHere) await this.connectInstalled({ currentTarget: this.continueHereTarget })
+  }
+
+  async continueDone() {
+    this.doneHandedOff = false
+    this.doneCodeTarget.removeAttribute("src")
+    const { shown } = this.doneInfo
+    this.#render()
+    if (shown.handle && !shown.linked) await this.fleet.connectUnit(shown)
+    if (!shown.linked) await this.fleet.connect(shown.slug)
+    this.#render()
   }
 
   async retry() {
@@ -222,6 +311,7 @@ export default class extends Controller {
   usePhone() {
     const cause = this.onboarding?.failure?.key ?? "small_mtu"
     this.activationCodeTarget.src = this.#handoffCode(this.unit)
+    this.activationHandoffTextTarget.textContent = say("setup.handoff.activation", { name: shortName(this.unit) })
     this.activationHandoffTarget.hidden = false
     this.unit.disconnect()
     this.#handOff(this.unit, cause)
@@ -256,7 +346,9 @@ export default class extends Controller {
 
   async reconnect() {
     this.activationHandoffTarget.hidden = true
+    this.activationCodeTarget.removeAttribute("src")
     const unit = this.unit
+    if (["ready", "station"].includes(this.onboarding?.stage)) return this.#relinkInPlace(unit)
     this.#recordRetry(unit, this.onboarding?.failure, false)
     if (!(await this.#relink(unit))) return
     this.onboarding = null
@@ -275,6 +367,16 @@ export default class extends Controller {
     if (unit.linked) return true
     this.#stage({ stage: "activating", failure: this.#unreached(unit) })
     return false
+  }
+
+  async #relinkInPlace(unit) {
+    try {
+      if (unit.handle) await unit.reconnect()
+      else await this.fleet.connect(unit.slug)
+    } catch (error) {
+      console.warn("The device could not reconnect:", error.message)
+    }
+    this.#render()
   }
 
   #recordRetry(unit, failure, automatic) {
@@ -312,11 +414,45 @@ export default class extends Controller {
     this.#finished()
   }
 
+  replacePassphrase() {
+    this.stationForm.replace()
+  }
+
+  clearSecret() {
+    this.stationForm.clearSecret()
+  }
+
+  editedStation({ target }) {
+    if (target.hasAttribute("data-station-open")) this.stationForm.toggleOpen()
+    this.#render()
+  }
+
+  saveStation(event) {
+    event.preventDefault()
+    if (Object.keys(this.stationForm.changes).length === 0) return this.#finished()
+    this.saving = true
+    this.unit.updater.saveSettings(this.stationForm.values)
+    this.#render()
+  }
+
+  skipStation() {
+    this.clearSecret()
+    this.#finished()
+  }
+
+  editWifi() {
+    this.saving = false
+    this.stationReadiness.stop()
+    this.#stage({ stage: "station" })
+    this.stationForm.editWifi(this.unit.state?.stationStatus?.wifiJoinError)
+  }
+
   async #onboard(unit) {
     if (this.onboarding) return
     this.unit = unit
-    this.#stage({ stage: unit.product === "go" ? "activating" : "connected", failure: null })
-    if (unit.product === "go") {
+    const activates = ACTIVATES.has(unit.product)
+    this.#stage({ stage: activates ? "activating" : "connected", failure: null })
+    if (activates) {
       const result = await this.#activated(unit)
       if (!result.ok) {
         if (this.#shouldAutoRetry(unit, result)) {
@@ -343,7 +479,7 @@ export default class extends Controller {
         sharedJournal().record("installer.noticed", { key: error.key, detail: error.detail ?? null, phase: "pairing" })
       }
     }
-    this.#stage({ stage: "aircraft" })
+    this.#stage({ stage: unit.product === "skypost" ? "station" : "aircraft" })
   }
 
   #shouldAutoRetry(unit, { notice, confirmed }) {
@@ -405,30 +541,90 @@ export default class extends Controller {
     if (!choice) throw new Error(say("setup_notices.no_image"))
     const response = await fetch(choice.value)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    return { bytes: new Uint8Array(await response.arrayBuffer()), version: choice.dataset.version }
+    return { bytes: new Uint8Array(await response.arrayBuffer()), version: choice.dataset.version, sha256: choice.dataset.sha256 || null }
   }
 
   #render() {
     this.#linux()
+    this.#adopt()
     if (this.onboarding) return this.#onboarding()
     const waiting = this.#awaiting()
     if (waiting) return this.#connectPanel(waiting)
-    const support = browserSupport()
     const state = this.installer.state
-    if (support !== "usb" && state.phase === "idle") return this.#elsewhere(support)
+    if (!hasUsbLink() && !bluetoothReadiness().ready && state.phase === "idle") return this.#elsewhere(browserSupport())
     const panel = PANELS[state.phase]
     const name = this.#name(state)
     if (panel === "start") this.#start(state)
     if (panel === "drive") this.#drive(state, name)
-    if (panel === "writing") this.writingTextTarget.textContent = state.version ? say("setup.writing", { version: state.version, name }) : say("setup.downloading", { name })
-    this.#show(panel, { notice: this.#onThisSystem(this.failure ?? state.notice) })
+    if (panel === "board") this.#board(state, name)
+    if (panel === "writing") this.#writing(state, name)
+    if (panel === "recover") this.#recover(state)
+    const reason = this.failure ?? state.notice
+    const notice = ASKED_ON_PANEL.has(reason?.key) || (panel === "start" && reason?.key === "not_listed") ? null : reason
+    this.#show(panel, { notice: this.#onThisSystem(notice), scopes: state.writer === "esp_rom" && !this.failure ? BOARD_NOTICES : SETUP_NOTICES })
+  }
+
+  #adopt() {
+    if (this.intentValue !== "activate" || this.onboarding || this.unit || this.connecting || this.installer.state.phase !== "idle") return
+    const live = this.fleet.units.findLast(unit => unit.linked && unit.needsActivation)
+    if (!live) return
+    this.unit = live
+    this.onboarding = { stage: "ready", failure: null }
   }
 
   #start(state) {
     const { ready, checks } = bluetoothReadiness()
-    const usb = hasUsbLink() && this.#selectedImagesHaveUsb()
-    this.installTarget.disabled = !this.installersReady || !["idle", "running_skyblip", "esp_rom"].includes(state.phase) || Boolean(this.connectingPicked)
+    const serial = hasUsbLink()
+    const usb = serial && this.#selectedImagesHaveUsb()
+    const reading = state.phase === "reading" || Boolean(this.connectingPicked)
+    const idle = ["idle", "running_skyblip"].includes(state.phase) && !this.connectingPicked
+    this.startTextTarget.textContent = say(reading ? "setup.reading" : serial && ready ? "setup.start" : serial ? "setup.start_usb" : "setup.start_nearby")
+    this.pluggedTarget.hidden = !serial
+    this.pluggedTarget.disabled = !this.installersReady || !idle
+    this.nearbyTarget.hidden = !ready
+    this.nearbyTarget.disabled = !idle
+    this.newHereTarget.hidden = !serial
+    for (const each of this.newElsewhereTargets) each.hidden = serial
     this.phoneAheadTarget.hidden = ready || usb || checks.flag === "missing"
+    const reason = this.failure ?? state.notice
+    if (reason && reason !== this.lostOpenedFor && ["port_closed", "not_listed"].includes(reason.key)) {
+      this.lostOpenedFor = reason
+      this.lostTarget.open = true
+    }
+  }
+
+  #board(state, name) {
+    const image = this.#boardImage()
+    const asking = state.silent && !this.boardConfirmed
+    const approving = !asking && Boolean(image)
+    const development = image?.dataset.track === "development"
+    const tag = image?.dataset.tag
+    this.boardYesTarget.hidden = !asking
+    this.boardNoTarget.hidden = !asking
+    this.boardInstallTarget.hidden = !approving
+    this.boardWaitTarget.hidden = asking || (approving && !development)
+    this.boardCancelTarget.hidden = asking || !approving || development
+    this.boardInstallTarget.textContent = say("setup.board.install", { tag })
+    this.boardTextTarget.textContent = asking ? say("setup.board.ask")
+      : !approving ? say("setup_notices.no_image")
+      : say(development ? "setup.board.development" : "setup.board.approve", { tag, name })
+  }
+
+  #boardImage() {
+    return this.installersTarget.querySelector('[data-installer="skypost"] select')?.selectedOptions[0] ?? null
+  }
+
+  #writing(state, name) {
+    this.writingTextTarget.textContent = state.version ? say("setup.writing", { version: state.version, name }) : say("setup.downloading", { name })
+    if (state.progress) this.writingBarTarget.value = state.progress.percent / 100
+    else this.writingBarTarget.removeAttribute("value")
+  }
+
+  #recover(state) {
+    this.recoverTextTarget.textContent = say(this.wroteTo === state.port || state.wrote ? "setup.recover.text" : "setup.recover.stopped")
+    this.checkAgainTarget.hidden = !state.wrote
+    this.installAgainTarget.hidden = WRONG_BOARD.has(state.notice?.key)
+    this.installAgainTarget.classList.toggle("button-app--quiet", state.wrote)
   }
 
   #selectedImagesHaveUsb() {
@@ -441,7 +637,6 @@ export default class extends Controller {
   }
 
   #elsewhere(support) {
-    if (support === "phone" && bluetoothReadiness().ready) return this.#show("phone", { notice: this.failure })
     this.#show("unsupported", { text: say(`setup.unsupported_${support}`) })
   }
 
@@ -451,8 +646,9 @@ export default class extends Controller {
     this.byHandTarget.hidden = !["unidentified", "by_hand"].includes(state.drive) && state.notice?.key !== "drive_closed"
     for (const item of this.byHandTarget.children) item.hidden = Boolean(state.product) && item.dataset.product !== state.product
     for (const field of this.installersTarget.querySelectorAll("[data-installer]")) {
-      field.hidden = field.querySelector("select").options.length < 2 || (Boolean(state.product) && field.dataset.installer !== state.product)
+      field.hidden = field.dataset.installer === "skypost" || field.querySelector("select").options.length < 2 || (Boolean(state.product) && field.dataset.installer !== state.product)
     }
+    this.chooseDriveTarget.hidden = typeof window.showDirectoryPicker !== "function"
     this.chooseDriveTarget.disabled = state.phase !== "drive"
     this.chooseDriveTarget.textContent = say(state.notice?.key === "drive_closed" ? "setup.choose_drive_again" : "setup.choose_drive")
   }
@@ -465,33 +661,43 @@ export default class extends Controller {
   }
 
   #verified(unit, waiting) {
-    if (unit.linked && this.#matchesInstalled(unit, waiting)) {
+    const matches = unit.linked && this.#matchesInstalled(unit, waiting)
+    if (matches && this.#provesWritten(unit)) {
       if (waiting.build) sharedJournal().record("installer.verified", { product: waiting.product, build: waiting.build }, { device: unit.slug })
       return true
     }
-    this.#connectFailed({ key: "not_verified" }, unit.slug)
+    this.#connectFailed(matches ? this.installer.state.notice : { key: "not_verified" }, unit.slug)
     unit.disconnect()
     return false
   }
 
+  #provesWritten(unit) {
+    const { phase, writer } = this.installer.state
+    if (phase !== "written" || writer !== "esp_rom") return true
+    this.installer.verify(unit.state)
+    return this.installer.state.verified
+  }
+
   #connectPanel(waiting) {
+    if (waiting.from === "activate") return this.#findNew()
     const name = this.#name(waiting)
     const { ready, checks } = bluetoothReadiness()
     const usb = hasUsbLink() && this.#imageHasUsb(waiting)
     if (!ready && !hasUsbLink()) return this.#show("unsupported", { text: say("setup.resumed_no_bluetooth", { name }), copy: true })
     const code = tagText(waiting.tag) ?? "…"
-    const listed = waiting.product === "go" ? `activate ${code} skyBlip` : `skyBlip Bravo ${code}`
-    const showChoices = browserSupport() !== "phone" && (!ready || Boolean(this.connectFailed))
+    const listed = { go: `activate ${code} skyBlip`, bravo: `skyBlip Bravo ${code}`, skypost: `activate ${code} skyPost` }[waiting.product]
+    const showChoices = browserSupport() !== "phone" && (!ready || Boolean(this.connectFailed)) && !this.resumedHere
     this.connectPrimaryTarget.hidden = !ready
     this.connectTarget.hidden = !ready
     this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
-    this.choicesTarget.hidden = !showChoices
     this.androidCardTarget.hidden = !showChoices
-    this.usbCardTarget.hidden = !(showChoices && usb)
+    this.usbCardTarget.hidden = !usb || !(showChoices || this.resumedHere)
+    this.choicesTarget.hidden = !showChoices && this.usbCardTarget.hidden
     if (showChoices) {
+      this.installer.releaseGuard()
       this.handoffCodeTarget.src = this.#handoffCode(waiting)
       this.handoffTextTarget.textContent = say("setup.choices.android_body")
-      this.handoffNoteTarget.textContent = say(waiting.product === "go" ? "setup.choices.android_note_go" : "setup.choices.android_note", { name: listed })
+      this.handoffNoteTarget.textContent = say({ go: "setup.choices.android_note_go", bravo: "setup.choices.android_note", skypost: "setup.choices.android_note_skypost" }[waiting.product], { name: listed })
       const cause = !ready ? (checks.flag === "missing" ? "flag" : checks.adapter === "missing" ? "adapter" : "browser") : this.failure?.key
       if (cause) this.#handOff(waiting, cause)
     }
@@ -515,6 +721,22 @@ export default class extends Controller {
     this.#show("connect", { notice: this.failure })
   }
 
+  #findNew() {
+    const { ready } = bluetoothReadiness()
+    const usb = hasUsbLink()
+    if (!ready && !usb) return this.#show("unsupported", { text: say("activation_notices.no_bluetooth"), copy: true })
+    this.connectPrimaryTarget.hidden = false
+    this.connectTarget.hidden = false
+    this.connectTarget.textContent = say("setup.connect")
+    this.choicesTarget.hidden = !(ready && usb && this.connectFailed)
+    this.androidCardTarget.hidden = true
+    this.usbCardTarget.hidden = this.choicesTarget.hidden
+    this.connectSecondaryTarget.hidden = true
+    this.connectTextTarget.textContent = say(ready ? "setup.find_new" : "setup.find_new_usb")
+    this.connectHintTarget.textContent = ""
+    this.#show("connect", { notice: this.failure, scopes: ["activation_notices", "setup_notices", "notices"] })
+  }
+
   #matchesInstalled(unit, { product, tag, build }) {
     if (product && unit.product !== product) return false
     if (tag !== null && tag !== undefined && unit.tag !== tag) return false
@@ -526,7 +748,7 @@ export default class extends Controller {
   }
 
   #handoffCode({ product, tag, build }) {
-    const query = new URLSearchParams({ installed: product })
+    const query = new URLSearchParams({ installed: product ?? this.productValue })
     if (tagText(tag)) query.set("tag", tagText(tag).toLowerCase())
     if (build) query.set("build", build)
     return `${this.handoffValue}?${query}`
@@ -541,30 +763,26 @@ export default class extends Controller {
   #awaiting() {
     const state = this.installer.state
     if (state.phase === "written") return state
-    return state.phase === "idle" ? this.resumed : null
+    if (state.phase !== "idle") return null
+    return this.resumed ?? (this.intentValue === "activate" && !this.abandoned ? { product: null, tag: null, build: null, usbLink: true, from: "activate" } : null)
   }
 
   #installerChanged(state) {
+    if (state.phase === "writing") this.wroteTo = state.port
     if (state.phase === "running_skyblip" && state.port) {
       this.#connectPickedUsb(state.port)
       return
     }
-    if (state.phase === "esp_rom") {
-      this.#openSkypostInstall()
-      return
+    if (state.writer === "esp_rom" && this.channelValue && state.phase === "identified") {
+      return this.#startOver({ key: "skypost_fixed_channel" })
     }
-    if (state.phase === "written") {
+    if (state.phase === "written" && state.wrote) {
       this.connectFailed = false
+      this.resumedHere = false
       const { product, tag, trusted, build, usbLink } = state
       this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: Boolean(usbLink) }))
     }
     this.#render()
-  }
-
-  #openSkypostInstall() {
-    const link = this.element.querySelector('a[href*="/skypost/install"]')?.getAttribute("href")
-    const path = link || this.setupValue.replace(/\/setup$/, "/skypost/install")
-    Turbo.visit(path)
   }
 
   #handedOver() {
@@ -581,6 +799,8 @@ export default class extends Controller {
     this.resumed = null
     this.handedOff = false
     this.connectFailed = false
+    this.resumedHere = false
+    this.abandoned = true
     this.#storage()?.removeItem(INSTALLED_KEY)
   }
 
@@ -596,16 +816,20 @@ export default class extends Controller {
   #onboarding() {
     const { stage, failure } = this.onboarding
     if (stage === "aircraft") return this.#aircraft()
+    if (stage === "station") return this.#station()
     if (stage === "done") return this.#done()
     const unit = this.unit
-    const activator = unit.product === "go" ? this.#activator(unit) : null
+    const station = unit.product === "skypost"
+    const ready = stage === "ready"
+    const activator = ACTIVATES.has(unit.product) && !ready ? this.#activator(unit) : null
     const confirming = activator?.state.phase === "confirming"
-    this.finishTextTarget.textContent = stage === "pairing" ? this.#pairingText() : !activator ? "" : confirming ? say("setup.confirm_activation")
-      : ACTIVATING[activator.state.phase] ? say(ACTIVATING[activator.state.phase]) : say("setup.activating", { name: `Go ${tagText(unit.tag) ?? ""}`.trim() })
-    if (this.glass) confirming ? this.glass.show({ title: "ACTIVATE", prompt: "register", product: "Go" }) : this.glass.hide()
+    this.activateTarget.hidden = !ready || !unit.linked
+    this.finishTextTarget.textContent = ready ? say("setup.ready_to_activate", { name: shortName(unit) }) : stage === "pairing" ? this.#pairingText() : !activator ? "" : confirming ? say(station ? "setup.confirm_activation_skypost" : "setup.confirm_activation")
+      : ACTIVATING[activator.state.phase] ? say(ACTIVATING[activator.state.phase]) : say("setup.activating", { name: this.#name(unit) })
+    if (this.glass) confirming ? this.glass.show({ title: "ACTIVATE", prompt: "register", product: PRODUCT_WORDS[unit.product], station }) : this.glass.hide()
     this.pressBravoTarget.hidden = stage !== "pairing" || this.onboarding.step !== "press_bravo"
     this.retryTarget.hidden = !failure || RECONNECT.has(failure.key)
-    this.reconnectTarget.hidden = !RECONNECT.has(failure?.key)
+    this.reconnectTarget.hidden = !RECONNECT.has(failure?.key) && !(ready && !unit.linked)
     const waiting = this.#awaiting()
     const unitMayHaveUsb = unit.state?.identity ? Boolean(unit.state.identity.usbLink) : unit.state?.identityRefused !== "unknown_command"
     const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : unitMayHaveUsb)
@@ -622,7 +846,30 @@ export default class extends Controller {
     return say(`tango.steps.${this.onboarding.step}`, { go: shortName(go), bravo: shortName(bravo) })
   }
 
+  #station() {
+    const unit = this.unit
+    const state = unit.linked ? unit.state : null
+    if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") {
+      this.clearSecret()
+      return this.#finished({ saved: true })
+    }
+    this.stationForm.render(state)
+    const working = Boolean(this.saving) && ["asking", "confirming"].includes(state?.phase)
+    const again = !unit.linked || Boolean(state?.refusedOnDevice)
+    const changed = Object.keys(this.stationForm.changes).length > 0
+    this.stationFieldsTarget.disabled = working || !state?.settings
+    this.saveStationTarget.hidden = again
+    this.saveStationTarget.disabled = working || !state?.settings
+    this.saveStationTarget.textContent = say(changed ? "setup.save" : "setup.done")
+    this.stationReconnectTarget.hidden = !again
+    this.stationLaterTarget.hidden = working || (!changed && !again)
+    const confirming = working && state.phase === "confirming"
+    if (this.glass) confirming ? this.glass.show({ title: "SETTINGS", prompt: "set", product: PRODUCT_WORDS.skypost, station: true }) : this.glass.hide()
+    this.#show("station", { notice: this.#saveNotice(unit) ?? (unit.linked ? null : unit.state?.notice), scopes: ["skypost.station.notices", "set_notices", "notices"] })
+  }
+
   #case() {
+    if (this.unit.product === "skypost") return "skypost"
     const go = this.unit.product === "go" ? this.unit : null
     const paired = this.unit.state?.pairedTag !== null && this.unit.state?.pairedTag !== undefined
     if (paired) return "tango"
@@ -639,7 +886,7 @@ export default class extends Controller {
     const kind = this.#case()
     const target = this.#aircraftUnit()
     const state = target?.state
-    if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") return this.#finished()
+    if (this.saving && state?.notice?.during === "set" && state.notice.key === "saved") return this.#finished({ saved: true })
     if (state?.settings && this.filled !== target) this.#fill(state.settings, target)
     const shown = kind === "tango" && !this.editing ? [] : FIELDS[kind]
     for (const field of this.aircraftFieldsTarget.querySelectorAll("[data-setting]")) field.hidden = !shown.includes(field.dataset.setting)
@@ -684,7 +931,7 @@ export default class extends Controller {
     return typed
   }
 
-  #finished() {
+  #finished({ saved = false } = {}) {
     const kind = this.#case()
     const shown = this.#aircraftUnit() ?? this.unit
     const partner = kind === "tango" ? this.fleet.units.find(unit => unit !== shown && unit.linked && unit.product === PARTNER[shown.product]) : null
@@ -697,8 +944,9 @@ export default class extends Controller {
       partnerName: partner ? shortName(partner) : "",
       other: PARTNER[this.unit.product],
     }
+    this.doneInfo.saved = saved
     this.doneHandedOff = false
-    sharedJournal().record("installer.finished", { kind, saved: Boolean(this.saving) })
+    sharedJournal().record("installer.finished", { kind, saved })
     this.#forget()
     this.saving = false
     this.#stage({ stage: "done" })
@@ -706,12 +954,16 @@ export default class extends Controller {
 
   #done() {
     if (this.glass) this.glass.hide()
-    const { kind, slug, name, listName, partnerName, other } = this.doneInfo
-    this.doneTextTarget.textContent = say(`setup.done_${kind}`, { name, partner: partnerName })
+    const { kind, shown, saved, slug, name, listName, partnerName, other } = this.doneInfo
+    const station = kind === "skypost"
+    const unsaved = shown.linked && shown.state?.settings?.wifi_ssid ? "setup.done_skypost_kept" : "setup.done_skypost_later"
+    this.doneTextTarget.textContent = say(station && !saved ? unsaved : `setup.done_${kind}`, { name, partner: partnerName })
+    this.stationDoneTarget.hidden = !station
+    if (station) this.stationReadiness.render(shown)
     this.openTarget.href = this.#path(slug)
     this.openTarget.textContent = say("setup.open", { name })
     const known = this.fleet.units.some(unit => unit.product === other && (unit.remembered || unit.linked))
-    this.setUpPartnerTarget.hidden = known || Boolean(this.doneHandedOff)
+    this.setUpPartnerTarget.hidden = !other || known || Boolean(this.doneHandedOff)
     this.setUpPartnerTarget.href = `${this.setupValue}?for=${this.unit.slug}`
     this.setUpPartnerTarget.textContent = say("tango.set_up", { other: PRODUCT_WORDS[other] })
     const offerPhone = browserSupport() === "usb" && bluetoothReadiness().ready
@@ -768,12 +1020,10 @@ export default class extends Controller {
     const message = notice ? sayNotice(notice, ...scopes) : ""
     const portClosed = notice?.key === "port_closed"
     const portTrouble = portClosed || notice?.key === "port_busy" || notice?.key === "port_busy_linux"
-    const running = (panel === "unsupported" || portClosed) && bluetoothReadiness().ready
-    this.messageTarget.hidden = !message && !running
+    this.messageTarget.hidden = !message
     this.messageTextTarget.hidden = !message
     this.messageTextTarget.textContent = message
-    this.connectRunningTarget.hidden = !running
-    this.enterDriveTarget.hidden = !portTrouble
+    this.enterDriveTarget.hidden = !portTrouble || this.installer.state.writer === "esp_rom"
     this.noDeviceTarget.hidden = !portClosed
     for (const each of this.downgradedBootloaderTargets) each.hidden = notice?.key !== "downgraded_bootloader"
   }

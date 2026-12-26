@@ -4,7 +4,7 @@ import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_updat
 import { partnerSlugOf } from "#skyblip/tango"
 import { DeviceController } from "controllers/briefing/device"
 import { changesSince } from "controllers/briefing/changelog"
-import { factsOf, imageName, productWord, runningName, shortName, trackOf } from "controllers/briefing/facts"
+import { factsOf, imageName, productWord, runningName, shortName, startedText, trackOf } from "controllers/briefing/facts"
 import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
 import { byCable, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -26,7 +26,7 @@ const needsUpdate = state => Boolean(state?.file) && (state.upgrade === true || 
 export default class extends DeviceController {
   static targets = [
     "channel", "channelValue", "cable", "cableRelease", "panel", "primaryName", "doneActions", "extras", "extrasTitle", "status", "progress", "bar", "progressText",
-    "message", "report", "changes", "changeList", "installBoth", "install", "back", "other", "file", "release", "recovery", "recover",
+    "message", "report", "changes", "changeList", "tryAgain", "installBoth", "install", "track", "trial", "later", "back", "other", "file", "release", "recovery", "recover",
     "partner", "partnerLink", "partnerFacts", "partnerStatus", "partnerProgress", "partnerBar", "partnerProgressText",
     "partnerMessage", "partnerReport", "partnerActions", "partnerConnect", "partnerReconnect", "partnerInstall", "partnerCable", "partnerCableRelease",
   ]
@@ -84,6 +84,17 @@ export default class extends DeviceController {
     this.estimates.delete(this.unit)
     this.fileTarget.value = ""
     this.unit.updater.install()
+  }
+
+  async tryAgain() {
+    this.estimates.delete(this.unit)
+    this.fileTarget.value = ""
+    try {
+      await this.unit.tryAgain(updater => updater.install())
+    } catch (error) {
+      console.warn("The device could not reconnect to ask again:", error.message)
+    }
+    this.render()
   }
 
   installBoth() {
@@ -184,9 +195,10 @@ export default class extends DeviceController {
     this.#changes(unit, state, partner)
     this.#channel(unit, busy(state))
     this.#install(unit, state, asks, partnerSlug, partner)
-    this.recoverTarget.disabled = !asks
+    this.#station(unit, state)
+    if (this.hasRecoverTarget) this.recoverTarget.disabled = !asks
     this.otherTarget.hidden = busy(state)
-    this.recoveryTarget.hidden = busy(state)
+    if (this.hasRecoveryTarget) this.recoveryTarget.hidden = busy(state) || !unit.can("recovery")
     const done = doneOf(state)
     this.statusTarget.textContent = this.#status(unit, state, { planned: this.planned, cablePicked: this.cablePicked, showOffer: false })
     this.statusTarget.classList.toggle("is-good", done)
@@ -339,13 +351,31 @@ export default class extends DeviceController {
 
   #channel(unit, working) {
     const planned = planFor(unit, this.shelf, this.betas)
+    this.planned = planned
+    if (!this.hasChannelTarget) return this.#withoutCable()
     this.channelTarget.hidden = !this.#shelfSettled() || !planned.channel || working
     if (planned.channel) this.channelValueTarget.textContent = say(`channel.names.${planned.channel}`)
     this.channelValueTarget.classList.toggle("is-off-release", planned.channel !== "release")
-    this.planned = planned
     const file = unit.state.file
     this.cableTarget.hidden = working || !(this.cablePicked || (!file && planned.say === "cable"))
     this.cableReleaseTarget.hidden = working || Boolean(file) || planned.say !== "wait"
+  }
+
+  #withoutCable() {
+    this.cableTarget.hidden = true
+    this.cableReleaseTarget.hidden = true
+  }
+
+  #station(unit, state) {
+    if (!this.hasTrackTarget) return
+    const { channel } = this.planned
+    const { updateCheckedSAgo: ago } = state.stationStatus ?? {}
+    const checked = typeof ago === "number" ? say("words.last_check", { at: startedText(Date.now() - ago * 1000) }) : null
+    this.trackTarget.hidden = !channel
+    this.trackTarget.textContent = [channel && say(`firmware.station_track.${channel === "development" ? "development" : "release"}`), checked].filter(Boolean).join(" ")
+    const offered = !this.installTarget.hidden && Boolean(state.file)
+    this.trialTarget.hidden = !offered && !(state.refusedOnDevice && state.file)
+    this.laterTarget.hidden = this.trialTarget.hidden
   }
 
   #upgradeToFull(unit, state) {
@@ -358,6 +388,8 @@ export default class extends DeviceController {
   #install(unit, state, asks, partnerSlug, partner) {
     const { file, advice } = state
     const airborne = state.status?.flight === "airborne"
+    this.tryAgainTarget.hidden = !state.refusedOnDevice
+    this.tryAgainTarget.disabled = !file || Boolean(taken(unit))
     this.installTarget.disabled = !asks || !file || Boolean(taken(unit)) || !this.#shelfSettled()
     const settling = state.image?.state === "probation" || state.image?.imu === "writing"
     const restoresMotionSensor = restoresImu(state)
@@ -392,7 +424,7 @@ export default class extends DeviceController {
     if (phase === "installing") return say("words.installing")
     if (phase === "rebooting") return `${say("words.installing")} ${say("words.reconnecting")}`
     if (phase === "recovering") return say(unit.product === "bravo" ? "notices.recovering_bravo" : "notices.recovering")
-    if (image?.state === "probation") return say("words.probation", { version: running ?? image.to ?? "" })
+    if (image?.state === "probation") return say(unit.product === "skypost" ? "words.station_probation" : "words.probation", { version: running ?? image.to ?? "" })
     if (doneOf(state)) return say("words.done", { version: running })
     if (taken(unit)) return ""
     if (state.motionSensorWithoutFirmware) return say("words.motion_sensor_without_firmware", { version: running })
@@ -400,7 +432,7 @@ export default class extends DeviceController {
     if (upgrade === false) return say("words.newest", { version: running })
     if (state.identityRefused && !file) return say("words.no_product")
     if (cablePicked) return say("channel.says.cable")
-    if (!file && ["cable", "wait"].includes(planned?.say)) return say(`channel.says.${planned.say}`, { target: planned.target?.dataset.label ?? planned.target?.textContent ?? "", channel: say(`channel.names.${planned.channel}`) })
+    if (!file && unit.product !== "skypost" && ["cable", "wait"].includes(planned?.say)) return say(`channel.says.${planned.say}`, { target: planned.target?.dataset.label ?? planned.target?.textContent ?? "", channel: say(`channel.names.${planned.channel}`) })
     if (!file && this.shelf && fitting(this.shelf, unit).length === 0) return say("words.no_image")
     if (showOffer && upgrade === true && file) return say("words.firmware_out", { version: imageName(file) })
     return ""
@@ -418,7 +450,8 @@ export default class extends DeviceController {
     const left = minutes ? say("words.left", { minutes }) : say("words.estimating")
     const product = productWord(unit)
     const keepWord = unit.transport === "usb" ? "words.keep_plugged_in" : "words.keep_close"
-    text.replaceChildren(...[`${sent} · ${left}`, say(keepWord, { product }), say(unit.product === "bravo" ? "words.stops" : "words.stops_with_pad", { product })]
+    const stops = { go: "words.stops_with_pad", bravo: "words.stops" }[unit.product]
+    text.replaceChildren(...[`${sent} · ${left}`, say(keepWord, { product }), stops ? say(stops, { product }) : null].filter(Boolean)
       .map(line => Object.assign(document.createElement("span"), { textContent: line })))
   }
 
@@ -443,10 +476,15 @@ export default class extends DeviceController {
     if (said && (!includeNotes || !state.refusedOnDevice)) lines.push(sayNotice(notice, "notices"))
     if (failure) lines.push(sayNotice(failure, "notices"))
     if (this.shelfFailed.get(unit)) lines.push(say("notices.shelf_failed"))
-    const attempted = state.attempt?.restarted ? state.attempt.version : null
+    const { outcome } = unit
+    const attempted = state.attempt?.restarted ? state.attempt.version : outcome?.key === "not_installed" ? outcome.expected : null
     const cause = installCause({ image, report: state.installReport, running: state.running, attempted })
     if (cause) lines.push(say(`notices.install_report.${cause}`, { running: state.running, attempted }))
     else if (IMAGE_NOTES[image?.state] && image.state !== "probation") lines.push(`${say(`notices.${IMAGE_NOTES[image.state]}`)} ${image.to ?? ""}`.trim())
+    if (outcome?.key === "rolled_back" && outcome.missing) lines.push(say(`words.missing_proof.${unit.product === "skypost" && outcome.missing === "gnss" ? "satellite_time" : outcome.missing}`))
+    if (outcome?.key === "not_finished") lines.push(say("words.update_not_finished", { expected: outcome.expected, running: outcome.running }))
+    if (outcome?.key === "superseded") lines.push(say("words.superseded", { running: outcome.running }))
+    if (outcome?.key === "updating") lines.push(say("words.self_updating"))
     if (image?.imu === "writing") lines.push(say("notices.imu_writing"))
     const lowPower = (image && !image.swapPowered) || (notice?.key === "low_power" && !notice.during)
     if (lowPower) lines.push(say("notices.low_power"))
@@ -468,7 +506,7 @@ export default class extends DeviceController {
       const lamp = candidate.product === "bravo"
       const product = productWord(candidate)
       if (phase === "confirming" && task === "dfu") {
-        return this.glass.show({ title: "FIRMWARE", prompt: "dfu", argument: file?.version ?? "", product, lamp, remembers: state.trust === "proven" })
+        return this.glass.show({ title: "FIRMWARE", prompt: "dfu", argument: file?.version ?? "", product, lamp, station: candidate.product === "skypost", remembers: state.trust === "proven" })
       }
       if (candidate === unit && phase === "confirming" && task === "recovery") {
         return this.glass.show({ title: "RECOVERY", prompt: "recovery", product, lamp })

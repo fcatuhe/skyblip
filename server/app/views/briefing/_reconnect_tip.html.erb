@@ -1,0 +1,11 @@
+<%# locals: (dismissible: true) %>
+<%= tag.section class: "reconnect-tip", hidden: true, aria: { labelledby: "reconnect-tip-title" }, data: { controller: "reconnect-tip", reconnect_tip_dismissible_value: dismissible } do %>
+  <h2 id="reconnect-tip-title"><%= t("briefing.bluetooth_check.remember") %></h2>
+  <p><%= t("briefing.bluetooth_check.remember_works") %> <%= t("briefing.bluetooth_check.remember_how") %></p>
+  <div class="reconnect-tip-actions">
+    <%= render "briefing/copy_code", code: "chrome://flags/#enable-web-bluetooth-new-permissions-backend" %>
+    <% if dismissible %>
+      <button type="button" class="button-app button-app--small button-app--text" data-action="reconnect-tip#dismiss"><%= t("briefing.bluetooth_check.dismiss") %></button>
+    <% end %>
+  </div>
+<% end %>

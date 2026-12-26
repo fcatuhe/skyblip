@@ -172,10 +172,11 @@
 
   class Device {
     constructor(options) {
-      Object.assign(this, { product: 'go', nodeNum: 0x9a3f2a, hwModel: 7, mode: 'meshtastic', unit: null, flashDelayMs: 0, refusesOpen: false, usbPermitted: false }, options);
+      Object.assign(this, { product: 'go', nodeNum: 0x9a3f2a, hwModel: 7, mode: 'meshtastic', unit: null, flashDelayMs: 0, refusesOpen: false, usbPermitted: false, mac: null, jedec: 0x1740ef, needsGesture: false, cutWhileWriting: false }, options);
     }
 
     port() {
+      if (this.mode === 'esp_rom') return this.romPort();
       const device = this;
       let push;
       const readable = new ReadableStream({ start: controller => (push = controller) });
@@ -197,7 +198,6 @@
       const ports = {
         go: { meshtastic: [0x239a, 0x4405], silent: [0x239a, 0x4405], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] },
         bravo: { meshtastic: [0x239a, 0x8029], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] },
-        skypost: { esp_rom: [0x303a, 0x1001] },
       };
       const [usbVendorId, usbProductId] = ports[device.product][device.mode] ?? [device.product === 'go' ? 0x239a : 0x2886, 0x1234];
       return (device.served = Object.assign(new EventTarget(), {
@@ -211,8 +211,84 @@
       }));
     }
 
+    romPort() {
+      if (this.served) return this.served;
+      const device = this;
+      const port = new EventTarget();
+      const registers = new Map([
+        [0x40001000, 9],
+        [0x60007044, Number.parseInt(this.mac.slice(4), 16)],
+        [0x60007048, Number.parseInt(this.mac.slice(0, 4), 16)],
+      ]);
+      let input;
+      let sent = [];
+      const answer = async (op, data) => {
+        const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        const word = at => view.getUint32(at, true);
+        let value = 0;
+        let status = [0, 0, 0, 0];
+        if (op === 0x08 && device.needsGesture) return;
+        if (op === 0x0a) value = registers.get(word(0)) ?? 0;
+        if (op === 0x09) {
+          const [address, written, mask] = [word(0), word(4), word(8)];
+          registers.set(address, (((registers.get(address) ?? 0) & ~mask) | (written & mask)) >>> 0);
+          if (address === 0x60002000) {
+            registers.set(0x60002058, device.jedec);
+            registers.set(0x60002000, 0);
+          }
+        }
+        if (op === 0x10) {
+          sent = [];
+          fakeUsb.erased++;
+        }
+        if (op === 0x11) {
+          sent.push(data.slice(16));
+          if (device.cutWhileWriting) {
+            device.cutWhileWriting = false;
+            return input.close();
+          }
+        }
+        if (op === 0x13) status = [1, 5, 0, 0];
+        const reply = new Uint8Array(12);
+        reply.set([1, op, 4, 0]);
+        new DataView(reply.buffer).setUint32(4, value, true);
+        reply.set(status, 8);
+        const { slipEncode } = await import('#skyblip/esp_flasher');
+        input.enqueue(slipEncode(reply));
+        if (op === 0x12) device.flashStation(sent);
+      };
+      this.served = Object.assign(port, {
+        getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }),
+        setSignals: async () => {},
+        open: async () => {
+          if (device.refusesOpen) throw named('NetworkError', 'Failed to open serial port.');
+          port.readable = new ReadableStream({ start: controller => (input = controller) });
+          port.writable = new WritableStream({
+            async write(chunk) {
+              if (chunk[0] === 0x94 && chunk[1] === 0xc3) return device.hwModel && device.hear([...chunk.slice(4)], bytes => input.enqueue(bytes));
+              if (chunk[0] !== 0xc0 || chunk.length < 10) return;
+              const { slipDecode } = await import('#skyblip/esp_flasher');
+              const request = slipDecode(chunk);
+              await answer(request[1], request.slice(8));
+            },
+          });
+        },
+        close: async () => {},
+      });
+      return this.served;
+    }
+
+    async flashStation(chunks) {
+      const image = new Uint8Array(await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+      const { readImage, versionText } = await import('#skyblip/image');
+      fakeUsb.flashed.push(image.length);
+      fakeUsb.build = versionText(readImage(image.subarray(0x20000)).version);
+      fakeUsb.plugged = null;
+      fakeUsb.plugSkyblip({ ...this.unit, running: fakeUsb.build, usbLink: true });
+    }
+
     hear(payload, push) {
-      if (this.mode !== 'meshtastic') return;
+      if (!['meshtastic', 'esp_rom'].includes(this.mode)) return;
       const key = payload[0];
       if (key === 0x18) {
         push(encoder.encode('INFO  | ??:??:?? 2 [Router] Booting\r\n'));
@@ -253,6 +329,7 @@
     drive: null,
     asked: [],
     restarts: 0,
+    erased: 0,
     flashed: [],
     trusted: null,
     skyblips: [],

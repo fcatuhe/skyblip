@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/legacy_station"
+import { joinFleet } from "#skyblip/fleet"
 import { betasIn, shelfIn } from "controllers/briefing/shelf"
 
 export class DeviceController extends Controller {
