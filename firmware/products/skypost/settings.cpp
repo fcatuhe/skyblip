@@ -205,6 +205,8 @@ bool from_blob(const uint8_t* data, size_t bytes, Settings& out) {
 
 int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
                     uint8_t* out, int capacity) {
+    const Settings defaults{};
+    const bool emit_defaults = command == link::Command::Defaults;
     cbor::Writer writer(out, capacity);
     writer.add_code(link::kCommandKey, command);
     if (address) writer.add_unsigned(link::config_key::kAddress, *address);
@@ -212,10 +214,14 @@ int format_settings(link::Command command, const Settings& values, settings::Air
     writer.add_text(link::config_key::kWifiSsid, values.wifi_ssid);
     writer.add_code(link::config_key::kRelayMode, values.relay_mode);
     writer.add_code(link::config_key::kFeedSource, values.feed_source);
-    writer.add_text(link::config_key::kOgnHost, values.ogn_host);
-    writer.add_unsigned(link::config_key::kOgnPort, values.ogn_port);
-    writer.add_text(link::config_key::kAdsbfiHost, values.adsbfi_host);
-    writer.add_unsigned(link::config_key::kAdsbfiPort, values.adsbfi_port);
+    if (emit_defaults || std::strcmp(values.ogn_host, defaults.ogn_host) != 0)
+        writer.add_text(link::config_key::kOgnHost, values.ogn_host);
+    if (emit_defaults || values.ogn_port != defaults.ogn_port)
+        writer.add_unsigned(link::config_key::kOgnPort, values.ogn_port);
+    if (emit_defaults || std::strcmp(values.adsbfi_host, defaults.adsbfi_host) != 0)
+        writer.add_text(link::config_key::kAdsbfiHost, values.adsbfi_host);
+    if (emit_defaults || values.adsbfi_port != defaults.adsbfi_port)
+        writer.add_unsigned(link::config_key::kAdsbfiPort, values.adsbfi_port);
     writer.add_integer(link::config_key::kAntennaGainCentiDbd, values.antenna_gain_centi_dbd);
     writer.add_integer(link::config_key::kCableLossCentiDb, values.cable_loss_centi_db);
     return writer.finish();
@@ -223,22 +229,30 @@ int format_settings(link::Command command, const Settings& values, settings::Air
 
 bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
                     link::Reason& refusal) {
+    const Settings defaults{};
     Settings candidate = base;
     bool dummy = false;
     bool ssid_set = false;
     bool passphrase_set = false;
+    bool ogn_host_set = false;
+    bool adsbfi_host_set = false;
     if (!read_optional_text(frame, link::set_key::kStationName, candidate.station_name, dummy,
                             refusal) ||
         !read_optional_text(frame, link::set_key::kWifiSsid, candidate.wifi_ssid, ssid_set,
                             refusal) ||
         !read_optional_text(frame, link::set_key::kWifiPassphrase, candidate.wifi_passphrase,
                             passphrase_set, refusal) ||
-        !read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host, dummy, refusal) ||
-        !read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host, dummy,
-                            refusal))
+        !read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host, ogn_host_set,
+                            refusal) ||
+        !read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host,
+                            adsbfi_host_set, refusal))
         return false;
     if (ssid_set && candidate.wifi_ssid[0] == '\0' && !passphrase_set)
         candidate.wifi_passphrase[0] = '\0';
+    if (ogn_host_set && candidate.ogn_host[0] == '\0')
+        std::memcpy(candidate.ogn_host, defaults.ogn_host, sizeof(candidate.ogn_host));
+    if (adsbfi_host_set && candidate.adsbfi_host[0] == '\0')
+        std::memcpy(candidate.adsbfi_host, defaults.adsbfi_host, sizeof(candidate.adsbfi_host));
 
     const Result<uint32_t> relay_mode = frame.read_unsigned(link::set_key::kRelayMode);
     if (relay_mode.status() != Status::NotFound) {
@@ -273,6 +287,8 @@ bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& o
         !read_optional_i16(frame, link::set_key::kCableLossCentiDb, candidate.cable_loss_centi_db,
                            refusal))
         return false;
+    if (candidate.ogn_port == 0) candidate.ogn_port = defaults.ogn_port;
+    if (candidate.adsbfi_port == 0) candidate.adsbfi_port = defaults.adsbfi_port;
 
     if (!valid(candidate)) {
         refusal = valid_wifi(candidate) && valid_feeds(candidate) ? link::Reason::OutOfRange

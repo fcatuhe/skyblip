@@ -20,7 +20,7 @@ Station::Station(const StationPorts& station_ports, StationBus& station_bus,
       uplink_(ports_.rf, ports_.random, table_, figures.radio_ceiling_dbm),
       update_(ports_.server, ports_.dfu, ports_.staging, ports_.key_value),
       link_(ports_.link, ports_.dfu, ports_.key_value, activation_, power_, update_, settings_,
-            *this),
+            snapshot_, *this),
       screen_(ports_.display, canvas) {}
 
 bool Station::apply(const Settings& settings) {
@@ -44,6 +44,8 @@ void Station::begin(uint32_t now_ms, power::ResetReason reset_reason,
     screen_.begin(now_ms);
     if (!power_.state().battery_flat) uplink_.begin(now_ms);
     describe_station();
+    publish(now_ms, std::nullopt);
+    link_.notify_status(now_ms);
 }
 
 void Station::load_settings() {
@@ -96,6 +98,7 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     update_.tick(now_ms, health, {uplink_.state().idle_ms, power_.may_update()});
     link_.tick(now_ms);
     publish(now_ms, utc);
+    link_.notify_status(now_ms);
     if (update_.reboot_requested()) {
         if (!reboot_requested_ms_) {
             reboot_requested_ms_ = now_ms;
@@ -168,6 +171,7 @@ void Station::switch_off(uint32_t now_ms) {
         halted_ = true;
         uplink_.halt();
         publish(now_ms, gnss_.utc_at(ports_.clock.microseconds()));
+        link_.notify_status(now_ms);
         screen_.show_off(now_ms, snapshot_);
     }
     (void)power_.switch_off();
