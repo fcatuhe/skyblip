@@ -736,6 +736,7 @@ en:
       cancelled: Refused on the device. Reconnect before the device can ask again.
       refused_on_device: Refused on the device. Reconnect before the device can ask again.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
+      busy: The device is busy with another update. Wait for it to finish, then try again.
       nothing_staged: The device could not read the image back. Install again.
       not_approved: The image that arrived is not the version you allowed. Install again.
       window_closed: "The upload window closed. Install again. The upload resumes where it stopped."

@@ -72,6 +72,37 @@ constexpr int kPromptDetailBytes = 128;
 constexpr uint64_t kChannelKeys = (uint64_t{1} << link::set_key::kFirmwareChannel) |
                                   (uint64_t{1} << link::set_key::kFirmwareChannelAt);
 
+constexpr int kWidestConfigFrameBytes = 256;
+
+struct ConfigPolicy {
+    uint64_t set_keys{link::host_keys(link::Command::Set) & ~link::kSkypostConfigKeys};
+    int config_frame_bytes{comms::kSmallestSupportedPayloadBytes};
+    bool serve_diagnostics{true};
+    bool serve_recovery{true};
+    bool serve_power_off{true};
+    bool serve_gnss_cold_start{true};
+    bool serve_firmware_channel{true};
+    bool serve_station_status{false};
+    bool push_airborne_status{true};
+    bool enforce_rx_mtu{false};
+    bool refuse_wide_config{false};
+    bool validate_cbor{false};
+    bool downgrade_follows_release{false};
+    bool immediate_unlock{false};
+    bool cancel_closes_upload_window{false};
+};
+
+class ConfigHooks {
+   public:
+    virtual ~ConfigHooks() = default;
+    virtual int format_station_status(uint8_t*, int) { return 0; }
+    virtual void on_station_status_sent() {}
+    virtual bool reserve_staging() { return true; }
+    virtual void release_staging() {}
+    virtual bool install_staged(const ports::ImageVersion&) { return true; }
+    virtual void on_unlocked() {}
+};
+
 class ConfigService {
    public:
     ConfigService(ports::Link& link, SettingsStore& store, ports::Dfu* dfu = nullptr,
@@ -80,6 +111,16 @@ class ConfigService {
           store_(store),
           dfu_(dfu),
           timing_statistics_(timing_statistics) {}
+
+    void set_policy(const ConfigPolicy& policy) { policy_ = policy; }
+    void set_hooks(ConfigHooks* hooks) { hooks_ = hooks; }
+    void set_capabilities(uint32_t capabilities) { capabilities_ = capabilities; }
+    void set_power_gates(bool settings_writable, bool swap_powered) {
+        settings_writable_override_ = settings_writable;
+        swap_powered_override_ = swap_powered;
+    }
+
+    void reset_session();
 
     void set_flight_state(flight::FlightState state);
     flight::FlightState flight_state() const { return flight_state_; }
@@ -99,8 +140,16 @@ class ConfigService {
 
     void resume_replies(uint32_t now_ms) { channel_.resume(now_ms); }
     bool replying() const { return channel_.replying(); }
+    bool busy_for_push() const {
+        return channel_.replying() || refusal_owed_.has_value() || install_held_;
+    }
+    int payload_bytes() const { return channel_.payload_bytes(); }
+    Status broadcast_frame(const uint8_t* frame, int bytes) {
+        return channel_.broadcast(frame, bytes);
+    }
 
     bool upload_allowed() const { return upload_window_open_ && !install_held_; }
+    const ports::ImageVersion& requested_version() const { return requested_version_; }
     const ports::ImageVersion& approved_version() const { return approved_version_; }
     bool receiving_firmware() const { return upload_allowed() && !in_flight(); }
     bool updating() const { return upload_window_open_; }
@@ -134,11 +183,11 @@ class ConfigService {
     void set_supply_warned(bool warned) { supply_warned_ = warned; }
 
     bool settings_writable() const {
-        return power::may_write(diagnostics_.power_level, supply_warned_,
-                                power::DurableWrite::Settings);
+        return settings_writable_override_.value_or(power::may_write(
+            diagnostics_.power_level, supply_warned_, power::DurableWrite::Settings));
     }
 
-    bool swap_powered() const { return settings_writable(); }
+    bool swap_powered() const { return swap_powered_override_.value_or(settings_writable()); }
 
     void set_image_state(dfu::ImageState state, const dfu::UpdateRecord& record) {
         image_state_ = state;
@@ -176,7 +225,8 @@ class ConfigService {
     bool prompt_trusts_browser() const {
         return (pending_ == Pending::Set || pending_ == Pending::Dfu ||
                 pending_ == Pending::Register || pending_ == Pending::Pair) &&
-               prompt_enrolls_ && browsers_.enrolls(channel_.claim().peer());
+               prompt_enrolls_ && !channel_.is_wired(channel_.claim().peer()) &&
+               browsers_.enrolls(channel_.claim().peer());
     }
     uint32_t prompt_seconds_left(uint32_t now_ms) const;
     bool settings_dirty() const { return settings_dirty_; }
@@ -238,14 +288,19 @@ class ConfigService {
         channel_.acknowledge(accepted, reason);
     }
     void refuse(link::Reason reason) { acknowledge(false, reason); }
+    void refuse_or_owe(link::Reason reason);
     void refuse_too_wide() { channel_.refuse_too_wide(); }
     bool prompt_refused();
     void forget_peer(const events::Peer& peer);
     void forget_holder();
+    bool reserve_staging();
+    void release_staging();
+    void close_upload_window();
     void stage(Pending pending, link::Reason reason);
     void send_config();
     void send_aircraft(const cbor::Reader& frame);
     void send_status();
+    void send_station_status();
     void send_defaults();
     void push_status();
     int format_status(uint8_t* out, int capacity, std::optional<uint32_t> revision = std::nullopt);
@@ -291,6 +346,7 @@ class ConfigService {
     void open_upload_window();
     void apply_settings(const cbor::Reader& frame, bool remember = true);
     bool in_flight() const { return flight_state_ == flight::FlightState::Airborne; }
+    bool wired_ground() const { return !in_flight() && channel_.is_wired(channel_.claim().peer()); }
     bool activated() const { return identity_ != nullptr && identity_->activated(); }
     bool register_exempt() const { return pending_ == Pending::Register && !activated(); }
     bool prompt_allowed() const { return prompt_allowed_in(flight_state_); }
@@ -299,6 +355,11 @@ class ConfigService {
                       comms::IdentityLink::kRegistrationFrameBytes,
                   "a registration frame must be holdable");
 
+    ConfigPolicy policy_{};
+    ConfigHooks* hooks_{nullptr};
+    std::optional<uint32_t> capabilities_{};
+    std::optional<bool> settings_writable_override_{};
+    std::optional<bool> swap_powered_override_{};
     comms::Diagnostics diagnostics_{};
     comms::ConfigChannel channel_;
     SettingsStore& store_;
@@ -337,7 +398,9 @@ class ConfigService {
     bool prompt_enrolls_{false};
     bool settings_dirty_{false};
     bool upload_window_open_{false};
-    bool window_closed_owed_{false};
+    bool staging_reserved_{false};
+    std::optional<link::Reason> refusal_owed_{};
+    events::Peer upload_peer_{0, 0};
     bool install_held_{false};
     uint32_t upload_window_opened_ms_{0};
     uint32_t pending_since_ms_{0};

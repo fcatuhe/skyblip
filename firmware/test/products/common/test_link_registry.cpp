@@ -656,7 +656,7 @@ TEST_CASE("link registry: a skyPost answers station_status and advertises its ca
                                 "{\"command\":\"identity\"}"));
     rig.run_ms(50);
     const std::string identity = link_text(rig.link.last_to(comms::LinkSessions::kUsbSessionId));
-    CHECK(identity.find("\"capabilities\":4097") != std::string::npos);
+    CHECK(identity.find("\"capabilities\":4105") != std::string::npos);
 
     rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
                                 "{\"command\":\"station_status\"}"));

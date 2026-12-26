@@ -57,7 +57,7 @@ void ConfigService::register_unit(const cbor::Reader& frame) {
         return;
     }
     identity_->hold_server_nonce(server_nonce);
-    if (trusted_browser() || channel_.is_wired(channel_.claim().peer())) {
+    if (trusted_browser() || wired_ground()) {
         send_registration();
         return;
     }
@@ -138,7 +138,7 @@ void ConfigService::unlock(const cbor::Reader& frame) {
         return;
     }
     identity_->hold_unlock(code);
-    if (!identity_->activated()) settle_unlock();
+    if (policy_.immediate_unlock || !identity_->activated()) settle_unlock();
 }
 
 void ConfigService::settle_unlock() {
@@ -153,6 +153,7 @@ void ConfigService::settle_unlock() {
         refuse(link::Reason::Flash);
         return;
     }
+    if (hooks_ != nullptr) hooks_->on_unlocked();
     acknowledge(true, link::Reason::Unlock);
 }
 

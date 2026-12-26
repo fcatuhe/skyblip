@@ -425,7 +425,6 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
-| `kNonceForgetMs` | `comms::IdentityLink::kNonceForgetMs` | milliseconds | Forget |
 | `kBarometerStaleCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
 | `kMetarRefreshPeriodMs` | 600000 (10 min) | milliseconds | Period |
 | `kMetarRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
@@ -443,7 +442,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kListRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
 | `kUtcCarryMaxAgeUs` | `uint64_t{timing::kPpsHoldoverMs} * 1000` | microseconds | MaxAge |
 | `kFixStaleMs` | 5000 (5 s) | milliseconds | Stale |
-| `kPromptCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
+| `kPromptCeilingMs` | `common::kPromptCeilingMs` = 30000 (30 s) | milliseconds | Ceiling |
 | `kUploadWindowMs` | 600000 (10 min) | milliseconds | Window |
 | `kAdvertiseRetryPeriodMs` | 2000 (2 s) | milliseconds | Period |
 | `kReadPeriodMs` | `power::kBatteryPeriodMs` = 1000 (1 s) | milliseconds | Period |

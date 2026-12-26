@@ -736,6 +736,7 @@ it:
       cancelled: Rifiutato sul dispositivo. Ricollega prima che il dispositivo possa chiedere di nuovo.
       refused_on_device: Rifiutato sul dispositivo. Ricollega prima che il dispositivo possa chiedere di nuovo.
       prompt_pending: Il dispositivo sta già facendo una domanda. Rispondi o attendi trenta secondi.
+      busy: Il dispositivo è occupato con un altro aggiornamento. Attendi che finisca, poi riprova.
       nothing_staged: Il dispositivo non è riuscito a rileggere l'immagine. Installa di nuovo.
       not_approved: L'immagine ricevuta non è la versione che hai autorizzato. Installa di nuovo.
       window_closed: "La finestra per il trasferimento si è chiusa. Installa di nuovo. Il trasferimento riprende da dove si era fermato."

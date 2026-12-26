@@ -7,8 +7,10 @@
 
 #include "core/comms/link_registry.h"
 #include "core/settings/address.h"
+#include "core/settings/blob.h"
 #include "core/uplink/relay_table.h"
 #include "core/util/cbor.h"
+#include "core/util/result.h"
 
 namespace skyblip::skypost {
 
@@ -18,7 +20,10 @@ constexpr bool reads_ogn(FeedSource source) { return source != FeedSource::AdsbF
 constexpr bool reads_adsbfi(FeedSource source) { return source != FeedSource::Ogn; }
 
 constexpr size_t kStationSlugBytes = sizeof("post-00xxxx");
-constexpr size_t kSettingsBlobBytes = 266;
+constexpr uint8_t kBlobVersion = 3;
+constexpr size_t kLegacySettingsBlobBytes = 266;
+constexpr size_t kSettingsPayloadBytes = 261;
+constexpr size_t kSettingsBlobBytes = settings::blob_bytes(kSettingsPayloadBytes);
 
 struct Settings {
     char wifi_ssid[33]{};
@@ -42,12 +47,18 @@ bool valid_antenna(const Settings& settings);
 bool valid(const Settings& settings);
 
 size_t to_blob(const Settings& settings, uint8_t* out, size_t capacity);
-bool from_blob(const uint8_t* data, size_t bytes, Settings& out);
+Status from_blob(const uint8_t* data, size_t bytes, Settings& out);
+size_t to_legacy_v2_blob(const Settings& settings, uint8_t* out, size_t capacity);
+bool from_legacy_blob(const uint8_t* data, size_t bytes, Settings& out);
 
+void write_settings_fields(cbor::Writer& writer, const Settings& values,
+                           settings::AirAddress address, bool emit_defaults);
 int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
                     uint8_t* out, int capacity);
 bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
                     link::Reason& refusal);
+void describe_settings_change(const Settings& previous, const Settings& candidate, char* out,
+                              int capacity);
 
 }
 
