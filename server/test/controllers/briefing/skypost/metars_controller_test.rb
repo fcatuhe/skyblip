@@ -14,6 +14,25 @@ class Briefing::Skypost::MetarsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "error" => "rate_limited" }, response.parsed_body)
   end
 
+  test "rate limits rotating IPv6 addresses within one /56 network together" do
+    30.times do |index|
+      get briefing_skypost_metar_path(lat: "0", lon: "0", format: :json),
+        env: { "REMOTE_ADDR" => "2001:db8:1:#{index.to_s(16)}::1" }
+      assert_response :not_found
+    end
+
+    get briefing_skypost_metar_path(lat: "0", lon: "0", format: :json),
+      env: { "REMOTE_ADDR" => "2001:db8:1:ff::9" }
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+    assert_equal({ "error" => "rate_limited" }, response.parsed_body)
+
+    get briefing_skypost_metar_path(lat: "0", lon: "0", format: :json),
+      env: { "REMOTE_ADDR" => "2001:db8:1:100::1" }
+    assert_response :not_found
+  end
+
   test "rejects nested hash and array coordinate params as bad request" do
     [ "/briefing/skypost/metar?lat[a]=1&lon=0", "/briefing/skypost/metar?lat[]=44.8&lon[]=-0.7" ].each do |path|
       get path
