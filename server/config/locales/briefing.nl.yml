@@ -546,12 +546,14 @@ nl:
         wrong_station: "Verbonden met %{connected}, niet met %{expected}."
         activate_button: Station activeren
         update_firmware: Firmware bijwerken (.bin)
+        update_to: "Bijwerken naar %{version}"
         notices:
           not_skypost: Dit apparaat heeft geen skyPost-verbindingsdienst. Het is geen skyPost-station.
           activated: Station geactiveerd. De radio is klaar zodra wifi, feed en PPS actief zijn.
           out_of_range: Het station weigerde een waarde buiten het toegestane bereik. Er is niets gewijzigd.
           wrong_product: Deze image is niet voor skyPost gebouwd. Kies een skyPost-firmwarebestand.
           not_listed_usb: Niets in de lijst? Controleer de USB-kabel en of het station skyPost-firmware draait.
+          download_failed: Kan het firmwarebestand niet downloaden. Controleer de internetverbinding en probeer opnieuw.
         settings: Locatie-instellingen
         save: Toepassen op station
         maintenance: Firmware en gegevens

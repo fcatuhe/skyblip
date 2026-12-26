@@ -1,6 +1,7 @@
 import { ActivationExchange, ServerRefusal } from '#skyblip/activation';
 import { GATT_WRITE_BYTES, addressOf } from '#skyblip/ble';
-import { imageProductRefusal, readImage, sha256, versionText } from '#skyblip/image';
+import { compareVersions, imageProductRefusal, parseVersion, readImage, sha256, versionText } from '#skyblip/image';
+import { hex } from '#skyblip/link';
 import { LINK_REGISTRY } from '#skyblip/link_registry';
 import { SmpClient, measureWriteBytes, packetBudget, runningVersion, uploadImage } from '#skyblip/smp';
 import { canConnect, connect, isUsbHandle } from '#skyblip/transport';
@@ -53,6 +54,35 @@ export function stationSlugOfName(name) {
 
 export function stationSlugOf(address) {
   return address ? `post-${address.toLowerCase()}` : null;
+}
+
+export function offeredReleaseOf(manifest, identity, running) {
+  if (!manifest?.latest || !identity || identity.product !== 'skypost') return null;
+  const entry = identity.release ? manifest.latest.production : manifest.latest.development;
+  if (!entry?.version || !entry?.url) return null;
+  const offered = parseVersion(entry.version);
+  const current = parseVersion(running ?? identity.version);
+  if (!offered || !current) return null;
+  return compareVersions(offered, current) > 0 ? entry : null;
+}
+
+export function sameOriginAssetPath(url, origin = globalThis.location?.origin) {
+  if (!url) return null;
+  try {
+    const base = origin || 'https://skyblip.eu';
+    const parsed = new URL(url, base);
+    if (origin && parsed.origin !== origin) return null;
+    if (!parsed.pathname.startsWith('/releases/')) return null;
+    return parsed.pathname;
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyReleaseBytes(bytes, expectedSha256) {
+  if (!expectedSha256) return true;
+  const digest = hex(await sha256(bytes));
+  return digest === expectedSha256.toLowerCase();
 }
 
 export function stationPathOf({ address = null, slug = null, name = null } = {}) {

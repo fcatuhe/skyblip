@@ -57,16 +57,18 @@ class Briefing::SkypostConnectTest < ApplicationSystemTestCase
   test "connecting a skyPost from /briefing/skypost opens its station page and connects over Bluetooth" do
     in_chrome_on "Linux"
     in_range a_skypost
-    visit "/briefing/skypost"
-    assert_button "Connect over Bluetooth"
-    assert_button "Connect over USB"
-    screen "02-skypost-index"
+    on_the_shelf do
+      visit "/briefing/skypost"
+      assert_button "Connect over Bluetooth"
+      assert_button "Connect over USB"
+      screen "02-skypost-index"
 
-    click_button "Connect over Bluetooth"
+      click_button "Connect over Bluetooth"
 
-    assert_current_path "/briefing/skypost/stations/post-000020"
-    assert_selector "[data-skypost-station-target='linkState']", text: /Connected over Bluetooth/
-    assert_field "Station name", with: "LFBD-MAST"
+      assert_current_path "/briefing/skypost/stations/post-000020"
+      assert_selector "[data-skypost-station-target='linkState']", text: /Connected over Bluetooth/
+      assert_field "Station name", with: "LFBD-MAST"
+    end
   end
 
   test "connecting an unactivated skyPost over Bluetooth from /briefing opens /briefing/skypost/install ready to activate" do

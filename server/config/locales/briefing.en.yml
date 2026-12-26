@@ -546,12 +546,14 @@ en:
         wrong_station: "Connected to %{connected}, not %{expected}."
         activate_button: Activate station
         update_firmware: Update firmware (.bin)
+        update_to: "Update to %{version}"
         notices:
           not_skypost: This device has no skyPost link service. It is not a skyPost station.
           activated: Station activated. Its radio is ready once Wi-Fi, feed, and PPS are up.
           out_of_range: The station refused a value outside its allowed range. Nothing changed.
           wrong_product: This image is not built for skyPost. Choose a skyPost firmware file.
           not_listed_usb: Nothing listed? Check the USB cable and make sure the station runs skyPost firmware.
+          download_failed: Could not download the firmware image. Check your internet connection and retry.
         settings: Site settings
         save: Apply to station
         maintenance: Firmware and data

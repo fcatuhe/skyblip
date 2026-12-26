@@ -53,10 +53,11 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
         assert_select "form.unit-settings[method=post]"
         assert_select "form.unit-settings fieldset[disabled]"
         assert_select "form.unit-settings button[type=submit]", 0
-        assert_select "[data-controller='skypost-station']"
+        assert_select "[data-controller='skypost-station'][data-skypost-station-manifest-value='/briefing/skypost/manifest']"
         assert_select "button[data-action='skypost-station#connectBle']", text: "Connect over Bluetooth"
         assert_select "button[data-action='skypost-station#connectUsb']", text: "Connect over USB"
         assert_select "button[data-action='skypost-station#activate']", text: "Activate station"
+        assert_select "button[data-action='skypost-station#installLatest'][hidden]"
         assert_select "button[data-action='skypost-station#chooseFirmware']", text: "Update firmware (.bin)"
         assert_select "input[name=station_name][maxlength='23']"
         assert_select "input[name=wifi_ssid]"
@@ -88,7 +89,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action='skypost-install#local']"
     assert_select "input[type='file'][accept='.bin']"
     assert_select "progress[max='100']"
-    assert_select "details", text: /Hold BOOT, tap RESET, release BOOT/
+    assert_select "details[open]", text: /Hold BOOT, tap RESET, release BOOT/
     assert_select "button[data-action='skypost-station#connectUsb']"
 
     assert_response :success

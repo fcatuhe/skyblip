@@ -26,7 +26,7 @@
   </div>
   <progress max="100" value="0" aria-labelledby="skypost-flash" data-skypost-install-target="progress" hidden></progress>
   <p role="status" data-skypost-install-target="status"></p>
-  <details>
+  <details open>
     <summary>BOOT / RESET</summary>
     <p><%= t("briefing.skypost.install.usb.sync_failed") %></p>
     <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_boot"),
