@@ -444,6 +444,149 @@ TEST_CASE("capture: a refused capture whose End waits a pass still ends on its E
     CHECK(record.type == diagnostics::Type::End);
 }
 
+TEST_CASE("capture: stopping a capture does not prepare a spare or evict an intact sector") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 1};
+    const uint32_t floor_sectors = SmallPoolRig::kSectors - 1;
+    for (uint32_t sector = 0; sector <= floor_sectors; sector++)
+        rig.label(sector, store::SectorOwner::Flights, sector + 1, 4000 + sector);
+    rig.now_ms = 1000;
+    rig.setup();
+    rig.recorder.arm();
+    const int claim_phase_ms =
+        timing::dwell_of(timing::kUplinkWindowMs).end_ms - timing::kSwitchRetuneMs -
+        static_cast<int>(store::kSectorEraseCostMs + 2 * store::kSlotWriteCostMs) - 10;
+    rig.now_ms = 20'000 + claim_phase_ms;
+    timing::ClockState anchored{};
+    anchored.utc_valid = true;
+    anchored.pps_locked = true;
+    rig.state.rf.plan = timing::Scheduler::plan(claim_phase_ms, anchored);
+    rig.state.rf.dwell = timing::DwellPhase{rig.now_ms, claim_phase_ms, true, false};
+    rig.clock.set_milliseconds(rig.now_ms);
+    rig.capture.tick(rig.now_ms);
+    REQUIRE(rig.capture.capturing());
+    REQUIRE(rig.capture.sectors_owned() == 1);
+    REQUIRE(rig.pool.allocator().owned(store::SectorOwner::Flights) == floor_sectors + 1);
+    REQUIRE_FALSE(rig.capture_store.spare_ready());
+
+    rig.state.rf.dwell = timing::DwellPhase{};
+    rig.recorder.disarm();
+    rig.capture.tick(rig.now_ms += 50);
+    CHECK_FALSE(rig.capture.capturing());
+    CHECK(rig.pool.allocator().owned(store::SectorOwner::Flights) == floor_sectors + 1);
+    CHECK_FALSE(rig.capture_store.spare_ready());
+}
+
+TEST_CASE("capture: closing a capture after a rotation writes Gap, Boot and Config before End") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 1};
+    rig.fill_flights_to_the_floor();
+    rig.now_ms = 1000;
+    armed(rig);
+    const uint32_t session = rig.capture.session_id();
+    const uint32_t slots = rig.pool.slots_per_sector();
+
+    feed_gently(rig, slots - 2);
+    REQUIRE(rig.capture.sectors_owned() == 1);
+    REQUIRE(rig.capture_store.slots_left() == 0);
+    REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 5000)));
+    rig.capture.tick(rig.now_ms += 50);
+    REQUIRE(rig.capture.capturing());
+    REQUIRE(rig.capture.sectors_owned() == 1);
+    REQUIRE(rig.capture_store.spare_ready());
+
+    rig.recorder.disarm();
+    for (int i = 0; i < 10 && rig.capture.capturing(); i++) rig.capture.tick(rig.now_ms += 50);
+    REQUIRE_FALSE(rig.capture.capturing());
+
+    std::vector<diagnostics::Type> types;
+    uint32_t sector = 0;
+    for (uint32_t index = 0; rig.pool.allocator().session_sector(store::SectorOwner::Diagnostics,
+                                                                 session, index, sector);
+         index++) {
+        for (uint32_t slot = 0; slot < slots; slot++) {
+            uint8_t raw[diagnostics::kRecordBytes];
+            diagnostics::Record record{};
+            if (!rig.pool.read_slot(sector, slot, raw) ||
+                diagnostics::decode_record(raw, record) != Status::Ok)
+                break;
+            types.push_back(record.type);
+        }
+    }
+    REQUIRE(types.size() >= 4);
+    CHECK(types[types.size() - 4] == diagnostics::Type::Gap);
+    CHECK(types[types.size() - 3] == diagnostics::Type::Boot);
+    CHECK(types[types.size() - 2] == diagnostics::Type::Config);
+    CHECK(types[types.size() - 1] == diagnostics::Type::End);
+}
+
+TEST_CASE("capture: announcing a rotation leaves the tail slots for a refusal Gap and End") {
+    SmallPoolRig rig{SmallPoolRig::kSectors};
+    const uint32_t floor_sectors = SmallPoolRig::kSectors - 1;
+    for (uint32_t sector = 0; sector + 1 < floor_sectors; sector++)
+        rig.label(sector, store::SectorOwner::Flights, sector + 1, 4000);
+    rig.now_ms = 1000;
+    armed(rig);
+    const uint32_t slots = rig.pool.slots_per_sector();
+
+    feed_gently(rig, slots - 2);
+    REQUIRE(rig.capture.sectors_owned() == 1);
+    REQUIRE(rig.capture_store.slots_left() == 0);
+    REQUIRE(rig.capture_store.spare_ready());
+
+    constexpr int kWriteOnlyPhaseMs =
+        timing::dwell_of(timing::kUplinkWindowMs).end_ms - timing::kSwitchRetuneMs - 10;
+    auto write_only_dwell = [&](uint32_t step) {
+        rig.now_ms = 20'000 + step * 1000 + kWriteOnlyPhaseMs;
+        timing::ClockState anchored{};
+        anchored.utc_valid = true;
+        anchored.pps_locked = true;
+        rig.state.rf.plan = timing::Scheduler::plan(kWriteOnlyPhaseMs, anchored);
+        rig.state.rf.dwell = timing::DwellPhase{rig.now_ms, kWriteOnlyPhaseMs, true, false};
+        rig.clock.set_milliseconds(rig.now_ms);
+    };
+
+    REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 1000)));
+    write_only_dwell(0);
+    rig.capture.tick(rig.now_ms);
+    REQUIRE(rig.capture.sectors_owned() == 2);
+    REQUIRE(rig.capture_store.slots_left() == slots - 1);
+    REQUIRE_FALSE(rig.capture_store.spare_ready());
+
+    for (uint32_t i = 0; i < slots - 5; i++) {
+        REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 2000 + i)));
+        write_only_dwell(i + 1);
+        rig.capture.tick(rig.now_ms);
+    }
+    REQUIRE(rig.capture.sectors_owned() == 2);
+    REQUIRE(rig.capture_store.slots_left() == 4);
+    REQUIRE_FALSE(rig.capture_store.spare_ready());
+
+    rig.flights.begin_session(kBaseUtcS);
+    uint8_t flight_raw[common::kStoreRecordBytes]{};
+    flight_raw[0] = 1;
+    rig.state.rf.dwell = timing::DwellPhase{};
+    REQUIRE(rig.flights.append(flight_raw, rig.now_ms) == common::Append::Ok);
+    REQUIRE(rig.pool.allocator().owned(store::SectorOwner::Flights) == floor_sectors);
+    REQUIRE(rig.capture.sectors_owned() == 1);
+
+    const uint32_t sector = frontier_sector(rig);
+    REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 5000)));
+    rig.capture.tick(rig.now_ms += 50);
+    REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 5001)));
+    REQUIRE(rig.recorder.record(bench_record(kBaseUtcS + 5002)));
+    for (int i = 0; i < 10 && rig.capture.capturing(); i++) rig.capture.tick(rig.now_ms += 50);
+
+    CHECK_FALSE(rig.capture.capturing());
+    CHECK(rig.capture.stopped() == bus::CaptureStop::NoSectors);
+    uint8_t raw[diagnostics::kRecordBytes];
+    diagnostics::Record record{};
+    REQUIRE(rig.pool.read_slot(sector, slots - 2, raw));
+    REQUIRE(diagnostics::decode_record(raw, record) == Status::Ok);
+    CHECK(record.type == diagnostics::Type::Gap);
+    REQUIRE(rig.pool.read_slot(sector, slots - 1, raw));
+    REQUIRE(diagnostics::decode_record(raw, record) == Status::Ok);
+    CHECK(record.type == diagnostics::Type::End);
+}
+
 TEST_CASE("capture: nothing reaches the flash in the slot own-ship may be keying the PA in") {
     SmallPoolRig rig;
     rig.setup();
