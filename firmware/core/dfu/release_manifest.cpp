@@ -4,6 +4,7 @@
 #include <string_view>
 
 #include "core/dfu/update.h"
+#include "core/util/json.h"
 
 namespace skyblip::dfu {
 
@@ -11,98 +12,7 @@ namespace {
 
 constexpr size_t kVersionBytes = 24;
 
-class Cursor {
-   public:
-    explicit Cursor(std::string_view text) : text_(text) {}
-
-    bool take(char wanted) {
-        skip_space();
-        if (at_ >= text_.size() || text_[at_] != wanted) return false;
-        at_++;
-        return true;
-    }
-
-    bool take_null() {
-        skip_space();
-        if (text_.substr(at_, 4) != "null") return false;
-        at_ += 4;
-        return true;
-    }
-
-    bool string(std::string_view& out) {
-        if (!take('"')) return false;
-        const size_t from = at_;
-        for (; at_ < text_.size(); at_++) {
-            if (text_[at_] == '"') {
-                out = text_.substr(from, at_ - from);
-                at_++;
-                return true;
-            }
-            if (text_[at_] == '\\') at_++;
-        }
-        return false;
-    }
-
-    bool number(uint32_t& out) {
-        skip_space();
-        uint64_t value = 0;
-        const size_t from = at_;
-        for (; at_ < text_.size() && text_[at_] >= '0' && text_[at_] <= '9'; at_++) {
-            value = value * 10 + static_cast<uint64_t>(text_[at_] - '0');
-            if (value > UINT32_MAX) return false;
-        }
-        out = static_cast<uint32_t>(value);
-        return at_ > from && at_ < text_.size();
-    }
-
-    bool skip_value() {
-        int depth = 0;
-        do {
-            skip_space();
-            if (at_ >= text_.size()) return false;
-            const char next = text_[at_];
-            if (next == '"') {
-                std::string_view ignored;
-                if (!string(ignored)) return false;
-            } else if (next == '{' || next == '[') {
-                depth++;
-                at_++;
-            } else if (next == '}' || next == ']') {
-                if (depth == 0) return false;
-                depth--;
-                at_++;
-            } else if (depth > 0 && (next == ',' || next == ':')) {
-                at_++;
-            } else if (!skip_word()) {
-                return false;
-            }
-        } while (depth > 0);
-        return true;
-    }
-
-   private:
-    static bool in_word(char letter) {
-        return (letter >= '0' && letter <= '9') || (letter >= 'a' && letter <= 'z') ||
-               letter == 'E' || letter == '-' || letter == '+' || letter == '.';
-    }
-
-    bool skip_word() {
-        const size_t from = at_;
-        while (at_ < text_.size() && in_word(text_[at_])) at_++;
-        return at_ > from && at_ < text_.size();
-    }
-
-    void skip_space() {
-        while (at_ < text_.size() && (text_[at_] == ' ' || text_[at_] == '\n' ||
-                                      text_[at_] == '\r' || text_[at_] == '\t'))
-            at_++;
-    }
-
-    std::string_view text_;
-    size_t at_{0};
-};
-
-bool enter_member(Cursor& cursor, std::string_view name) {
+bool enter_member(json::Cursor& cursor, std::string_view name) {
     if (!cursor.take('{')) return false;
     for (;;) {
         std::string_view key;
@@ -148,7 +58,7 @@ bool read_url(std::string_view text, char (&out)[ReleaseEntry::kUrlBytes]) {
     return true;
 }
 
-bool read_entry(Cursor& cursor, ReleaseEntry& out) {
+bool read_entry(json::Cursor& cursor, ReleaseEntry& out) {
     bool version = false, size = false, digest = false, url = false;
     if (!cursor.take('{')) return false;
     do {
@@ -178,7 +88,7 @@ bool read_entry(Cursor& cursor, ReleaseEntry& out) {
 
 Status parse_release_manifest(const char* text, size_t bytes, ReleaseTrack track,
                               ReleaseEntry& out) {
-    Cursor cursor(std::string_view(text, bytes));
+    json::Cursor cursor(std::string_view(text, bytes));
     if (!enter_member(cursor, "latest")) return Status::Invalid;
     if (!enter_member(cursor, track == ReleaseTrack::Production ? "production" : "development"))
         return Status::Invalid;
