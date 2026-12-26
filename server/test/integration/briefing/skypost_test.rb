@@ -69,6 +69,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
       get path
 
       assert_response :success, path
+      assert_select "meta[name=robots][content='noindex, nofollow']", 1, path
       assert_equal MENU, css_select("header.app-bar .app-menu li").map { it.text.strip }, path
       assert_select "a[href*='/briefing/skypost']", 0, path
     end

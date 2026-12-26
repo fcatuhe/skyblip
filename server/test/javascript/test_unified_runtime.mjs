@@ -5,6 +5,8 @@ import { Attempts, isFinalOutcome, missingProofOf, sanitizedAttempt, updateOutco
 import { channelOf, hasFixedChannel } from '#skyblip/channel';
 import { ForgottenDevices } from '#skyblip/forgotten';
 import { FrameError, WRITTEN_ONLY, encodeFrame, printable } from '#skyblip/link';
+import { LINK_REGISTRY } from '#skyblip/link_registry';
+import { readImage } from '#skyblip/image';
 import {
   assignedSlug,
   canonicalSlug,
@@ -19,10 +21,11 @@ import {
   slugOf,
   tagOfSlug,
 } from '#skyblip/names';
-import { askedOf, cachedSettings, stationChanges, stationSettingsOf } from '#skyblip/settings';
+import { SKYPOST_SETTING_KEYS, askedOf, cachedSettings, stationChanges, stationSettingsOf } from '#skyblip/settings';
 import { stationStatusOf } from '#skyblip/station_status';
 import { lineOf } from '#skyblip/terminal';
 import { Updater, capabilitiesOf } from '#skyblip/update';
+import { signedImage } from './fake_image.mjs';
 import { FakeSkyblip } from './fake_skyblip.mjs';
 
 function storage() {
@@ -296,4 +299,157 @@ test('Updater connects to skyPost without SMP, receives pushed station_status, a
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(attested.length, 1);
   await bravoUpdater.disconnect();
+});
+
+test('SKYPOST_SETTING_KEYS derives every readable skypost key from the link registry and stationChanges sends only diffs', () => {
+  const configKeys = LINK_REGISTRY.frames.find(frame => frame.command === 'config').keys;
+  const expected = configKeys.filter(key => key.product === 'skypost' && !key.write_only).map(key => key.name);
+  assert.deepEqual(SKYPOST_SETTING_KEYS, expected);
+  assert.ok(!SKYPOST_SETTING_KEYS.includes('wifi_passphrase'));
+
+  const stored = stationSettingsOf({ command: 'config', station_name: 'LFBD', wifi_ssid: 'Club', relay_mode: 'normal', feed_source: 'ogn' });
+  assert.deepEqual(
+    stationChanges(stored, { station_name: 'LFBD', wifi_ssid: 'Club', wifi_passphrase: '', relay_mode: 'wide', feed_source: 'ogn' }),
+    { relay_mode: 'wide' },
+  );
+  assert.deepEqual(
+    stationChanges(stored, { station_name: 'LFBD', wifi_ssid: 'Hangar', wifi_passphrase: 'secret123', relay_mode: 'normal', feed_source: 'both' }),
+    { wifi_ssid: 'Hangar', wifi_passphrase: 'secret123', feed_source: 'both' },
+  );
+});
+
+test('Updater validates skyPost product image class before sending dfu and uploads multi-packet firmware over USB and BLE', async () => {
+  const skypostImage = signedImage({ major: 0, minor: 9, revision: 0, build: 4100 }, 6000, { product: 'skypost' });
+  const goImage = signedImage({ major: 0, minor: 9, revision: 0, build: 4100 }, 512, { product: 'go' });
+  const unknownImage = signedImage({ major: 0, minor: 9, revision: 0, build: 4100 }, 512, { product: 'other' });
+  const unmarkedImage = signedImage({ major: 0, minor: 9, revision: 0, build: 4100 }, 512, { product: null });
+  assert.equal(readImage(skypostImage).product, 'skypost');
+  assert.equal(readImage(goImage).product, 'go');
+  assert.equal(readImage(unknownImage).product, 'unknown');
+  assert.equal(readImage(unmarkedImage).product, null);
+
+  const station = new FakeSkyblip({
+    name: 'skyPost Deck 000020',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x000020,
+    bluetoothTag: 0x0a44,
+    usbLink: true,
+    bufSize: 2475,
+    running: '0.8.5.3950',
+    stored: { wifi_ssid: 'Airfield', station_name: 'LFXX' },
+  });
+  const port = station.usbPort();
+  const serial = Object.assign(new EventTarget(), { ports: [port], getPorts: async () => [port], requestPort: async () => port });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const { usbHandleFor } = await import('#skyblip/usb_link');
+  const watchers = [];
+  const updater = new Updater({
+    device: usbHandleFor(port),
+    answerWithinMs: 100,
+    onChange: state => {
+      for (const watcher of watchers.splice(0)) {
+        if (watcher.until(state)) watcher.resolve(state);
+        else watchers.push(watcher);
+      }
+    },
+  });
+  const until = predicate => new Promise(resolve => (predicate(updater.state) ? resolve(updater.state) : watchers.push({ until: predicate, resolve })));
+  await updater.connect();
+  await until(state => state.learned);
+
+  for (const [image, expected] of [[goImage, 'wrong_product'], [unknownImage, 'wrong_product'], [unmarkedImage, 'unmarked_image']]) {
+    await updater.choose(image, 'bad.signed.bin');
+    await updater.install();
+    assert.equal(updater.state.notice?.key, expected);
+  }
+  assert.equal(station.commands.includes('dfu'), false);
+
+  await updater.choose(skypostImage, 'skypost-0.9.0.signed.bin');
+  await updater.install();
+  await until(state => state.phase === 'confirming');
+  station.press();
+  const installing = await until(state => ['installing', 'rebooting'].includes(state.phase));
+  assert.ok(['installing', 'rebooting'].includes(installing.phase));
+  await updater.disconnect();
+});
+
+test('Updater ignores late close events from a replaced connection, disconnects if closed while opening, and guards post-await choose', async () => {
+  const stationA = new FakeSkyblip({ name: 'skyPost Deck 00012A', product: 'skypost', variant: 'deck', address: 0x00012a, bluetoothTag: 0x012a, bufSize: 2475 });
+  const stationB = new FakeSkyblip({ name: 'skyPost Deck 00012A', product: 'skypost', variant: 'deck', address: 0x00012a, bluetoothTag: 0x012a, bufSize: 2475 });
+  let staleClose = null;
+  const devA = stationA.device();
+  const origAdd = devA.addEventListener.bind(devA);
+  devA.addEventListener = (type, fn, opts) => {
+    if (type === 'gattserverdisconnected') staleClose = fn;
+    return origAdd(type, fn, opts);
+  };
+  const origDisconnect = devA.gatt.disconnect.bind(devA.gatt);
+  devA.gatt.disconnect = () => {
+    stationA.ble.connected = false;
+  };
+  const devB = stationB.device();
+  const queue = [devA, devB];
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { bluetooth: { requestDevice: async () => queue.shift(), getDevices: async () => [] } },
+    configurable: true,
+    writable: true,
+  });
+
+  const updater = new Updater({ onChange: () => {}, answerWithinMs: 100 });
+  await updater.connect();
+  assert.equal(updater.state.phase, 'ready');
+  await updater.disconnect();
+
+  const second = new Updater({ device: devB, onChange: () => {}, answerWithinMs: 100 });
+  await second.connect();
+  assert.equal(second.state.phase, 'ready');
+  staleClose?.();
+  assert.equal(second.state.phase, 'ready');
+
+  const skypostImage = signedImage({ major: 0, minor: 9, revision: 0, build: 4100 }, 2048, { product: 'skypost' });
+  const origDigest = crypto.subtle.digest.bind(crypto.subtle);
+  let releaseHash;
+  let hashStarted;
+  const hashGate = new Promise(resolve => (hashStarted = resolve));
+  crypto.subtle.digest = (algo, data) => {
+    hashStarted();
+    return new Promise(resolve => {
+      releaseHash = () => resolve(origDigest(algo, data));
+    });
+  };
+  try {
+    const choosing = second.choose(skypostImage, 'skypost-0.9.0.signed.bin');
+    await hashGate;
+    second.clearImage();
+    releaseHash();
+    await choosing;
+    assert.equal(second.state.file, null);
+  } finally {
+    crypto.subtle.digest = origDigest;
+    await second.disconnect();
+  }
+
+  const slowStation = new FakeSkyblip({ name: 'skyPost Deck 0002BB', product: 'skypost', variant: 'deck', address: 0x0002bb, bluetoothTag: 0x02bb, bufSize: 2475 });
+  const slowDev = slowStation.device();
+  let releaseConnect;
+  let connectStarted;
+  const gate = new Promise(resolve => (connectStarted = resolve));
+  const realConnect = slowDev.gatt.connect.bind(slowDev.gatt);
+  slowDev.gatt.connect = () => {
+    connectStarted();
+    return new Promise(resolve => {
+      releaseConnect = () => resolve(realConnect());
+    });
+  };
+  const third = new Updater({ device: slowDev, onChange: () => {}, answerWithinMs: 100 });
+  const pending = third.connect();
+  await gate;
+  third.disconnect();
+  releaseConnect();
+  await pending;
+  assert.equal(third.state.phase, 'offline');
+  assert.equal(slowDev.gatt.connected, false);
+  origDisconnect();
 });

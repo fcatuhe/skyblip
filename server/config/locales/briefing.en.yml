@@ -567,65 +567,11 @@ en:
       ownship: Ownship editor
       ownship_hint: The aircraft at the centre of the radar, one per type.
     skypost:
-      disclaimer: "skyPost is a ground station for an airfield. It is not a skyBlip and does not go in an aircraft."
-      app:
-        title: Ground stations
-      menu:
-        stations: Stations
-        install: Install a station
-        briefing: Briefing
-      stations:
-        title: skyPost ground stations
-        back: Back to skyPost stations
-        lede: "Install and look after a skyPost station at an airfield site or mast."
-        install: Install a station
-        resources: Site resources
-        install_hint: WebSerial ESP32-S3
-        manifest_hint: OTA manifest
-        address_hint: "Once activated, each station has its own page at /briefing/skypost/stations/post-00xxxx."
       station:
-        site_fact: "Ground station %{slug}"
-        state: Station state
-        address: ADS-L address
-        activation: Activation
-        activated: Activated
-        not_seen: Not yet seen on skyblip.eu
-        mast_status: Mast link
-        connect_over_usb: Connect the station over Bluetooth or USB to read live telemetry
-        connect_bluetooth: Connect over Bluetooth
-        connect_usb: Connect over USB
-        disconnect: Disconnect
-        bluetooth: Bluetooth
-        connected_via: "Connected over %{transport}"
-        confirm_on_station: Press the button on the station to confirm.
-        wrong_product: This device is not a skyPost station.
-        wrong_station: "Connected to %{connected}, not %{expected}."
-        unassigned_station: "Connected to an unassigned skyPost station, not %{expected}."
-        setup_unassigned: Set up this station
-        wrong_identity: "The connected station hardware identity does not match %{expected}."
-        activate_button: Activate station
-        update_firmware: Update firmware (.bin)
-        update_to: "Update to %{version}"
         notices:
-          not_skypost: This device has no skyPost link service. It is not a skyPost station.
-          activated: Station activated. Its radio is ready once Wi-Fi, feed, and PPS are up.
           out_of_range: The station refused a value outside its allowed range. Nothing changed.
-          wrong_product: This image is not built for skyPost. Choose a skyPost firmware file.
-          not_listed_usb: Nothing listed? Check the USB cable and make sure the station runs skyPost firmware.
-          download_failed: Could not download the firmware image. Check your internet connection and retry.
           save_dropped: "The connection dropped before the station applied it. Nothing changed. Reconnect and apply it again, or do it later on its page."
-        settings: Site settings
         save: Apply to station
-        maintenance: Firmware and data
-        firmware: Firmware update status
-        firmware_unknown: Connect the station to check firmware status
-        not_tracked: OGN not-tracked list
-        not_tracked_count:
-          one: 1 entry
-          other: "%{count} entries"
-        not_tracked_missing: Not built yet
-        ota_manifest: Firmware OTA manifest
-        not_tracked_download: Signed OGN not-tracked list
         fields:
           station_name: Station name
           station_name_hint: Identifies the airfield site or mast.
@@ -643,27 +589,7 @@ en:
             adsbfi: adsb.fi
             both: OGN and adsb.fi
       install:
-        title: Install a skyPost station
-        steps:
-          flash: Flash firmware
-          activate: Activate station
-          site: Set up the site
         usb:
-          activate: "Activate and configure"
-          warning: "Only use a LilyGO T-Beam Supreme. Flashing replaces its firmware. Keep USB connected."
-          latest: "Flash T-Beam Supreme over USB"
-          local: "Flash local .factory.bin"
-          review: "Ready to flash %{file} (%{version}). This erases 0x000000 to 0x320000 and keeps station identity intact."
-          confirm_local: "Confirm and flash"
-          cancel_local: "Cancel"
-          connecting: "Connecting"
-          loading: "Reading firmware"
-          syncing: "Synchronizing"
-          erasing: "Erasing flash"
-          flashing: "Writing firmware"
-          verifying: "Checking firmware"
-          rebooting: "Restarting"
-          done: "Flash complete. Connect below to activate."
           no_serial: "Use Chrome or Edge on a computer with Web Serial."
           cancelled: "Cancelled. Select the USB port to retry."
           wrong_chip: "Select an ESP32-S3 T-Beam Supreme."
@@ -679,19 +605,7 @@ en:
           download_failed: "Could not download the firmware image. Check your connection and retry."
           checksum_mismatch: "The downloaded firmware failed its SHA-256 check. Retry the download."
           invalid: "Select a valid skyPost .factory.bin or retry the download."
-        webserial_title: WebSerial install and activation
-        lede: "Plug the skyPost Deck board into this computer over USB in Chrome or Edge. WebSerial flashes the ESP32-S3 firmware and activates the station on skyblip.eu to assign its post-00xxxx address."
-        board_label: Hardware
-        board_value: LilyGO T-Beam Supreme (ESP32-S3)
-        usb_id_label: USB vendor ID
-        activation_label: Activation
-        activation_value: Assigns a post-00xxxx ground station address via Ed25519 challenge-response
-        go_warning_title: Plugged in a skyBlip Go?
-        go_warning_html: "If a skyBlip Go is plugged in instead of a skyPost mast board, stop here and return to %{setup}."
-        go_setup_link: skyBlip device setup
-        endpoints: Station endpoints
       attribution:
-        title: Data attribution
         ogn_html: "Not-tracked filter data is derived from the %{ogn} Devices Database, made available under the %{odbl}."
     words:
       forget_question: "Forget %{name}?"

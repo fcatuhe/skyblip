@@ -207,6 +207,20 @@ class Briefing::SkypostDeviceTest < ApplicationSystemTestCase
     end
   end
 
+  test "plugging an unassigned station into another station's page blocks writes on that page" do
+    in_chrome_on "Linux"
+    in_range
+    without_web_bluetooth
+    plugged_in_skyblip a_new_station(usbLink: true)
+    on_the_shelf do
+      visit "/briefing/devices/post-00012a"
+      click_button "Connect"
+      assert_selector ".unit-notes", text: "Connected skyPost 0A44 instead of skyPost Deck 00012A."
+      assert_selector ".unit-facts", text: "Not connected"
+      assert_no_field "Station name"
+    end
+  end
+
   private
     def passphrase_sightings
       page.evaluate_script(<<~JS)

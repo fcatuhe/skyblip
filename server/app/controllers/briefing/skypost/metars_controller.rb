@@ -1,4 +1,4 @@
-class Briefing::Skypost::MetarsController < Briefing::Skypost::ApplicationController
+class Briefing::Skypost::MetarsController < Briefing::ApplicationController
   skip_before_action :track_ahoy_visit
   skip_after_action :track_action
 
