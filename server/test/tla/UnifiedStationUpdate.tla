@@ -43,12 +43,14 @@ SwitchDevice ==
     /\ s' = [s EXCEPT !.current = "B"]
 Request ==
     /\ s.local = "fetch"
-    /\ LET refuse == (~s.powered \/ (Older /\ Prod) \/ fault \in {"foreign","bad_hash"}
+    /\ LET refuse == (~s.powered \/ (Older /\ ProductionPolicy) \/ fault \in {"foreign","bad_hash"}
                       \/ (s.current # s.bound /\ Fix("target")))
            ask == link = "ble" /\ ~refuse
-       IN s' = [s EXCEPT !.local = IF refuse THEN "refused" ELSE IF ask THEN "prompt" ELSE "upload",
+       IN IF WifiOwns /\ Fix("quiesce")
+          THEN s' = [s EXCEPT !.local = "busy"]
+          ELSE s' = [s EXCEPT !.local = IF refuse THEN "refused" ELSE IF ask THEN "prompt" ELSE "upload",
                 !.sent = IF refuse THEN "none" ELSE s.current,
-                !.wifi = IF refuse \/ (ask /\ ~Fix("reserve")) THEN @ ELSE "paused",
+                !.wifi = IF WifiOwns \/ refuse \/ (ask /\ ~Fix("reserve")) THEN @ ELSE "paused",
                 !.prompt = ask, !.seconds = IF ask THEN 30 ELSE 0,
                 !.outcome = IF refuse THEN "refused" ELSE @]
 Answer ==
@@ -58,7 +60,7 @@ Answer ==
         IN s' = [s EXCEPT !.local = IF approve THEN "upload" ELSE "closed",
                  !.prompt = a = "expire" /\ ~Fix("expiry"), !.seconds = 0,
                  !.rejected = a = "cancel", !.locked = a = "cancel" /\ Fix("lockout"),
-                 !.wifi = IF approve THEN "paused" ELSE "idle",
+                 !.wifi = IF approve \/ ~Fix("release_staging") THEN "paused" ELSE "idle",
                  !.outcome = IF approve THEN @ ELSE a]
 Upload ==
     /\ s.local = "upload"
@@ -66,7 +68,7 @@ Upload ==
          s' = [s EXCEPT !.local = IF a = "complete" THEN "staged"
                                   ELSE IF a = "cancel" /\ ~Fix("cancel") THEN @ ELSE "closed",
                !.rejected = a = "cancel", !.locked = a = "cancel" /\ Fix("lockout"),
-               !.wifi = IF a = "complete" THEN @ ELSE "idle",
+               !.wifi = IF a = "complete" \/ ~Fix("release_staging") THEN @ ELSE "idle",
                !.outcome = IF a = "complete" THEN @ ELSE a]
 LosePower ==
     /\ s.powered /\ fault = "power_loss" /\ (s.local = "staged" \/ s.wifi = "verifying")
@@ -109,15 +111,16 @@ RepeatRequest ==
     /\ UNCHANGED <<link,key,fault>>
 Next == Step \/ RepeatRequest \/ (End /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars
-FairSpec == Spec /\ WF_vars(Step)
+FairSpec == Spec /\ WF_vars(Step /\ (s.local # "prompt" \/ Fix("deadline"))
+                                /\ (s.trial # "proving" \/ Fix("trial_timer")))
 TypeOK == s.seconds \in {0,30,600} /\ s.source \in {"none","wifi","local"}
 OneStagingOwner == ~(LocalOwns /\ WifiOwns)
 ProdNeverDowngrades == Prod /\ Older => ~WifiOwns /\ ~LocalOwns /\ ~Swapped
 AttemptBoundToTarget == s.sent = "none" \/ s.sent = s.bound
 TrialNeedsAreSaid == s.local \in {"fetch","prompt","upload","staged","swap"} => TrialNeeds \subseteq s.warned
 PromptShownMeansDeviceAsks == s.prompt => s.local = "prompt" /\ s.seconds = 30 /\ link = "ble"
-CancelClosesWindow == s.rejected => ~LocalOwns /\ ~s.prompt
-RefusalLocksPeer == s.rejected => ~s.prompt
+CancelClosesWindow == s.rejected => s.local \notin {"upload","staged"}
+RefusalLocksPeer == s.rejected => ~s.prompt /\ s.local # "prompt"
 PromptReleasesStaging == s.outcome \in {"expire","cancel","disconnect","drop"} => s.wifi # "paused"
 NoUnsafeSwap == Swapped => s.powered /\ GoodImage /\ (s.source = "wifi" => WifiEligible)
 SuccessRequiresConfirmation == s.outcome = "success" =>

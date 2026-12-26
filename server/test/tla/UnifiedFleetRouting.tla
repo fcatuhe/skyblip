@@ -17,6 +17,7 @@ Worlds ==
             World(p,q,"home",{"A"},{"B"},{},{}),
             World(p,q,"home",{"A"},{},{},{}),
             World(p,q,"home",{},{"B"},{},{"B"}),
+            World(p,q,"home",{},{"B"},{"B"},{}),
             World(p,q,"named",{"A"},{"B"},{},{}),
             World(p,q,"named",{"A"},{"A"},{},{}),
             World(p,q,"named",{"A"},{"B"},{"B"},{}),
@@ -34,7 +35,7 @@ Init ==
             rows |-> w.known, live |-> {}, labels |-> {}, shown |-> {},
             ignored |-> {}, waiting |-> {}, touched |-> FALSE, busy |-> TRUE,
             held |-> FALSE, lostReply |-> FALSE, stale |-> FALSE,
-            opened |-> None, wrote |-> None, previewConnected |-> FALSE]
+            destination |-> None, opened |-> None, wrote |-> None, previewConnected |-> FALSE]
 
 Commit ==
     /\ s.phase = "preview"
@@ -91,7 +92,9 @@ Settle ==
     /\ s.phase = "restore" /\ ~s.busy /\ s.todo = {} /\ s.waiting = {} /\ s.probe = None
     /\ LET auto == IF Fix("barrier") THEN CanOpen
                    ELSE w.page = "home" /\ Cardinality(w.known) = 1
+           setup == s.live \cap w.unassigned # {}
        IN s' = [s EXCEPT !.phase = "settled",
+                !.destination = IF ~auto THEN None ELSE IF setup /\ Fix("connect") THEN "connect" ELSE "device",
                 !.opened = IF auto THEN (CHOOSE i \in (IF Fix("barrier") THEN s.live ELSE w.known): TRUE) ELSE None]
     /\ UNCHANGED w
 
@@ -104,7 +107,7 @@ NamedWrite(i) ==
 
 Disconnect(i,forget) ==
     /\ s.phase = "settled" /\ i \in s.live
-    /\ s' = [s EXCEPT !.phase = "offline", !.live = @ \ {i}, !.opened = None,
+    /\ s' = [s EXCEPT !.phase = "offline", !.live = @ \ {i}, !.opened = None, !.destination = None,
              !.labels = IF Fix("words") THEN @ \ {i} ELSE @,
              !.rows = IF forget THEN @ \ {i} ELSE @,
              !.ignored = IF forget THEN {i} ELSE {}]
@@ -121,12 +124,19 @@ GrantReturns ==
              !.rows = IF Fix("forget") THEN @ ELSE @ \cup s.ignored]
     /\ UNCHANGED w
 
+AddAgain(i) ==
+    /\ s.phase = "offline" /\ i \in s.ignored
+    /\ s' = [s EXCEPT !.ignored = {}, !.phase = "end",
+             !.rows = @ \cup {i}, !.live = @ \cup {i}, !.labels = @ \cup {i}]
+    /\ UNCHANGED w
+
 Step == Resume \/ DispatchQueued \/ LateReply \/ Commit \/ TakeInput \/ Release \/ Settle \/ GrantReturns
-        \/ \E i \in Ids : Arrive(i) \/ Probe(i) \/ Identity(i) \/ NamedWrite(i)
+        \/ \E i \in Ids : Arrive(i) \/ Probe(i) \/ Identity(i) \/ NamedWrite(i) \/ AddAgain(i)
                            \/ (\E f \in BOOLEAN : Disconnect(i,f))
 Next == Step \/ (s.phase \in {"settled","end"} /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars
-FairSpec == Spec /\ WF_vars(Step)
+FairSpec == Spec /\ WF_vars(Step /\ (s.phase' # "settled" \/ Fix("settle"))
+                                /\ (s.waiting = {} \/ Fix("service")))
 
 TypeOK == s.rows \subseteq Ids /\ s.live \subseteq Ids /\ s.probe \in Ids \cup {None}
 PreviewIsInert == ~s.previewConnected
@@ -134,6 +144,8 @@ NoCrossProductMerge == s.live \subseteq s.rows
 WriteRequiresTarget == s.wrote # None => s.wrote = "A" /\ s.wrote \in s.live \ w.unassigned
 SoleLiveOnly == s.phase = "settled" =>
     IF CanOpen THEN s.opened \in s.live ELSE s.opened = None
+OpenAtRightStep == s.opened # None =>
+    s.destination = (IF s.opened \in w.unassigned THEN "connect" ELSE "device")
 ForgetHolds == s.ignored \cap (s.rows \cup s.live) = {}
 LiveWordsNeedALiveLink == s.labels \subseteq s.live
 EveryArrivalIsShown == s.phase = "settled" => w.arrivals \subseteq s.shown

@@ -32,6 +32,10 @@ Begin ==
 Unplug ==
     /\ s.one = "flashing"
     /\ s' = [s EXCEPT !.one = "absent", !.pid = "gone"]
+FlashAbort ==
+    /\ s.one \in {"flashing","absent"}
+    /\ s' = [s EXCEPT !.one = "released", !.pid = Rom,
+             !.lease = IF Fix("abort") THEN "free" ELSE @]
 Enumerate ==
     /\ s.one = "absent"
     /\ s' = [s EXCEPT !.one = "enumerating", !.pid = Runtime]
@@ -51,7 +55,7 @@ Release ==
 Request ==
     /\ s.two = "start"
     /\ s' = [s EXCEPT !.two = "waiting"]
-MatchesPort == s.target = "ble" \/ (s.target = "usb" /\ s.pid = Runtime)
+MatchesPort == (s.target \in {"ble","usb"} /\ s.pid = Runtime)
                \/ (s.target = "serial_rom" /\ s.pid = Rom)
 Reprobe ==
     /\ s.two \in {"waiting","refused"} /\ s.lease = "free" /\ ~MatchesPort
@@ -78,11 +82,11 @@ LateConnect ==
 
 Step ==
     /\ UNCHANGED <<first,second>>
-    /\ (ObserveOne \/ AcquireOne \/ Begin \/ Unplug \/ Enumerate \/ WatchSerial \/
+    /\ (ObserveOne \/ AcquireOne \/ Begin \/ Unplug \/ FlashAbort \/ Enumerate \/ WatchSerial \/
         Verify \/ Release \/ Request \/ Reprobe \/ AcquireTwo \/ Refuse \/ Relinquish \/ LateConnect)
 Next == Step \/ (OwnsTwo /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars
-FairSpec == Spec /\ WF_vars(Step)
+FairSpec == Spec /\ WF_vars(Step /\ (s.notice # "mode_changed" \/ Fix("retry")))
 TypeOK == s.pid \in {Rom,Runtime,"gone"} /\ s.lease \in {"free","one","two"}
 SingleOwner == ~(OwnsOne /\ OwnsTwo)
 NoMidFlashHijack == ~s.hijacked /\ (Flash => s.lease = "one")
@@ -90,5 +94,6 @@ NoStolenWork == ~s.spoiled
 NoMisleadingError == s.notice \in {"none","busy","other_tab","deferred","mode_changed"}
 RightPort == OwnsTwo => MatchesPort
 CancelledStaysClosed == OwnsOne => s.lease = "one"
+AbortReleases == s.one = "released" /\ s.pid = Rom => s.lease # "one"
 TabSettles == <>OwnsTwo
 =============================================================================
