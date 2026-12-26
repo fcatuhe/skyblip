@@ -744,6 +744,48 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "picking a running skyPost on /briefing/setup?channel=development explains the fixed station channel without crashing or entering the UF2 drive flow" do
+    in_chrome_on "Linux"
+    in_range
+    without_web_bluetooth
+    plugged_in_skyblip({
+      name: "skyPost Deck 000020",
+      product: "skypost",
+      variant: "deck",
+      address: 0x000020,
+      bluetoothTag: 0x0a44,
+      running: "0.8.5+3950",
+      imu: "none",
+      usbLink: true,
+      stored: { station_name: "LFBD-MAST", wifi_ssid: "Clubhouse", relay_mode: "normal", feed_source: "ogn" },
+      refuses: { browser_challenge: "unknown_command", protocols: "unknown_command", diagnostics: "unknown_command" }
+    })
+    with_installers("github/development_installers") do
+      visit "/briefing/setup?channel=development"
+      click_button "Install"
+      assert_current_path "/briefing/setup?channel=development"
+      assert_selector ".unit-message", text: /skyPost ground station.*fixed by its bootloader/i
+      assert_no_button "Choose the drive"
+      assert_button "Install"
+      screen "05-setup-skypost-fixed-channel"
+    end
+  end
+
+  test "picking a blank ESP32-S3 T-Beam Supreme (0x303a:0x1001) on /briefing/setup routes to the skyPost installer" do
+    in_chrome_on "Linux"
+    in_range
+    without_web_bluetooth
+    plugged_in({ product: "skypost", mode: "esp_rom" })
+    with_installers do
+      vcr("github/unavailable") do
+        visit "/briefing/setup"
+        click_button "Install"
+        assert_current_path "/briefing/skypost/install"
+        assert_selector "h1", text: "Install a skyPost station"
+      end
+    end
+  end
+
   private
     def install_and_connect
       visit "/briefing/setup" unless page.current_path == "/briefing/setup"
