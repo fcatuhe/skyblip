@@ -45,7 +45,7 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
             return;
         case UpdateStage::Rebooting:
         case UpdateStage::RollingBack: return;
-        default: check(now_ms, terms.production_key); return;
+        default: check(now_ms); return;
     }
 }
 
@@ -69,7 +69,7 @@ void UpdateService::prove(uint32_t now_ms, const StationHealth& health) {
     }
 }
 
-void UpdateService::check(uint32_t now_ms, bool production_key) {
+void UpdateService::check(uint32_t now_ms) {
     if (rested_ms_ && now_ms - *rested_ms_ < rest_ms_) return;
     ports::UpdateManifest offered{};
     const Status status = server_.check_update(running_, offered);
@@ -82,16 +82,15 @@ void UpdateService::check(uint32_t now_ms, bool production_key) {
         rest(UpdateStage::Failed, now_ms, kUpdateRetryPeriodMs);
     } else {
         checked_ms_ = now_ms;
-        judge(offered, now_ms, production_key);
+        judge(offered, now_ms);
     }
 }
 
-void UpdateService::judge(const ports::UpdateManifest& offered, uint32_t now_ms,
-                          bool production_key) {
+void UpdateService::judge(const ports::UpdateManifest& offered, uint32_t now_ms) {
     state_.offered = offered.version;
     if (offered.version == running_) {
         rest(UpdateStage::UpToDate, now_ms, kUpdateCheckPeriodMs);
-    } else if (dfu::version_refusal(running_, offered.version, !production_key) != nullptr) {
+    } else if (dfu::version_refusal(running_, offered.version, !dfu_.release_build()) != nullptr) {
         rest(UpdateStage::RefusedOlder, now_ms, kUpdateCheckPeriodMs);
     } else if ((refused_version_ && offered.version == *refused_version_) ||
                offered.image_bytes == 0 || !staging_.ready() ||

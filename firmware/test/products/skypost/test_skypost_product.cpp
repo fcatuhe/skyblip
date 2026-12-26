@@ -54,6 +54,14 @@ void glider_seconds(SomeRig& rig, int count) {
     for (int i = 0; i < count; i++) rig.glider_second();
 }
 
+void boot_as_main_does(TBeamRig& rig) {
+    uint8_t blob[skypost::kSettingsBlobBytes];
+    const size_t bytes = skypost::to_blob(rig.settings, blob, sizeof(blob));
+    REQUIRE(is_ok(rig.key_value.write(skypost::LinkService::kSettingsKey, blob, bytes)));
+    rig.settings = skypost::Settings{};
+    rig.boot();
+}
+
 template <class SomeRig>
 void relays_what_it_hears(SomeRig& rig) {
     constexpr int kPllStepHz = 1;
@@ -914,19 +922,26 @@ TEST_CASE("skypost update: on the cell an update waits for half a charge" *
 TEST_CASE("skypost update: a unit on the production key refuses an older image" *
           doctest::test_suite("main")) {
     TBeamRig rig;
-    rig.settings.production_key = true;
+    rig.dfu.release = true;
+    boot_as_main_does(rig);
     rig.offer(kOlder);
-    rig.bring_up();
     rig.rest(kQuarterHourMs + 60000);
+    REQUIRE(std::strcmp(rig.product.settings().wifi_ssid, kStationSsid) == 0);
     CHECK(rig.snapshot().update.stage == UpdateStage::RefusedOlder);
     CHECK(rig.staging.writes == 0);
     CHECK(rig.dfu.triggered == 0);
 
-    TBeamRig development;
-    development.offer(kOlder);
-    development.bring_up();
-    development.rest(kQuarterHourMs + 60000);
-    CHECK(development.dfu.triggered == 1);
+    rig.offer(kNewer);
+    rig.rest(skypost::UpdateService::kUpdateCheckPeriodMs + 60000);
+    CHECK(rig.dfu.triggered == 1);
+
+    for (const ports::ImageVersion& offered : {kOlder, kNewer}) {
+        TBeamRig development;
+        boot_as_main_does(development);
+        development.offer(offered);
+        development.rest(kQuarterHourMs + 60000);
+        CHECK(development.dfu.triggered == 1);
+    }
 }
 
 TEST_CASE("skypost update: an image whose hash differs is never booted" *

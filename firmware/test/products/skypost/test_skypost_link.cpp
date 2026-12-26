@@ -303,6 +303,7 @@ TEST_CASE("skypost link: USB DFU opens upload window immediately and installs st
     CHECK(last_reply(rig, kUsbSession).find("\"command\":\"update\"") != std::string::npos);
     CHECK(last_reply(rig, kUsbSession).find("\"image\":\"confirmed\"") != std::string::npos);
 
+    rig.dfu.release = true;
     send_config(rig, kUsbSession, "{\"command\":\"dfu\",\"version\":\"0.4.0+1\"}");
     CHECK(last_reply(rig, kUsbSession).find("\"reason\":\"older\"") != std::string::npos);
 
@@ -385,7 +386,6 @@ TEST_CASE("skypost link: held install ack waits to reboot without dividing by ze
 
 TEST_CASE("skypost link: saved dev settings never clear a production build's production_key") {
     TBeamRig dev;
-    dev.settings.production_key = false;
     dev.bring_up();
     dev.link.raise_usb_link();
     dev.run_ms(50);
@@ -394,14 +394,15 @@ TEST_CASE("skypost link: saved dev settings never clear a production build's pro
             "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
 
     TBeamRig prod;
-    prod.settings.production_key = true;
+    prod.dfu.release = true;
     uint8_t blob[skypost::kSettingsBlobBytes];
     size_t blob_bytes = 0;
     REQUIRE(is_ok(
         dev.key_value.read(skypost::LinkService::kSettingsKey, blob, sizeof(blob), blob_bytes)));
     REQUIRE(is_ok(prod.key_value.write(skypost::LinkService::kSettingsKey, blob, blob_bytes)));
     prod.boot();
-    CHECK(prod.product.settings().production_key);
+    prod.second();
+    CHECK(prod.snapshot().station.production_key);
     CHECK(std::string(prod.product.settings().station_name) == "PROD-UPGRADE");
 }
 

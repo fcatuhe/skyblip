@@ -32,7 +32,6 @@ struct StationHealth {
 struct InstallTerms {
     uint32_t idle_ms{0};
     bool power_allows{false};
-    bool production_key{false};
 };
 
 class UpdateService {
@@ -69,8 +68,8 @@ class UpdateService {
     static_assert(kChunkBytes % kWriteAlignBytes == 0, "a full chunk needs no padding");
 
     void prove(uint32_t now_ms, const StationHealth& health);
-    void check(uint32_t now_ms, bool production_key);
-    void judge(const ports::UpdateManifest& offered, uint32_t now_ms, bool production_key);
+    void check(uint32_t now_ms);
+    void judge(const ports::UpdateManifest& offered, uint32_t now_ms);
     void download(uint32_t now_ms);
     bool admit_chunk();
     bool store_chunk();

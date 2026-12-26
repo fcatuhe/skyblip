@@ -363,7 +363,7 @@ void LinkService::handle_dfu(const cbor::Reader& reader) {
     }
     ports::ImageVersion running{};
     if (dfu_.running_version(running) &&
-        dfu::version_refusal(running, version, dfu_.downgrade_allowed()) != nullptr) {
+        dfu::version_refusal(running, version, !dfu_.release_build()) != nullptr) {
         channel_.acknowledge(false, link::Reason::Older);
         return;
     }
