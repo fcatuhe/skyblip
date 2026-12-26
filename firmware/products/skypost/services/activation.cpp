@@ -84,11 +84,22 @@ Status ActivationService::attest(const identity::Nonce& server_nonce, Attestatio
     return Status::Ok;
 }
 
+namespace {
+
+constexpr uint32_t capability_bit(link::Capability capability) {
+    return uint32_t{1} << static_cast<uint8_t>(capability);
+}
+
+constexpr uint32_t kStationCapabilities =
+    capability_bit(link::Capability::StationStatus) | capability_bit(link::Capability::WifiUpdate);
+
+}
+
 Status ActivationService::identity(IdentityReply& out) const {
     out = IdentityReply{};
     comms::FirmwareIdentity firmware{};
     if (!comms::read_firmware_identity(&dfu_, product(), variant_, firmware)) return Status::Down;
-    comms::make_identity_frame(unit_, firmware, true, out);
+    comms::make_identity_frame(unit_, firmware, true, out, kStationCapabilities);
     return Status::Ok;
 }
 

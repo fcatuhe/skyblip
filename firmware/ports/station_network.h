@@ -13,10 +13,20 @@ namespace skyblip::ports {
 
 enum class WifiStatus : uint8_t { Disconnected = 0, Connecting = 1, Connected = 2 };
 
+enum class WifiJoinError : uint8_t {
+    None = 0,
+    Failed = 1,
+    WrongPassword = 2,
+    TimedOut = 3,
+    NotFound = 4,
+    NoAddress = 5,
+};
+
 struct WifiState {
     static constexpr size_t kSsidBytes = 32;
 
     WifiStatus status{WifiStatus::Disconnected};
+    WifiJoinError join_error{WifiJoinError::None};
     int8_t rssi_dbm{0};
     uint32_t ip_v4{0};
     char ssid[kSsidBytes + 1]{};
