@@ -93,4 +93,13 @@ class Content::PageTest < ActiveSupport::TestCase
     assert Content::Page.find("et-voila", locale: :en).noindex?
     assert_not Content::Page.find("ads-l", locale: :en).noindex?
   end
+
+  test "content digests stay stable for a locale and differ across locales" do
+    en = Content::Page.digest_for(:en)
+    fr = Content::Page.digest_for(:fr)
+
+    assert_match(/\A\h{64}\z/, en)
+    assert_equal en, Content::Page.digest_for("en")
+    assert_not_equal en, fr
+  end
 end
