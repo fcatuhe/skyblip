@@ -92,6 +92,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     options: {
       incognito: false,
       process_timeout: 30,
+      timeout: 15,
       url_blacklist: [ %r{\Ahttps?://(?!127\.0\.0\.1|localhost)} ]
     }
 
