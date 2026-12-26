@@ -582,6 +582,32 @@ TEST_CASE("record store: a refused erase leaves the victim sector owned in RAM")
     CHECK(rig.capture.take_lost_records() == 0);
 }
 
+class DeadSectorFlash : public platform::host::FlashRegion {
+   public:
+    DeadSectorFlash(uint32_t sectors, uint32_t dead) : FlashRegion(sectors), dead_(dead) {}
+
+    Status erase_sector(uint32_t index) override {
+        if (index == dead_) return Status::Down;
+        return FlashRegion::erase_sector(index);
+    }
+
+   private:
+    const uint32_t dead_;
+};
+
+TEST_CASE("record store: a sector that never erases does not stop the ring for good") {
+    DeadSectorFlash flash{4, 0};
+    StoreRig rig{flash};
+    rig.open();
+
+    rig.capture.begin_session(kCaptureSession);
+    CHECK(append_one(rig.capture) == common::Append::Fault);
+    CHECK(append_one(rig.capture) == common::Append::Ok);
+    CHECK(rig.capture.sectors_owned() == 1);
+    CHECK(rig.pool.allocator().owner_of(0) == store::SectorOwner::None);
+    CHECK(rig.pool.allocator().owner_of(1) == store::SectorOwner::Diagnostics);
+}
+
 TEST_CASE("record store: ending a session frees its unused spare for the other ring") {
     platform::host::FlashRegion flash{3};
     StoreRig rig{flash};

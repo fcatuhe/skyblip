@@ -113,7 +113,10 @@ Append RecordStore::claim_sector(uint32_t session_id) {
     uint32_t sector = 0;
     if (!spare_ready_) {
         if (!pool_.allocator().next_spare(owner_, sector)) return Append::NoSector;
-        if (!pool_.erase(sector)) return Append::Fault;
+        if (!pool_.erase(sector)) {
+            pool_.allocator().skip(sector);
+            return Append::Fault;
+        }
     }
     const store::Claim claim = pool_.allocator().claim(owner_, session_id);
     spare_ready_ = false;
@@ -196,7 +199,10 @@ void RecordStore::prepare_spare(uint32_t now_ms) {
     uint32_t sector = 0;
     if (!pool_.allocator().next_spare(owner_, sector)) return;
     if (!pool_.book_window(store::kSectorEraseCostMs, now_ms)) return;
-    if (!pool_.erase(sector)) return;
+    if (!pool_.erase(sector)) {
+        pool_.allocator().skip(sector);
+        return;
+    }
     const store::Claim spare = pool_.allocator().prepare(owner_);
     if (!spare.granted) return;
     pool_.allocator().note_erased(owner_);

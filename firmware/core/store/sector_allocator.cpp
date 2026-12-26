@@ -95,6 +95,12 @@ void SectorAllocator::abandon(uint32_t sector) {
     label(table_, sector, kFree);
 }
 
+void SectorAllocator::skip(uint32_t sector) {
+    if (sector >= sector_count_) return;
+    newest_ = sector;
+    claimed_ = true;
+}
+
 bool SectorAllocator::owns_session(SectorOwner owner, uint32_t session_id) const {
     for (uint32_t sector = 0; sector < sector_count_; sector++)
         if (code_of(sector) == static_cast<uint8_t>(owner) &&

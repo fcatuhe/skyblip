@@ -138,16 +138,19 @@ PrepareSpare(r) ==
                /\ spareRes'   = [spareRes   EXCEPT ![r] = TRUE]
                /\ spareSec'   = [spareSec   EXCEPT ![r] = s]
                /\ spareErs'   = [spareErs   EXCEPT ![r] = TRUE]
+               /\ UNCHANGED <<newest, claimedAny>>
           ELSE IF EraseAfterEvict
           THEN /\ ramOwner'   = [ramOwner   EXCEPT ![s] = "None"]
                /\ ramSeq'     = [ramSeq     EXCEPT ![s] = 0]
                /\ spareRes'   = [spareRes   EXCEPT ![r] = TRUE]
                /\ spareSec'   = [spareSec   EXCEPT ![r] = s]
                /\ spareErs'   = [spareErs   EXCEPT ![r] = FALSE]
-               /\ UNCHANGED <<flashOwner, flashSeq>>
-          ELSE UNCHANGED <<flashOwner, flashSeq, ramOwner, ramSeq,
-                           spareRes, spareSec, spareErs>>
-    /\ UNCHANGED <<open, seq, newest, claimedAny,
+               /\ UNCHANGED <<flashOwner, flashSeq, newest, claimedAny>>
+          ELSE /\ newest'     = s
+               /\ claimedAny' = TRUE
+               /\ UNCHANGED <<flashOwner, flashSeq, ramOwner, ramSeq,
+                              spareRes, spareSec, spareErs>>
+    /\ UNCHANGED <<open, seq,
                    boots, resurrected, starvedByClosedSpare>>
 
 ClaimSector(r) ==
@@ -170,9 +173,10 @@ ClaimSector(r) ==
                             /\ newest'     = s
                             /\ claimedAny' = TRUE
                             /\ UNCHANGED <<flashOwner, flashSeq>>
-                       ELSE UNCHANGED <<flashOwner, flashSeq, ramOwner, ramSeq,
-                                        spareRes, spareSec, spareErs,
-                                        seq, newest, claimedAny>>
+                       ELSE /\ newest'     = s
+                            /\ claimedAny' = TRUE
+                            /\ UNCHANGED <<flashOwner, flashSeq, ramOwner, ramSeq,
+                                           spareRes, spareSec, spareErs, seq>>
                   ELSE IF ~headerOk
                   THEN /\ flashOwner' = [flashOwner EXCEPT ![s] = "None"]
                        /\ flashSeq'   = [flashSeq   EXCEPT ![s] = 0]

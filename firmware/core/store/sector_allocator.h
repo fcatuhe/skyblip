@@ -63,6 +63,7 @@ class SectorAllocator {
 
     Claim claim(SectorOwner owner, uint32_t session_id);
     void abandon(uint32_t sector);
+    void skip(uint32_t sector);
     bool next_spare(SectorOwner owner, uint32_t& sector) const;
     Claim prepare(SectorOwner owner);
     void note_erased(SectorOwner owner);
