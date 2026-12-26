@@ -1,11 +1,15 @@
 import { imageEnd, readImage, versionText } from '#skyblip/image';
+import { hex } from '#skyblip/link';
+import { MeshtasticLink, boardOfModel } from '#skyblip/meshtastic';
 import { hasWebSerial } from '#skyblip/readiness';
 
 export const ESP32_S3_USB_FILTER = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 export const SKYPOST_SLOT0_OFFSET = 0x20000;
 export const SKYPOST_SLOT0_BYTES = 0x300000;
 export const SKYPOST_FACTORY_BYTES = SKYPOST_SLOT0_OFFSET + SKYPOST_SLOT0_BYTES;
-const FLASH_SIZE = 0x800000;
+export const SKYPOST_FLASH_BYTES = 0x800000;
+const PAGE_BYTES = 4096;
+const FLASH_SIZE = SKYPOST_FLASH_BYTES;
 const ESP_IMAGE_MAGIC = 0xe9;
 const ESP32_S3_CHIP_ID = 9;
 const MCUBOOT_IMAGE_MAGIC = 0x96f3b83d;
@@ -18,6 +22,20 @@ const IMAGE_OK_SET = 0x01;
 const TRAILER_MAGIC = Uint8Array.of(0x77, 0xc2, 0x95, 0xf3, 0x60, 0xd2, 0xef, 0x7f, 0x35, 0x52, 0x50, 0x0f, 0x2c, 0xb6, 0x79, 0x80);
 const BLOCK = 1024;
 const WRITE_REG = 0x09;
+const READ_REG = 0x0a;
+const CHIP_ID_REG = 0x40001000;
+const MAC_EFUSE_REG = 0x60007044;
+const SPI_REG_BASE = 0x60002000;
+const SPI_CMD_REG = SPI_REG_BASE + 0x00;
+const SPI_USR_REG = SPI_REG_BASE + 0x18;
+const SPI_USR2_REG = SPI_REG_BASE + 0x20;
+const SPI_MISO_DLEN_REG = SPI_REG_BASE + 0x28;
+const SPI_W0_REG = SPI_REG_BASE + 0x58;
+const SPI_CMD_USR = 1 << 18;
+const SPI_USR_COMMAND = (1 << 31) >>> 0;
+const SPI_USR_MISO = 1 << 28;
+const SPI_USR2_COMMAND_LEN_SHIFT = 28;
+const SPIFLASH_RDID = 0x9f;
 const RTC_CNTL_OPTION1_REG = 0x6000812c;
 const RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK = 0x1;
 const RTC_CNTL_WDTCONFIG0_REG = 0x60008098;
@@ -99,6 +117,55 @@ export function validateSkypostFactoryImage(image, { offset = 0 } = {}) {
     bytes: bytes.length,
     imageEnd: end,
   };
+}
+
+export function espTrustPage(image) {
+  const bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
+  const meta = validateSkypostFactoryImage(bytes);
+  const slotPage = Math.ceil(meta.imageEnd / PAGE_BYTES) * PAGE_BYTES;
+  if (slotPage + PAGE_BYTES > SKYPOST_SLOT0_BYTES - PAGE_BYTES) {
+    throw new EspFlashError('no_trust_room');
+  }
+  const offset = SKYPOST_SLOT0_OFFSET + slotPage;
+  for (let i = 0; i < PAGE_BYTES; i++) {
+    if (bytes[offset + i] !== 0xff) throw new EspFlashError('trust_page_occupied');
+  }
+  return { offset, slotPage };
+}
+
+export function withEspTrustRecord(image, record) {
+  const bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
+  if (!(record instanceof Uint8Array) || record.length === 0 || record.length > PAGE_BYTES) {
+    throw new EspFlashError('invalid', null, 'trust_record');
+  }
+  const { offset, slotPage } = espTrustPage(bytes);
+  const out = bytes.slice();
+  out.set(record, offset);
+  return { bytes: out, offset, slotPage };
+}
+
+export function espIdentityFromMac(macBytes) {
+  const bytes = macBytes instanceof Uint8Array ? macBytes : Uint8Array.from(macBytes ?? []);
+  if (bytes.length !== 6 || bytes.every(byte => byte === 0x00) || bytes.every(byte => byte === 0xff)) {
+    throw new EspFlashError('mac_unreadable');
+  }
+  const mac = hex(bytes);
+  return {
+    mac,
+    deviceId: `0000${mac}`,
+    bluetoothTag: (bytes[4] << 8) | bytes[5],
+  };
+}
+
+export function parseJedecFlashId(jedec) {
+  const value = jedec & 0xffffff;
+  const manufacturer = value & 0xff;
+  const memoryType = (value >> 8) & 0xff;
+  const capacityCode = (value >> 16) & 0xff;
+  const flashBytes = manufacturer === 0x00 || manufacturer === 0xff || capacityCode < 0x10 || capacityCode > 0x1f
+    ? null
+    : 2 ** capacityCode;
+  return { jedec: value, manufacturer, memoryType, capacityCode, flashBytes };
 }
 
 export async function requestEspPort() {
@@ -285,6 +352,14 @@ class Rom {
     }
   }
 
+  async readReg(address) {
+    return (await this.command(READ_REG, words(address))).value;
+  }
+
+  async writeReg(address, value, mask = 0xffffffff, delayUs = 0) {
+    await this.command(WRITE_REG, words(address, value, mask, delayUs));
+  }
+
   async sync() {
     const payload = new Uint8Array(36).fill(0x55);
     payload.set([7, 7, 18, 32]);
@@ -299,10 +374,62 @@ class Rom {
   }
 }
 
-export async function flashEsp32S3({ port, image, offset = 0, onStage = () => {}, onProgress = () => {} }) {
-  const bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
-  validateSkypostFactoryImage(bytes, { offset });
-  let reader, writer, opened;
+async function readEfuseMac(rom) {
+  const mac0 = await rom.readReg(MAC_EFUSE_REG);
+  const mac1 = await rom.readReg(MAC_EFUSE_REG + 4);
+  return espIdentityFromMac(Uint8Array.of(
+    (mac1 >>> 8) & 0xff,
+    mac1 & 0xff,
+    (mac0 >>> 24) & 0xff,
+    (mac0 >>> 16) & 0xff,
+    (mac0 >>> 8) & 0xff,
+    mac0 & 0xff,
+  ));
+}
+
+async function readJedecFlashId(rom) {
+  const oldUsr = await rom.readReg(SPI_USR_REG);
+  const oldUsr2 = await rom.readReg(SPI_USR2_REG);
+  try {
+    await rom.writeReg(SPI_MISO_DLEN_REG, 23);
+    await rom.writeReg(SPI_USR_REG, (SPI_USR_COMMAND | SPI_USR_MISO) >>> 0);
+    await rom.writeReg(SPI_USR2_REG, ((7 << SPI_USR2_COMMAND_LEN_SHIFT) | SPIFLASH_RDID) >>> 0);
+    await rom.writeReg(SPI_W0_REG, 0);
+    await rom.writeReg(SPI_CMD_REG, SPI_CMD_USR);
+    let done = false;
+    for (let tries = 0; tries < 10; tries++) {
+      if (((await rom.readReg(SPI_CMD_REG)) & SPI_CMD_USR) === 0) {
+        done = true;
+        break;
+      }
+    }
+    if (!done) throw new EspFlashError('wrong_flash_size', null, 'spi_timeout');
+    return parseJedecFlashId(await rom.readReg(SPI_W0_REG));
+  } finally {
+    try {
+      await rom.writeReg(SPI_USR_REG, oldUsr);
+      await rom.writeReg(SPI_USR2_REG, oldUsr2);
+    } catch {}
+  }
+}
+
+async function probeRom(rom, { expectedDeviceId = null } = {}) {
+  const chipId = await rom.readReg(CHIP_ID_REG);
+  if (chipId !== ESP32_S3_CHIP_ID) throw new EspFlashError('wrong_chip');
+  const identity = await readEfuseMac(rom);
+  if (expectedDeviceId && identity.deviceId !== expectedDeviceId.toLowerCase()) {
+    throw new EspFlashError('wrong_device', null, identity.deviceId);
+  }
+  await rom.command(0x0d, words(0, 0));
+  const flash = await readJedecFlashId(rom);
+  if (flash.flashBytes !== FLASH_SIZE) {
+    throw new EspFlashError('wrong_flash_size', null, flash.flashBytes ? `${flash.flashBytes / 0x100000}MiB` : 'unknown');
+  }
+  return { chipId, ...identity, ...flash, boardProfile: 't_beam_supreme_8mb' };
+}
+
+async function openRomPort(port, { autoReset = true, onStage = () => {} } = {}) {
+  let reader, writer, opened = false;
   try {
     onStage('connecting');
     try {
@@ -314,15 +441,105 @@ export async function flashEsp32S3({ port, image, offset = 0, onStage = () => {}
       throw error;
     }
     opened = true;
-    await reset(port);
+    if (autoReset) await reset(port);
     reader = port.readable.getReader();
     writer = port.writable.getWriter();
     const rom = new Rom(reader, writer);
     onStage('syncing');
     await rom.sync();
-    const chip = await rom.command(0x0a, words(0x40001000));
-    if (chip.value !== 9) throw new EspFlashError('wrong_chip');
-    await rom.command(0x0d, words(0, 0));
+    return { reader, writer, rom };
+  } catch (error) {
+    await closeRomPort(port, reader, writer, opened);
+    throw error;
+  }
+}
+
+async function closeRomPort(port, reader, writer, opened) {
+  try { await reader?.cancel(); } catch {}
+  reader?.releaseLock();
+  writer?.releaseLock();
+  if (opened) {
+    try { await port.close(); } catch {}
+  }
+}
+
+export async function probeEspMeshtastic({ port, withinMs = 400 } = {}) {
+  let opened = false;
+  let link = null;
+  try {
+    try {
+      await port.open({ baudRate: 115200 });
+    } catch (error) {
+      if (error?.name === 'NetworkError' || error?.name === 'InvalidStateError') {
+        throw new EspFlashError('port_busy', error);
+      }
+      throw new EspFlashError('link_lost', error);
+    }
+    opened = true;
+    await port.setSignals?.({ dataTerminalReady: false, requestToSend: false }).catch(() => {});
+    link = new MeshtasticLink(port);
+    const identity = await link.identify({ withinMs });
+    if (!identity) return null;
+    return { ...identity, boardHint: boardOfModel(identity.hwModel) };
+  } catch (error) {
+    if (error instanceof EspFlashError) throw error;
+    return null;
+  } finally {
+    try { await link?.close(); } catch {}
+    if (opened) {
+      try { await port.close(); } catch {}
+    }
+  }
+}
+
+export async function identifyEsp32S3({ port, autoReset = true, expectedDeviceId = null, probeMeshtastic = false, probeWithinMs = 400, onStage = () => {} }) {
+  let meshtastic = null;
+  if (probeMeshtastic && autoReset) {
+    meshtastic = await probeEspMeshtastic({ port, withinMs: probeWithinMs });
+    if (meshtastic && meshtastic.boardHint !== 't_beam_supreme') {
+      throw new EspFlashError('other_board', null, String(meshtastic.hwModel));
+    }
+  }
+  let reader, writer, opened = false;
+  try {
+    const session = await openRomPort(port, { autoReset, onStage });
+    ({ reader, writer } = session);
+    opened = true;
+    const probed = await probeRom(session.rom, { expectedDeviceId });
+    return { ...probed, meshtastic, boardHint: meshtastic?.boardHint ?? null, silent: meshtastic?.boardHint !== 't_beam_supreme' };
+  } catch (error) {
+    if (error instanceof EspFlashError) throw error;
+    throw new EspFlashError('link_lost', error);
+  } finally {
+    await closeRomPort(port, reader, writer, opened);
+  }
+}
+
+export async function flashEsp32S3({
+  port,
+  image,
+  offset = 0,
+  autoReset = true,
+  expectedDeviceId = null,
+  trustRecord = null,
+  allowInstallTrust = false,
+  onStage = () => {},
+  onProgress = () => {},
+}) {
+  let bytes = image instanceof Uint8Array ? image : new Uint8Array(image);
+  const meta = validateSkypostFactoryImage(bytes, { offset });
+  let trusted = false;
+  if (allowInstallTrust && trustRecord) {
+    ({ bytes } = withEspTrustRecord(bytes, trustRecord));
+    trusted = true;
+  }
+  let reader, writer, opened = false;
+  try {
+    const session = await openRomPort(port, { autoReset, onStage });
+    ({ reader, writer } = session);
+    opened = true;
+    const { rom } = session;
+    const probed = await probeRom(rom, { expectedDeviceId });
     await rom.command(0x0b, words(0, FLASH_SIZE, 65536, 4096, 256, 0xffff));
     const compressed = await compress(bytes);
     const total = compressed.length;
@@ -344,18 +561,14 @@ export async function flashEsp32S3({ port, image, offset = 0, onStage = () => {}
     onStage('rebooting');
     await rom.command(0x12, words(1));
     try {
-      await rom.command(WRITE_REG, words(RTC_CNTL_OPTION1_REG, 0, RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK, 0));
+      await rom.writeReg(RTC_CNTL_OPTION1_REG, 0, RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK, 0);
     } catch {}
     if (!(await hardReset(port))) await watchdogReset(rom);
+    return { ...probed, ...meta, trusted };
   } catch (error) {
     if (error instanceof EspFlashError) throw error;
     throw new EspFlashError('link_lost', error);
   } finally {
-    try { await reader?.cancel(); } catch {}
-    reader?.releaseLock();
-    writer?.releaseLock();
-    if (opened) {
-      try { await port.close(); } catch {}
-    }
+    await closeRomPort(port, reader, writer, opened);
   }
 }
