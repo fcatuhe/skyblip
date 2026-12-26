@@ -314,9 +314,11 @@
       padding-inline: var(--space-inline-xs);
       border-radius: var(--space-inline-xs);
     }
+    .fleet--rail .fleet-unit { flex-wrap: wrap; row-gap: 0; }
+    .fleet--rail .fleet-unit-link { flex-basis: 100%; }
     .fleet--rail .fleet-partners { margin-inline-start: calc(var(--space-inline-xs) + 1.375rem - 1px); padding-inline-start: 0; }
     .fleet--rail .fleet-unit-link[aria-current="page"] { background: var(--card-bg); box-shadow: inset 3px 0 0 var(--blip); }
-    .fleet--rail .fleet-connect { min-block-size: 2rem; padding: var(--space-2xs) var(--space-inline-xs); font-size: var(--text-xs); background: transparent; color: var(--ink); border-color: var(--card-border); }
+    .fleet--rail .fleet-connect { margin-block-end: var(--space-xs); margin-inline-start: 4.325rem; min-block-size: 2rem; padding: var(--space-2xs) var(--space-inline-xs); font-size: var(--text-xs); background: transparent; color: var(--ink); border-color: var(--card-border); }
     .fleet--rail .fleet-actions { display: grid; justify-items: start; }
     .fleet--rail .fleet-connect-new,
     .fleet--rail .fleet-connect-usb { padding-inline: var(--space-inline-s); background: transparent; color: var(--ink); border-color: var(--ink); }
