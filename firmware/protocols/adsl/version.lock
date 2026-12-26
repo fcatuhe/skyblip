@@ -15,7 +15,7 @@ root firmware/test/support/simulator_run.h
 root firmware/test/support/m_band_rig.h
 9a498e54b9e5db786317e64a83d65e10c2b2b78fe69536241f0bd089aa733a4b  firmware/core/protocol/air.cpp
 d2c13d0855d32e8381fa4ee26e432c3bd2dee5f4643053ac5f3a6fa84d55ecf9  firmware/core/protocol/air.h
-0148ef651beb73fc6542c2e2941059a0ae6d593da343d39875e2ee060800b2e9  firmware/hardware/parts/sx1262/sx1262.cpp
+74ab6fc0de4e66b0b4e8ec59ccb94d1937c5ee4c084a8c66762ff32d022dabbb  firmware/hardware/parts/sx1262/sx1262.cpp
 8116ab21e58697c16b8adbbf46af9cc1a0fac7ab6a645686174fa158eda8add1  firmware/hardware/parts/sx1262/sx1262.h
 a32bf085c457f53dd2b042c2efd66761a1a8c680704cec1ffdfcb8580261c386  firmware/hardware/platform/zephyr/clock.h
 6afad79a52a3fd38bc4232a1eb4b1fa9f6945807848b921809cbfa44167cfe79  firmware/hardware/platform/zephyr/io.h
