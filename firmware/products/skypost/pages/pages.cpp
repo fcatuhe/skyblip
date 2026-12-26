@@ -7,6 +7,7 @@
 
 #include "core/dfu/update.h"
 #include "core/settings/address.h"
+#include "core/units/units.h"
 #include "core/util/format.h"
 #include "protocols/common/geometry.h"
 
@@ -34,9 +35,10 @@ class Row {
         return text(word);
     }
 
-    Row& signed_number(int32_t value, uint8_t digits = 1, uint8_t fraction = 0) {
+    Row& signed_number(int32_t value, uint8_t digits = 1, uint8_t fraction = 0,
+                       bool plus_sign = false) {
         char word[kWordBytes];
-        word[format_signed(word, value, digits, fraction, false)] = '\0';
+        word[format_signed(word, value, digits, fraction, plus_sign)] = '\0';
         return text(word);
     }
 
@@ -296,6 +298,78 @@ Sheet home(const StationSnapshot& snapshot) {
     return sheet;
 }
 
+Sheet qnh(const StationSnapshot& snapshot) {
+    const BaroState& baro = snapshot.baro;
+    const GnssState& gnss = snapshot.gnss;
+    Sheet sheet;
+    sheet.title("QNH");
+    if (baro.qnh_mpa) {
+        const uint32_t deci_hpa = wire::divide_rounded<uint32_t>(*baro.qnh_mpa, 10000u);
+        Row& headline = sheet.row("QNH ");
+        headline.banner = true;
+        headline.number(deci_hpa / 10u);
+        sheet.row().number(deci_hpa, 2, 1).text(" hPa");
+    } else {
+        sheet.row("QNH ----");
+        if (!baro.seen) {
+            sheet.row("No baro");
+        } else if (!baro.fresh) {
+            sheet.row("Baro stale");
+        } else if (!gnss.altitude_msl_mm) {
+            sheet.row("No 3D alt");
+        } else {
+            sheet.row("Out range");
+        }
+    }
+    if (baro.fresh) {
+        const uint32_t qfe_deci_hpa =
+            std::min<uint32_t>(wire::divide_rounded<uint32_t>(baro.pressure_mpa, 10000u), 99999u);
+        sheet.row("QFE ").number(qfe_deci_hpa, 2, 1);
+    } else {
+        sheet.row("QFE --");
+    }
+    if (baro.pressure_altitude_m) {
+        sheet.row("PA ").signed_number(*baro.pressure_altitude_m).text("m");
+    } else {
+        sheet.row("PA --");
+    }
+    if (baro.temperature_dc) {
+        sheet.row("T ").signed_number(*baro.temperature_dc, 2, 1).text(" C");
+    } else {
+        sheet.row("T --");
+    }
+    sheet.divide();
+    if (gnss.altitude_msl_mm) {
+        const int32_t msl_m = static_cast<int32_t>(
+            wire::divide_rounded<int64_t>(*gnss.altitude_msl_mm, int64_t{kMillimetresPerMetre}));
+        sheet.row("MSL ").signed_number(msl_m).text("m");
+    } else {
+        sheet.row("MSL --");
+    }
+    if (gnss.position) {
+        sheet.row("HAE ").signed_number(gnss.position->altitude_m).text("m");
+    } else {
+        sheet.row("HAE --");
+    }
+    if (gnss.position || gnss.altitude_msl_mm) {
+        Row& row = sheet.row("Geo ").signed_number(gnss.geoid_separation_m, 1, 0, true).text("m");
+        if (!gnss.geoid_measured) row.text("?");
+    } else {
+        sheet.row("Geo --");
+    }
+    sheet.divide();
+    add_fix(sheet, gnss);
+    if (gnss.vdop_e2 > 0) {
+        const uint32_t vdop_e1 =
+            std::min<uint32_t>(wire::divide_rounded<uint32_t>(gnss.vdop_e2, 10u), 999u);
+        sheet.row("VDOP ").number(vdop_e1, 2, 1);
+    } else {
+        sheet.row("VDOP --");
+    }
+    sheet.row(!baro.seen ? "Baro none" : (baro.fresh ? "Baro ok" : "Baro stale"));
+    return sheet;
+}
+
 Sheet power(const StationSnapshot& snapshot) {
     const PowerState& power = snapshot.power;
     Sheet sheet;
@@ -446,6 +520,7 @@ Sheet compose(Page page, const StationSnapshot& snapshot) {
         return prompt_sheet(snapshot.prompt, snapshot.prompt_detail);
     switch (page) {
         case Page::Home: return home(snapshot);
+        case Page::Qnh: return qnh(snapshot);
         case Page::Power: return power(snapshot);
         case Page::Network: return network(snapshot);
         case Page::Radio: return radio(snapshot);

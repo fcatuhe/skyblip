@@ -2,6 +2,7 @@
 #define SKYBLIP_CORE_FLIGHT_ATMOSPHERE_H
 
 #include <cstdint>
+#include <optional>
 
 namespace skyblip::flight {
 
@@ -12,6 +13,8 @@ int32_t pressure_to_altitude_mm(uint32_t pressure_mpa);
 int32_t pressure_to_altitude_cm(uint32_t pressure_pa);
 
 uint32_t altitude_mm_to_pressure_mpa(int32_t altitude_mm);
+
+std::optional<uint32_t> qnh_mpa(uint32_t station_pressure_mpa, int32_t altitude_msl_mm);
 
 constexpr uint32_t kClimbWindowFloorMs = 500;
 constexpr uint32_t kClimbWindowCeilingMs = 10000;

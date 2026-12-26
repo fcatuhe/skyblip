@@ -1163,3 +1163,49 @@ TEST_CASE("skypost gnss: one late, early or unfixed solution does not move the s
     edge(17, 11);
     CHECK(gnss.utc_at(17000000)->utc_s == kBaseUtcS + 11);
 }
+
+TEST_CASE("skypost baro: QNH comes from the barometer and a 3D GNSS MSL altitude" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.altitude_msl_mm = 49000;
+    rig.pressure_mpa = 102820000;
+    rig.box_temperature_dc = 215;
+    rig.bring_up();
+
+    REQUIRE(rig.snapshot().baro.fresh);
+    REQUIRE(rig.snapshot().baro.qnh_mpa.has_value());
+    CHECK(std::abs(static_cast<int32_t>(*rig.snapshot().baro.qnh_mpa) - 103420000) < 15000);
+    REQUIRE(rig.snapshot().gnss.altitude_msl_mm.has_value());
+    CHECK(*rig.snapshot().gnss.altitude_msl_mm == 49000);
+    CHECK(rig.snapshot().gnss.vdop_e2 == 150);
+
+    rig.press();
+    CHECK(rig.product.screen().page() == skypost::pages::Page::Qnh);
+}
+
+TEST_CASE("skypost baro: a 2D fix never seeds QNH and a stale barometer clears it") {
+    TBeamRig rig;
+    rig.fix_mode = 2;
+    rig.altitude_msl_mm = 49000;
+    rig.pressure_mpa = 102820000;
+    rig.bring_up();
+
+    CHECK(rig.snapshot().baro.fresh);
+    CHECK_FALSE(rig.snapshot().gnss.altitude_msl_mm.has_value());
+    CHECK_FALSE(rig.snapshot().baro.qnh_mpa.has_value());
+
+    rig.fix_mode = 3;
+    rig.seconds(2);
+    REQUIRE(rig.snapshot().baro.qnh_mpa.has_value());
+
+    rig.fix = false;
+    rig.seconds(6);
+    CHECK_FALSE(rig.snapshot().gnss.fix_valid);
+    CHECK(rig.snapshot().baro.qnh_mpa.has_value());
+
+    rig.box_temperature_dc.reset();
+    rig.rest(skypost::BaroService::kBarometerStaleCeilingMs + 1000);
+    CHECK(rig.snapshot().baro.seen);
+    CHECK_FALSE(rig.snapshot().baro.fresh);
+    CHECK_FALSE(rig.snapshot().baro.qnh_mpa.has_value());
+}

@@ -76,6 +76,17 @@ uint32_t altitude_mm_to_pressure_mpa(int32_t altitude_mm) {
     return high;
 }
 
+std::optional<uint32_t> qnh_mpa(uint32_t station_pressure_mpa, int32_t altitude_msl_mm) {
+    if (station_pressure_mpa < kTableLowestMpa || station_pressure_mpa > kTableHighestMpa)
+        return std::nullopt;
+    const int64_t sea_level_altitude_mm =
+        static_cast<int64_t>(pressure_to_altitude_mm(station_pressure_mpa)) - altitude_msl_mm;
+    if (sea_level_altitude_mm < altitude_mm_at(kTableEntries - 1) ||
+        sea_level_altitude_mm > altitude_mm_at(0))
+        return std::nullopt;
+    return altitude_mm_to_pressure_mpa(static_cast<int32_t>(sea_level_altitude_mm));
+}
+
 bool climb_mm_s_from_altitude(int32_t altitude_mm_now, int32_t altitude_mm_then,
                               uint32_t elapsed_ms, int32_t& out_mm_s) {
     if (elapsed_ms < kClimbWindowFloorMs || elapsed_ms > kClimbWindowCeilingMs) return false;

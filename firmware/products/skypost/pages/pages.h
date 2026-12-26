@@ -11,14 +11,15 @@ namespace skyblip::skypost::pages {
 
 enum class Page : uint8_t {
     Home = 0,
-    Power = 1,
-    Network = 2,
-    Radio = 3,
-    Station = 4,
-    Update = 5,
+    Qnh = 1,
+    Power = 2,
+    Network = 3,
+    Radio = 4,
+    Station = 5,
+    Update = 6,
 };
 
-constexpr int kPageCount = 6;
+constexpr int kPageCount = 7;
 
 constexpr Page next(Page page) {
     return static_cast<Page>((static_cast<int>(page) + 1) % kPageCount);

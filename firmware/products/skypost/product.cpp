@@ -81,6 +81,7 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     sync_prompt(now_ms);
     take_events(now_ms, now_us);
     gnss_.tick(now_ms);
+    baro_.tick(now_ms, gnss_.state());
     power_.tick(now_ms);
     if (power_.state().battery_flat) {
         switch_off(now_ms);
@@ -116,7 +117,10 @@ void Station::take_events(uint32_t now_ms, uint64_t now_us) {
     gnss::GnssSolution solution{};
     while (bus_.gnss.pop(solution)) gnss_.apply(solution, now_ms);
     events::BarometerSample barometer{};
-    while (bus_.barometer.pop(barometer)) power_.apply(barometer);
+    while (bus_.barometer.pop(barometer)) {
+        power_.apply(barometer);
+        baro_.apply(barometer, now_ms);
+    }
     events::RfEvent radio{};
     while (bus_.rf.pop(radio)) uplink_.apply(radio, now_ms, now_us);
     events::LinkEvent link_event{};
@@ -190,6 +194,7 @@ void Station::describe_station() {
 void Station::publish(uint32_t now_ms, const std::optional<UtcInstant>& utc) {
     snapshot_.power = power_.state();
     snapshot_.gnss = gnss_.state();
+    snapshot_.baro = baro_.state();
     snapshot_.feed = feed_.state();
     snapshot_.list = feed_.list(utc);
     snapshot_.relay = uplink_.state();
