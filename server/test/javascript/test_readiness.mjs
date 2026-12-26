@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BluetoothReadiness, browserSupport, hasUsbLink, hasWebSerial, onAndroid, onDesktopLinux } from '#skyblip/readiness';
+import { BluetoothReadiness, browserProfile, browserSupport, hasUsbLink, hasWebSerial, onAndroid, onDesktopLinux, productCapabilities, profileCapabilities } from '#skyblip/readiness';
 
 const CHROME = [{ brand: 'Chromium', version: '142' }, { brand: 'Google Chrome', version: '142' }];
 
@@ -116,4 +116,43 @@ test('hasUsbLink is true on desktop with Web Serial and false on phones, tablets
   assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Android', mobile: false } } }), false);
   assert.equal(hasUsbLink({ navigator: { serial: {}, userAgentData: { platform: 'Android', mobile: true } } }), false);
   assert.equal(hasUsbLink({ navigator: { userAgentData: { platform: 'Linux', mobile: false } } }), false);
+});
+
+test('browserProfile classifies all six Briefing profiles and their capabilities', () => {
+  const desktop = { userAgentData: { platform: 'Linux', mobile: false } };
+  assert.equal(browserProfile({ navigator: { ...desktop, bluetooth: {}, serial: {} }, showDirectoryPicker: () => {} }, { bluetoothReady: true }), 'full');
+  assert.equal(browserProfile({ navigator: { ...desktop, bluetooth: {}, serial: {} }, showDirectoryPicker: () => {} }, { bluetoothReady: false }), 'usb');
+  assert.equal(browserProfile({ navigator: { ...desktop, serial: {} } }, { bluetoothReady: false }), 'serial');
+  assert.equal(browserProfile({ navigator: { userAgentData: { platform: 'Android', mobile: true }, bluetooth: {} } }, { bluetoothReady: true }), 'ble');
+  assert.equal(browserProfile({ navigator: { userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0' } }, { bluetoothReady: false }), 'desktop');
+  assert.equal(browserProfile({ navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605.1.15' } }, { bluetoothReady: false }), 'ios');
+
+  assert.deepEqual(profileCapabilities('full'), { profile: 'full', bluetooth: true, serial: true, picker: true, guidedUf2: true, guidedEsp: true, manualUf2: false, transfer: true });
+  assert.deepEqual(profileCapabilities('usb'), { profile: 'usb', bluetooth: false, serial: true, picker: true, guidedUf2: true, guidedEsp: true, manualUf2: false, transfer: true });
+  assert.deepEqual(profileCapabilities('serial'), { profile: 'serial', bluetooth: false, serial: true, picker: false, guidedUf2: false, guidedEsp: true, manualUf2: true, transfer: true });
+  assert.deepEqual(profileCapabilities('ble'), { profile: 'ble', bluetooth: true, serial: false, picker: false, guidedUf2: false, guidedEsp: false, manualUf2: false, transfer: true });
+  assert.deepEqual(profileCapabilities('desktop'), { profile: 'desktop', bluetooth: false, serial: false, picker: false, guidedUf2: false, guidedEsp: false, manualUf2: true, transfer: true });
+  assert.deepEqual(profileCapabilities('ios'), { profile: 'ios', bluetooth: false, serial: false, picker: false, guidedUf2: false, guidedEsp: false, manualUf2: false, transfer: true });
+
+  const serialSkypost = productCapabilities('serial', 'skypost');
+  assert.equal(serialSkypost.factory.writer, 'esp_rom');
+  assert.equal(serialSkypost.factory.guided, true);
+  assert.equal(serialSkypost.factory.manual, false);
+  const serialGo = productCapabilities('serial', 'go');
+  assert.equal(serialGo.factory.writer, 'uf2');
+  assert.equal(serialGo.factory.guided, false);
+  assert.equal(serialGo.factory.manual, true);
+  const bleSkypost = productCapabilities('ble', 'skypost');
+  assert.equal(bleSkypost.running.bluetooth, true);
+  assert.equal(bleSkypost.factory.guided, false);
+  assert.equal(bleSkypost.factory.transfer, true);
+  const desktopSkypost = productCapabilities('desktop', 'skypost');
+  assert.equal(desktopSkypost.running.canConnect, false);
+  assert.equal(desktopSkypost.factory.guided, false);
+  assert.equal(desktopSkypost.factory.manual, true);
+  const iosGo = productCapabilities('ios', 'go');
+  assert.equal(iosGo.running.canConnect, false);
+  assert.equal(iosGo.factory.guided, false);
+  assert.equal(iosGo.factory.manual, false);
+  assert.equal(iosGo.factory.transfer, true);
 });

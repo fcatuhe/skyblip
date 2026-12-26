@@ -4,9 +4,7 @@ import { connectUsb, hasWebSerial, isUsbHandle, tapUsb } from '#skyblip/usb_link
 export { isUsbHandle };
 
 export function canConnect(device = null) {
-  if (isUsbHandle(device)) return hasWebSerial();
-  if (device) return hasWebBluetooth();
-  return hasWebBluetooth() || hasWebSerial();
+  return isUsbHandle(device) ? hasWebSerial() : hasWebBluetooth();
 }
 
 export function connect(options) {

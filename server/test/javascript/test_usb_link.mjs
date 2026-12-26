@@ -322,6 +322,11 @@ test('transport canConnect distinguishes USB handles, BLE handles and absent cap
   const handle = usbHandleFor(port);
   assert.equal(canConnect(handle), true);
   assert.equal(canConnect({ gatt: {} }), false);
+  assert.equal(canConnect(null), false);
+
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: {} }, configurable: true, writable: true });
+  assert.equal(canConnect(handle), false);
+  assert.equal(canConnect({ gatt: {} }), true);
   assert.equal(canConnect(null), true);
 
   Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true, writable: true });
