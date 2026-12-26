@@ -1,32 +1,42 @@
 <% content_for :title, t("briefing.setup.title") %>
-<% content_for :rail, render("briefing/rail", variant: "rail", current: "setup") %>
+<% activating = @hints.intent == "activate" %>
+<% content_for :rail, render("briefing/rail", variant: "rail", current: activating ? "activate" : "setup") %>
 <%= tag.div class: "unit unit--setup", data: {
       controller: "setup",
       setup_devices_value: "#{briefing_root_path}/devices",
       setup_setup_value: briefing_setup_path,
-      setup_partner_value: @partner,
-      setup_channel_value: params[:channel].presence_in(%w[beta development]),
-      setup_installed_value: @handoff&.product,
-      setup_tag_value: @handoff&.tag,
-      setup_build_value: @handoff&.build,
+      setup_product_value: @hints.product&.code,
+      setup_intent_value: @hints.intent,
+      setup_partner_value: @hints.partner,
+      setup_channel_value: @hints.channel,
+      setup_installed_value: @hints.handoff&.product,
+      setup_tag_value: @hints.handoff&.tag,
+      setup_build_value: @hints.handoff&.build,
       setup_handoff_value: briefing_setup_handoff_path,
       setup_challenges_value: activation_challenges_path,
       setup_registrations_value: activation_registrations_path,
-      setup_glass_outlet: ".glass-prompt"
+      setup_glass_outlet: ".glass-prompt",
+      action: "turbo:before-cache@document->setup#clearSecret pagehide@window->setup#clearSecret"
     } do %>
   <header class="unit-head">
     <h1 class="unit-name"><%= t("briefing.setup.title") %></h1>
   </header>
 
   <ol class="setup-steps" data-setup-target="steps">
-    <li data-step="install"><%= t("briefing.setup.steps.install") %></li>
-    <li data-step="connect"><%= t("briefing.setup.steps.connect") %></li>
-    <li data-step="aircraft"><%= t("briefing.setup.steps.aircraft") %></li>
+    <% %w[install connect setup done].each do |step| %>
+      <li data-step="<%= step %>"><%= t("briefing.setup.steps.#{step}") %></li>
+    <% end %>
   </ol>
 
   <section class="setup-step" data-setup-target="panel" data-panel="start">
-    <p class="unit-lede"><%= t("briefing.setup.start") %></p>
-    <p class="note"><%= link_to "skyPost Deck (LilyGO T-Beam Supreme)", briefing_skypost_install_path %></p>
+    <% if @hints.product %>
+      <p class="setup-hint">
+        <span class="setup-hint-photo" aria-hidden="true"><%= device_image(@hints.product.photo) %></span>
+        <span class="setup-hint-words"><strong><%= product_label(@hints.product) %></strong> <span><%= @hints.product.boards.first[:name] %></span></span>
+        <%= link_to t("briefing.setup.change_product"), briefing_setup_path %>
+      </p>
+    <% end %>
+    <p class="unit-lede" role="status" data-setup-target="startText"></p>
     <p class="setup-ahead" data-setup-target="phoneAhead" hidden><%= t("briefing.setup.phone_ahead") %></p>
     <details class="setup-linux" data-setup-target="linux" hidden>
       <summary><%= t("briefing.setup.linux.title") %></summary>
@@ -46,8 +56,25 @@
       </ol>
     </details>
     <div class="app-actions">
-      <button type="button" class="button-app" data-setup-target="install" data-action="setup#restart"><%= t("briefing.setup.install") %></button>
+      <button type="button" class="button-app" data-setup-target="plugged" data-action="setup#findPlugged"><%= t("briefing.setup.plugged") %></button>
+      <button type="button" class="button-app" data-setup-target="nearby" data-action="setup#findNearby"><%= t("briefing.setup.nearby") %></button>
     </div>
+    <details class="setup-lost" data-setup-target="lost">
+      <summary><%= t("briefing.setup.lost.title") %></summary>
+      <dl>
+        <dt><%= t("briefing.setup.lost.off_title") %></dt>
+        <dd><%= t("briefing.setup.lost.switched_off") %></dd>
+        <dt><%= t("briefing.setup.lost.new_title") %></dt>
+        <dd>
+          <p data-setup-target="newHere"><%= t("briefing.setup.lost.new_here") %></p>
+          <p data-setup-target="newElsewhere" hidden><%= t("briefing.setup.lost.new_elsewhere") %></p>
+          <%= render "briefing/setups/copy_link", url: briefing_setup_url(@hints.to_query.slice(:product)), target: "newElsewhere" %>
+          <p class="note"><%= link_to_page "install", label: t("briefing.setup.by_hand_link"), anchor: "si-quelque-chose-bloque" %></p>
+        </dd>
+        <dt><%= t("briefing.setup.lost.busy_title") %></dt>
+        <dd><%= t("briefing.setup.lost.busy") %></dd>
+      </dl>
+    </details>
   </section>
 
   <section class="setup-step" data-setup-target="panel" data-panel="drive" hidden>
@@ -62,11 +89,6 @@
         <%= render "shared/device", device: :bravo, label: t("briefing.figures.bravo_hold"),
               marks: { button: t("briefing.figures.hold"), led: t("devices.led"), usb: t("briefing.figures.plug") }, lamp: %i[white steady], caption: t("briefing.figures.white") %>
       </li>
-      <li data-product="skypost">
-        <p><%= link_to "skyPost Deck (LilyGO T-Beam Supreme)", briefing_skypost_install_path %>. <%= t("briefing.skypost.install.usb.sync_failed") %></p>
-        <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_boot"),
-              marks: { boot: t("briefing.figures.hold"), reset: t("briefing.figures.reset_tap"), usb: t("briefing.figures.plug") } %>
-      </li>
     </ul>
     <p class="note" data-setup-target="linux" hidden><%= t("briefing.setup.linux.drive") %></p>
     <%= turbo_frame_tag :installers, src: briefing_installer_path(channel: params[:channel].presence_in(%w[beta development])), loading: :eager, data: { setup_target: "installers", action: "turbo:frame-load->setup#installersLoaded turbo:fetch-request-error->setup#installersLoaded" } %>
@@ -75,9 +97,50 @@
     </div>
   </section>
 
+  <section class="setup-step" data-setup-target="panel" data-panel="board" hidden>
+    <p class="unit-lede" data-setup-target="boardText"></p>
+    <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_board"), caption: "LilyGO T-Beam Supreme" %>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-setup-target="boardYes" data-action="setup#confirmBoard"><%= t("briefing.setup.board.mine") %></button>
+      <button type="button" class="button-app button-app--quiet" data-setup-target="boardNo" data-action="setup#refuseBoard"><%= t("briefing.setup.board.not_mine") %></button>
+      <button type="button" class="button-app" data-setup-target="boardInstall" data-action="setup#installBoard" hidden></button>
+      <button type="button" class="button-app button-app--quiet" data-setup-target="boardWait" data-action="setup#waitForStable" hidden><%= t("briefing.setup.board.wait") %></button>
+      <button type="button" class="button-app button-app--quiet" data-setup-target="boardCancel" data-action="setup#identifyAgain" hidden><%= t("briefing.setup.board.cancel") %></button>
+    </div>
+  </section>
+
+  <section class="setup-step" data-setup-target="panel" data-panel="gesture" hidden>
+    <p class="unit-lede"><%= t("briefing.setup.gesture") %></p>
+    <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_boot"),
+          marks: { boot: t("briefing.figures.hold"), reset: t("briefing.figures.reset_tap"), usb: t("briefing.figures.plug") } %>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-action="setup#afterGesture"><%= t("briefing.setup.try_again") %></button>
+      <button type="button" class="button-app button-app--quiet" data-action="setup#transfer"><%= t("briefing.setup.recover.transfer") %></button>
+    </div>
+  </section>
+
+  <section class="setup-step" data-setup-target="panel" data-panel="recover" hidden>
+    <p class="unit-lede" data-setup-target="recoverText"></p>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-setup-target="checkAgain" data-action="setup#checkAgain" hidden><%= t("briefing.setup.recover.check_again") %></button>
+      <button type="button" class="button-app" data-setup-target="installAgain" data-action="setup#installAgain"><%= t("briefing.setup.install_again") %></button>
+      <button type="button" class="button-app button-app--quiet" data-action="setup#identifyAgain"><%= t("briefing.setup.recover.identify_again") %></button>
+      <button type="button" class="button-app button-app--quiet" data-action="setup#transfer"><%= t("briefing.setup.recover.transfer") %></button>
+    </div>
+  </section>
+
+  <section class="setup-step" data-setup-target="panel" data-panel="transfer" hidden>
+    <p class="unit-lede"><%= t("briefing.setup.transfer") %></p>
+    <p><code><%= briefing_setup_url(product: "skypost") %></code></p>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-action="setup#identifyAgain"><%= t("briefing.setup.continue_here") %></button>
+      <%= render "briefing/setups/copy_link", url: briefing_setup_url(product: "skypost") %>
+    </div>
+  </section>
+
   <section class="setup-step" data-setup-target="panel" data-panel="writing" hidden>
     <p class="unit-lede" data-setup-target="writingText"></p>
-    <progress class="setup-progress" aria-labelledby="setup-writing"></progress>
+    <progress class="setup-progress" aria-labelledby="setup-writing" data-setup-target="writingBar"></progress>
     <p class="note" id="setup-writing"><%= t("briefing.setup.keep_plugged") %></p>
   </section>
 
@@ -97,6 +160,9 @@
             <p class="note"><%= t("briefing.setup.handoff.type") %></p>
           </figcaption>
         </figure>
+        <div class="setup-choice-actions">
+          <button type="button" class="button-app button-app--quiet" data-setup-target="continueHere" data-action="setup#continueHere"><%= t("briefing.setup.continue_here") %></button>
+        </div>
       </section>
       <section class="setup-choice" data-setup-target="usbCard" aria-labelledby="setup-choice-usb" hidden>
         <h2 id="setup-choice-usb"><%= t("briefing.setup.choices.usb_title") %></h2>
@@ -111,19 +177,9 @@
       <button type="button" class="button-app button-app--quiet" data-setup-target="another" data-action="setup#another" hidden><%= t("briefing.setup.another") %></button>
     </div>
     <p class="note" data-setup-target="connectHint"></p>
-  </section>
-
-  <section class="setup-step" data-setup-target="panel" data-panel="phone" hidden>
-    <p class="unit-lede"><%= t("briefing.setup.phone.installed") %></p>
-    <div class="app-actions">
-      <button type="button" class="button-app" data-action="setup#connectRunning"><%= t("briefing.setup.phone.connect") %></button>
-    </div>
-    <p class="note"><%= t("briefing.setup.phone.list") %></p>
-    <section class="setup-ahead" aria-labelledby="setup-phone-new">
-      <h2 id="setup-phone-new"><%= t("briefing.setup.phone.new_title") %></h2>
-      <p><%= t("briefing.setup.phone.new") %></p>
-      <p class="note"><%= link_to_page "install", label: t("briefing.setup.by_hand_link"), anchor: "si-quelque-chose-bloque" %></p>
-    </section>
+    <% if activating %>
+      <%= render "briefing/setups/kept" %>
+    <% end %>
   </section>
 
   <section class="setup-step" data-setup-target="panel" data-panel="finish" hidden>
@@ -132,12 +188,20 @@
       <%= render "shared/device", device: :bravo, label: t("briefing.figures.bravo_press"), marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: t("briefing.figures.blue") %>
     </div>
     <div class="app-actions">
+      <button type="button" class="button-app" data-setup-target="activate" data-action="setup#activate" hidden><%= t("briefing.activation.activate") %></button>
       <button type="button" class="button-app" data-setup-target="retry" data-action="setup#retry" hidden><%= t("briefing.setup.try_again") %></button>
       <button type="button" class="button-app" data-setup-target="reconnect" data-action="setup#reconnect" hidden><%= t("briefing.unit.reconnect") %></button>
       <button type="button" class="button-app button-app--quiet" data-setup-target="useUsb" data-action="setup#connectInstalled" data-setup-via-param="usb" hidden><%= t("briefing.devices.use_usb") %></button>
       <button type="button" class="button-app button-app--quiet" data-setup-target="usePhone" data-action="setup#usePhone" hidden><%= t("briefing.setup.handoff.use_phone") %></button>
     </div>
-    <%= render "briefing/activation_handoff", controller: "setup", target: "activationHandoff", code_target: "activationCode" %>
+    <figure class="setup-handoff" data-setup-target="activationHandoff" hidden>
+      <img data-setup-target="activationCode" alt="<%= t("briefing.setup.handoff.code") %>" width="176" height="176">
+      <figcaption>
+        <p data-setup-target="activationHandoffText"></p>
+        <p class="note"><%= t("briefing.setup.handoff.type") %></p>
+        <button type="button" class="button-app" data-action="setup#reconnect"><%= t("briefing.setup.continue_here") %></button>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="setup-step" data-setup-target="panel" data-panel="aircraft" hidden>
@@ -175,8 +239,26 @@
     </form>
   </section>
 
+  <section class="setup-step" data-setup-target="panel" data-panel="station" hidden>
+    <p class="unit-lede"><%= t("briefing.setup.station") %></p>
+    <form class="setup-aircraft" method="post" data-setup-target="stationForm" data-action="submit->setup#saveStation input->setup#editedStation change->setup#editedStation">
+      <fieldset class="setup-fields" data-setup-target="stationFields">
+        <legend class="visually-hidden"><%= t("briefing.station.settings") %></legend>
+        <%= render "briefing/devices/station_network", id: "setup-station", controller: "setup" %>
+      </fieldset>
+      <div class="app-actions">
+        <button type="submit" class="button-app" data-setup-target="saveStation"><%= t("briefing.setup.save") %></button>
+        <button type="button" class="button-app" data-setup-target="stationReconnect" data-action="setup#reconnect" hidden><%= t("briefing.unit.reconnect") %></button>
+        <button type="button" class="button-app button-app--quiet" data-setup-target="stationLater" data-action="setup#skipStation"><%= t("briefing.setup.later") %></button>
+      </div>
+    </form>
+  </section>
+
   <section class="setup-step" data-setup-target="panel" data-panel="done" hidden>
     <p class="unit-lede" data-setup-target="doneText"></p>
+    <div data-setup-target="stationDone" hidden>
+      <%= render "briefing/devices/station_readiness", controller: "setup" %>
+    </div>
     <div class="app-actions">
       <a class="button-app" data-setup-target="open"></a>
       <a class="button-app button-app--quiet" data-setup-target="setUpPartner" hidden></a>
@@ -194,6 +276,7 @@
         <figcaption>
           <p data-setup-target="doneHandoffText"></p>
           <p class="note"><%= t("briefing.setup.done_phone.first_press") %></p>
+          <button type="button" class="button-app button-app--quiet" data-action="setup#continueDone"><%= t("briefing.setup.continue_here") %></button>
         </figcaption>
       </figure>
     </section>
@@ -206,10 +289,7 @@
   <section class="setup-step" data-setup-target="panel" data-panel="unsupported" hidden>
     <p class="unit-lede" data-setup-target="unsupportedText"></p>
     <div class="app-actions" data-setup-target="copyLink" hidden>
-      <button type="button" class="button-app button-app--quiet" data-controller="copy-to-clipboard" data-action="copy-to-clipboard#copy"
-              data-copy-to-clipboard-content-value="<%= request.url %>" data-copy-to-clipboard-success-class="is-copied">
-        <span class="when-idle"><%= t("briefing.devices.copy_link") %></span><span class="when-copied"><%= t("briefing.devices.copied") %></span>
-      </button>
+      <%= render "briefing/setups/copy_link", url: request.url %>
     </div>
     <p class="note" data-setup-target="byHandLink"><%= link_to_page "install", label: t("briefing.setup.by_hand_link"), anchor: "si-quelque-chose-bloque" %></p>
   </section>
@@ -218,7 +298,6 @@
     <p data-setup-target="messageText"></p>
     <p data-setup-target="downgradedBootloader" hidden><%= t("briefing.setup.downgraded_bootloader_html", flasher: link_to("nRF52 Flasher", "https://skysignals.app/mysoftrf/flasher.html", target: "_blank", rel: "noopener")) %></p>
     <p data-setup-target="downgradedBootloader" hidden><%= t("briefing.setup.downgraded_bootloader_back") %></p>
-    <button type="button" class="button-app button-app--small button-app--quiet" data-setup-target="connectRunning" data-action="setup#connectRunning" hidden><%= t("briefing.setup.connect_running") %></button>
     <button type="button" class="button-app button-app--small button-app--quiet" data-setup-target="enterDrive" data-action="setup#enterDrive" hidden><%= t("briefing.setup.by_hand_link") %></button>
     <p class="note" data-setup-target="noDevice" hidden><%= t("briefing.setup.no_device") %> <%= link_to_page "buy", label: t("briefing.setup.see_hardware") %></p>
   </div>

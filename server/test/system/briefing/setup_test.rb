@@ -6,16 +6,16 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing"
-      assert_link "Set up a device"
+      assert_link "Add a device"
       screen "10-go-home-first-visit"
 
-      click_link "Set up a device"
+      click_link "Add a device"
       assert_current_path "/briefing/setup"
-      assert_text "Plug your Go or Bravo into this computer with a USB cable."
+      assert_text "Plug the device into this computer with a USB cable, or switch it on nearby. Briefing reads which one it is."
       assert_selector ".setup-steps [aria-current=step]", text: "Install"
       screen "11-go-setup-start"
 
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
       assert_equal 1, page.evaluate_script("fakeUsb.restarts")
       screen "12-go-choose-drive"
@@ -28,7 +28,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_button "Connect to verify"
       assert_text "Name your aircraft. Other pilots see its callsign and type."
-      assert_selector ".setup-steps [aria-current=step]", text: "Your aircraft"
+      assert_selector ".setup-steps [aria-current=step]", text: "Set up"
       assert_no_selector ".glass-prompt:not([hidden])"
       assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
       assert_button "Done"
@@ -56,7 +56,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Bravo 5C1D restarted as a USB drive named X1."
       assert_no_select "Version"
       screen "20-bravo-choose-drive"
@@ -88,7 +88,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo(closePicker: true, bootedBuild: "0.1.0+40", cutOnClose: true)
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "No drive was selected."
       assert_text "Bravo: unplug it, hold its button"
@@ -119,7 +119,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(flashDelayMs: 60_000)
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "The USB step is done."
       assert_no_button "Install again"
@@ -159,7 +159,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo(softdevice: "S140 6.1.1")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       within ".unit-message" do
         assert_text "skyBlip cannot start on this bootloader, which was downgraded from the factory version (for example to install SoftRF)."
@@ -178,7 +178,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo
     with_installers "github/development_installers" do
       visit "/briefing/setup?channel=development"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_select "Version", selected: "skyBlip dev 0.8.1+2763", with_options: [ "v0.8.1", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
       screen "27-bravo-choose-build"
 
@@ -252,7 +252,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(mode: "silent")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Briefing could not restart Go automatically. It may run firmware other than factory (such as SoftRF or MeshCore). Start its installer by hand, then choose the USB drive named TECHOBOOT:", wait: 6
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_selector ".setup-by-hand svg[role=img][aria-label^='A skyBlip Go seen from the front, an arrow on its left side pointing at RESET']", text: "RESET, twice"
@@ -275,7 +275,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(mode: "bootloader", unit: a_go)
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       click_button "Connect to verify"
       assert_text "Name your aircraft."
@@ -288,7 +288,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo(mode: "silent")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white.", wait: 6
       within ".setup-by-hand .device-figure--bravo" do
         assert_selector "svg[role=img][aria-label='A skyBlip Bravo, its round button marked hold, the LED just above it marked, and its USB-C port marked plug in.']", text: /Hold\s+LED\s+Plug in/
@@ -305,7 +305,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo(mode: "meshcore")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Briefing could not restart your device automatically. It may run firmware other than factory (such as SoftRF or MeshCore). Follow the steps for your model, then choose the USB drive named TECHOBOOT or X1:", wait: 6
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
@@ -324,7 +324,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_bravo(softdevice: "S140 7.2.0")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       within ".unit-message" do
         assert_text "skyBlip does not start on this bootloader, which is not the factory one."
@@ -340,7 +340,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(refusesOpen: true)
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_selector ".unit-message", text: "Another program is using the device"
       assert_button "Install it by hand instead"
       click_button "Install it by hand instead"
@@ -358,14 +358,14 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(mode: "bootloader")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Go shows a USB drive named TECHOBOOT. Choose that drive in the next window, then let Briefing save to it.", wait: 1
       assert_no_text "press RESET"
       screen "54-already-bootloader"
 
       visit "/briefing/setup"
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Bravo shows a USB drive named X1. Choose that drive in the next window, then let Briefing save to it.", wait: 1
       assert_no_text "unplug it"
       screen "57-x1-already-bootloader"
@@ -378,11 +378,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(mode: "skyblip")
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_selector ".unit-message", text: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running older skyBlip firmware connects over Bluetooth."
       screen "51-port-closed"
 
-      click_button "Connect it over Bluetooth"
+      click_button "It is switched on nearby"
       assert_current_path "/briefing/devices/go-00012a"
       assert_selector ".fleet-unit", text: /is out|up to date|needs its firmware/, wait: 15
     end
@@ -395,7 +395,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       assert_no_link "See the hardware and prices"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_selector ".unit-message", text: "Nothing listed?"
       within(".unit-message") { assert_text "No Go or Bravo yet? See the hardware and prices" }
       screen "51-port-closed-no-device"
@@ -421,7 +421,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       end
       screen "54-linux-start"
 
-      click_button "Install"
+      click_button "It is plugged in"
       assert_text "Not in the window? Open the drive once in your file manager so Linux mounts it"
       click_button "Choose the drive"
       click_button "Connect to verify"
@@ -441,7 +441,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_selector ".bluetooth-check [data-check=flag]", text: "To do"
       screen "55-linux-start-without-web-bluetooth"
 
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
       assert_text "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
@@ -456,7 +456,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       within(".setup-linux") { assert_no_text "Turn on Web Bluetooth" }
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
       assert_no_button "Connect to verify"
@@ -476,11 +476,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       assert_selector "details.setup-linux:not([open])"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_selector ".unit-message", text: "or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal"
       assert_selector "details.setup-linux[open]"
       assert_button text: /sudo usermod -aG uucp \$USER\s+Copy/
-      assert_button "Install"
+      assert_button "It is plugged in"
       screen "53-port-linux"
     end
   end
@@ -491,8 +491,8 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(refusesOpen: true)
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
-      assert_selector ".unit-message", text: "Another program is using the device. Close it, then click Install again."
+      click_button "It is plugged in"
+      assert_selector ".unit-message", text: "Another program is using the device. Close it, then try again."
       assert_no_text "dialout"
       assert_no_selector ".setup-linux"
     end
@@ -507,7 +507,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_text "Bluetooth is off or missing on this computer. You can install from it, then finish on an Android phone with the code shown at the last step."
       screen "60-no-bluetooth-start"
 
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
       assert_text "Choose activate 3F2A skyBlip in the list. A new Go asks for one press on its button."
@@ -596,7 +596,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(unit: a_new_go(dropOn: "register"))
     with_installers do
       visit "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       click_button "Connect to verify"
       assert_text "Name your aircraft.", wait: 6
@@ -660,13 +660,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     in_range a_new_go
     with_installers do
       visit "/briefing/setup"
-      assert_text "Installed skyBlip from a computer? Switch the device on, then connect it from this phone to finish the setup."
-      assert_selector "h2", text: "New device?"
-      assert_link "Install it by hand instead"
-      assert_no_button "Install"
+      assert_text "Switch the device on, then connect it from here. A new device installs from a computer first."
+      assert_no_button "It is plugged in"
       screen "63-phone"
 
-      click_button "Connect it"
+      click_button "It is switched on nearby"
       assert_text "Press the Go's button to activate it."
       page.execute_script("#{unit("3F2A skyBlip")}.press()")
       assert_text "Name your aircraft."
@@ -708,7 +706,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     in_range a_new_go(answers: false)
     with_installers do
       visit "/briefing/setup"
-      click_button "Connect it"
+      click_button "It is switched on nearby"
       assert_selector ".unit-message", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
     end
   end
@@ -737,7 +735,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in_skyblip a_go
     with_installers("github/development_installers") do
       visit "/briefing/setup?channel=development"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_current_path "/briefing/setup?channel=development"
       assert_text "Start the installer of Go"
       assert_button "Choose the drive"
@@ -762,34 +760,19 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     })
     with_installers("github/development_installers") do
       visit "/briefing/setup?channel=development"
-      click_button "Install"
+      click_button "It is plugged in"
       assert_current_path "/briefing/setup?channel=development"
-      assert_selector ".unit-message", text: /skyPost ground station.*fixed by its bootloader/i
+      assert_selector ".unit-message", text: "This is a skyPost ground station. Its bootloader sets its update track, so you cannot change it here."
       assert_no_button "Choose the drive"
-      assert_button "Install"
+      assert_button "It is plugged in"
       screen "05-setup-skypost-fixed-channel"
-    end
-  end
-
-  test "picking a blank ESP32-S3 T-Beam Supreme (0x303a:0x1001) on /briefing/setup routes to the skyPost installer" do
-    in_chrome_on "Linux"
-    in_range
-    without_web_bluetooth
-    plugged_in({ product: "skypost", mode: "esp_rom" })
-    with_installers do
-      VCR.use_cassette("github/unavailable", allow_playback_repeats: true) do
-        visit "/briefing/setup"
-        click_button "Install"
-        assert_current_path "/briefing/skypost/install"
-        assert_selector "h1", text: "Install a skyPost station"
-      end
     end
   end
 
   private
     def install_and_connect
       visit "/briefing/setup" unless page.current_path == "/briefing/setup"
-      click_button "Install"
+      click_button "It is plugged in"
       click_button "Choose the drive"
       click_button "Connect to verify"
     end
