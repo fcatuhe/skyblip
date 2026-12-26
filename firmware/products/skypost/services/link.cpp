@@ -171,6 +171,7 @@ void LinkService::begin(uint32_t now_ms) {
     now_ms_ = now_ms;
     load_browsers();
     adopt_install_trust();
+    if (update_.state().confirmed && power_.may_write_settings()) store_.retire_legacy();
     sync_state();
     config_.reset_session();
     config_.tick(now_ms);
@@ -233,6 +234,7 @@ void LinkService::tick(uint32_t now_ms) {
     config_.tick(now_ms);
     (void)config_.take_confirmed();
     publish_upload_verdict();
+    if (update_.state().confirmed && power_.may_write_settings()) store_.retire_legacy();
     drain_browsers();
     drain_install_trust();
 }

@@ -308,6 +308,51 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "skypost settings: a trial image keeps legacy skypost_cfg until confirmed so rollback retains "
+    "Wi-Fi settings" *
+    doctest::test_suite("main")) {
+    skypost::Settings legacy{};
+    std::strcpy(legacy.wifi_ssid, "TrialNet");
+    std::strcpy(legacy.wifi_passphrase, "rollbacksafe9");
+    std::strcpy(legacy.station_name, "TRIAL-DECK");
+
+    uint8_t legacy_blob[skypost::kLegacySettingsBlobBytes]{};
+    REQUIRE(skypost::to_legacy_v2_blob(legacy, legacy_blob, sizeof(legacy_blob)) ==
+            sizeof(legacy_blob));
+
+    TBeamRig trial;
+    trial.dfu.image_confirmed = false;
+    trial.pps = false;
+    trial.wifi.accepted_passphrase = "rollbacksafe9";
+    REQUIRE(is_ok(trial.key_value.write(skypost::LinkService::kLegacySettingsKey, legacy_blob,
+                                        sizeof(legacy_blob))));
+    trial.bring_up();
+    REQUIRE_FALSE(trial.snapshot().update.confirmed);
+    CHECK(std::string(trial.product.settings().wifi_ssid) == "TrialNet");
+    CHECK(std::string(trial.product.settings().wifi_passphrase) == "rollbacksafe9");
+
+    uint8_t probe[skypost::kSettingsBlobBytes]{};
+    size_t probe_bytes = 0;
+    CHECK(is_ok(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
+                                     probe_bytes)));
+    CHECK(settings::sealed(probe, probe_bytes));
+    REQUIRE(is_ok(trial.key_value.read(skypost::LinkService::kLegacySettingsKey, probe,
+                                       sizeof(probe), probe_bytes)));
+    skypost::Settings rollback_read{};
+    REQUIRE(skypost::from_legacy_blob(probe, probe_bytes, rollback_read));
+    CHECK(std::string(rollback_read.wifi_ssid) == "TrialNet");
+    CHECK(std::string(rollback_read.wifi_passphrase) == "rollbacksafe9");
+
+    trial.pps = true;
+    trial.seconds(3);
+    REQUIRE(trial.snapshot().update.confirmed);
+    CHECK(trial.key_value.read(skypost::LinkService::kLegacySettingsKey, probe, sizeof(probe),
+                               probe_bytes) == Status::NotFound);
+    CHECK(is_ok(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
+                                     probe_bytes)));
+}
+
+TEST_CASE(
     "skypost settings: CRC corruption rolls back to prior copy and reports fallback on link-up" *
     doctest::test_suite("main")) {
     TBeamRig rig;

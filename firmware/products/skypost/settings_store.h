@@ -36,6 +36,7 @@ class SettingsStore : public common::SettingsStore {
     void load() {
         fallback_ = settings::Fallback::None;
         newer_kept_ = false;
+        legacy_cleanup_due_ = false;
         stored_bytes_ = 0;
         if (!key_value_.ready()) return;
 
@@ -46,6 +47,7 @@ class SettingsStore : public common::SettingsStore {
             Settings loaded{};
             if (is_ok(from_blob(blob, bytes, loaded)) && control_.apply_settings(loaded)) {
                 remember(blob, bytes);
+                note_legacy_present();
                 return;
             }
             if (settings::sealed(blob, bytes) && settings::blob_version(blob) > kBlobVersion)
@@ -59,6 +61,11 @@ class SettingsStore : public common::SettingsStore {
         }
         if (load_prior_if_present()) return;
         migrate_legacy();
+    }
+
+    void retire_legacy() {
+        if (!legacy_cleanup_due_ || !key_value_.ready()) return;
+        if (is_ok(key_value_.erase(kLegacySettingsKey))) legacy_cleanup_due_ = false;
     }
 
     void keep_for_revert() {
@@ -165,6 +172,14 @@ class SettingsStore : public common::SettingsStore {
         if (!load_prior_if_present()) fallback_ = settings::Fallback::Defaults;
     }
 
+    void note_legacy_present() {
+        uint8_t legacy[kLegacySettingsBlobBytes];
+        size_t legacy_bytes = 0;
+        if (key_value_.read(kLegacySettingsKey, legacy, sizeof(legacy), legacy_bytes) !=
+            Status::NotFound)
+            legacy_cleanup_due_ = true;
+    }
+
     void migrate_legacy() {
         uint8_t legacy[kLegacySettingsBlobBytes];
         size_t legacy_bytes = 0;
@@ -182,7 +197,7 @@ class SettingsStore : public common::SettingsStore {
         if (sealed_bytes == 0) return;
         if (is_ok(key_value_.write(kSettingsKey, sealed, sealed_bytes))) {
             remember(sealed, sealed_bytes);
-            (void)key_value_.erase(kLegacySettingsKey);
+            legacy_cleanup_due_ = true;
         }
     }
 
@@ -193,6 +208,7 @@ class SettingsStore : public common::SettingsStore {
     uint8_t stored_[kSettingsBlobBytes]{};
     size_t stored_bytes_{0};
     bool newer_kept_{false};
+    bool legacy_cleanup_due_{false};
     settings::Fallback fallback_{settings::Fallback::None};
 };
 
