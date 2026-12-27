@@ -736,6 +736,7 @@ es:
       cancelled: "El dispositivo ha rechazado la solicitud. Vuelve a conectarlo para que pueda pedir confirmación otra vez."
       refused_on_device: "El dispositivo ha rechazado la solicitud. Vuelve a conectarlo para que pueda pedir confirmación otra vez."
       prompt_pending: "El dispositivo ya tiene una solicitud pendiente. Respóndela o espera treinta segundos."
+      busy: "El dispositivo está ocupado con otra actualización. Espera a que termine y vuelve a intentarlo."
       nothing_staged: "El dispositivo no ha podido volver a leer la imagen. Instala otra vez."
       not_approved: "La imagen que ha llegado no es la versión que autorizaste. Instala otra vez."
       window_closed: "Ha terminado el plazo de envío. Instala otra vez. El envío se reanuda donde se quedó."

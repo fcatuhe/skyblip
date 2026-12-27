@@ -736,6 +736,7 @@ de:
       cancelled: Am Gerät abgelehnt. Verbinden Sie es erneut, bevor es wieder fragen kann.
       refused_on_device: Am Gerät abgelehnt. Verbinden Sie es erneut, bevor es wieder fragen kann.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
+      busy: Das Gerät führt bereits ein anderes Update durch. Warten Sie, bis es abgeschlossen ist, und versuchen Sie es erneut.
       nothing_staged: Das Gerät konnte die Firmware nicht zurücklesen. Installieren Sie erneut.
       not_approved: Die empfangene Firmware ist nicht die von Ihnen bestätigte Version. Installieren Sie erneut.
       window_closed: "Die Zeit für die Übertragung ist abgelaufen. Installieren Sie erneut. Die Übertragung wird an derselben Stelle fortgesetzt."

@@ -736,6 +736,7 @@ pl:
       cancelled: Odrzucono na urządzeniu. Połącz ponownie, zanim urządzenie zapyta jeszcze raz.
       refused_on_device: Odrzucono na urządzeniu. Połącz ponownie, zanim urządzenie zapyta jeszcze raz.
       prompt_pending: Urządzenie już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      busy: Urządzenie jest zajęte inną aktualizacją. Poczekaj, aż się zakończy, i spróbuj ponownie.
       nothing_staged: Urządzenie nie zdołało odczytać obrazu z powrotem. Zainstaluj ponownie.
       not_approved: Obraz, który dotarł, nie jest zatwierdzoną wersją. Zainstaluj ponownie.
       window_closed: "Okno przesyłania zamknęło się. Zainstaluj ponownie. Przesyłanie zostanie wznowione od miejsca przerwania."

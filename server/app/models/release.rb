@@ -16,6 +16,7 @@ class Release
   SIMULATOR_SCENARIOS = "skyblip-simulator-scenarios.json".freeze
   FILE = /#{FIRMWARE}|#{SKYPOST_FIRMWARE}|#{INSTALLER}|\A#{Regexp.union(*SIMULATOR_RUNTIME, SIMULATOR_SCENARIOS)}\z/
   LOCAL_TAG = "local".freeze
+  SHA256 = /\A[0-9a-f]{64}\z/
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
   BUILD = /\d+\.\d+\.\d+\+\d+/
@@ -48,6 +49,19 @@ class Release
   def self.product_of(file)
     file[FIRMWARE, 1] || (SKYPOST_FIRMWARE.match?(file) && !SKYPOST_FACTORY.match?(file) ? "skypost" : nil)
   end
+
+  def self.artifact_of(file)
+    if (product = file[INSTALLER, 1])
+      [ product, "uf2" ]
+    elsif (product = file[FIRMWARE, 1])
+      [ product, "signed" ]
+    elsif SKYPOST_FACTORY.match?(file)
+      [ "skypost", "factory" ]
+    elsif SKYPOST_FIRMWARE.match?(file) && file.end_with?(".signed.bin")
+      [ "skypost", "signed" ]
+    end
+  end
+
   def self.kind_of(file) = FULL_FIRMWARE.match?(file) ? "full" : "base"
 
   def self.firmware_shelf(releases)
@@ -258,5 +272,7 @@ class Release
   def skypost_factory_files = assets.grep(SKYPOST_FACTORY)
   def asset_size(file) = @asset_metadata.dig(file, :size)
   def asset_sha256(file) = @asset_metadata.dig(file, :sha256)
+  def verifiable?(file) = asset_size(file).to_i.positive? && SHA256.match?(asset_sha256(file).to_s)
+  def artifact_files(product, kind) = assets.select { self.class.artifact_of(it) == [ product, kind ] }
   def installer_file(product) = assets.find { |asset| asset[INSTALLER, 1] == product }
 end

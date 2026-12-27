@@ -5,6 +5,7 @@
 #include "doctest/doctest.h"
 #include "hardware/platform/nvs_record.h"
 #include "products/common/services/config_link.h"
+#include "products/skypost/settings_store.h"
 
 using namespace skyblip;
 using common::ConfigLinkService;
@@ -13,10 +14,15 @@ using platform::nvs_record_id;
 namespace {
 
 constexpr const char* kStoredKeys[] = {
-    ConfigLinkService::kSettingsKey,  ConfigLinkService::kBrowsersKey,
-    ConfigLinkService::kUpdateKey,    ConfigLinkService::kPriorSettingsKey,
-    ConfigLinkService::kReportKey,    ConfigLinkService::kListKey,
-    ConfigLinkService::kPriorListKey, ConfigLinkService::kChannelKey,
+    ConfigLinkService::kSettingsKey,
+    ConfigLinkService::kBrowsersKey,
+    ConfigLinkService::kUpdateKey,
+    ConfigLinkService::kPriorSettingsKey,
+    ConfigLinkService::kReportKey,
+    ConfigLinkService::kListKey,
+    ConfigLinkService::kPriorListKey,
+    ConfigLinkService::kChannelKey,
+    skypost::SettingsStore::kLegacySettingsKey,
 };
 
 }

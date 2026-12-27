@@ -72,6 +72,25 @@ test('the peer frames at their widest are the bytes the firmware pins, every key
   }
 });
 
+test('a station status is these bytes, compact enums and all, and a value outside the registry stays a number', () => {
+  const status = {
+    command: 'station_status', relay: 'no_pps', power_level: 'normal', external_power: true, wifi: 'disconnected',
+    wifi_join_error: 'wrong_password', feed_source: 'ogn', ogn_connected: false, pps_locked: false, aircraft_count: 0,
+    update_stage: 'up_to_date', update_checked_s_ago: 3600,
+  };
+  const encoded = encodeFrame(status);
+  assert.equal(hex(encoded), 'ac00182b0101020103f50600070209000af40ff4150016011818190e10');
+  assert.deepEqual(decodeFrame(encoded), status);
+  assert.equal(decodeFrame(bytes('a200182b010c')).relay, 12);
+});
+
+test('an identity without capabilities leaves them unknown, and one with them numbers its bits by the registry', () => {
+  assert.equal('capabilities' in decodeFrame(encodeFrame({ command: 'identity', product: 'go' })), false);
+  const { capabilities } = decodeFrame(encodeFrame({ command: 'identity', product: 'skypost', capabilities: 0b1000000000001 }));
+  const held = LINK_REGISTRY.enums.capability.values.filter(({ code }) => capabilities & (1 << code)).map(({ name }) => name);
+  assert.deepEqual(held, ['station_status', 'wifi_update']);
+});
+
 test('a prompt and a dfu write are these bytes', () => {
   const prompt = { command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm_dfu' };
   assert.equal(hex(encodeFrame(prompt)), 'a4000001f402f50301');

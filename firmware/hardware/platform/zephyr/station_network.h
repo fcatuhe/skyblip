@@ -47,7 +47,7 @@ class WifiLink : public ports::WifiLink {
     void leave();
     void join();
     void measure();
-    void lose_link();
+    void lose_link(std::optional<ports::WifiJoinError> error = std::nullopt);
 
     static WifiLink* self_;
 
@@ -58,6 +58,7 @@ class WifiLink : public ports::WifiLink {
     atomic_t jobs_{ATOMIC_INIT(0)};
     mutable struct k_spinlock lock_{};
     ports::WifiState state_{};
+    bool associated_{false};
     char passphrase_[kPassphraseBytes + 1]{};
     std::optional<uint32_t> tried_ms_{};
     uint32_t measured_ms_{0};

@@ -9,6 +9,16 @@ class Briefing::Setups::HandoffsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Briefing::Handoff.new(product: "go").code("http://www.example.com/briefing/setup?installed=go&tag=3f2a"), response.body
   end
 
+  test "every product hands off its build, step and intent, and nothing else it was given" do
+    { "go" => "activate", "bravo" => "pair", "skypost" => "activate" }.each do |product, intent|
+      get "/briefing/setup/handoff", params: { installed: product, tag: "3F2A", build: "0.9.0+4000", stage: "connect", intent:,
+        device_id: "0a0b0c0d0e0f1011", wifi_passphrase: "hunter22" }
+
+      assert_response :success
+      assert_equal Briefing::Handoff.code("http://www.example.com/briefing/setup?build=0.9.0%2B4000&installed=#{product}&intent=#{intent}&stage=connect&tag=3f2a"), response.body
+    end
+  end
+
   test "a code is drawn only for a product" do
     get "/briefing/setup/handoff", params: { installed: "https://evil.example" }
 

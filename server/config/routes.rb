@@ -103,6 +103,7 @@ Rails.application.routes.draw do
   namespace :briefing do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
+    resources :releases, only: :index, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
@@ -111,7 +112,7 @@ Rails.application.routes.draw do
       resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
-      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }
+      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }, constraints: { device_slug: /(go|bravo|post)-[0-9a-f]+/ }
       resources :captures, only: :create, module: :devices
     end
     resource :activation, only: :show, path: "activate"

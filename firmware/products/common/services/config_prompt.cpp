@@ -110,13 +110,7 @@ void ConfigService::answer_prompt_request(link::Command command, const cbor::Rea
         return;
     }
     switch (command) {
-        case link::Command::Dfu:
-            if (!swap_powered()) {
-                acknowledge(false, link::Reason::LowPower);
-                return;
-            }
-            request_firmware(frame);
-            return;
+        case link::Command::Dfu: request_firmware(frame); return;
         case link::Command::Recovery:
             stage(Pending::Recovery, link::Reason::ConfirmRecovery);
             return;
@@ -141,6 +135,7 @@ void ConfigService::request_log_erase() {
 
 void ConfigService::confirm() {
     if (!prompt_allowed()) {
+        if (pending_ == Pending::Dfu) close_upload_window();
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
         acknowledge(false, link::Reason::InFlight);
@@ -171,7 +166,7 @@ void ConfigService::confirm() {
         apply_settings(staged);
     } else if (pending_ == Pending::Dfu && !swap_powered()) {
         pending_ = Pending::None;
-        upload_window_open_ = false;
+        close_upload_window();
         acknowledge(false, link::Reason::LowPower);
     } else if (pending_ == Pending::Dfu) {
         pending_ = Pending::None;
@@ -180,12 +175,12 @@ void ConfigService::confirm() {
         acknowledge(true, link::Reason::Dfu);
     } else if (pending_ == Pending::Recovery) {
         pending_ = Pending::None;
-        upload_window_open_ = false;
+        if (!install_held_) close_upload_window();
         confirmed_ = Action::Recovery;
         acknowledge(true, link::Reason::Recovery);
     } else if (pending_ == Pending::PowerOff) {
         pending_ = Pending::None;
-        upload_window_open_ = false;
+        if (!install_held_) close_upload_window();
         confirmed_ = Action::PowerOff;
         acknowledge(true, link::Reason::PowerOff);
     } else if (pending_ == Pending::EraseLog) {
@@ -206,13 +201,18 @@ void ConfigService::confirm() {
 
 void ConfigService::cancel() {
     if (pending_ != Pending::None) {
+        const Pending cancelled = pending_;
         refused_on_device_ = true;
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
+        if (policy_.cancel_closes_upload_window && !install_held_)
+            close_upload_window();
+        else if (cancelled == Pending::Dfu && !upload_window_open_)
+            release_staging();
     } else {
-        upload_window_open_ = false;
+        if (!install_held_) close_upload_window();
     }
-    acknowledge(false, link::Reason::Cancelled);
+    refuse_or_owe(link::Reason::Cancelled);
 }
 
 }

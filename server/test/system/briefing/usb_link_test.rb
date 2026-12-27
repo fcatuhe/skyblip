@@ -57,7 +57,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
 
       connected_event = journaled("device.connected")
       assert_equal "usb", connected_event.payload["transport"]
-      assert_equal "activate-3f2a", connected_event.context["device"]
+      assert_equal "activate-go-3f2a", connected_event.context["device"]
     end
   end
 

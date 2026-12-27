@@ -736,6 +736,7 @@ fr:
       cancelled: "Refusé sur l\u2019appareil. Reconnectez-le avant toute nouvelle demande."
       refused_on_device: "Refusé sur l\u2019appareil. Reconnectez-le avant toute nouvelle demande."
       prompt_pending: "L\u2019appareil pose déjà une question. Répondez-y ou attendez trente secondes."
+      busy: "L\u2019appareil est occupé par une autre mise à jour. Attendez la fin, puis réessayez."
       nothing_staged: "L\u2019appareil n\u2019a pas pu relire l\u2019image. Installez à nouveau."
       not_approved: "L\u2019image arrivée n\u2019est pas la version autorisée. Installez à nouveau."
       window_closed: "La fenêtre d\u2019envoi s\u2019est fermée. Installez à nouveau\u00a0: l\u2019envoi reprend où il s\u2019était arrêté."

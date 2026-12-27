@@ -736,6 +736,7 @@ sv:
       cancelled: Avvisades på enheten. Återanslut innan enheten kan fråga igen.
       refused_on_device: Avvisades på enheten. Återanslut innan enheten kan fråga igen.
       prompt_pending: Enheten ställer redan en fråga. Besvara den eller vänta trettio sekunder.
+      busy: Enheten är upptagen med en annan uppdatering. Vänta tills den är klar och försök igen.
       nothing_staged: Enheten kunde inte läsa tillbaka avbildningen. Installera igen.
       not_approved: Avbildningen som kom fram är inte den version du godkände. Installera igen.
       window_closed: "Överföringsfönstret stängdes. Installera igen. Överföringen fortsätter där den avbröts."

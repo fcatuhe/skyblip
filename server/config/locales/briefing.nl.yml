@@ -736,6 +736,7 @@ nl:
       cancelled: Geweigerd op het apparaat. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
       refused_on_device: Geweigerd op het apparaat. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
       prompt_pending: Het apparaat stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      busy: Het apparaat is bezig met een andere update. Wacht tot die klaar is en probeer het opnieuw.
       nothing_staged: Het apparaat kon de image niet teruglezen. Installeer opnieuw.
       not_approved: De ontvangen image is niet de versie waarvoor je toestemming gaf. Installeer opnieuw.
       window_closed: "Het uploadvenster is gesloten. Installeer opnieuw. Het uploaden gaat verder waar het stopte."
