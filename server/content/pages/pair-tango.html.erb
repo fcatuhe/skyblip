@@ -1,0 +1,101 @@
+---
+title: "Pair skyBlip Go and Bravo to make a Tango"
+nav_title: Pair Go and Bravo
+description: "Pair skyBlip Go and Bravo once over Bluetooth, from Briefing in your browser or from Go's menu, so they reconnect automatically."
+parent: guides
+share_image: tango
+updated_on: "2026-12-27"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Pair Go and Bravo once.</h1>
+  <p class="lede">Go and Bravo do not connect on their own out of the box. Pair them once on the ground, either in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> or from Go&rsquo;s menu. After that, they reconnect automatically over Bluetooth each time you switch both on.</p>
+</section>
+
+<section id="briefing" class="band band--tint">
+  <h2 class="section-title">Option 1: pair in Briefing</h2>
+  <p class="section-intro">Use a browser that supports Web Bluetooth (Chrome or Edge on a computer or on Android). If you use the same browser that installed Bravo, Bravo already trusts it and needs no button press.</p>
+  <ol class="steps-grid steps-grid--sequence">
+    <li>
+      <h3>Switch both on.</h3>
+      <p>Keep Go and Bravo within a few metres of each other, on the ground. Open <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> in Chrome or Edge.</p>
+    </li>
+    <li>
+      <h3>Connect both devices.</h3>
+      <p>Connect Go and Bravo over Bluetooth in the same browser. If only one is connected, open its page and scroll to the <strong>Bravo</strong> or <strong>Go</strong> section under Settings to connect the other.</p>
+    </li>
+    <li>
+      <h3>Click Pair.</h3>
+      <p>On either device&rsquo;s page, under Settings, click <strong>Pair with Bravo</strong> (or <strong>Pair with Go</strong>). Briefing shows the progress step by step.</p>
+    </li>
+    <li>
+      <h3>Confirm if asked.</h3>
+      <p>If this browser is not trusted by Bravo yet, the LED above Bravo&rsquo;s button blinks blue fast: press Bravo&rsquo;s button once within 30 seconds. If Go asks on its screen, press Go&rsquo;s button once to confirm.</p>
+    </li>
+  </ol>
+  <p>If Briefing reports that the firmware is too old to pair from the browser, <%= link_to_page "updates", label: "update both devices" %> or use Go&rsquo;s menu below.</p>
+</section>
+
+<section id="go-menu" class="band">
+  <h2 class="section-title">Option 2: pair from Go&rsquo;s menu</h2>
+  <p class="section-intro">You need no browser, phone or computer. Switch both Go and Bravo on within a few metres of each other, on the ground, with fewer than three phones or tablets connected to Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3>Open <span class="mono">BRAVO</span> inside <span class="mono">SETUP</span>.</h3>
+      <ol>
+        <li>From Go&rsquo;s radar page, press the side button to open <span class="mono">SETTINGS</span>.</li>
+        <li>Tap the top touch pad down to <span class="mono">SETUP</span> and press the button.</li>
+        <li>Tap down to <span class="mono">BRAVO</span> and press the button. Go scans for nearby Bravo devices and lists them by their four-character code, such as <span class="mono">BRAVO D582</span>.</li>
+        <li>Tap the pad to highlight your Bravo if more than one appears, press the button (<span class="mono">PAIR</span>), then press again on <span class="mono">PAIR BRAVO</span> to confirm.</li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Go SETUP menu showing UNITS, PLOT, BRAVO, MODE S and POWER" %>
+      <figcaption>Open BRAVO in Go&rsquo;s SETUP menu</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Press Bravo&rsquo;s button <span class="highlight">when its LED blinks blue</span>.</h3>
+      <p>Go displays <span class="mono">PAIRING</span>, then <span class="mono">PUSH THE BUTTON ON BRAVO</span> with a 30-second countdown. At the same time, the LED above Bravo&rsquo;s round button blinks blue fast.</p>
+      <p>Press Bravo&rsquo;s button once (a short press, started after the blue blink begins). Go switches to <span class="mono">CONNECTED</span>. Both devices store the pairing and reconnect on their own from then on.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-pair-press", label: "skyBlip Bravo with its round button marked Press and its LED lit blue", marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: "Press Bravo's button once while the LED blinks blue fast." %>
+  </div>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">In the cockpit, once paired</h2>
+  <p>Once paired, Go and Bravo link over Bluetooth Low Energy automatically whenever both are switched on. No cable is needed between them. Anywhere in a light-aircraft or microlight cockpit is well within Bluetooth range (several metres). If the link drops, Go shows <strong>BRAVO / NO LINK</strong> in the top-right corner of the radar.</p>
+  <p>Position Go with its antenna vertical and a clear view of the sky. Bravo&rsquo;s 1090&nbsp;MHz antenna is internal, so its orientation is not critical: hang it by its lanyard or place it near the canopy or windscreen, clear of metal and carbon fibre. Paired with a Go, Bravo takes GPS time from Go even in a flight bag, though a window view gives longer ADS-B range. See the <%= link_to_page "mount", label: "cockpit mount guide" %>.</p>
+  <ul>
+    <li><strong>One radar and one app stream:</strong> Go combines ADS-B and Mode&nbsp;S from Bravo with its own ADS-L and FLARM, and forwards everything to your navigation app over Bluetooth.</li>
+    <li><strong>Shared alarm:</strong> Go&rsquo;s <span class="mono">ALARM</span> setting controls both devices. Pressing Bravo&rsquo;s button or touching Go&rsquo;s pad for one second silences both.</li>
+    <li><strong>One switch-off on the ground:</strong> holding the button for two seconds on either Go or Bravo switches off both while they are linked on the ground. In flight, a long press switches off only the unit you press.</li>
+    <li><strong>Own transponder excluded:</strong> Go shares your active aircraft&rsquo;s ADS-B address with Bravo. On the ground with the transponder on <span class="mono">ALT</span>, Go offers the aircraft Bravo hears (<span class="mono">BRAVO HEARS</span>).</li>
+  </ul>
+</section>
+
+<section id="unpair" class="band">
+  <h2 class="section-title">Unpair or fix a pairing</h2>
+  <p>To unpair from Go, open <span class="mono">SETTINGS</span> &gt; <span class="mono">SETUP</span> &gt; <span class="mono">BRAVO</span>, press <span class="mono">UNPAIR</span>, then press <span class="mono">UNPAIR</span> again to confirm. If Bravo is linked, it drops its pairing too. In Briefing, connect another Bravo alongside Go and click <strong>Pair with ... instead</strong> to replace the old pairing.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Message on Go or in Briefing</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><th><span class="mono">NO BRAVO FOUND</span> / <span class="mono">NOT FOUND</span></th><td>Switch Bravo on within a few metres of Go and try again.</td></tr>
+        <tr><th><span class="mono">3 PHONES CONNECTED</span></th><td>Go allows three Bluetooth links in total. Disconnect one phone or tablet before pairing Bravo.</td></tr>
+        <tr><th><span class="mono">NO DATA FROM BRAVO</span> / timeout</th><td>Press Bravo&rsquo;s button once within 30 seconds while its LED blinks blue fast. A hold, or a press started before the blink, does not count.</td></tr>
+        <tr><th><span class="mono">UNKNOWN PROTOCOL</span> / <span class="mono">UPDATE NECESSARY</span></th><td><%= link_to_page "updates", label: "Update both Go and Bravo" %> in Briefing, then pair again.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

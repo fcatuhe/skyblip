@@ -313,6 +313,22 @@
     mix-blend-mode: multiply;
   }
 
+  .guide-cards .guide-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-inline-s);
+    block-size: 12rem;
+    margin: 0 0 var(--space-m);
+  }
+
+  .guide-cards .guide-pair img.guide-photo {
+    inline-size: auto;
+    block-size: calc(10rem * var(--photo-scale, 1));
+    padding-block: 0;
+    margin: 0;
+  }
+
   .guide-cards img.guide-screenshot {
     box-sizing: border-box;
     inline-size: 100%;
