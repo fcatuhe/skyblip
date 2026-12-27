@@ -75,7 +75,7 @@ class Briefing::Product
     new(
       code: "skypost", name: "skyPost", variants: %w[deck], slug_prefix: "post", group: "ground",
       image_class: "0545ac4c7bfa5292a1b3e0690ec49dda",
-      boards: [ { code: "t_beam_supreme", name: "LilyGO T-Beam Supreme", chip: "esp32s3", chip_id: 9, flash_bytes: 0x800000, factory_bytes: 0x320000, meshtastic_models: [] } ],
+      boards: [ { code: "t_beam_supreme", name: "LilyGO T-Beam Supreme", chip: "esp32s3", chip_id: 9, flash_bytes: 0x800000, factory_bytes: 0x320000, meshtastic_models: [ 12 ] } ],
       name_hints: { prefixes: [ "skyPost" ], pending_suffix: "skyPost" },
       installer_kind: "esp_rom", supports: %i[activation station_settings wifi_ota]
     )

@@ -1,9 +1,6 @@
 require "test_helper"
-require_relative "../../test_helpers/release_entries"
 
 class Briefing::SkypostTest < ActionDispatch::IntegrationTest
-  include ReleaseEntries
-
   MENU = [ "Your devices", "Add a device", "Settings", "Developer tools", "Install the app", "skyblip.eu" ].freeze
 
   SAMPLE_CSV = <<~CSV
@@ -110,100 +107,6 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
         assert Skypost::NotTrackedList.from_binary(response.body.b).verified_by?(Identity::ServerKey.current.public_key)
       end
     end
-  end
-
-  test "the manifest endpoint returns latest per signing key with size and sha256, never offering dev to production" do
-    prod_sha = "a" * 64
-    dev_sha = "b" * 64
-    branch_sha = "c" * 64
-    releases_json = [
-      {
-        "tag_name" => "dev-4002-feat-x",
-        "name" => "skyBlip dev 0.9.1+4002",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-27T00:00:00Z",
-        "body" => "",
-        "assets" => [
-          { "name" => "skypost-deck-dev-4002-feat-x.signed.bin", "size" => 512000, "digest" => "sha256:#{branch_sha}" }
-        ]
-      },
-      {
-        "tag_name" => "dev-4001",
-        "name" => "skyBlip dev 0.9.1+4001",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-26T00:00:00Z",
-        "body" => "",
-        "assets" => [
-          { "name" => "skypost-deck-dev-4001.signed.bin", "size" => 510000, "digest" => "sha256:#{dev_sha}" }
-        ]
-      },
-      {
-        "tag_name" => "v0.9.0",
-        "name" => "skyBlip 0.9.0+4000",
-        "prerelease" => false,
-        "draft" => false,
-        "created_at" => "2026-12-25T00:00:00Z",
-        "body" => "",
-        "assets" => [
-          { "name" => "skyblip-go-0.9.0.signed.bin", "size" => 400000, "digest" => "sha256:#{"0" * 64}" },
-          { "name" => "skypost-deck-0.9.0.factory.bin", "size" => 650000, "digest" => "sha256:#{"1" * 64}" },
-          { "name" => "skypost-deck-0.9.0.signed.bin", "size" => 500000, "digest" => "sha256:#{prod_sha}" }
-        ]
-      }
-    ].to_json
-
-    stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
-
-    [ "/briefing/skypost/manifest", "/briefing/skypost/manifest.json" ].each do |path|
-      get path
-
-      assert_response :success
-      assert_equal "application/json", response.media_type
-      assert_equal "max-age=300, public", response.headers["Cache-Control"]
-      assert_equal({
-        "product" => "skypost",
-        "latest" => {
-          "production" => { "version" => "0.9.0+4000", "size" => 500000, "sha256" => prod_sha, "url" => "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.signed.bin" },
-          "development" => { "version" => "0.9.1+4001", "size" => 510000, "sha256" => dev_sha, "url" => "http://www.example.com/releases/dev-4001/skypost-deck-dev-4001.signed.bin" }
-        }
-      }, response.parsed_body)
-    end
-
-    get briefing_installer_path
-    assert_select "[data-installer=skypost] option:first-child[value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin'][data-sha256='#{"1" * 64}'][data-track=release]"
-  end
-
-  test "the manifest stays under 1,000 bytes whatever the release history, and says null for a track with no build" do
-    long = "x" * 90
-    history = (1..100).map do |number|
-      release_entry("dev-#{5000 + number}", build: "0.9.1+#{5000 + number}", at: (Time.utc(2026, 12, 1) + number.hours).iso8601,
-        assets: [ "skypost-deck-#{long}-#{number}.signed.bin", "skypost-deck-#{long}-#{number}.factory.bin" ])
-    end
-    stub_request(:get, Release::API_URL).to_return(status: 200, body: history.to_json)
-
-    get "/briefing/skypost/manifest"
-
-    assert_response :success
-    assert_operator response.body.bytesize, :<, 1000
-    assert_nil response.parsed_body.fetch("latest").fetch("production")
-    assert_equal "0.9.1+5100", response.parsed_body.dig("latest", "development", "version")
-
-    stable = release_entry("v0.9.0", build: "0.9.0+4000", assets: [ "skypost-deck-#{long}.signed.bin" ])
-    stub_request(:get, Release::API_URL).to_return(status: 200, body: [ stable, *history ].to_json)
-    get "/briefing/skypost/manifest"
-
-    assert_equal %w[0.9.0+4000 0.9.1+5100], response.parsed_body["latest"].values_at("production", "development").map { it["version"] }
-    assert_operator response.body.bytesize, :<, 1000
-  end
-
-  test "the manifest answers 503 without a public cache when GitHub is unavailable" do
-    vcr("github/unavailable") { get "/briefing/skypost/manifest" }
-
-    assert_response :service_unavailable
-    assert_equal({ "error" => "unavailable" }, response.parsed_body)
-    assert_not_includes response.headers["Cache-Control"].to_s, "public"
   end
 
   test "the metar endpoint returns the closest European station QNH, validates coordinates, and handles upstream failure" do

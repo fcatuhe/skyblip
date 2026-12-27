@@ -28,7 +28,7 @@ namespace {
 constexpr char kServerHost[] = "skyblip.eu";
 constexpr char kServerOrigin[] = "https://skyblip.eu";
 constexpr uint16_t kServerPort = 443;
-constexpr char kManifestPath[] = "/briefing/skypost/manifest";
+constexpr char kManifestPath[] = "/briefing/releases/skypost";
 constexpr char kNotTrackedPath[] = "/briefing/skypost/not_tracked";
 constexpr char kKeepalive[] = "# skyPost\r\n";
 

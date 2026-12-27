@@ -103,7 +103,7 @@ Rails.application.routes.draw do
   namespace :briefing do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
-    resources :releases, only: :index, defaults: { format: :json }
+    resources :releases, only: :show, param: :product, defaults: { format: :json }, constraints: { product: Regexp.union(Briefing::Product.codes) }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo|post)-[0-9a-f]+/ } do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
@@ -135,7 +135,6 @@ Rails.application.routes.draw do
       get "install", to: redirect { |_params, request| Briefing::SetupHints.station_path(request.query_parameters) }, as: :install
       get "stations/:slug", to: redirect("/briefing/devices/%{slug}"), as: :station, constraints: { slug: /post-[0-9a-f]+/ }
       resource :not_tracked, only: :show
-      resource :manifest, only: :show, defaults: { format: :json }
       resource :metar, only: :show, defaults: { format: :json }
       resource :callsigns, only: :show, defaults: { format: :json }
     end
