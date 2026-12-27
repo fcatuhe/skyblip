@@ -1,0 +1,90 @@
+---
+title: "Mât skyPost double carte : ADS-L, ADS-B, RID"
+nav_title: Mât skyPost double carte
+slug: blog/mat-skypost-double-carte
+description: "Associer Heltec V4-R2 (+27 dBm 868 MHz) et Seeed Wio-LR2021 (SAW 1090 MHz + Remote ID 2,4 GHz) sur un mât en fibre de verre."
+published_on: "2026-12-27"
+parent: blog
+updated_on: "2026-12-27"
+card_diagram: skypost_dual_mast
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 décembre 2026</p>
+  <h1>Un seul mât d'aérodrome pour ADS-L, ADS-B et Remote ID</h1>
+  <p class="lede">L'ADS-L ne remplace pas le Remote ID en U-space. L'EASA relie des obligations distinctes sur des radios distinctes : une station sol complète réunit l'ADS-B 1090&nbsp;MHz, l'ADS-L/FLARM 868&nbsp;MHz et le Remote ID 2,4&nbsp;GHz sur un même mât, puis diffuse l'image locale sur la bande&nbsp;O (869,525&nbsp;MHz). Voici l'essentiel matériel. Pour le schéma complet, la nomenclature et la liste de mise en service, <a href="https://skyblip.eu/presentations/skypost-architecture-double-carte-sur-mat?key=wZ8SUUxTvwVaFP5T7fG8n998">ouvrir la présentation en 10 diapositives du mât skyPost double carte</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pourquoi trois bandes sur un mât</h2>
+  <h3>Des obligations séparées demandent des récepteurs séparés.</h3>
+  <ul>
+    <li><strong>1090&nbsp;MHz ADS-B</strong> capte l'aviation IFR et les transpondeurs depuis un sommet de mât dégagé sur 360&nbsp;deg et injecte le trafic proche dans l'uplink skyPost.</li>
+    <li><strong>868&nbsp;MHz ADS-L et FLARM</strong> couvre l'aviation générale, les planeurs et la visibilité SERA.6005(c). La section&nbsp;G.5 de l'ADS-L Issue&nbsp;2 prépare une passerelle drones future, pas le retrait du Remote ID.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> reçoit le Direct Remote ID européen (EN&nbsp;4709-002 Wi-Fi et BLE) ainsi que le <em>signalement électronique</em> français sur le canal Wi-Fi&nbsp;6 (modèles de 800&nbsp;g et plus hors sites AIP FFAM/UFOLEP article&nbsp;16). L'Opinion EASA&nbsp;06/2026 propose aussi d'abaisser le Remote ID Open Category à 100&nbsp;g.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">La séparation en deux cartes</h2>
+  <h3>Heltec V4-R2 et Seeed Wio-LR2021 reliés en UART 3,3&nbsp;V.</h3>
+  <p>Associer une <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> à un <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (sans son Media HAT) évite toute soudure RF et préserve chaque bande :</p>
+  <ul>
+    <li><strong>Heltec V4-R2</strong> assure la réception ADS-L/FLARM 868&nbsp;MHz, l'uplink O-band 869,525&nbsp;MHz jusqu'à +27&nbsp;dBm PAR (calibré selon le gain d'antenne et les pertes coax), un backhaul Wi-Fi optionnel et le module <strong>GNSS L76K</strong> (UTC et 1PPS) placé sous le couvercle polycarbonate.</li>
+    <li><strong>Seeed Wio-LR2021 Dev Kit</strong> reste strictement en réception. Son port SMA <code>SUB-1G</code> accueille un filtre SAW 1090&nbsp;MHz passif et le coax du mât, le port <code>LoRa-2.4G</code> inutilisé reçoit un bouchon 50&nbsp;ohms 1&nbsp;W, et son ESP32-S3 dédié assure le scan Remote ID 2,4&nbsp;GHz passif sans concurrencer le Wi-Fi du Heltec.</li>
+  </ul>
+  <p><strong>Pourquoi ne pas coupler un SenseCAP MeshTracker X1 avec un Heltec ?</strong> L'antenne interne du X1 est accordée sur 868/915&nbsp;MHz sans port SMA pour un filtre SAW 1090&nbsp;MHz. Sous 30&nbsp;cm, une salve O-band à +27&nbsp;dBm injecte +9 à +14&nbsp;dBm dans le LR2021 et dépasse sa limite destructive de +10&nbsp;dBm. Un module Wio-LR2021 nu en SPI permettra plus tard de diviser la consommation par deux avec un petit PCB SAW+SMA, au prix du partage de la radio 2,4&nbsp;GHz.</p>
+  <%= render "shared/skypost_dual_mast" %>
+</section>
+
+<section>
+  <h2 class="kicker">Isolation RF et matériau du mât</h2>
+  <h3>Nuls verticaux, filtre SAW 1090&nbsp;MHz et haut de mât en fibre de verre.</h3>
+  <p>L'entrée Sub-GHz du Semtech LR2021 est large bande, limitée à <strong>+6&nbsp;dBm en fonctionnement</strong> et <strong>+10&nbsp;dBm absolu maximum</strong>. Deux étages la protègent pendant chaque salve O-band de 200&nbsp;ms/s :</p>
+  <ul>
+    <li><strong>Étagement vertical de 0,8 à 1,0&nbsp;m</strong> (1090&nbsp;MHz au sommet, 868&nbsp;MHz vertical plus bas sur un bras non conducteur de 10 à 15&nbsp;cm) apporte 30 à 40&nbsp;dB d'isolation axiale et ramène +27&nbsp;dBm entre -3 et -13&nbsp;dBm, sous la limite de +10&nbsp;dBm du filtre SAW lui-même.</li>
+    <li><strong>Un filtre SAW 1090&nbsp;MHz passif</strong> juste devant le port <code>SUB-1G</code> ajoute 40 à 50&nbsp;dB de réjection à 868&nbsp;MHz (et coupe les antennes 800/900&nbsp;MHz) pour 2 à 3&nbsp;dB de pertes. Il reste <strong>-43 à -63&nbsp;dBm</strong> au LR2021 : l'ADS-B reste actif en continu pendant l'émission. Ne jamais monter de LNA non filtré avant le SAW.</li>
+    <li><strong>Haut de mât en fibre de verre pultrudée (FRP, 1,5 à 2,0&nbsp;m, 38 à 50&nbsp;mm, sans carbone) :</strong> un mât acier parallèle à 10-15&nbsp;cm crée une ombre de 6 à 15&nbsp;dB sur le 868&nbsp;MHz et dégrade le ROS, tandis que le bois humide absorbe les RF et gonfle. Placer le manchon acier sous le boîtier IP65 et l'antenne 2,4&nbsp;GHz, et descendre le coax 1090&nbsp;MHz du côté opposé du tube FRP.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Remote ID, sécurité au banc et alimentation</h2>
+  <h3>Pigtail 2,4&nbsp;GHz court, discipline des +10&nbsp;dBm et budget 1,0 à 1,5&nbsp;W.</h3>
+  <ul>
+    <li><strong>Portée Remote ID 2,4&nbsp;GHz :</strong> une omni 3 à 5&nbsp;dBi sous le boîtier IP65 (pigtail U.FL 15&nbsp;cm, 30+&nbsp;cm sous le 868&nbsp;MHz) porte à environ 100-350&nbsp;m en BLE&nbsp;4, 500&nbsp;m à 1,2&nbsp;km en Wi-Fi canal&nbsp;6 (EN&nbsp;4709-002 et eID français) et 1 à 2&nbsp;km en BLE&nbsp;5 Coded PHY. Fixer le scan Wi-Fi sur le canal&nbsp;6 et couper tout TX Wi-Fi/BLE sur le Seeed.</li>
+    <li><strong>Sécurité sur établi :</strong> les SX1262 (T-Echo / skyBlip Go) et LR2021 partagent une limite absolue de +10&nbsp;dBm. Sous un mât à 3-5+&nbsp;m les pilotes ne risquent rien (-22&nbsp;dBm à 10&nbsp;m), mais sur un bureau garder le T-Echo à au moins 20-30&nbsp;cm d'un skyPost T-Beam +22&nbsp;dBm (-6&nbsp;dBm mesurés à 10&nbsp;cm avec <code>RssiSync</code>) et à 1-2&nbsp;m (ou avec un atténuateur 20-30&nbsp;dB) d'un Heltec +27&nbsp;dBm.</li>
+    <li><strong>Alimentation :</strong> les deux ESP32-S3 consomment 180 à 300&nbsp;mA sous 5&nbsp;V (1,0 à 1,5&nbsp;W, 24 à 36&nbsp;Wh/jour). Prévoir une alimentation 5&nbsp;V 2&nbsp;A+ ou un splitter PoE 802.3af en hangar, ou un panneau solaire 12&nbsp;V 20-30&nbsp;W, régulateur MPPT, batterie LiFePO4 10-20&nbsp;Ah et convertisseur buck 12&nbsp;V vers 5&nbsp;V faible bruit en site isolé.</li>
+  </ul>
+  <p><strong>Besoin du dossier complet ?</strong> <a href="https://skyblip.eu/presentations/skypost-architecture-double-carte-sur-mat?key=wZ8SUUxTvwVaFP5T7fG8n998">Consulter la présentation en 10 diapositives du mât skyPost double carte</a> (français et anglais) pour le schéma détaillé, la comparaison des diagrammes azimutaux, la nomenclature complète et la liste de contrôle en six points.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Présentation skyBlip</strong> &middot; <a href="https://skyblip.eu/presentations/skypost-architecture-double-carte-sur-mat?key=wZ8SUUxTvwVaFP5T7fG8n998">skyPost : architecture double carte sur mât (10 diapositives, FR/EN)</a>.
+      <span class="support">Élévation complète, câblage du boîtier IP65, cascade de protection RF, portées Remote ID, nomenclature et mise en service.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a>, règlement (UE) 2019/945 (Direct Remote ID) et règlement (UE) 2021/664 (U-space).
+      <span class="support">Visibilité SERA.6005(c), charge utile Remote ID réservée en section&nbsp;G.5 et cadre article&nbsp;16 des clubs.</span>
+    </li>
+    <li>
+      <strong>Semtech</strong> &middot; Fiches techniques SX1261/SX1262 et LR2021 (Absolute Maximum Ratings).
+      <span class="support">Entrée RF maximale absolue de +10&nbsp;dBm sur les deux puces et +6&nbsp;dBm en fonctionnement sur LR2021.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/ground-to-air", label: "Le sol-air avec skyPost" %> et <%= link_to_page "ads-l", label: "notre dossier ADS-L" %>.
+      <span class="support">Comment skyPost relaie le trafic local sur 869,525&nbsp;MHz (bande&nbsp;O) vers les skyBlip Go en vol.</span>
+    </li>
+  </ul>
+</section>

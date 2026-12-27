@@ -1,0 +1,146 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="skypost-dual-mast" class="diagram <%= compact ? "diagram--compact" : "diagram--layers" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "680 432" %>" role="img" aria-labelledby="skypost-dual-mast-title skypost-dual-mast-description">
+    <title id="skypost-dual-mast-title"><%= t "skypost_dual_mast.title" %></title>
+    <desc id="skypost-dual-mast-description"><%= t "skypost_dual_mast.description" %></desc>
+    <defs>
+      <marker id="skypost-dual-mast-rx" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="skypost-dual-mast-tx" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="diagram-head--transmit" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="skypost-dual-mast-uart" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="diagram-head--change" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-panel" x="4" y="6" width="108" height="128" rx="8"/>
+      <text class="diagram-label" x="58" y="22"><%= t "skypost_dual_mast.compact_mast" %></text>
+      <rect class="diagram-feed" x="34" y="48" width="6" height="68" rx="1"/>
+      <rect class="diagram-window" x="35" y="28" width="4" height="20" rx="2"/>
+      <line class="diagram-axis" x1="40" y1="74" x2="54" y2="74"/>
+      <rect class="diagram-added" x="52" y="54" width="4" height="20" rx="2"/>
+      <rect class="diagram-app" x="26" y="84" width="22" height="22" rx="4"/>
+      <rect class="diagram-window" x="28" y="106" width="4" height="12" rx="2"/>
+      <text class="diagram-cell-sub" x="78" y="42">1090</text>
+      <text class="diagram-cell-sub" x="78" y="68">868</text>
+      <text class="diagram-cell-sub" x="78" y="114">2.4G</text>
+
+      <line class="diagram-step-arrow" x1="116" y1="70" x2="132" y2="70" marker-end="url(#skypost-dual-mast-rx)"/>
+
+      <rect class="diagram-panel diagram-panel--target" x="136" y="6" width="140" height="128" rx="8"/>
+      <text class="diagram-label diagram-label--transmit" x="206" y="22"><%= t "skypost_dual_mast.compact_box" %></text>
+      <rect class="diagram-app diagram-app--accent" x="148" y="32" width="116" height="32" rx="5"/>
+      <text class="diagram-cell-title" x="206" y="46">Heltec V4-R2</text>
+      <text class="diagram-cell-sub" x="206" y="58">+27 dBm + L76K</text>
+      <line class="diagram-change" x1="206" y1="64" x2="206" y2="78"/>
+      <rect class="diagram-app" x="148" y="78" width="116" height="32" rx="5"/>
+      <text class="diagram-cell-title" x="206" y="92">Wio-LR2021</text>
+      <text class="diagram-cell-sub" x="206" y="104">SAW 1090 + RID</text>
+      <text class="diagram-cell-sub" x="206" y="125">-43..-63 dBm @ RX</text>
+    <% else %>
+      <rect class="diagram-panel" x="4" y="4" width="226" height="352" rx="12"/>
+      <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "skypost_dual_mast.mast_heading" %></text>
+
+      <rect class="diagram-feed" x="62" y="98" width="10" height="214" rx="2"/>
+      <rect class="diagram-ground" x="58" y="310" width="18" height="8" rx="1"/>
+      <rect class="diagram-axis" x="62" y="318" width="10" height="18" rx="1"/>
+      <text class="diagram-cell-sub" x="67" y="348"><%= t "skypost_dual_mast.steel_below" %></text>
+
+      <rect class="diagram-window" x="64" y="42" width="6" height="52" rx="3"/>
+      <rect class="diagram-own" x="62" y="92" width="10" height="8" rx="1"/>
+      <text class="diagram-cell-title diagram-label--start" x="88" y="58">1. 1090 MHz ADS-B</text>
+      <text class="diagram-cell-sub diagram-label--start" x="88" y="72"><%= t "skypost_dual_mast.ant_1090_sub" %></text>
+
+      <line class="diagram-dimension" x1="76" y1="98" x2="136" y2="98"/>
+      <line class="diagram-dimension" x1="114" y1="158" x2="136" y2="158"/>
+      <line class="diagram-dimension" x1="130" y1="100" x2="130" y2="156"/>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="140" y="124">0.8-1.0 m</text>
+      <text class="diagram-cell-sub diagram-label--start" x="140" y="138">30-40 dB</text>
+
+      <line class="diagram-axis" x1="72" y1="206" x2="108" y2="206"/>
+      <rect class="diagram-added" x="105" y="158" width="6" height="46" rx="3"/>
+      <rect class="diagram-own" x="103" y="202" width="10" height="8" rx="1"/>
+      <text class="diagram-cell-title diagram-label--start" x="122" y="176">2. 868 MHz</text>
+      <text class="diagram-cell-sub diagram-label--start" x="122" y="190">&lt;=27 dBm ERP</text>
+      <text class="diagram-cell-sub diagram-label--start" x="122" y="203"><%= t "skypost_dual_mast.ant_868_sub" %></text>
+
+      <rect class="diagram-app" x="42" y="226" width="50" height="52" rx="6"/>
+      <text class="diagram-cell-title" x="67" y="248">IP65</text>
+      <text class="diagram-cell-sub" x="67" y="262">FRP</text>
+
+      <path class="diagram-receive" fill="none" d="M 62 100 L 54 100 L 54 220 L 32 220 L 32 284 L 54 284 L 54 278"/>
+      <path class="diagram-transmit" fill="none" d="M 108 210 L 108 282 L 80 282 L 80 278"/>
+
+      <rect class="diagram-window" x="44" y="278" width="5" height="30" rx="2"/>
+      <text class="diagram-cell-title diagram-label--start" x="116" y="286">3. 2.4 GHz RID</text>
+      <text class="diagram-cell-sub diagram-label--start" x="116" y="300"><%= t "skypost_dual_mast.ant_24_sub" %></text>
+      <text class="diagram-cell-sub" x="26" y="156">FRP</text>
+      <text class="diagram-cell-sub" x="26" y="168">1.5-2 m</text>
+
+      <rect class="diagram-panel diagram-panel--target" x="242" y="4" width="434" height="352" rx="12"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="256" y="26"><%= t "skypost_dual_mast.box_heading" %></text>
+
+      <line class="diagram-transmit" x1="256" y1="86" x2="352" y2="86" marker-start="url(#skypost-dual-mast-tx)" marker-end="url(#skypost-dual-mast-tx)"/>
+      <text class="diagram-cell-sub" x="304" y="76">Coax 2 (868)</text>
+
+      <rect class="diagram-app diagram-app--accent" x="358" y="46" width="192" height="94" rx="8"/>
+      <text class="diagram-cell-title" x="454" y="68">Heltec WiFi LoRa 32 V4-R2</text>
+      <text class="diagram-cell-sub" x="454" y="84"><%= t "skypost_dual_mast.heltec_line1" %></text>
+      <text class="diagram-cell-sub" x="454" y="99"><%= t "skypost_dual_mast.heltec_line2" %></text>
+      <text class="diagram-cell-sub" x="454" y="114"><%= t "skypost_dual_mast.heltec_line3" %></text>
+      <text class="diagram-cell-sub" x="454" y="129"><%= t "skypost_dual_mast.heltec_line4" %></text>
+
+      <line class="diagram-link" x1="550" y1="78" x2="574" y2="78"/>
+      <rect class="diagram-app" x="576" y="46" width="88" height="62" rx="7"/>
+      <text class="diagram-cell-title" x="620" y="68">L76K GNSS</text>
+      <text class="diagram-cell-sub" x="620" y="83">UTC + 1PPS</text>
+      <text class="diagram-cell-sub" x="620" y="97"><%= t "skypost_dual_mast.gnss_lid" %></text>
+
+      <line class="diagram-change" x1="454" y1="142" x2="454" y2="188" marker-start="url(#skypost-dual-mast-uart)" marker-end="url(#skypost-dual-mast-uart)"/>
+      <text class="diagram-cell-title diagram-label--start" x="466" y="164">3.3V UART</text>
+      <text class="diagram-cell-sub diagram-label--start" x="466" y="177"><%= t "skypost_dual_mast.uart_sub" %></text>
+
+      <line class="diagram-receive" x1="256" y1="240" x2="274" y2="240" marker-end="url(#skypost-dual-mast-rx)"/>
+      <rect class="diagram-window" x="278" y="206" width="66" height="68" rx="7"/>
+      <text class="diagram-cell-title" x="311" y="228">SAW</text>
+      <text class="diagram-cell-title" x="311" y="242">1090</text>
+      <text class="diagram-cell-sub" x="311" y="257">40-50 dB</text>
+      <text class="diagram-cell-sub" x="311" y="268">@ 868</text>
+      <line class="diagram-receive" x1="344" y1="240" x2="354" y2="240" marker-end="url(#skypost-dual-mast-rx)"/>
+
+      <rect class="diagram-app" x="358" y="192" width="192" height="104" rx="8"/>
+      <text class="diagram-cell-title" x="454" y="214">Seeed Wio-LR2021 Dev Kit</text>
+      <text class="diagram-cell-sub" x="454" y="230"><%= t "skypost_dual_mast.seeed_line1" %></text>
+      <text class="diagram-cell-sub" x="454" y="245"><%= t "skypost_dual_mast.seeed_line2" %></text>
+      <text class="diagram-cell-sub" x="454" y="260"><%= t "skypost_dual_mast.seeed_line3" %></text>
+      <text class="diagram-cell-sub" x="454" y="275"><%= t "skypost_dual_mast.seeed_line4" %></text>
+      <text class="diagram-cell-sub" x="454" y="289"><%= t "skypost_dual_mast.seeed_line5" %></text>
+
+      <rect class="diagram-app" x="576" y="122" width="88" height="62" rx="7"/>
+      <text class="diagram-cell-title" x="620" y="144">5V Power</text>
+      <text class="diagram-cell-sub" x="620" y="159">1.0-1.5 W</text>
+      <text class="diagram-cell-sub" x="620" y="173">PoE / 12V</text>
+      <line class="diagram-link" x1="576" y1="132" x2="550" y2="120"/>
+      <line class="diagram-link" x1="576" y1="176" x2="550" y2="210"/>
+
+      <rect class="diagram-silo" x="576" y="198" width="88" height="44" rx="7"/>
+      <text class="diagram-cell-title" x="620" y="217">50 ohm</text>
+      <text class="diagram-cell-sub" x="620" y="231">LR-2.4G</text>
+      <line class="diagram-axis" x1="550" y1="220" x2="576" y2="220"/>
+
+      <rect class="diagram-window" x="576" y="254" width="88" height="42" rx="7"/>
+      <text class="diagram-cell-title" x="620" y="273">2.4G Omni</text>
+      <text class="diagram-cell-sub" x="620" y="287">U.FL 15 cm</text>
+      <line class="diagram-receive" x1="576" y1="275" x2="552" y2="275" marker-end="url(#skypost-dual-mast-rx)"/>
+
+      <rect class="diagram-unified" x="256" y="308" width="408" height="36" rx="7"/>
+      <text class="diagram-cell-title" x="460" y="330"><%= t "skypost_dual_mast.budget_bar" %></text>
+
+      <text class="diagram-caption" x="340" y="382"><%= t "skypost_dual_mast.caption_line1" %></text>
+      <text class="diagram-caption diagram-caption--strong" x="340" y="402"><%= t "skypost_dual_mast.caption_line2" %></text>
+    <% end %>
+  </svg>
+</figure>
