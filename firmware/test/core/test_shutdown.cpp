@@ -355,8 +355,15 @@ TEST_CASE("power down: a cable-mode switch-off leaves no skip for the cable wake
 
 TEST_CASE("power down: the button stays unarmed where its wake press would enter DFU" *
           doctest::test_suite("main")) {
-    CHECK_FALSE(button_wakes(DfuButton::PressEntersDfu, Switch::Cable));
-    CHECK(button_wakes(DfuButton::PressEntersDfu, Switch::Button));
-    CHECK(button_wakes(DfuButton::HoldEntersDfu, Switch::Cable));
+    CHECK_FALSE(button_wakes(DfuButton::PressEntersDfu, false, Switch::Cable));
+    CHECK(button_wakes(DfuButton::PressEntersDfu, false, Switch::Button));
+    CHECK(button_wakes(DfuButton::HoldEntersDfu, false, Switch::Cable));
     CHECK(ends_switched_off(ShutdownReason::CableGone, false));
+}
+
+TEST_CASE("power down: a cable-mode recovery still arms the wake button that starts it" *
+          doctest::test_suite("main")) {
+    CHECK(button_wakes(DfuButton::PressEntersDfu, true, Switch::Cable));
+    CHECK(button_wakes(DfuButton::PressEntersDfu, true, Switch::Button));
+    CHECK(button_wakes(DfuButton::HoldEntersDfu, true, Switch::Cable));
 }
