@@ -44,15 +44,15 @@ void CutoffMonitor::on_supply_warning() {
 PowerLevel CutoffMonitor::apply(const events::BatterySample& sample) {
     if (level_ == PowerLevel::Flat) return level_;
 
-    if (sample.divider_mv <= kImplausibleFloorMv) {
-        implausible_++;
-        forget_runs();
-        return level_;
-    }
-
     if (sample.external_power) {
         forget_runs();
         level_ = PowerLevel::Normal;
+        return level_;
+    }
+
+    if (!plausible_mv(sample.divider_mv)) {
+        implausible_++;
+        forget_runs();
         return level_;
     }
 

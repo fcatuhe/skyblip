@@ -107,3 +107,38 @@ TEST_CASE("product: a charge however long leaves the trim where the line set it"
     rig.run(rig.now_ms, rig.now_ms + 300000);
     CHECK(int(rig.settings().battery_offset_mv) == -15);
 }
+
+TEST_CASE("product: an implausible battery sample between two flat sags breaks the cutoff run") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run_for(5000);
+
+    rig.platform.battery().divider_mv = 3100;
+    rig.run_for(2 * kBatteryPeriodMs);
+    REQUIRE_FALSE(rig.product.power().cutoff());
+
+    rig.platform.battery().divider_mv = 0;
+    rig.run_for(kBatteryPeriodMs);
+
+    rig.platform.battery().divider_mv = 3100;
+    rig.run_for(kBatteryPeriodMs);
+    CHECK_FALSE(rig.product.power().cutoff());
+    CHECK_FALSE(rig.product.shutdown().going_down());
+}
+
+TEST_CASE("product: external power clears critical even when the divider reads zero") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run_for(5000);
+
+    rig.platform.battery().divider_mv = 3400;
+    rig.run_for(4 * kBatteryPeriodMs);
+    REQUIRE(rig.state().power.level == PowerLevel::Critical);
+    REQUIRE_FALSE(rig.product.power().cutoff_monitor().may_write(DurableWrite::Settings));
+
+    rig.platform.battery().external_power = true;
+    rig.platform.battery().divider_mv = 0;
+    rig.run_for(2 * kBatteryPeriodMs);
+    CHECK(rig.state().power.level == PowerLevel::Normal);
+    CHECK(rig.product.power().cutoff_monitor().may_write(DurableWrite::Settings));
+}
