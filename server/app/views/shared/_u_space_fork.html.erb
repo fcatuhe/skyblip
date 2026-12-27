@@ -1,0 +1,105 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="u-space-fork" class="diagram <%= compact ? "diagram--compact" : "diagram--layers" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "680 400" %>" role="img" aria-labelledby="u-space-fork-title u-space-fork-description">
+    <title id="u-space-fork-title"><%= t "u_space_fork.title" %></title>
+    <desc id="u-space-fork-description"><%= t "u_space_fork.description" %></desc>
+    <defs>
+      <marker id="u-space-fork-rx" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="u-space-fork-tx" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+        <path class="diagram-head--transmit" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="u-space-fork-link" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="diagram-head--link" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-panel" x="4" y="6" width="130" height="100" rx="8"/>
+      <text class="diagram-label" x="69" y="21"><%= t "u_space_fork.compact_controlled" %></text>
+      <rect class="diagram-app" x="14" y="29" width="110" height="24" rx="4"/>
+      <text class="diagram-cell-title" x="69" y="45"><%= t "u_space_fork.compact_atc" %></text>
+      <line class="diagram-receive" x1="69" y1="53" x2="69" y2="67" marker-end="url(#u-space-fork-rx)"/>
+      <rect class="diagram-silo" x="14" y="69" width="110" height="28" rx="4"/>
+      <text class="diagram-cell-title" x="69" y="81"><%= t "u_space_fork.compact_shrinks" %></text>
+      <text class="diagram-cell-sub" x="69" y="92"><%= t "u_space_fork.compact_segregated" %></text>
+
+      <rect class="diagram-panel diagram-panel--target" x="146" y="6" width="130" height="100" rx="8"/>
+      <text class="diagram-label diagram-label--transmit" x="211" y="21"><%= t "u_space_fork.compact_uncontrolled" %></text>
+      <rect class="diagram-app diagram-app--accent" x="156" y="29" width="110" height="24" rx="4"/>
+      <text class="diagram-cell-title" x="211" y="45"><%= t "u_space_fork.compact_vfr_tx" %></text>
+      <line class="diagram-transmit" x1="196" y1="53" x2="196" y2="67" marker-end="url(#u-space-fork-tx)"/>
+      <line class="diagram-link" x1="226" y1="69" x2="226" y2="55" marker-end="url(#u-space-fork-link)"/>
+      <rect class="diagram-unified" x="156" y="69" width="110" height="28" rx="4"/>
+      <text class="diagram-cell-title" x="211" y="81"><%= t "u_space_fork.compact_ussp" %></text>
+      <text class="diagram-cell-sub" x="211" y="92"><%= t "u_space_fork.compact_yields" %></text>
+
+      <rect class="diagram-track" x="4" y="112" width="272" height="22" rx="5"/>
+      <text class="diagram-cell-sub" x="140" y="127"><%= t "u_space_fork.compact_cisp" %></text>
+    <% else %>
+      <%# LEFT PANEL: CONTROLLED AIRSPACE %>
+      <rect class="diagram-panel" x="4" y="4" width="330" height="312" rx="12"/>
+      <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "u_space_fork.controlled_heading" %></text>
+
+      <rect class="diagram-app" x="24" y="42" width="290" height="48" rx="7"/>
+      <text class="diagram-cell-title" x="169" y="62"><%= t "u_space_fork.controlled_manned_title" %></text>
+      <text class="diagram-cell-sub" x="169" y="77"><%= t "u_space_fork.controlled_manned_sub" %></text>
+
+      <line class="diagram-receive" x1="169" y1="90" x2="169" y2="128" marker-end="url(#u-space-fork-rx)"/>
+      <text class="diagram-cell-sub diagram-label--start" x="179" y="113"><%= t "u_space_fork.controlled_arrow_1" %></text>
+
+      <rect class="diagram-app" x="24" y="130" width="290" height="50" rx="7"/>
+      <text class="diagram-cell-title" x="169" y="150"><%= t "u_space_fork.atc_title" %></text>
+      <text class="diagram-cell-sub" x="169" y="165"><%= t "u_space_fork.atc_sub" %></text>
+
+      <line class="diagram-receive" x1="169" y1="180" x2="169" y2="210" marker-end="url(#u-space-fork-rx)"/>
+      <text class="diagram-cell-sub diagram-label--start" x="179" y="199"><%= t "u_space_fork.controlled_arrow_2" %></text>
+
+      <rect class="diagram-silo" x="24" y="212" width="290" height="48" rx="7"/>
+      <text class="diagram-cell-title" x="169" y="232"><%= t "u_space_fork.controlled_drones_title" %></text>
+      <text class="diagram-cell-sub" x="169" y="247"><%= t "u_space_fork.controlled_drones_sub" %></text>
+
+      <text class="diagram-caption diagram-caption--strong" x="169" y="285"><%= t "u_space_fork.controlled_caption_1" %></text>
+      <text class="diagram-cell-sub" x="169" y="301"><%= t "u_space_fork.controlled_caption_2" %></text>
+
+      <%# RIGHT PANEL: UNCONTROLLED AIRSPACE %>
+      <rect class="diagram-panel diagram-panel--target" x="346" y="4" width="330" height="312" rx="12"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="360" y="26"><%= t "u_space_fork.uncontrolled_heading" %></text>
+
+      <rect class="diagram-app diagram-app--accent" x="366" y="42" width="290" height="48" rx="7"/>
+      <text class="diagram-cell-title" x="511" y="62"><%= t "u_space_fork.uncontrolled_manned_title" %></text>
+      <text class="diagram-cell-sub" x="511" y="77"><%= t "u_space_fork.uncontrolled_manned_sub" %></text>
+
+      <line class="diagram-transmit" x1="392" y1="90" x2="392" y2="128" marker-end="url(#u-space-fork-tx)"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="402" y="107"><%= t "u_space_fork.tx_arrow_1" %></text>
+      <text class="diagram-cell-sub diagram-label--start" x="402" y="121"><%= t "u_space_fork.tx_arrow_2" %></text>
+
+      <line class="diagram-link" x1="534" y1="130" x2="534" y2="92" marker-end="url(#u-space-fork-link)"/>
+      <text class="diagram-cell-sub diagram-label--start" x="544" y="107"><%= t "u_space_fork.return_arrow_1" %></text>
+      <text class="diagram-cell-sub diagram-label--start" x="544" y="121"><%= t "u_space_fork.return_arrow_2" %></text>
+
+      <rect class="diagram-unified" x="366" y="130" width="290" height="50" rx="7"/>
+      <text class="diagram-cell-title" x="511" y="150"><%= t "u_space_fork.ussp_title" %></text>
+      <text class="diagram-cell-sub" x="511" y="165"><%= t "u_space_fork.ussp_sub" %></text>
+
+      <line class="diagram-transmit" x1="511" y1="180" x2="511" y2="210" marker-end="url(#u-space-fork-tx)"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="521" y="199"><%= t "u_space_fork.ussp_arrow" %></text>
+
+      <rect class="diagram-app" x="366" y="212" width="290" height="48" rx="7"/>
+      <text class="diagram-cell-title" x="511" y="232"><%= t "u_space_fork.uncontrolled_drones_title" %></text>
+      <text class="diagram-cell-sub" x="511" y="247"><%= t "u_space_fork.uncontrolled_drones_sub" %></text>
+
+      <text class="diagram-caption diagram-caption--strong" x="511" y="285"><%= t "u_space_fork.uncontrolled_caption_1" %></text>
+      <text class="diagram-cell-sub" x="511" y="301"><%= t "u_space_fork.uncontrolled_caption_2" %></text>
+
+      <%# SHARED CISP BAR %>
+      <line class="diagram-axis" x1="169" y1="316" x2="169" y2="330"/>
+      <line class="diagram-axis" x1="511" y1="316" x2="511" y2="330"/>
+      <rect class="diagram-track" x="4" y="330" width="672" height="64" rx="10"/>
+      <text class="diagram-label" x="340" y="351"><%= t "u_space_fork.cisp_title" %></text>
+      <text class="diagram-caption" x="340" y="369"><%= t "u_space_fork.cisp_sub_1" %></text>
+      <text class="diagram-cell-sub" x="340" y="384"><%= t "u_space_fork.cisp_sub_2" %></text>
+    <% end %>
+  </svg>
+</figure>
