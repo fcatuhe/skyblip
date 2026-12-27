@@ -203,21 +203,21 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: cache everystate 0.4.13
+      - name: cache everystate 0.4.14
         uses: actions/cache@v6
         with:
           path: ~/.cache/tla
-          key: everystate-v0.4.13-linux-arm64-0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a
-      - name: everystate 0.4.13, held to its digest
+          key: everystate-v0.4.14-linux-arm64-f9fc450b5a23af0777d86ed7ea0973a9176f583709dd97f97ca0d2a8e16a85db
+      - name: everystate 0.4.14, held to its digest
         run: |
           mkdir -p ~/.cache/tla
           if [ ! -x ~/.cache/tla/everystate ]; then
-            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.13/everystate-linux-arm64.tar.gz
-            echo "932de13ec3686c40b46abca388408d61f9de7dba7a893144565ea3f658e16231  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
+            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.14/everystate-linux-arm64.tar.gz
+            echo "0cedff4c1bf5a1e8aa1476937c176260637018f1984640fbf2c4fedb18041869  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
             tar -xzf ~/.cache/tla/everystate.tar.gz -C ~/.cache/tla
             rm -f ~/.cache/tla/everystate.tar.gz
           fi
-          echo "0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a  $HOME/.cache/tla/everystate" | sha256sum -c -
+          echo "f9fc450b5a23af0777d86ed7ea0973a9176f583709dd97f97ca0d2a8e16a85db  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: sweep 200 random seeds (50,000 C++ Aboard steps)
         run: ruby scripts/check_tla_conform.rb --sweep 200 ~/.cache/tla/everystate
 
@@ -227,21 +227,21 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: cache ESBMC 8.9
+      - name: cache ESBMC 9.0
         uses: actions/cache@v6
         with:
           path: ~/.cache/esbmc
-          key: esbmc-v8.9-linux-armv8-283c1b18052b7771de9361d01cc3855e46a4797681cf1e3e830e85dd6ae20c9f
-      - name: ESBMC 8.9, held to its digest
+          key: esbmc-v9.0-linux-armv8-ebfdd9944cf703de365abbadd8dd6ac1d0d83e3a8049e7b7a237d7036e9ce49e
+      - name: ESBMC 9.0, held to its digest
         run: |
           mkdir -p ~/.cache/esbmc
           if [ ! -x ~/.cache/esbmc/release/bin/esbmc ]; then
-            curl -fsSL -o ~/.cache/esbmc/esbmc.zip https://github.com/esbmc/esbmc/releases/download/v8.9/esbmc-linux-armv8.zip
-            echo "283c1b18052b7771de9361d01cc3855e46a4797681cf1e3e830e85dd6ae20c9f  $HOME/.cache/esbmc/esbmc.zip" | sha256sum -c -
+            curl -fsSL -o ~/.cache/esbmc/esbmc.zip https://github.com/esbmc/esbmc/releases/download/v9.0/esbmc-linux-armv8.zip
+            echo "ebfdd9944cf703de365abbadd8dd6ac1d0d83e3a8049e7b7a237d7036e9ce49e  $HOME/.cache/esbmc/esbmc.zip" | sha256sum -c -
             unzip -qo ~/.cache/esbmc/esbmc.zip -d ~/.cache/esbmc
             rm -f ~/.cache/esbmc/esbmc.zip
           fi
-          echo "79b7fccd857c4bc0ad64cf8c23f33e38e980389ac88d7e88b06b2e2288d8c594  $HOME/.cache/esbmc/release/bin/esbmc" | sha256sum -c -
+          echo "9f7c6a92b417d90dcd1dbaadbe145ee875c5d7dab0b5ce117541b548894c3131  $HOME/.cache/esbmc/release/bin/esbmc" | sha256sum -c -
       - name: verify pure arithmetic harnesses and must-fail canaries
         run: ruby scripts/check_esbmc.rb ~/.cache/esbmc/release/bin/esbmc
 
