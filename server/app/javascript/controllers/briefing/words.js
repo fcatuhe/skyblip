@@ -21,7 +21,8 @@ export function sayCount(path, count) {
 }
 
 export function sayNotice(notice, ...scopes) {
-  const { key, detail } = notice
+  const { key } = notice
+  const detail = notice.detail === key ? null : notice.detail
   const text = scopes.map(scope => say(`${scope}.${key}`, notice)).find(Boolean)
   if (text) return [text, detail].filter(Boolean).join(" ")
   return [say(`${scopes.at(-1)}.refused`), key, detail].filter(Boolean).join(" ")

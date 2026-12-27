@@ -30,6 +30,32 @@
   .setup-step turbo-frame { display: contents; }
   .setup-step > turbo-frame .field { grid-template-columns: minmax(0, 1fr); border: 0; padding: 0; }
 
+  .setup-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-s);
+    margin: 0;
+    padding: var(--space-xs) var(--space-inline-s);
+    border: 1px solid var(--card-border);
+    border-radius: var(--space-inline-xs);
+    background: var(--card-bg);
+    font-size: var(--text-s);
+  }
+  .setup-hint-photo { flex: none; display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; }
+  .setup-hint-photo img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .setup-hint-words { display: grid; flex: 1; }
+  .setup-hint-words span { color: var(--ink-muted); }
+
+  .setup-step[data-panel="board"] .device-figure svg { max-block-size: 45dvh; }
+
+  .setup-lost summary { cursor: pointer; font-size: var(--text-s); color: var(--ink-muted); }
+  .setup-lost summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .setup-lost dl { display: grid; gap: var(--space-2xs); margin: var(--space-s) 0 0; }
+  .setup-lost dt { font-weight: 700; }
+  .setup-lost dd { display: grid; justify-items: start; gap: var(--space-2xs); margin: 0 0 var(--space-xs); }
+  .setup-lost dd p { margin: 0; text-wrap: pretty; }
+  .setup-lost [hidden] { display: none; }
+
   .setup-linux {
     display: grid;
     gap: var(--space-xs);

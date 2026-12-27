@@ -38,7 +38,7 @@ export function boardOf(info) {
     id,
     product,
     softdevice,
-    fits: softdevice === null || version === SOFTDEVICES[product],
+    fits: Boolean(product) && version !== null && version === SOFTDEVICES[product],
     downgraded: version !== null && version === DOWNGRADED_SOFTDEVICES[product],
   };
 }

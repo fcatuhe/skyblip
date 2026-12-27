@@ -1,6 +1,6 @@
 require "ipaddr"
 
-class Briefing::Skypost::MetarsController < Briefing::Skypost::ApplicationController
+class Briefing::Skypost::MetarsController < Briefing::ApplicationController
   skip_before_action :track_ahoy_visit
   skip_after_action :track_action
   rate_limit to: 30, within: 1.minute, by: -> { client_network }, with: :rate_limited

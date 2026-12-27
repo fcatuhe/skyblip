@@ -62,7 +62,7 @@ class Briefing::DeploysTest < ApplicationSystemTestCase
 
       deploying_new_scripts do
         find(".app-menu summary").click
-        within(".app-menu") { find_link("Set up a device").hover }
+        within(".app-menu") { find_link("Add a device").hover }
         page.document.synchronize do
           raise Capybara::ExpectationNotMet, "no prefetch answered" if page.evaluate_script("window.prefetchHandled").nil?
         end

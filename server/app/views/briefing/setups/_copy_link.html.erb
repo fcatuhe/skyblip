@@ -1,0 +1,7 @@
+<%# locals: (url:, target: nil) %>
+<%= tag.button type: "button", class: "button-app button-app--quiet", hidden: target.present?, data: {
+      setup_target: target, controller: "copy-to-clipboard", action: "copy-to-clipboard#copy",
+      copy_to_clipboard_content_value: url, copy_to_clipboard_success_class: "is-copied"
+    } do %>
+  <span class="when-idle"><%= t("briefing.devices.copy_link") %></span><span class="when-copied"><%= t("briefing.devices.copied") %></span>
+<% end %>

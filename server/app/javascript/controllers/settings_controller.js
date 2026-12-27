@@ -1,4 +1,3 @@
-import { Turbo } from "@hotwired/turbo-rails"
 import { aircraftAsked } from "#skyblip/aircraft"
 import { readSetting, showSetting } from "#skyblip/settings"
 import { DeviceController } from "controllers/briefing/device"
@@ -19,8 +18,6 @@ export default class extends DeviceController {
   save(event) {
     event.preventDefault()
     const edited = this.#edited()
-    const changed = Object.keys(edited).some(key => edited[key] !== this.unit.state.settings[key])
-    if (!changed && this.#activated()) return Turbo.visit(location.pathname, { action: "replace" })
     this.unit.updater.saveSettings(edited)
   }
 
@@ -31,10 +28,6 @@ export default class extends DeviceController {
       if (elements[key] && !elements[key].disabled) showSetting(elements[key], value)
     }
     this.render()
-  }
-
-  #activated() {
-    return new URLSearchParams(location.search).has("activated")
   }
 
   render() {
@@ -64,10 +57,9 @@ export default class extends DeviceController {
     for (const field of this.formTarget.querySelectorAll(".field")) {
       field.classList.toggle("is-edited", changed.includes(field.querySelector("[name]")?.name))
     }
-    const done = this.#activated() && changed.length === 0
     this.saveTarget.hidden = state.refusedOnDevice
-    this.saveTarget.disabled = !done && (!idle || changed.length === 0)
-    this.saveTarget.textContent = airborne ? say("words.locked") : done ? say("words.done_setting_up") : changed.length === 0 ? this.saveTarget.dataset.label : sayCount("words.save_count", changed.length)
+    this.saveTarget.disabled = !idle || changed.length === 0
+    this.saveTarget.textContent = airborne ? say("words.locked") : changed.length === 0 ? this.saveTarget.dataset.label : sayCount("words.save_count", changed.length)
     const { defaults } = state
     const differs = defaults ? Object.keys(defaults).filter(key => key in edited && defaults[key] !== edited[key]) : []
     this.resetTarget.hidden = differs.length === 0 || airborne || state.refusedOnDevice

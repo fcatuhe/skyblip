@@ -4,15 +4,6 @@ class Briefing::Devices::HandoffsController < Briefing::ApplicationController
 
   def show
     expires_in 1.day, public: true
-    send_data Briefing::Handoff.code(page_url(params[:device_slug])), type: "image/svg+xml", disposition: :inline
+    send_data Briefing::Handoff.code(briefing_device_url(params[:device_slug])), type: "image/svg+xml", disposition: :inline
   end
-
-  private
-    def page_url(slug)
-      if Briefing::Product.of_slug(slug)&.ground?
-        briefing_skypost_station_url(slug)
-      else
-        briefing_device_url(slug)
-      end
-    end
 end

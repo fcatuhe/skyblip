@@ -39,6 +39,52 @@ export function browserSupport(scope = globalThis) {
   return hasUsbInstall(scope) ? 'usb' : 'other';
 }
 
+export function browserProfile(scope = globalThis, { bluetoothReady } = {}) {
+  const bluetooth = bluetoothReady ?? Boolean(scope?.navigator?.bluetooth);
+  if (isMobile(scope)) return bluetooth ? 'ble' : 'ios';
+  const serial = hasWebSerial(scope);
+  const picker = typeof scope?.showDirectoryPicker === 'function';
+  if (serial && picker) return bluetooth ? 'full' : 'usb';
+  if (serial) return 'serial';
+  return bluetooth ? 'ble' : 'desktop';
+}
+
+export function profileCapabilities(profile, { bluetoothReady } = {}) {
+  const bluetooth = profile === 'full' || profile === 'ble' || (profile === 'serial' && Boolean(bluetoothReady));
+  const serial = profile === 'full' || profile === 'usb' || profile === 'serial';
+  const picker = profile === 'full' || profile === 'usb';
+  return {
+    profile,
+    bluetooth,
+    serial,
+    picker,
+    guidedUf2: picker,
+    guidedEsp: serial,
+    manualUf2: profile === 'desktop' || profile === 'serial',
+    transfer: true,
+  };
+}
+
+export function productCapabilities(profile, product, options = {}) {
+  const base = profileCapabilities(profile, options);
+  const esp = product === 'skypost';
+  return {
+    ...base,
+    product,
+    running: {
+      bluetooth: base.bluetooth,
+      usb: base.serial,
+      canConnect: base.bluetooth || base.serial,
+    },
+    factory: {
+      writer: esp ? 'esp_rom' : 'uf2',
+      guided: esp ? base.guidedEsp : base.guidedUf2,
+      manual: esp ? profile === 'desktop' : base.manualUf2,
+      transfer: base.transfer,
+    },
+  };
+}
+
 export class BluetoothReadiness {
   #navigator;
   #adapter = 'unknown';

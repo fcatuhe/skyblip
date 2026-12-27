@@ -1,7 +1,7 @@
 class Briefing::FirmwaresController < Briefing::ApplicationController
   def show
     releases = Release.published
-    @images = Release.firmware_shelf(Release.shelf(releases))
+    @images = Briefing::ReleaseManifest.new(releases).images
     @beta_builds = Release.beta_builds(releases)
     @changelog = Release.changelog(releases, I18n.locale)
   rescue Release::Unavailable => error

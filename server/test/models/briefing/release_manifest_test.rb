@@ -64,7 +64,8 @@ class Briefing::ReleaseManifestTest < ActiveSupport::TestCase
       "version" => "0.8.5+3952", "build" => "0.8.5+3952", "committed_at" => "2026-12-25T00:00:00Z",
       "board" => "t_beam_supreme", "kind" => "factory", "full" => false, "class" => "0545ac4c7bfa5292a1b3e0690ec49dda", "key" => "212602F2",
       "file" => "skypost-dev-3952.factory.bin", "size" => 500_000, "sha256" => Digest::SHA256.hexdigest("skypost-dev-3952.factory.bin"),
-      "url" => "/releases/dev-3952/skypost-dev-3952.factory.bin", "usb_link" => true
+      "url" => "/releases/dev-3952/skypost-dev-3952.factory.bin",
+      "release_url" => "https://github.com/fcatuhe/skyblip/releases/tag/dev-3952", "usb_link" => true
     }, station)
   end
 
@@ -112,7 +113,50 @@ class Briefing::ReleaseManifestTest < ActiveSupport::TestCase
     end
   end
 
+  test "a USB install takes the newest stable release holding the product's installer, else the newest main build, never a branch's" do
+    main = release_entry("dev-1005", build: "0.1.0+1005", at: "2026-10-14T00:00:00Z", assets: [ "skyblip-go-dev-1005.uf2", "skyblip-bravo-dev-1005.uf2", "skypost-dev-1005.factory.bin" ])
+    branch = release_entry("dev-1010-feat-x", build: "0.1.0+1010", at: "2026-10-15T00:00:00Z", assets: [ "skyblip-go-dev-1010-feat-x.uf2" ])
+    stable = release_entry("v0.1.0", build: "0.1.0+1000", at: "2026-10-01T00:00:00Z", assets: go_files("0.1.0"))
+
+    installers = catalog_of(main, branch, stable).installers
+
+    assert_equal({ "go" => %w[v0.1.0], "bravo" => %w[dev-1005], "skypost" => %w[dev-1005] }, tags_in(installers))
+    assert_empty catalog_of(branch).installers
+  end
+
+  test "a USB install from the development channel chooses the newest main build first, then lists every development build and the release" do
+    older_stable = release_entry("v0.0.9", at: "2026-09-01T00:00:00Z", assets: go_files("0.0.9"))
+    stable = release_entry("v0.1.0", at: "2026-10-01T00:00:00Z", assets: go_files("0.1.0"))
+    main = release_entry("dev-1005", build: "0.1.0+1005", at: "2026-10-14T00:00:00Z", assets: go_files("dev-1005"))
+    branch = release_entry("dev-1010-feat-x", build: "0.1.0+1010", at: "2026-10-15T00:00:00Z", assets: go_files("dev-1010-feat-x"))
+
+    assert_equal %w[dev-1005 dev-1010-feat-x v0.1.0], tags_in(catalog_of(older_stable, stable, main, branch).installers(channel: "development"))["go"]
+    assert_equal %w[dev-1010-feat-x], tags_in(catalog_of(branch).installers(channel: "development"))["go"]
+  end
+
+  test "a USB install from the beta channel chooses the newest beta past the release, then the release" do
+    stable = release_entry("v0.1.0", at: "2026-10-01T00:00:00Z", assets: go_files("0.1.0"))
+    passed = release_entry("v0.1.0-beta.1", at: "2026-09-20T00:00:00Z", assets: go_files("0.1.0-beta.1"))
+    beta = release_entry("v0.2.0-beta.1", at: "2026-10-12T00:00:00Z", assets: go_files("0.2.0-beta.1"))
+
+    assert_equal %w[v0.2.0-beta.1 v0.1.0], tags_in(catalog_of(passed, stable, beta).installers(channel: "beta"))["go"]
+    assert_equal %w[v0.1.0], tags_in(catalog_of(passed, stable, beta).installers)["go"]
+  end
+
+  test "the firmware shelf lists every product's base image newest first, then every full one" do
+    older = release_entry("dev-1002", build: "0.1.0+1002", at: "2026-10-14T00:00:00Z", assets: [ "skyblip-go-dev-1002.full.signed.bin", "skyblip-go-dev-1002.signed.bin" ])
+    newer = release_entry("dev-1005", build: "0.1.0+1005", at: "2026-10-15T00:00:00Z", assets: [ "skyblip-go-dev-1005.full.signed.bin", "skyblip-go-dev-1005.signed.bin", "skypost-dev-1005.signed.bin" ])
+
+    assert_equal [ %w[go skyblip-go-dev-1005.signed.bin], %w[skypost skypost-dev-1005.signed.bin], %w[go skyblip-go-dev-1002.signed.bin],
+                   %w[go skyblip-go-dev-1005.full.signed.bin], %w[go skyblip-go-dev-1002.full.signed.bin] ],
+      catalog_of(older, newer).images.map { it.values_at(:product, :file) }
+  end
+
   private
+    def catalog_of(*entries) = Briefing::ReleaseManifest.new(entries.map { Release.new(it) })
+
+    def tags_in(installers) = installers.transform_values { |builds| builds.map { it[:tag] } }
+
     def manifest(*entries, locale: :en) = JSON.parse(Briefing::ReleaseManifest.new(entries.map { Release.new(it) }, locale:).to_json)
 
     def said(locale) = Briefing::ReleaseManifest.current(locale:)["changelog"].sole["changes"].sole["text"]

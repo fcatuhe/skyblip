@@ -183,6 +183,12 @@ installer.identified:
   keys: [product, hw_model, version]
   says: The unit answered over USB as Meshtastic does, with the product its board model gives, the board model number and the firmware version, before it was restarted into its drive.
   answers: Which boards and firmware versions pilots bring, and whether a board model is missing from the products.
+installer.esp_identified:
+  group: Installer
+  from: browser
+  keys: [chip_id, flash_bytes, board_profile, board_hint]
+  says: The ESP32-S3 ROM answered over USB with its chip ID, SPI flash capacity in bytes, matched board profile, and any passive Meshtastic board hint before erasing.
+  answers: Which ESP32-S3 boards pilots connect, and whether unexpected flash sizes or board hints appear before a write.
 installer.drive_chosen:
   group: Installer
   from: browser

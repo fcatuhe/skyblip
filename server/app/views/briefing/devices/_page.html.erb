@@ -1,4 +1,4 @@
-<%# locals: (section:, title:, back: nil, prompts: nil, glass: false, data: {}) %>
+<%# locals: (section:, title:, back: nil, prompts: nil, needs: nil, glass: false, data: {}) %>
 <% name = device_name(@slug) %>
 <% back_label, back_path = back || [ t("briefing.firmware.back", name:), briefing_device_path(slug: @slug) ] %>
 <% content_for :title, "#{title} · #{name}" %>
@@ -9,6 +9,7 @@
       unit_home_value: briefing_root_path,
       unit_activation_value: briefing_activation_path,
       unit_prompts_value: prompts&.to_json,
+      unit_needs_value: needs,
       unit_glass_outlet: (".glass-prompt" if prompts),
       :"#{section.tr("-", "_")}_slug_value" => @slug,
       **data
@@ -27,5 +28,10 @@
     </div>
   </div>
 
-  <%= yield %>
+  <% if needs %>
+    <p class="unit-message" role="status" data-unit-target="unsupported" hidden><%= t("briefing.unit.unsupported") %></p>
+    <div class="unit-gated" data-unit-target="gated"><%= yield %></div>
+  <% else %>
+    <%= yield %>
+  <% end %>
 <% end %>

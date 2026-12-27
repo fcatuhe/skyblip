@@ -1,0 +1,11 @@
+<%# locals: (controller:) %>
+<div class="station-readiness">
+  <ul class="station-conditions" data-<%= controller %>-target="readiness"></ul>
+  <template data-readiness-row>
+    <li class="station-condition">
+      <span class="station-condition-is" data-slot="is"></span>
+      <span class="station-condition-text" data-slot="text"></span>
+      <button type="button" class="button-app button-app--small button-app--quiet" data-slot="edit" data-action="<%= controller %>#editWifi"><%= t("briefing.station_status.edit_wifi") %></button>
+    </li>
+  </template>
+</div>

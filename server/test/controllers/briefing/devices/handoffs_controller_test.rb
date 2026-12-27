@@ -9,12 +9,12 @@ class Briefing::Devices::HandoffsControllerTest < ActionDispatch::IntegrationTes
     assert_equal Briefing::Handoff.code("http://www.example.com/briefing/devices/go-000003"), response.body
   end
 
-  test "a Bravo's code points at its page, and a skyPost's at its station page" do
+  test "a Bravo's and a skyPost's code each point at their page" do
     get "/briefing/devices/bravo-3f2a/handoff"
     assert_equal Briefing::Handoff.code("http://www.example.com/briefing/devices/bravo-3f2a"), response.body
 
     get "/briefing/devices/post-00012a/handoff"
-    assert_equal Briefing::Handoff.code("http://www.example.com/briefing/skypost/stations/post-00012a"), response.body
+    assert_equal Briefing::Handoff.code("http://www.example.com/briefing/devices/post-00012a"), response.body
   end
 
   test "rejects an invalid device slug, and one whose unit has no address yet" do

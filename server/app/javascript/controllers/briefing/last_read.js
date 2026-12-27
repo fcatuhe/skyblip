@@ -3,7 +3,7 @@ import { labelOf, shownIn } from "controllers/briefing/fields"
 import { running } from "controllers/briefing/facts"
 import { say, sayCount } from "controllers/briefing/words"
 
-const SETTINGS = ["alarm", "units", "plot", "mode_s", "power_switch"]
+const SETTINGS = ["alarm", "units", "plot", "mode_s", "power_switch", "station_name", "wifi_ssid", "relay_mode", "feed_source"]
 
 export function lastRead(record, form) {
   const settings = record.settings ?? {}

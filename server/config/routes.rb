@@ -104,7 +104,7 @@ Rails.application.routes.draw do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
     resources :releases, only: :index, defaults: { format: :json }
-    resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
+    resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo|post)-[0-9a-f]+/ } do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
       end
@@ -112,8 +112,8 @@ Rails.application.routes.draw do
       resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
-      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }, constraints: { device_slug: /(go|bravo|post)-[0-9a-f]+/ }
-      resources :captures, only: :create, module: :devices
+      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }
+      resources :captures, only: :create, module: :devices, constraints: { device_slug: /(go|bravo)-[0-9a-f]+/ }
     end
     resource :activation, only: :show, path: "activate"
     resource :setup, only: :show do
@@ -131,9 +131,9 @@ Rails.application.routes.draw do
     resource :ownship, only: :show
 
     namespace :skypost do
-      root "stations#index"
-      resource :install, only: :show
-      resources :stations, only: :show, param: :slug, constraints: { slug: /post-[0-9a-f]+/ }
+      root to: redirect("/briefing")
+      get "install", to: redirect { |_params, request| Briefing::SetupHints.station_path(request.query_parameters) }, as: :install
+      get "stations/:slug", to: redirect("/briefing/devices/%{slug}"), as: :station, constraints: { slug: /post-[0-9a-f]+/ }
       resource :not_tracked, only: :show
       resource :manifest, only: :show, defaults: { format: :json }
       resource :metar, only: :show, defaults: { format: :json }

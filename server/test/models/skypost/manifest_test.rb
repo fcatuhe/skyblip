@@ -14,8 +14,6 @@ class Skypost::ManifestTest < ActiveSupport::TestCase
       "assets" => [ factory, signed, other, "go.factory.bin" ].map { |file| { "name" => file } }
     )
 
-    assert_equal [ factory ], release.skypost_factory_files
-    assert_equal [ [ release, factory ] ], Release.skypost_factory_shelf([ release ])
     assert_equal [ signed, other ], release.skypost_firmware_files
     assert_match Release::FILE, factory
   end
@@ -55,24 +53,6 @@ class Skypost::ManifestTest < ActiveSupport::TestCase
 
     latest[:latest].each_value { assert_equal [ Skypost::Manifest::LONGEST_URL, Skypost::Manifest::LONGEST_VERSION ], [ it[:url].bytesize, it[:version].length ] }
     assert_operator latest.to_json.bytesize, :<, 1000
-  end
-
-  test "skypost_factory picks stable over newer beta, main dev, and branch releases, then falls back to main dev" do
-    release = ->(tag, created_at, prerelease: true) do
-      Release.new(
-        "tag_name" => tag, "name" => "", "prerelease" => prerelease, "body" => "",
-        "created_at" => created_at,
-        "assets" => [ { "name" => "skypost-#{tag}.factory.bin" } ]
-      )
-    end
-    branch = release.call("dev-4003-feat-x", "2026-12-28T00:00:00Z")
-    beta = release.call("v1.0.1-beta.1", "2026-12-27T00:00:00Z")
-    main_dev = release.call("dev-4001", "2026-12-26T00:00:00Z")
-    stable = release.call("v1.0.0", "2026-12-25T00:00:00Z", prerelease: false)
-
-    assert_equal [ stable, "skypost-v1.0.0.factory.bin" ], Release.skypost_factory([ branch, beta, main_dev, stable ])
-    assert_equal [ main_dev, "skypost-dev-4001.factory.bin" ], Release.skypost_factory([ branch, beta, main_dev ])
-    assert_nil Release.skypost_factory([ branch, beta ])
   end
 
   private

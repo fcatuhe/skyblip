@@ -25,6 +25,10 @@ class BriefingWordsTest < ActiveSupport::TestCase
     port_closed port_failed port_busy port_busy_linux other_board not_drive drive_denied drive_failed download_failed no_image
     image_not_uf2 image_wrong_product image_no_image image_no_room write_failed failed save_dropped
   ].freeze
+  ESP_FLASH_ERRORS = %w[
+    no_serial cancelled port_busy link_lost invalid wrong_chip wrong_flash_size mac_unreadable wrong_device
+    sync_failed write_failed verify_failed
+  ].freeze
   INSTALL_CAUSES = Rails.root.join("app/javascript/skyblip/install_report.js").read[/INSTALL_CAUSES = \[(.*?)\]/, 1].scan(/'(\w+)'/).flatten
 
   test "the firmware still refuses with the reasons this test reads" do
@@ -81,6 +85,11 @@ class BriefingWordsTest < ActiveSupport::TestCase
       assert_empty SETUP_NOTICES - words(locale, :setup_notices)
     end
 
+    test "every ESP32-S3 flash refusal has words in #{locale}" do
+      keys = I18n.t("briefing.skypost.install.usb", locale:).keys.map(&:to_s)
+      assert_empty ESP_FLASH_ERRORS - keys
+    end
+
     test "the units, the alarm steps and the plots are offered under the registry's names in #{locale}" do
       assert_equal enum("units"), I18n.t("briefing.settings.unit_names", locale:).keys.map(&:to_s)
       assert_equal enum("plot"), I18n.t("briefing.settings.plot_names", locale:).keys.map(&:to_s)
@@ -91,6 +100,12 @@ class BriefingWordsTest < ActiveSupport::TestCase
   test "the installer still names every notice this test words" do
     source = %w[installer.js uf2.js].sum("") { Rails.root.join("app/javascript/skyblip", it).read } + Rails.root.join("app/javascript/controllers/setup_controller.js").read
     SETUP_NOTICES.each { |key| assert_match(/["']#{key.delete_prefix("image_")}["']|setup_notices\.#{key}/, source, key) }
+  end
+
+  test "every EspFlashError thrown during flashEsp32S3 is listed in ESP_FLASH_ERRORS" do
+    source = Rails.root.join("app/javascript/skyblip/esp_flasher.js").read
+    thrown = source.scan(/new EspFlashError\('(\w+)'/).flatten.uniq - %w[no_trust_room trust_page_occupied other_board]
+    assert_empty thrown - ESP_FLASH_ERRORS
   end
 
   test "every word the pages ask for exists in both languages" do
