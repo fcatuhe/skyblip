@@ -55,6 +55,7 @@ bool read_url(std::string_view text, char (&out)[ReleaseEntry::kUrlBytes]) {
     for (const char letter : text)
         if (letter <= ' ' || letter > '~' || letter == '\\') return false;
     std::memcpy(out, text.data(), text.size());
+    out[text.size()] = '\0';
     return true;
 }
 
@@ -66,17 +67,19 @@ bool read_entry(json::Cursor& cursor, ReleaseEntry& out) {
         std::string_view value;
         if (!cursor.string(key) || !cursor.take(':')) return false;
         if (key == "version") {
-            version = cursor.string(value) && read_version(value, out);
-            if (!version) return false;
+            if (version || !cursor.string(value) || !read_version(value, out)) return false;
+            version = true;
         } else if (key == "size") {
-            size = cursor.number(out.manifest.image_bytes) && out.manifest.image_bytes > 0;
-            if (!size) return false;
+            if (size || !cursor.number(out.manifest.image_bytes) || out.manifest.image_bytes == 0)
+                return false;
+            size = true;
         } else if (key == "sha256") {
-            digest = cursor.string(value) && read_digest(value, out.manifest.image_sha256);
-            if (!digest) return false;
+            if (digest || !cursor.string(value) || !read_digest(value, out.manifest.image_sha256))
+                return false;
+            digest = true;
         } else if (key == "url") {
-            url = cursor.string(value) && read_url(value, out.url);
-            if (!url) return false;
+            if (url || !cursor.string(value) || !read_url(value, out.url)) return false;
+            url = true;
         } else if (!cursor.skip_value()) {
             return false;
         }
@@ -88,6 +91,7 @@ bool read_entry(json::Cursor& cursor, ReleaseEntry& out) {
 
 Status parse_release_manifest(const char* text, size_t bytes, ReleaseTrack track,
                               ReleaseEntry& out) {
+    if (text == nullptr) return Status::Invalid;
     json::Cursor cursor(std::string_view(text, bytes));
     if (!enter_member(cursor, "latest")) return Status::Invalid;
     if (!enter_member(cursor, track == ReleaseTrack::Production ? "production" : "development"))
