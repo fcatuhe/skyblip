@@ -3,7 +3,7 @@ title: "Co to jest ADS-L? FLARM, ADS-B i urządzenia"
 nav_title: ADS-L
 slug: ads-l
 description: "Otwarty standard ADS-L EASA dla lekkiego lotnictwa: jak działa 868 MHz, kto Cię widzi, porównanie z FLARM i ADS-B oraz obsługiwane urządzenia."
-updated_on: "2026-12-19"
+updated_on: "2026-12-27"
 card_screen: pages/skyblip-go/status.png
 ---
 
@@ -17,6 +17,7 @@ card_screen: pages/skyblip-go/status.png
   <h2 class="section-title">Jak ADS-L działa w powietrzu</h2>
   <p>ADS-L (Automatic Dependent Surveillance &ndash; Light) nadaje co sekundę Twoją pozycję GPS, wysokość, kąt drogi i prędkość w nielicencjonowanym paśmie 868&nbsp;MHz SRD-860 z mocą do 25&nbsp;mW. Dzięki niskiej mocy nadawania kieszonkowe urządzenie pracuje cały dzień na akumulatorze i nie wymaga certyfikacji lotniczej ani zabudowanej anteny.</p>
   <p>EASA opublikowała specyfikację ADS-L 4 SRD-860 Issue&nbsp;2 w grudniu 2025 roku i uznaje ADS-L na mocy AMC1 SERA.6005(c) jako akceptowany sposób zapewnienia widzialności elektronicznej w przestrzeni U-space. Wydanie Issue&nbsp;3 planowane na 2027 rok ma poprawić interoperacyjność między pasmami radiowymi i wprowadzić standardowe pole znaku wywoławczego.</p>
+  <p><%= link_to_page "blog/non-certified-e-conspicuity" %></p>
 </section>
 
 <section id="visibility" class="band band--tint">
@@ -33,7 +34,7 @@ card_screen: pages/skyblip-go/status.png
     <li><strong>FLARM (868&nbsp;MHz, standard własnościowy):</strong> powszechnie stosowany w szybownictwie. skyBlip Go odbiera ruch FLARM bezpośrednio na 868&nbsp;MHz i nadaje ADS-L.</li>
     <li><strong>ADS-B (1090&nbsp;MHz, certyfikowany):</strong> używany przez samoloty komunikacyjne i statki powietrzne z transponderem. Przenośne nadajniki ADS-B nie są dopuszczone w Europie, dlatego skyBlip Bravo nasłuchuje na 1090&nbsp;MHz i w parze z Go tworzy <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
   </ul>
-  <p><%= link_to_page "blog/why-ads-l", label: "Po co ADS-L, skoro istnieją już ADS-B i UAT" %> &middot; <%= link_to_page "compare", label: "Porównaj urządzenia FLARM, ADS-L, Stratux i SafeSky" %></p>
+  <p><%= link_to_page "blog/why-ads-l", label: "Po co ADS-L, skoro istnieją już ADS-B i UAT" %> &middot; <%= link_to_page "compare", label: "Porównaj urządzenia FLARM, ADS-L, Stratux i SafeSky" %> &middot; <%= link_to_page "blog/powerflarm-flex-or-adsl" %></p>
 </section>
 
 <section id="devices" class="band band--tint">
