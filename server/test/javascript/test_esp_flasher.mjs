@@ -27,6 +27,8 @@ const TRAILER_MAGIC = Uint8Array.of(0x77, 0xc2, 0x95, 0xf3, 0x60, 0xd2, 0xef, 0x
 const DEFAULT_MAC = [0xaa, 0xbb, 0xcc, 0xdd, 0x0a, 0x44];
 const DEFAULT_JEDEC = 0x1740ef;
 
+globalThis.__skyblipTestTimings = { espDelayMs: 0, espProbeWithinMs: 20, espSyncTimeoutMs: 20 };
+
 function skypostFactoryImage({
   product = 'skypost',
   imageSize = 24000,

@@ -134,7 +134,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     recheckMs: 100,
     androidReconnectCooldownMs: 0,
     usbOpenRetryMs: 100,
-    usbOpenIntervalMs: 10
+    usbOpenIntervalMs: 10,
+    retryDelayMs: 10,
+    espDelayMs: 0,
+    espProbeWithinMs: 20,
+    espSyncTimeoutMs: 20
   }.freeze
 
   PAGE_PRELUDE = <<~JS.freeze
