@@ -42,7 +42,7 @@
     font-size: var(--text-s);
   }
   .setup-hint-photo { flex: none; display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; }
-  .setup-hint-photo img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .setup-hint-photo img { inline-size: 3rem; block-size: 3rem; object-fit: contain; }
   .setup-hint-words { display: grid; flex: 1; }
   .setup-hint-words span { color: var(--ink-muted); }
 
