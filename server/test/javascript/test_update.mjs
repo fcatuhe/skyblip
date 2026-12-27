@@ -91,7 +91,7 @@ test('a link that drops before the first SMP request says it was lost, and nothi
     onConfig(bytes);
     if (device.commands.at(-1) === 'defaults') device.drop();
   };
-  const { updater, until } = session();
+  const { updater, until } = session({ answerWithinMs: 20 });
   await updater.connect();
   const lost = await until(state => state.phase === 'offline' && state.notice);
   assert.equal(lost.notice.key, 'link_lost');
@@ -442,7 +442,7 @@ test('a unit names its product, variant, firmware, chip and tag in its identity 
 });
 
 test('an identity answer the unit dropped is awaited no longer, and a later small_mtu is the settings\' own', async () => {
-  const { updater, until } = await connected({ identity: 'dropped', mtu: 23, imu: 'none' });
+  const { updater, until } = await connected({ identity: 'dropped', mtu: 23, imu: 'none', answerWithinMs: 20 });
   await until(state => state.notice);
   assert.equal(updater.state.notice.key, 'small_mtu');
   assert.equal(updater.state.identityRefused, null);
@@ -587,7 +587,7 @@ test('a file that is not an MCUboot image is refused before anything is sent', a
 test('an update frame pushed on connect is read without being asked', async () => {
   const device = new FakeSkyblip({ image: 'reverted', from: '0.1.0+12', to: '0.2.0+15', settings: 'prior' }).install();
   device.onConfig = () => {};
-  const { updater, until } = session();
+  const { updater, until } = session({ answerWithinMs: 20 });
   await updater.connect();
   const { image } = await until(state => state.image);
   assert.deepEqual(image, {
@@ -641,7 +641,7 @@ test('recovery is asked on the glass, and the link it drops is expected', async 
 
 test('a device without the SMP service is not taken for a skyBlip', async () => {
   new FakeSkyblip({ smp: false }).install();
-  const { updater, until } = session();
+  const { updater, until } = session({ answerWithinMs: 20 });
   await updater.connect();
   const state = await until(state => state.phase === 'offline' && state.notice);
   assert.equal(state.notice.key, 'not_skyblip');

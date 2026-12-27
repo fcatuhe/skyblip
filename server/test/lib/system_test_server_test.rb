@@ -32,11 +32,36 @@ class SystemTestServerTest < ActiveSupport::TestCase
     assert_raises(Errno::ECONNREFUSED) { TCPSocket.new(SystemTestServer::HOST, server.port) }
   end
 
+  test "dynamic responses are never cached across tests while digested assets keep their cache headers" do
+    server = SystemTestServer.new
+    serving = Thread.new do
+      server.run ->(env) {
+        [ 200, { "Cache-Control" => "public, max-age=3600", "ETag" => '"v1"', "Last-Modified" => "Sun, 27 Dec 2026 09:00:00 GMT" }, [ env["PATH_INFO"] ] ]
+      }
+    end
+
+    dynamic_response = fetch_raw(server.port, "/briefing/releases")
+    assert_match(/^cache-control: no-store\r$/i, dynamic_response)
+    refute_match(/^etag:/i, dynamic_response)
+    refute_match(/^last-modified:/i, dynamic_response)
+
+    asset_response = fetch_raw(server.port, "/assets/application-abc123.js")
+    assert_match(/^cache-control: public, max-age=3600\r$/i, asset_response)
+    assert_match(/^etag: "v1"\r$/i, asset_response)
+  ensure
+    server.stop
+    serving&.join
+  end
+
   private
-    def fetch(port)
+    def fetch(port, path = "/")
+      fetch_raw(port, path).split("\r\n\r\n", 2).last
+    end
+
+    def fetch_raw(port, path = "/")
       Socket.tcp(SystemTestServer::HOST, port) do |socket|
-        socket.write("GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
-        socket.read.split("\r\n\r\n").last
+        socket.write("GET #{path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        socket.read
       end
     rescue Errno::ECONNREFUSED
       retry

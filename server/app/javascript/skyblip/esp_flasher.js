@@ -43,7 +43,12 @@ const RTC_CNTL_WDTCONFIG1_REG = 0x6000809c;
 const RTC_CNTL_WDTWPROTECT_REG = 0x600080b0;
 const RTC_CNTL_WDT_WKEY = 0x50d83aa1;
 const RTC_WDT_RESET = ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0;
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const espProbeWithinMs = () => globalThis.__skyblipTestTimings?.espProbeWithinMs ?? 400;
+const espSyncTimeoutMs = () => globalThis.__skyblipTestTimings?.espSyncTimeoutMs ?? 500;
+const delay = ms => {
+  const wait = globalThis.__skyblipTestTimings?.espDelayMs ?? ms;
+  return wait > 0 ? new Promise(resolve => setTimeout(resolve, wait)) : Promise.resolve();
+};
 
 export class EspFlashError extends Error {
   constructor(key, cause, reason = null) {
@@ -365,7 +370,7 @@ class Rom {
     payload.set([7, 7, 18, 32]);
     for (let attempt = 1; attempt <= 8; attempt++) {
       try {
-        await this.command(8, payload, 0, 500);
+        await this.command(8, payload, 0, espSyncTimeoutMs());
         return;
       } catch (error) {
         if (attempt === 8 || error.key !== 'sync_failed') throw error;
@@ -463,7 +468,7 @@ async function closeRomPort(port, reader, writer, opened) {
   }
 }
 
-export async function probeEspMeshtastic({ port, withinMs = 400 } = {}) {
+export async function probeEspMeshtastic({ port, withinMs = espProbeWithinMs() } = {}) {
   let opened = false;
   let link = null;
   try {
@@ -492,7 +497,7 @@ export async function probeEspMeshtastic({ port, withinMs = 400 } = {}) {
   }
 }
 
-export async function identifyEsp32S3({ port, autoReset = true, expectedDeviceId = null, probeMeshtastic = false, probeWithinMs = 400, onStage = () => {} }) {
+export async function identifyEsp32S3({ port, autoReset = true, expectedDeviceId = null, probeMeshtastic = false, probeWithinMs = espProbeWithinMs(), onStage = () => {} }) {
   let meshtastic = null;
   if (probeMeshtastic && autoReset) {
     meshtastic = await probeEspMeshtastic({ port, withinMs: probeWithinMs });

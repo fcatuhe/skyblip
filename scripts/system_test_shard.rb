@@ -3,10 +3,20 @@ shard_index = Integer(ARGV.fetch(0) { abort("usage: scripts/system_test_shard.rb
 shard_total = Integer(ARGV.fetch(1) { abort("usage: scripts/system_test_shard.rb INDEX TOTAL") })
 abort("shard index out of range") unless shard_index.between?(1, shard_total)
 
+WEIGHT_FACTORS = {
+  "pair_firmware_test.rb" => 4.0,
+  "presentations_test.rb" => 2.5,
+  "firmware_test.rb" => 1.5,
+  "screen_test_test.rb" => 1.5,
+  "usb_link_test.rb" => 1.5,
+  "tango_test.rb" => 1.5,
+  "devices_test.rb" => 1.3
+}.freeze
+
 files = Dir.glob("test/system/**/*_test.rb").sort
 weighted = files.map do |path|
   count = File.read(path).scan(/^\s*test\s+"/).size
-  factor = path.end_with?("firmware_test.rb", "screen_test_test.rb") ? 1.5 : 1.0
+  factor = WEIGHT_FACTORS.fetch(File.basename(path), 1.0)
   [ path, count * factor ]
 end.sort_by { |path, weight| [ -weight, path ] }
 
