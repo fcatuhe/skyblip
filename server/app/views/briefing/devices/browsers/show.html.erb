@@ -1,4 +1,4 @@
-<%= render layout: "briefing/devices/page", locals: { section: "browsers", title: t("briefing.browsers.title") } do %>
+<%= render layout: "briefing/devices/page", locals: { section: "browsers", needs: "browsers", title: t("briefing.browsers.title") } do %>
   <section class="unit-browsers" data-browsers-target="section" aria-labelledby="unit-browsers-title" hidden>
     <h2 class="unit-label visually-hidden" id="unit-browsers-title"><%= t("briefing.browsers.title") %></h2>
     <p class="field-hint"><%= t("briefing.browsers.hint") %></p>

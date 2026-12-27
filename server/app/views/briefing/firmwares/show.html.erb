@@ -8,9 +8,9 @@
       <label for="firmware-shelf"><%= t("firmwares.label") %></label>
       <select id="firmware-shelf" data-shelf data-betas="<%= @beta_builds.join(" ") %>" data-action="firmware#take" disabled>
         <option value=""><%= t("firmwares.prompt") %></option>
-        <% @images.each do |release, file| %>
-          <option value="<%= release_asset_path(release.tag, file) %>"
-                  data-track="<%= release.track %>" data-build="<%= release.build %>" <%= "data-branch" if release.branch? %> data-key="<%= release.key %>" data-version="<%= release.version %>" data-product="<%= Release.product_of(file) %>" data-kind="<%= Release.kind_of(file) %>" data-release="<%= release.url %>" hidden><%= firmware_label(release, file) %></option>
+        <% @images.each do |build| %>
+          <option value="<%= build[:url] %>"
+                  data-track="<%= build[:track] %>" data-build="<%= build[:build] %>" <%= "data-branch" if build[:branch] %> data-key="<%= build[:key] %>" data-version="<%= build[:version] %>" data-product="<%= build[:product] %>" data-kind="<%= build[:full] ? "full" : "base" %>" data-release="<%= build[:release_url] %>" hidden><%= build_label(build) %></option>
         <% end %>
       </select>
     </div>

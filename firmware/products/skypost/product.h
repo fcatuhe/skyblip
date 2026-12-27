@@ -21,7 +21,6 @@
 #include "ports/rf.h"
 #include "ports/station_network.h"
 #include "products/common/prompt_answer.h"
-#include "products/skypost/services/activation.h"
 #include "products/skypost/services/baro.h"
 #include "products/skypost/services/feed.h"
 #include "products/skypost/services/gnss.h"
@@ -31,6 +30,7 @@
 #include "products/skypost/services/update.h"
 #include "products/skypost/services/uplink.h"
 #include "products/skypost/settings.h"
+#include "products/skypost/settings_store.h"
 #include "products/skypost/state.h"
 #include "ui/canvas.h"
 
@@ -84,8 +84,8 @@ class Station : private StationControl {
 
     bool may_feed_watchdog() const { return !update_.rollback_requested(); }
 
-    const ActivationService& activation() const { return activation_; }
     const LinkService& link() const { return link_; }
+    LinkService& link() { return link_; }
     const UpdateService& update() const { return update_; }
     const Settings& settings() const { return settings_; }
 
@@ -96,7 +96,6 @@ class Station : private StationControl {
    private:
     bool apply_settings(const Settings& settings) override { return apply(settings); }
     void on_activated() override;
-    void load_settings();
     void sync_prompt(uint32_t now_ms);
     void take_events(uint32_t now_ms, uint64_t now_us);
     void switch_off(uint32_t now_ms);
@@ -109,7 +108,6 @@ class Station : private StationControl {
     uplink::RelayTable table_{};
     Settings settings_{};
 
-    ActivationService activation_;
     GnssService gnss_{};
     BaroService baro_;
     PowerService power_;
@@ -147,8 +145,8 @@ class Product {
     void run_pass(uint32_t now_ms, const PpsReading& pps) { station_.run_pass(now_ms, pps); }
 
     bool may_feed_watchdog() const { return station_.may_feed_watchdog(); }
-    const ActivationService& activation() const { return station_.activation(); }
     const LinkService& link() const { return station_.link(); }
+    LinkService& link() { return station_.link(); }
     const UpdateService& update() const { return station_.update(); }
     const Settings& settings() const { return station_.settings(); }
     const StationSnapshot& snapshot() const { return station_.snapshot(); }

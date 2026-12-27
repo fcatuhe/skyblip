@@ -1,7 +1,8 @@
 ---------------------------- MODULE UpdateFlow ----------------------------
 (* The firmware update end to end: the page's Updater (update.js), the unit's
    upload window (ConfigService), the MCUmgr gate and upload thread, the flight
-   state, the shutdown that installs, and the reboot the page waits through.
+   state, shared staging ownership with autonomous Wi-Fi OTA on skyPost, the
+   shutdown that installs, and the reboot the page waits through.
    One page, one version, a CHUNKS-chunk image.  *)
 EXTENDS Integers, Sequences
 
@@ -10,12 +11,17 @@ Denied == -2
 
 CONSTANTS CHUNKS, TRUSTED, MAXQ, FLIGHTS, DROPS,
           PageHoldsVerdictAloft,  \* the fix: the page keeps waiting while the unit is airborne
-          DropAtLastChunk,       \* the link may drop between the last chunk landing and its reply
-          DropWhileHeld          \* the link may drop while the unit holds a landed image aloft
+          DropAtLastChunk,        \* the link may drop between the last chunk landing and its reply
+          DropWhileHeld,          \* the link may drop while the unit holds a landed image aloft
+          WifiOta,                \* autonomous Wi-Fi OTA shares slot1 staging (skyPost)
+          ReserveOnPrompt,        \* reserve staging atomically before showing ConfirmDfu
+          CheckBusyOnWifi,        \* refuse local DFU with busy while Wi-Fi owns staging
+          ReleaseOnAbort          \* release staging on cancel, expiry, drop, or window expiry
 
 VARIABLES
   \* unit
   win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+  stagingOwner, wifiStage,
   \* link
   conn, toPage, smpReq, smpResp,
   \* page
@@ -23,7 +29,8 @@ VARIABLES
   \* bounds
   flights, drops
 
-unit == <<win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp>>
+unit == <<win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+          stagingOwner, wifiStage>>
 link == <<conn, toPage, smpReq, smpResp>>
 page == <<ph, task, winV, sent, notice, pageAir>>
 bounds == <<flights, drops>>
@@ -35,6 +42,7 @@ Init ==
   /\ win = FALSE /\ held = FALSE /\ owed = FALSE /\ pending = "none"
   /\ air = FALSE /\ conf = FALSE /\ down = "run" /\ finished = FALSE
   /\ gate = FALSE /\ staged = "empty" /\ chunkAt = 0 /\ unitUp = TRUE
+  /\ stagingOwner = "none" /\ wifiStage = "idle"
   /\ conn = TRUE /\ toPage = <<>> /\ smpReq = None /\ smpResp = None
   /\ ph = "ready" /\ task = "none" /\ winV = FALSE /\ sent = 0 /\ notice = "none"
   /\ pageAir = FALSE
@@ -47,24 +55,31 @@ Ack(ok, reason) == Send([k |-> "ack", ok |-> ok, r |-> reason])
 -----------------------------------------------------------------------------
 (* Page *)
 
-\* Updater#install: refused aloft, reuses an open window, else asks dfu.
+\* Updater#install: refused aloft or when Wi-Fi owns staging, reuses an open window, else asks dfu.
 PInstallAct ==
   /\ conn /\ ph = "ready" /\ ~pageAir
   /\ IF winV
        THEN /\ ph' = "uploading" /\ task' = "install" /\ sent' = 0
-            /\ UNCHANGED <<toPage, win, pending, held, owed>>
+            /\ UNCHANGED <<toPage, win, pending, held, owed, stagingOwner>>
        ELSE /\ ph' = "asking" /\ task' = "dfu" /\ UNCHANGED sent
-            \* on_rx Dfu, as answer_prompt_request and request_firmware run it
-            /\ IF air THEN Ack(FALSE, "in_flight") /\ UNCHANGED <<win, pending, held, owed>>
-               ELSE IF pending # "none" THEN Ack(FALSE, "prompt_pending") /\ UNCHANGED <<win, pending, held, owed>>
+            /\ IF air THEN Ack(FALSE, "in_flight") /\ UNCHANGED <<win, pending, held, owed, stagingOwner>>
+               ELSE IF pending # "none" THEN Ack(FALSE, "prompt_pending") /\ UNCHANGED <<win, pending, held, owed, stagingOwner>>
+               ELSE IF WifiOta /\ CheckBusyOnWifi /\ (stagingOwner = "wifi" \/ wifiStage # "idle")
+                 THEN Ack(FALSE, "busy") /\ UNCHANGED <<win, pending, held, owed, stagingOwner>>
                ELSE IF TRUSTED
                  THEN /\ win' = TRUE /\ held' = FALSE /\ owed' = FALSE
+                      /\ stagingOwner' = IF WifiOta THEN "local" ELSE stagingOwner
                       /\ Ack(TRUE, "dfu") /\ UNCHANGED pending
-                 ELSE /\ pending' = "dfu" /\ Send([k |-> "ack", ok |-> FALSE, r |-> "pending"])
+                 ELSE /\ pending' = "dfu"
+                      /\ stagingOwner' = IF WifiOta /\ ReserveOnPrompt THEN "local" ELSE stagingOwner
+                      /\ Send([k |-> "ack", ok |-> FALSE, r |-> "pending"])
                       /\ UNCHANGED <<win, held, owed>>
   /\ notice' = "none"
-  /\ finished' = IF ~winV /\ TRUSTED /\ ~air /\ pending = "none" THEN FALSE ELSE finished
-  /\ UNCHANGED <<air, conf, down, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, winV, pageAir, bounds>>
+  /\ finished' = IF ~winV /\ TRUSTED /\ ~air /\ pending = "none" /\
+                    ~(WifiOta /\ CheckBusyOnWifi /\ (stagingOwner = "wifi" \/ wifiStage # "idle"))
+                   THEN FALSE ELSE finished
+  /\ UNCHANGED <<air, conf, down, gate, staged, chunkAt, unitUp, wifiStage, conn, smpReq, smpResp,
+                 winV, pageAir, bounds>>
 
 \* upload(): one SMP request at a time
 PChunk ==
@@ -89,6 +104,7 @@ PChunkReply ==
 VerdictArmed ==
   /\ ph \in {"asking","confirming"}
   /\ ~(PageHoldsVerdictAloft /\ task = "install" /\ pageAir)
+
 \* #receive
 PRecv ==
   /\ toPage # <<>>
@@ -140,12 +156,40 @@ PNotBack ==
 -----------------------------------------------------------------------------
 (* Unit *)
 
+\* autonomous Wi-Fi OTA on skyPost: shares slot1 staging with local DFU
+WifiStart ==
+  /\ WifiOta /\ unitUp /\ down = "run" /\ ~conf
+  /\ wifiStage = "idle" /\ stagingOwner = "none"
+  /\ wifiStage' = "downloading" /\ stagingOwner' = "wifi"
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 link, page, bounds>>
+
+WifiVerify ==
+  /\ WifiOta /\ unitUp /\ down = "run" /\ wifiStage = "downloading"
+  /\ wifiStage' = "verifying"
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 stagingOwner, link, page, bounds>>
+
+WifiInstall ==
+  /\ WifiOta /\ unitUp /\ down = "run" /\ wifiStage = "verifying"
+  /\ wifiStage' = "rebooting" /\ down' = "park" /\ gate' = FALSE
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, finished, staged, chunkAt, unitUp,
+                 stagingOwner, link, page, bounds>>
+
+WifiAbort ==
+  /\ WifiOta /\ unitUp /\ down = "run" /\ wifiStage \in {"downloading", "verifying"}
+  /\ wifiStage' = "idle" /\ stagingOwner' = "none"
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 link, page, bounds>>
+
 \* glass: press on the FIRMWARE prompt
 ConfirmAct ==
   /\ pending = "dfu" /\ unitUp /\ down = "run"
   /\ pending' = "none" /\ win' = TRUE /\ finished' = FALSE
+  /\ stagingOwner' = IF WifiOta THEN "local" ELSE stagingOwner
   /\ Ack(TRUE, "dfu")
-  /\ UNCHANGED <<held, owed, air, conf, down, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ UNCHANGED <<held, owed, air, conf, down, gate, staged, chunkAt, unitUp, wifiStage, conn,
+                 smpReq, smpResp, page, bounds>>
 
 \* glass: tap on the prompt, or on the receiving page (receiving_firmware)
 Cancel ==
@@ -153,26 +197,36 @@ Cancel ==
   /\ \/ pending = "dfu"
      \/ win /\ ~held /\ ~air
   /\ pending' = "none" /\ win' = FALSE
+  /\ stagingOwner' = IF WifiOta /\ ReleaseOnAbort /\ stagingOwner = "local" THEN "none" ELSE stagingOwner
   /\ Ack(FALSE, "cancelled")
-  /\ UNCHANGED <<held, owed, air, conf, down, finished, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ UNCHANGED <<held, owed, air, conf, down, finished, gate, staged, chunkAt, unitUp, wifiStage,
+                 conn, smpReq, smpResp, page, bounds>>
 
 PromptExpires ==
-  /\ pending # "none" /\ pending' = "none" /\ Ack(FALSE, "expired")
-  /\ UNCHANGED <<win, held, owed, air, conf, down, finished, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ pending # "none" /\ pending' = "none"
+  /\ stagingOwner' = IF WifiOta /\ ReleaseOnAbort /\ stagingOwner = "local" /\ ~win THEN "none" ELSE stagingOwner
+  /\ Ack(FALSE, "expired")
+  /\ UNCHANGED <<win, held, owed, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 wifiStage, conn, smpReq, smpResp, page, bounds>>
 
 WindowExpires ==
   /\ win /\ ~held /\ win' = FALSE /\ owed' = TRUE
-  /\ UNCHANGED <<held, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp, link, page, bounds>>
+  /\ stagingOwner' = IF WifiOta /\ ReleaseOnAbort /\ stagingOwner = "local" /\ pending # "dfu"
+                       THEN "none" ELSE stagingOwner
+  /\ UNCHANGED <<held, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp, wifiStage,
+                 link, page, bounds>>
 
 OwedAnswered ==
   /\ owed /\ owed' = FALSE /\ Ack(FALSE, "window_closed")
-  /\ UNCHANGED <<win, held, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ UNCHANGED <<win, held, pending, air, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 stagingOwner, wifiStage, conn, smpReq, smpResp, page, bounds>>
 
 \* publish_upload_verdict
 Publish ==
   /\ unitUp /\ down = "run" /\ gate # (win /\ ~held)
   /\ gate' = (win /\ ~held)
-  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, finished, staged, chunkAt, unitUp, link, page, bounds>>
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, finished, staged, chunkAt, unitUp,
+                 stagingOwner, wifiStage, link, page, bounds>>
 
 \* ConfigService::tick: note_upload_finished, then install_received_image
 Tick ==
@@ -185,9 +239,9 @@ Tick ==
             /\ down' = "park" /\ gate' = FALSE
        ELSE /\ held' = h /\ UNCHANGED <<win, conf, toPage, down, gate>>
   /\ held' # held \/ conf' # conf
-  /\ UNCHANGED <<owed, pending, air, finished, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ UNCHANGED <<owed, pending, air, finished, staged, chunkAt, unitUp, stagingOwner, wifiStage,
+                 conn, smpReq, smpResp, page, bounds>>
 
-\* MCUmgr thread: one chunk against the gate
 \* MCUmgr thread: one chunk against the gate, at the offset the page asked;
 \* an offset 0 resumes an unfinished upload of the same image, or starts over
 Mcumgr ==
@@ -205,24 +259,28 @@ Mcumgr ==
             /\ finished' = (at + 1 = CHUNKS)
             /\ staged' = IF at + 1 = CHUNKS THEN "full" ELSE "partial"
             /\ smpResp' = IF conn THEN at + 1 ELSE None
-  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, gate, unitUp, conn, toPage, page, bounds>>
+  /\ UNCHANGED <<win, held, owed, pending, air, conf, down, gate, unitUp, stagingOwner, wifiStage,
+                 conn, toPage, page, bounds>>
 
 TakeOff ==
   /\ ~air /\ flights < FLIGHTS /\ unitUp /\ down = "run"
   /\ air' = TRUE /\ flights' = flights + 1
   /\ pending' = "none"
+  /\ stagingOwner' = IF WifiOta /\ ReleaseOnAbort /\ stagingOwner = "local" /\ ~win THEN "none" ELSE stagingOwner
   /\ (conn => Len(toPage) + 2 <= MAXQ)
   /\ toPage' = IF ~conn THEN toPage
                ELSE IF pending # "none"
                  THEN toPage \o <<[k |-> "ack", ok |-> FALSE, r |-> "in_flight"], [k |-> "status", air |-> TRUE]>>
                  ELSE Append(toPage, [k |-> "status", air |-> TRUE])
-  /\ UNCHANGED <<win, held, owed, conf, down, finished, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, drops>>
+  /\ UNCHANGED <<win, held, owed, conf, down, finished, gate, staged, chunkAt, unitUp, wifiStage,
+                 conn, smpReq, smpResp, page, drops>>
 
 Land ==
   /\ air /\ unitUp /\ down = "run"
   /\ air' = FALSE
   /\ Send([k |-> "status", air |-> FALSE])
-  /\ UNCHANGED <<win, held, owed, pending, conf, down, finished, gate, staged, chunkAt, unitUp, conn, smpReq, smpResp, page, bounds>>
+  /\ UNCHANGED <<win, held, owed, pending, conf, down, finished, gate, staged, chunkAt, unitUp,
+                 stagingOwner, wifiStage, conn, smpReq, smpResp, page, bounds>>
 
 \* the phone's link drops; on_link_down -> forget_holder
 LinkDrop ==
@@ -234,16 +292,19 @@ LinkDrop ==
   /\ pending' = "none" /\ owed' = FALSE
   /\ held' = (win /\ finished)
   /\ win' = (win /\ finished)
-  /\ UNCHANGED <<air, conf, down, finished, gate, staged, chunkAt, unitUp, smpReq, page, flights>>
+  /\ stagingOwner' = IF WifiOta /\ ReleaseOnAbort /\ stagingOwner = "local" /\ ~(win /\ finished)
+                       THEN "none" ELSE stagingOwner
+  /\ UNCHANGED <<air, conf, down, finished, gate, staged, chunkAt, unitUp, wifiStage, smpReq, page,
+                 flights>>
 
 \* take_confirmed -> shutdown Install -> park (gate closed) -> Off -> install() -> reboot
-
 Reboot ==
   /\ down = "park"
   /\ down' = "run" /\ conf' = FALSE /\ unitUp' = TRUE
   /\ conn' = FALSE /\ toPage' = <<>> /\ smpReq' = None /\ smpResp' = None
   /\ win' = FALSE /\ held' = FALSE /\ owed' = FALSE /\ pending' = "none"
   /\ finished' = FALSE /\ gate' = FALSE /\ staged' = "empty" /\ chunkAt' = 0
+  /\ stagingOwner' = "none" /\ wifiStage' = "idle"
   /\ UNCHANGED <<air, page, bounds>>
 
 \* a pilot's press comes after every pass, reply and chunk already under way
@@ -264,6 +325,7 @@ PTimeout ==
 
 Next ==
   \/ PInstall \/ PChunk \/ PChunkReply \/ PTimeout \/ PRecv \/ PClosed \/ PReturn \/ PConnect \/ PNotBack
+  \/ WifiStart \/ WifiVerify \/ WifiInstall \/ WifiAbort
   \/ Confirm \/ Cancel \/ PromptExpires \/ WindowExpires \/ OwedAnswered
   \/ Publish \/ Tick \/ Mcumgr \/ TakeOff \/ Land \/ LinkDrop \/ Reboot
 
@@ -289,5 +351,21 @@ VerdictOwed ==
 \* The page says the unit did not answer only when it is not about to install.
 NoTimeoutOverInstall ==
   (conn /\ notice = "timeout" /\ ph = "ready") => ~held /\ ~(win /\ finished)
+
+\* Wi-Fi OTA and local DFU never overlap on staging.
+SingleStagingOwner ==
+  ~(wifiStage \in {"downloading", "verifying"} /\ (pending = "dfu" \/ win \/ held))
+
+\* A 30-second DFU prompt holds the staging reservation until answered, cancelled, or expired.
+PromptReservesStaging ==
+  (WifiOta /\ pending = "dfu") => stagingOwner = "local"
+
+\* Every local abort, cancel, disconnect, or expiry releases staging back to Wi-Fi.
+StagingReleasedWhenIdle ==
+  (WifiOta /\ stagingOwner = "local") => (pending = "dfu" \/ win \/ held \/ conf \/ down = "park")
+
+\* While Wi-Fi owns staging, local DFU never opens a window or stages a prompt.
+BusyRefusedForWifi ==
+  (WifiOta /\ wifiStage \in {"downloading", "verifying"}) => (~win /\ pending # "dfu")
 
 =============================================================================

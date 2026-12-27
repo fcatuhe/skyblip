@@ -25,7 +25,7 @@ module DevicesHelper
   PHOTOS = {
     go: Photo.new(path: "pages/index/skyblip-go-techo.avif", width: 419, height: 933, top: 440, margins: { left: 290, right: 200 }),
     bravo: Photo.new(path: "pages/skyblip-bravo/seeed-x1.avif", width: 440, height: 356, top: 0, margins: { left: 0, right: 0 }),
-    skypost: Photo.new(path: "pages/skypost/t-beam-supreme.avif", width: 400, height: 1000, top: 260, margins: { left: 280, right: 40 })
+    skypost: Photo.new(path: "pages/skypost/t-beam-supreme.avif", width: 268, height: 1000, top: 0, margins: { left: 260, right: 260 })
   }.freeze
 
   SPOTS = {
@@ -42,14 +42,19 @@ module DevicesHelper
       usb: Spot.new(x: 98, y: 263, radius: 22, from: [ 56, 318 ], text: [ 10, 342 ], anchor: :start, margin: nil)
     },
     skypost: {
-      boot: Spot.new(x: 56, y: 626, radius: 0, from: [ -50, 626 ], text: [ -60, 636 ], anchor: :end, margin: :left),
-      reset: Spot.new(x: 56, y: 700, radius: 0, from: [ -50, 700 ], text: [ -60, 710 ], anchor: :end, margin: :left),
-      usb: Spot.new(x: 42, y: 790, radius: 0, from: [ -50, 790 ], text: [ -60, 800 ], anchor: :end, margin: :left),
-      power: Spot.new(x: 56, y: 882, radius: 0, from: [ -50, 882 ], text: [ -60, 892 ], anchor: :end, margin: :left)
+      reset: Spot.new(x: 26, y: 646, radius: 0, from: [ -55, 646 ], text: [ -65, 656 ], anchor: :end, margin: :left),
+      power: Spot.new(x: 26, y: 702, radius: 0, from: [ -55, 702 ], text: [ -65, 712 ], anchor: :end, margin: :left),
+      boot: Spot.new(x: 26, y: 875, radius: 0, from: [ -55, 875 ], text: [ -65, 885 ], anchor: :end, margin: :left),
+      usb: Spot.new(x: 194, y: 958, radius: 34, from: [ 315, 958 ], text: [ 325, 968 ], anchor: :start, margin: :right)
     }
   }.freeze
 
   def device_photo(device) = PHOTOS.fetch(device)
+
+  def device_image(device, **options)
+    photo = device_photo(device)
+    image_tag(photo.path, width: photo.width, height: photo.height, alt: "", **options)
+  end
 
   def device_marks(device, marks)
     marks.map { |spot, label| Mark.new(spot: SPOTS.fetch(device).fetch(spot), label:) }

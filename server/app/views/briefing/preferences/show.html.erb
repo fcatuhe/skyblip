@@ -8,6 +8,8 @@
     <%= render "shared/locale_switcher", alternates: same_page_in_every_locale %>
   </section>
 
+  <%= render "briefing/reconnect_tip", dismissible: false %>
+
   <section class="preferences-support" aria-labelledby="support-code-title">
     <h2 id="support-code-title"><%= t("briefing.preferences.support_code") %></h2>
     <p class="support-code" data-controller="support-code"></p>

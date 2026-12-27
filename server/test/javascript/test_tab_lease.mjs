@@ -55,15 +55,17 @@ function fakeBus() {
 
   const held = new Map();
   const locks = {
-    async request(name, fn) {
+    async request(name, options, fn = options) {
+      if (typeof options === 'object' && options?.ifAvailable && held.has(name)) return fn(null);
       held.set(name, { name });
       try {
-        return await fn();
+        return await fn({ name });
       } finally {
         held.delete(name);
       }
     },
     async query() {
+      await Promise.resolve();
       return { held: [...held.values()], pending: [] };
     },
   };
@@ -306,6 +308,42 @@ test('TabLease aborts Tab 1 if it is still connecting, refuses when Tab 1 is sil
   const silentCheck = await lease1.claimForConnect({ transport: 'ble' });
   assert.equal(silentCheck.status, 'busy');
   silentLease.close();
+
+  lease1.close();
+  lease2.close();
+});
+
+test('TabLease enforces atomic OWNER_LOCK across simultaneous quiet claims, disables speculative takeover without Web Locks, and releases on flash abort', async () => {
+  const { Channel, locks } = fakeBus();
+  const lease1 = new TabLease({ id: 'tab-a', Channel, locks, timeoutMs: 40 });
+  const lease2 = new TabLease({ id: 'tab-b', Channel, locks, timeoutMs: 40 });
+
+  const [first, second] = await Promise.all([lease1.claimQuietly(), lease2.claimQuietly()]);
+  assert.equal(Number(first) + Number(second), 1);
+  const winner = first ? lease1 : lease2;
+  const loser = first ? lease2 : lease1;
+  assert.equal(winner.owns, true);
+  assert.equal(loser.owns, false);
+
+  winner.unreserve();
+  winner.sync({ active: false, usb: false, flash: false });
+  assert.equal(winner.owns, false);
+  assert.equal(await loser.claimQuietly(), true);
+  loser.unreserve();
+  loser.sync({ active: false, usb: false, flash: false });
+
+  const noLocks = new TabLease({ id: 'tab-nolock', Channel, locks: null, timeoutMs: 40 });
+  assert.equal(await noLocks.claimQuietly(), false);
+  noLocks.close();
+
+  const fleet1 = new Fleet({ tabs: lease1 });
+  const guard = await fleet1.beginFlash({ document: new EventTarget(), window: new EventTarget() });
+  assert.equal(guard.ok, true);
+  assert.equal(await lease2.otherTabFlashing(), true);
+  guard.release();
+  assert.equal(await lease2.otherTabFlashing(), false);
+  assert.equal(lease1.owns, false);
+  assert.equal(await lease2.claimQuietly(), true);
 
   lease1.close();
   lease2.close();

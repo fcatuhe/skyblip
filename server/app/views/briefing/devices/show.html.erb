@@ -36,9 +36,15 @@
     </div>
   </div>
 
-  <%= render "briefing/devices/aircraft", slug: @slug %>
+  <% if @product.supports_aircraft? %>
+    <%= render "briefing/devices/aircraft", slug: @slug %>
 
-  <%= render "briefing/devices/settings", slug: @slug %>
+    <%= render "briefing/devices/settings", slug: @slug %>
+  <% end %>
+
+  <% if @product.supports_station_settings? %>
+    <%= render "briefing/devices/station", slug: @slug %>
+  <% end %>
 
   <section class="unit-device" aria-labelledby="unit-device-title">
     <h2 class="unit-label" id="unit-device-title"><%= t("briefing.unit.device") %></h2>

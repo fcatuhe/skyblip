@@ -1,0 +1,30 @@
+<%# locals: (id:, controller:) %>
+<div class="field" data-setting="station_name">
+  <label for="<%= id %>-name"><%= t("briefing.skypost.station.fields.station_name") %></label>
+  <input type="text" id="<%= id %>-name" name="station_name" maxlength="23" autocomplete="off" spellcheck="false" placeholder="LFBD-MAST" aria-describedby="<%= id %>-name-hint">
+  <p class="field-hint" id="<%= id %>-name-hint"><%= t("briefing.skypost.station.fields.station_name_hint") %></p>
+</div>
+
+<div class="field" data-setting="wifi_ssid">
+  <label for="<%= id %>-ssid"><%= t("briefing.skypost.station.fields.wifi_ssid") %></label>
+  <input type="text" id="<%= id %>-ssid" name="wifi_ssid" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="<%= id %>-ssid-hint">
+  <p class="field-hint" id="<%= id %>-ssid-hint"><%= t("briefing.station.network_hint") %></p>
+</div>
+
+<div class="field" data-station-entry>
+  <label for="<%= id %>-passphrase"><%= t("briefing.skypost.station.fields.wifi_password") %></label>
+  <input type="password" id="<%= id %>-passphrase" minlength="8" maxlength="64" autocomplete="off" data-station-passphrase aria-describedby="<%= id %>-passphrase-hint">
+  <p class="field-hint" id="<%= id %>-passphrase-hint" data-station-keep><%= t("briefing.station.password_keep") %></p>
+</div>
+
+<div class="field" data-station-saved hidden>
+  <span class="field-label"><%= t("briefing.skypost.station.fields.wifi_password") %></span>
+  <span class="station-saved"><span><%= t("briefing.station.password_saved") %></span>
+    <button type="button" class="button-app button-app--small button-app--quiet" data-action="<%= controller %>#replacePassphrase"><%= t("briefing.station.replace") %></button></span>
+</div>
+
+<div class="field field--check">
+  <label for="<%= id %>-open"><%= t("briefing.skypost.station.fields.open_wifi") %></label>
+  <input type="checkbox" id="<%= id %>-open" data-station-open aria-describedby="<%= id %>-open-hint">
+  <p class="field-hint" id="<%= id %>-open-hint"><%= t("briefing.station.open_hint") %></p>
+</div>

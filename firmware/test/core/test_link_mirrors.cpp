@@ -23,8 +23,10 @@
 #include "ports/dfu.h"
 #include "ports/display.h"
 #include "ports/gnss.h"
+#include "ports/station_network.h"
 #include "products/skyblip_go/settings.h"
 #include "products/skypost/settings.h"
+#include "products/skypost/state.h"
 
 #pragma GCC diagnostic error "-Wswitch"
 
@@ -441,6 +443,63 @@ constexpr bool on_the_wire(skypost::FeedSource value) {
     return false;
 }
 
+constexpr bool on_the_wire(skypost::RelayStatusReason value) {
+    switch (value) {
+        case skypost::RelayStatusReason::OffBatteryFlat:
+        case skypost::RelayStatusReason::TxOffNoPps:
+        case skypost::RelayStatusReason::TxOffNotActivated:
+        case skypost::RelayStatusReason::TxOffAirtime:
+        case skypost::RelayStatusReason::NoFeedNoWifi:
+        case skypost::RelayStatusReason::NoFeedSource:
+        case skypost::RelayStatusReason::TxOffListOld:
+        case skypost::RelayStatusReason::IdleNoAircraft:
+        case skypost::RelayStatusReason::Relaying:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(ports::WifiStatus value) {
+    switch (value) {
+        case ports::WifiStatus::Disconnected:
+        case ports::WifiStatus::Connecting:
+        case ports::WifiStatus::Connected:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(ports::FeedError value) {
+    switch (value) {
+        case ports::FeedError::None:
+        case ports::FeedError::NoNetwork:
+        case ports::FeedError::NameNotResolved:
+        case ports::FeedError::ConnectionRefused:
+        case ports::FeedError::TimedOut:
+        case ports::FeedError::ClosedByServer:
+        case ports::FeedError::RequestRejected:
+        case ports::FeedError::LineTooLong:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(skypost::UpdateStage value) {
+    switch (value) {
+        case skypost::UpdateStage::OnTrial:
+        case skypost::UpdateStage::UpToDate:
+        case skypost::UpdateStage::Waiting:
+        case skypost::UpdateStage::Downloading:
+        case skypost::UpdateStage::Verifying:
+        case skypost::UpdateStage::Rebooting:
+        case skypost::UpdateStage::RefusedOlder:
+        case skypost::UpdateStage::Failed:
+        case skypost::UpdateStage::RollingBack:
+            return true;
+    }
+    return false;
+}
+
 static_assert(code(go::Alarm::Off) == 0, "alarm off");
 static_assert(code(go::Alarm::Visual) == 1, "alarm visual");
 static_assert(code(go::Alarm::Soft) == 2, "alarm soft");
@@ -667,6 +726,43 @@ static_assert(code(skypost::FeedSource::Ogn) == 0, "feed_source ogn");
 static_assert(code(skypost::FeedSource::AdsbFi) == 1, "feed_source adsbfi");
 static_assert(code(skypost::FeedSource::Both) == 2, "feed_source both");
 static_assert(on_the_wire(skypost::FeedSource::Ogn), "feed_source");
+
+static_assert(code(skypost::RelayStatusReason::OffBatteryFlat) == 0, "station_relay battery_flat");
+static_assert(code(skypost::RelayStatusReason::TxOffNoPps) == 1, "station_relay no_pps");
+static_assert(code(skypost::RelayStatusReason::TxOffNotActivated) == 2, "station_relay not_activated");
+static_assert(code(skypost::RelayStatusReason::TxOffAirtime) == 3, "station_relay airtime");
+static_assert(code(skypost::RelayStatusReason::NoFeedNoWifi) == 4, "station_relay no_wifi");
+static_assert(code(skypost::RelayStatusReason::NoFeedSource) == 5, "station_relay no_feed");
+static_assert(code(skypost::RelayStatusReason::TxOffListOld) == 6, "station_relay list_old");
+static_assert(code(skypost::RelayStatusReason::IdleNoAircraft) == 7, "station_relay no_aircraft");
+static_assert(code(skypost::RelayStatusReason::Relaying) == 8, "station_relay relaying");
+static_assert(on_the_wire(skypost::RelayStatusReason::OffBatteryFlat), "station_relay");
+
+static_assert(code(ports::WifiStatus::Disconnected) == 0, "wifi_status disconnected");
+static_assert(code(ports::WifiStatus::Connecting) == 1, "wifi_status connecting");
+static_assert(code(ports::WifiStatus::Connected) == 2, "wifi_status connected");
+static_assert(on_the_wire(ports::WifiStatus::Disconnected), "wifi_status");
+
+static_assert(code(ports::FeedError::None) == 0, "feed_error none");
+static_assert(code(ports::FeedError::NoNetwork) == 1, "feed_error no_network");
+static_assert(code(ports::FeedError::NameNotResolved) == 2, "feed_error name_not_resolved");
+static_assert(code(ports::FeedError::ConnectionRefused) == 3, "feed_error connection_refused");
+static_assert(code(ports::FeedError::TimedOut) == 4, "feed_error timed_out");
+static_assert(code(ports::FeedError::ClosedByServer) == 5, "feed_error closed_by_server");
+static_assert(code(ports::FeedError::RequestRejected) == 6, "feed_error request_rejected");
+static_assert(code(ports::FeedError::LineTooLong) == 7, "feed_error line_too_long");
+static_assert(on_the_wire(ports::FeedError::None), "feed_error");
+
+static_assert(code(skypost::UpdateStage::OnTrial) == 0, "station_update on_trial");
+static_assert(code(skypost::UpdateStage::UpToDate) == 1, "station_update up_to_date");
+static_assert(code(skypost::UpdateStage::Waiting) == 2, "station_update waiting");
+static_assert(code(skypost::UpdateStage::Downloading) == 3, "station_update downloading");
+static_assert(code(skypost::UpdateStage::Verifying) == 4, "station_update verifying");
+static_assert(code(skypost::UpdateStage::Rebooting) == 5, "station_update rebooting");
+static_assert(code(skypost::UpdateStage::RefusedOlder) == 6, "station_update refused_older");
+static_assert(code(skypost::UpdateStage::Failed) == 7, "station_update failed");
+static_assert(code(skypost::UpdateStage::RollingBack) == 8, "station_update rolling_back");
+static_assert(on_the_wire(skypost::UpdateStage::OnTrial), "station_update");
 
 }
 }

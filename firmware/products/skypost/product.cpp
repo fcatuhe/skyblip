@@ -12,15 +12,14 @@ Station::Station(const StationPorts& station_ports, StationBus& station_bus,
                  const BoardFigures& figures, ui::Canvas& canvas)
     : ports_(station_ports),
       bus_(station_bus),
-      activation_(ports_.identity, ports_.random, ports_.dfu, figures.variant),
       baro_(ports_.server),
       power_(ports_.power_manager, figures.pack),
       feed_({ports_.wifi, ports_.ogn, ports_.adsbfi, ports_.server},
             ports_.identity.trusted_server_key(), table_),
       uplink_(ports_.rf, ports_.random, table_, figures.radio_ceiling_dbm),
       update_(ports_.server, ports_.dfu, ports_.staging, ports_.key_value),
-      link_(ports_.link, ports_.dfu, ports_.key_value, activation_, power_, update_, settings_,
-            *this),
+      link_(ports_.link, ports_.dfu, ports_.key_value, ports_.identity, ports_.random,
+            figures.variant, power_, update_, settings_, snapshot_, *this),
       screen_(ports_.display, canvas) {}
 
 bool Station::apply(const Settings& settings) {
@@ -35,27 +34,16 @@ void Station::begin(uint32_t now_ms, power::ResetReason reset_reason,
                     std::optional<ports::ImageVersion> rolled_back) {
     begun_ms_ = now_ms;
     reset_reason_ = reset_reason;
-    activation_.begin();
-    load_settings();
-    uplink_.set_activation(activation_.address());
+    link_.load_boot();
+    uplink_.set_activation(link_.address());
     (void)power_.begin(now_ms);
     update_.begin(now_ms, reset_reason_, rolled_back);
     link_.begin(now_ms);
     screen_.begin(now_ms);
     if (!power_.state().battery_flat) uplink_.begin(now_ms);
     describe_station();
-}
-
-void Station::load_settings() {
-    if (!ports_.key_value.ready()) return;
-    uint8_t blob[kSettingsBlobBytes];
-    size_t bytes = 0;
-    Settings stored{};
-    if (is_ok(ports_.key_value.read(LinkService::kSettingsKey, blob, sizeof(blob), bytes)) &&
-        from_blob(blob, bytes, stored)) {
-        stored.production_key = settings_.production_key;
-        (void)apply(stored);
-    }
+    publish(now_ms, std::nullopt);
+    link_.notify_status(now_ms);
 }
 
 void Station::sync_prompt(uint32_t now_ms) {
@@ -70,7 +58,7 @@ void Station::sync_prompt(uint32_t now_ms) {
 }
 
 void Station::on_activated() {
-    uplink_.set_activation(activation_.address());
+    uplink_.set_activation(link_.address());
     describe_station();
 }
 
@@ -78,7 +66,6 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     if (rebooting_) return;
     const uint64_t now_us = ports_.clock.microseconds();
     gnss_.take_pps(pps, now_us);
-    activation_.tick(now_ms);
     sync_prompt(now_ms);
     take_events(now_ms, now_us);
     gnss_.tick(now_ms);
@@ -95,10 +82,10 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     if (!reboot_requested_ms_) uplink_.tick(now_ms, now_us, gnss_, feed_.list(utc).fresh);
     const StationHealth health{feed_.state().wifi_connected(), feed_.state().connected(),
                                gnss_.state().pps_locked, uplink_.state().radio_healthy};
-    update_.tick(now_ms, health,
-                 {uplink_.state().idle_ms, power_.may_update(), settings_.production_key});
+    update_.tick(now_ms, health, {uplink_.state().idle_ms, power_.may_update()});
     link_.tick(now_ms);
     publish(now_ms, utc);
+    link_.notify_status(now_ms);
     if (update_.reboot_requested()) {
         if (!reboot_requested_ms_) {
             reboot_requested_ms_ = now_ms;
@@ -133,8 +120,10 @@ void Station::take_events(uint32_t now_ms, uint64_t now_us) {
             link_.on_link_down({link_event.session_id, link_event.connection, link_event.reason});
         }
     }
+    link_.resume_replies(now_ms);
     events::RxFrame frame{};
-    while (bus_.link_rx.pop(frame)) {
+    while (!link_.replying() && bus_.link_rx.pop(frame)) {
+        if (!link_.from_live_connection(frame)) continue;
         const PromptKind before = link_.prompt();
         link_.on_rx(frame, now_ms);
         if (before == PromptKind::None && link_.prompt() != PromptKind::None) {
@@ -169,6 +158,7 @@ void Station::switch_off(uint32_t now_ms) {
         halted_ = true;
         uplink_.halt();
         publish(now_ms, gnss_.utc_at(ports_.clock.microseconds()));
+        link_.notify_status(now_ms);
         screen_.show_off(now_ms, snapshot_);
     }
     (void)power_.switch_off();
@@ -182,12 +172,12 @@ void Station::reboot(uint32_t now_ms) {
 
 void Station::describe_station() {
     StationState& station = snapshot_.station;
-    (void)station_slug(activation_.serial(), station.slug, sizeof(station.slug));
+    (void)station_slug(link_.serial(), station.slug, sizeof(station.slug));
     std::copy(std::begin(settings_.station_name), std::end(settings_.station_name), station.name);
-    station.address = activation_.address().value_or(0);
-    station.activated = activation_.activated();
-    station.variant = activation_.variant();
-    station.production_key = settings_.production_key;
+    station.address = link_.address().value_or(0);
+    station.activated = link_.activated();
+    station.variant = link_.variant();
+    station.production_key = ports_.dfu.release_build();
     station.version = update_.running();
     station.reset_reason = reset_reason_;
 }

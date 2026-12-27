@@ -1,7 +1,10 @@
 const CHANNEL_NAME = 'skyblip.briefing.tabs.v1';
 const ACTIVE_PREFIX = 'skyblip.briefing.active:';
 const USB_PREFIX = 'skyblip.briefing.usb:';
+const FLASH_PREFIX = 'skyblip.briefing.flash:';
+const OWNER_LOCK = 'skyblip.briefing.owner';
 const RELEASE_TIMEOUT_MS = 350;
+const HANDOVER_WITHIN_MS = 150;
 
 function randomId() {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
@@ -18,6 +21,10 @@ export class TabLease {
   #timeoutMs;
   #activeLock = null;
   #usbLock = null;
+  #flashLock = null;
+  #ownerLock = null;
+  #acquiring = null;
+  #reserved = false;
   #pending = new Map();
   #seq = 0;
   #closed = false;
@@ -51,24 +58,90 @@ export class TabLease {
     return this.#id;
   }
 
-  sync({ active = false, usb = false } = {}) {
+  sync({ active = false, usb = false, flash = false } = {}) {
     if (this.#closed) return;
-    if (active) this.#holdLock('active', `${ACTIVE_PREFIX}${this.#id}`);
+    if (flash) this.#holdLock('flash', `${FLASH_PREFIX}${this.#id}`);
+    else this.#dropLock('flash');
+    if (active || flash) this.#holdLock('active', `${ACTIVE_PREFIX}${this.#id}`);
     else this.#dropLock('active');
-    if (usb) this.#holdLock('usb', `${USB_PREFIX}${this.#id}`);
+    if (usb || flash) this.#holdLock('usb', `${USB_PREFIX}${this.#id}`);
     else this.#dropLock('usb');
+    if (!active && !flash && !this.#reserved) this.#disown();
+  }
+
+  get owns() {
+    return this.#ownerLock !== null;
+  }
+
+  unreserve() {
+    this.#reserved = false;
+  }
+
+  async claimQuietly() {
+    if (this.#closed || !this.#locks) return false;
+    if (await this.otherTabActive()) return false;
+    return this.#own();
+  }
+
+  async #own() {
+    if (!this.#locks) return true;
+    if (!this.#ownerLock) {
+      this.#acquiring ??= this.#acquire().finally(() => (this.#acquiring = null));
+      if (!(await this.#acquiring)) return false;
+    }
+    this.#reserved = true;
+    return true;
+  }
+
+  #acquire() {
+    return new Promise(resolve => {
+      const attempt = this.#locks.request(OWNER_LOCK, { ifAvailable: true }, lock => {
+        if (!lock || this.#closed) return resolve(false);
+        return new Promise(release => {
+          this.#ownerLock = { release };
+          resolve(true);
+        });
+      });
+      attempt.catch(() => resolve(false));
+    });
+  }
+
+  #disown() {
+    const owner = this.#ownerLock;
+    this.#ownerLock = null;
+    owner?.release();
+  }
+
+  async #ownWithin(ms) {
+    const deadline = performance.now() + ms;
+    for (;;) {
+      if (await this.#own()) return true;
+      if (performance.now() >= deadline) return false;
+      await new Promise(resolve => setTimeout(resolve, 15));
+    }
+  }
+
+  async otherTabFlashing() {
+    return this.#hasForeignLock(FLASH_PREFIX);
   }
 
   async otherTabActive() {
-    return this.#hasForeignLock(ACTIVE_PREFIX);
+    return (await this.#hasForeignLock(ACTIVE_PREFIX)) || (await this.#hasForeignLock(FLASH_PREFIX));
   }
 
   async otherTabHoldsUsb() {
-    return this.#hasForeignLock(USB_PREFIX);
+    return (await this.#hasForeignLock(USB_PREFIX)) || (await this.#hasForeignLock(FLASH_PREFIX));
   }
 
   async claimForConnect({ transport = null } = {}) {
     if (this.#closed) return { status: 'clear' };
+    const claim = await this.#negotiate(transport);
+    if (!['clear', 'released'].includes(claim.status)) return claim;
+    return (await this.#ownWithin(HANDOVER_WITHIN_MS)) ? claim : { status: 'busy' };
+  }
+
+  async #negotiate(transport) {
+    if (await this.otherTabFlashing()) return { status: 'busy' };
     const foreignActive = await this.otherTabActive();
     const foreignUsb = transport === 'usb' ? await this.otherTabHoldsUsb() : false;
     if (this.#locks && !foreignActive && !foreignUsb) return { status: 'clear' };
@@ -95,9 +168,10 @@ export class TabLease {
         finish('timeout');
       }
     });
-    if (result === 'busy') return { status: 'busy' };
+    if (result === 'busy' || (await this.otherTabFlashing())) return { status: 'busy' };
     if (result === 'released') {
       await this.#waitForForeignClear(transport === 'usb' ? USB_PREFIX : ACTIVE_PREFIX);
+      if (await this.otherTabFlashing()) return { status: 'busy' };
       if (transport === 'usb' && await this.otherTabHoldsUsb()) return { status: 'usb_held' };
       if (await this.otherTabActive()) return { status: 'busy' };
       return { status: 'released' };
@@ -110,8 +184,10 @@ export class TabLease {
   close() {
     if (this.#closed) return;
     this.#closed = true;
+    this.#dropLock('flash');
     this.#dropLock('active');
     this.#dropLock('usb');
+    this.#disown();
     for (const state of this.#pending.values()) state.finish('timeout');
     this.#pending.clear();
     try {
@@ -122,21 +198,23 @@ export class TabLease {
 
   #holdLock(slot, name) {
     if (!this.#locks) return;
-    const current = slot === 'active' ? this.#activeLock : this.#usbLock;
+    const current = slot === 'active' ? this.#activeLock : slot === 'usb' ? this.#usbLock : this.#flashLock;
     if (current) return;
     let release;
     const held = new Promise(resolve => (release = resolve));
     const entry = { release };
     if (slot === 'active') this.#activeLock = entry;
-    else this.#usbLock = entry;
+    else if (slot === 'usb') this.#usbLock = entry;
+    else this.#flashLock = entry;
     this.#locks.request(name, () => held).catch(() => {});
   }
 
   #dropLock(slot) {
-    const entry = slot === 'active' ? this.#activeLock : this.#usbLock;
+    const entry = slot === 'active' ? this.#activeLock : slot === 'usb' ? this.#usbLock : this.#flashLock;
     if (!entry) return;
     if (slot === 'active') this.#activeLock = null;
-    else this.#usbLock = null;
+    else if (slot === 'usb') this.#usbLock = null;
+    else this.#flashLock = null;
     entry.release();
   }
 
@@ -153,7 +231,7 @@ export class TabLease {
 
   async #waitForForeignClear(prefix) {
     if (!this.#locks?.query) return;
-    const deadline = performance.now() + 150;
+    const deadline = performance.now() + HANDOVER_WITHIN_MS;
     while (performance.now() < deadline) {
       if (!(await this.#hasForeignLock(prefix))) return;
       await new Promise(resolve => setTimeout(resolve, 15));
@@ -163,6 +241,10 @@ export class TabLease {
   async #receive(message) {
     if (this.#closed || !message || message.from === this.#id) return;
     if (message.type === 'release_request') {
+      if (this.#flashLock) {
+        this.#reply(message, 'busy');
+        return;
+      }
       if (!this.#isActive()) return;
       if (this.#isBusy()) {
         this.#reply(message, 'busy');
@@ -173,6 +255,8 @@ export class TabLease {
       } catch {}
       this.#dropLock('active');
       this.#dropLock('usb');
+      this.#reserved = false;
+      this.#disown();
       this.#reply(message, 'released');
     } else if (message.type === 'release_reply' && message.to === this.#id) {
       const state = this.#pending.get(message.requestId);

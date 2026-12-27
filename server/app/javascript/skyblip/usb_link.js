@@ -34,12 +34,14 @@ export function isSkyblipPort(port) {
 export class UsbDeviceHandle {
   kind = 'usb';
   name = 'skyBlip USB';
+  generation = 0;
 
   constructor(port) {
     this.port = port;
   }
 
   rebind(port) {
+    if (this.port !== port) this.generation++;
     this.port = port;
     if (port) handles.set(port, this);
     return this;
@@ -84,19 +86,9 @@ function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function rebindPort(handle) {
+async function rebindPort(handle, { allowRebind = true } = {}) {
   if (!hasWebSerial() || typeof navigator.serial.getPorts !== 'function') return null;
   const ports = await navigator.serial.getPorts();
-  const replacement = ports.find(port => {
-    if (port === handle.port) return false;
-    if (!isSkyblipPort(port) || openPorts.has(port) || disconnectedPorts.has(port) || port.connected === false) return false;
-    const owner = handles.get(port);
-    return !owner || owner === handle;
-  });
-  if (replacement) {
-    handle.rebind(replacement);
-    return replacement;
-  }
   if (handle.port && ports.includes(handle.port) && handle.port.connected !== false && !openPorts.has(handle.port)) {
     const owner = handles.get(handle.port);
     if (!owner || owner === handle) {
@@ -104,16 +96,26 @@ async function rebindPort(handle) {
       return handle.port;
     }
   }
-  return null;
+  if (!allowRebind) return null;
+  const candidates = ports.filter(port => {
+    if (port === handle.port) return false;
+    if (!isSkyblipPort(port) || openPorts.has(port) || disconnectedPorts.has(port) || port.connected === false) return false;
+    const owner = handles.get(port);
+    return !owner || owner === handle;
+  });
+  if (candidates.length !== 1) return null;
+  const [replacement] = candidates;
+  handle.rebind(replacement);
+  return replacement;
 }
 
-async function openPort(handle, { timeoutMs, openRetryMs, openIntervalMs }) {
+async function openPort(handle, { timeoutMs, openRetryMs, openIntervalMs, allowRebind = true }) {
   const deadline = Date.now() + timeoutMs;
   const retryUntil = Date.now() + Math.min(openRetryMs, timeoutMs);
   for (;;) {
     let port = handle.port;
     if (!port || disconnectedPorts.has(port) || port.connected === false) {
-      port = await rebindPort(handle);
+      port = await rebindPort(handle, { allowRebind });
       if (!port) {
         const remaining = retryUntil - Date.now();
         if (remaining > 0) {
@@ -148,7 +150,7 @@ async function openPort(handle, { timeoutMs, openRetryMs, openIntervalMs }) {
       const transient = error?.name === 'NetworkError' || error?.name === 'InvalidStateError';
       const remaining = retryUntil - Date.now();
       if (transient && remaining > 0) {
-        if (disconnectedPorts.has(port) || port.connected === false) await rebindPort(handle);
+        if (disconnectedPorts.has(port) || port.connected === false) await rebindPort(handle, { allowRebind });
         await delay(Math.min(openIntervalMs, remaining));
         continue;
       }
@@ -325,12 +327,13 @@ export async function connectUsb({
   onLog,
   onSmp,
   onClose,
+  rebind = true,
   timeoutMs = globalThis.__skyblipTestTimings?.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
   openRetryMs = globalThis.__skyblipTestTimings?.usbOpenRetryMs ?? DEFAULT_OPEN_RETRY_MS,
   openIntervalMs = globalThis.__skyblipTestTimings?.usbOpenIntervalMs ?? DEFAULT_OPEN_INTERVAL_MS,
 } = {}) {
   const handle = device ? usbHandleFor(device) : await requestUsbHandle();
-  const link = await linkOf(handle, { timeoutMs, openRetryMs, openIntervalMs });
+  const link = await linkOf(handle, { timeoutMs, openRetryMs, openIntervalMs, allowRebind: rebind });
   if (link.closed) {
     const error = new Error('USB link closed before connecting.');
     error.name = 'NetworkError';
@@ -357,6 +360,7 @@ export async function connectUsb({
 
   return {
     device: handle,
+    port: link.port,
     name: handle.name || '(unnamed)',
     transport: 'USB',
     kind: 'usb',

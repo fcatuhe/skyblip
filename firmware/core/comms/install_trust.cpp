@@ -79,7 +79,12 @@ bool InstallTrust::adopt(ports::Dfu& slots, TrustedBrowsers& browsers) {
 }
 
 bool InstallTrust::erase(ports::Dfu& slots) {
-    if (!page_ || !landed_ || !slots.erase_running_slot_page(*page_)) return false;
+    if (!page_ || !landed_) return false;
+    const uint32_t slot_bytes = slots.running_slot_bytes();
+    if (*page_ % kInstallTrustPageBytes != 0 || slot_bytes < kInstallTrustPageBytes * 2 ||
+        *page_ > slot_bytes - kInstallTrustPageBytes * 2)
+        return false;
+    if (!slots.erase_running_slot_page(*page_)) return false;
     page_.reset();
     landed_ = false;
     return true;

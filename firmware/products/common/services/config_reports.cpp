@@ -78,10 +78,34 @@ void ConfigService::send_status() {
     (void)reply(frame, bytes);
 }
 
+void ConfigService::send_station_status() {
+    const int limit = std::min(comms::kSmallestSupportedPayloadBytes,
+                               channel_.payload_bytes_to(channel_.claim().holder()));
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int bytes = hooks_->format_station_status(frame, limit);
+    if (bytes <= 0) {
+        refuse_too_wide();
+        return;
+    }
+    const Status sent = reply(frame, bytes);
+    if (is_ok(sent) || sent == Status::WouldBlock) hooks_->on_station_status_sent();
+}
+
 void ConfigService::send_defaults() {
-    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
-        link::Command::Defaults,
-        [this](cbor::Writer& writer) { store_.write_default_fields(writer); });
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const int limit = policy_.refuse_wide_config
+                          ? std::min(comms::kSmallestSupportedPayloadBytes,
+                                     channel_.payload_bytes_to(channel_.claim().holder()))
+                          : comms::kSmallestSupportedPayloadBytes;
+    cbor::Writer writer(frame, limit);
+    writer.add_code(link::kCommandKey, link::Command::Defaults);
+    store_.write_default_fields(writer);
+    const int bytes = writer.finish();
+    if (policy_.refuse_wide_config && bytes <= 0) {
+        refuse_too_wide();
+        return;
+    }
+    (void)reply(frame, bytes);
 }
 
 void ConfigService::push_status() {
@@ -161,10 +185,13 @@ void ConfigService::send_identity(const events::Peer& peer) {
         return;
     }
     comms::IdentityFrame fields{};
-    comms::make_identity_frame(identity_->unit(), firmware, serves_usb_link_, fields);
-    uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
-    const int bytes = comms::encode_identity(fields, frame, static_cast<int>(sizeof(frame)));
-    if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
+    comms::make_identity_frame(identity_->unit(), firmware, serves_usb_link_, fields,
+                               capabilities_);
+    constexpr int kIdentityBufferBytes = comms::IdentityLink::kIdentityFrameBytes + 6;
+    const int limit = std::min(kIdentityBufferBytes, channel_.payload_bytes_to(peer.session_id));
+    uint8_t frame[kIdentityBufferBytes];
+    const int bytes = comms::encode_identity(fields, frame, limit);
+    if (bytes <= 0 || channel_.deliver(peer, frame, bytes) == Status::OutOfRange)
         channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);
 }
 

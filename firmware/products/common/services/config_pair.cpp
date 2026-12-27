@@ -10,7 +10,8 @@ void ConfigService::request_pairing(const cbor::Reader& frame) {
         refuse(link::Reason::InFlight);
         return;
     }
-    if (pairing_side_ == PairingSide::Bravo && !trusted_browser()) {
+    const bool authorized = trusted_browser() || wired_ground();
+    if (pairing_side_ == PairingSide::Bravo && !authorized) {
         refuse(link::Reason::Untrusted);
         return;
     }
@@ -27,7 +28,7 @@ void ConfigService::request_pairing(const cbor::Reader& frame) {
         acknowledge(true, link::Reason::Paired);
         return;
     }
-    if (trusted_browser()) {
+    if (authorized) {
         start_pairing(static_cast<uint16_t>(tag.value()));
         return;
     }

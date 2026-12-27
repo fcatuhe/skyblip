@@ -183,3 +183,15 @@ test('a tag is written as the four hex digits the unit advertises', () => {
   assert.equal(tagText(0x00b1), '00B1');
   assert.equal(tagText(null), null);
 });
+
+test('pairTango fails instead of reporting paired when Bravo does not read back its Go', async () => {
+  const fleet = new Fleet();
+  const steps = [];
+  const bravo = unit(fleet, { product: 'bravo', tag: 0x3f2a, answers: { pair: self => done(self, 'pair_armed') } });
+  const go = unit(fleet, { product: 'go', tag: 0x1b2c, answers: { pair: self => done(self, 'paired') } });
+  await assert.rejects(
+    pairTango({ fleet, go, bravo, onStep: step => steps.push(step), readBackWithinMs: 15, readEveryMs: 4 }),
+    { side: 'bravo', key: 'readback_timeout' },
+  );
+  assert.equal(steps.includes('paired'), false);
+});

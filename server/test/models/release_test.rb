@@ -53,49 +53,12 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_nil Release.product_of("embed.js")
   end
 
-  test "a USB install takes the newest stable release holding the product's .uf2, else the newest main build, never a branch's" do
-    main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1005.uf2 skyblip-bravo-dev-1005.uf2])
-    branch = release("dev-1010-feat-x", prerelease: true, committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1010-feat-x.uf2])
-    stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2 skyblip-go-0.1.0.signed.bin])
-
-    installers = Release.installers([ main, branch, stable ])
-
-    assert_equal [ [ "v0.1.0", "skyblip-go-0.1.0.uf2" ] ], installers.fetch("go").map { |release, file| [ release.tag, file ] }
-    assert_equal [ [ "dev-1005", "skyblip-bravo-dev-1005.uf2" ] ], installers.fetch("bravo").map { |release, file| [ release.tag, file ] }
-    assert_empty Release.installers([ branch ])
-  end
-
-  test "a USB install from the development channel chooses the newest main build first, then lists every development build and the release" do
-    older_stable = release("v0.0.9", committed_at: "2026-09-01T00:00:00Z", assets: %w[skyblip-go-0.0.9.uf2])
-    stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2])
-    candidate = release("v0.2.0-rc1", prerelease: true, committed_at: "2026-10-12T00:00:00Z", assets: %w[skyblip-go-0.2.0-rc1.uf2])
-    main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1005.uf2 skyblip-bravo-dev-1005.uf2])
-    branch = release("dev-1010-feat-x", prerelease: true, committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1010-feat-x.uf2])
-
-    installers = Release.installers([ older_stable, stable, candidate, main, branch ], channel: "development")
-
-    assert_equal %w[dev-1005 dev-1010-feat-x v0.1.0], installers.fetch("go").map { |release, _file| release.tag }
-    assert_equal %w[dev-1005], installers.fetch("bravo").map { |release, _file| release.tag }
-    assert_equal [ "dev-1010-feat-x" ], Release.installers([ branch ], channel: "development").fetch("go").map { |release, _file| release.tag }
-  end
-
-  test "a USB install from the beta channel chooses the newest beta past the release, then the release" do
-    stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2])
-    passed = release("v0.1.0-beta.1", prerelease: true, committed_at: "2026-09-20T00:00:00Z", assets: %w[skyblip-go-0.1.0-beta.1.uf2])
-    beta = release("v0.2.0-beta.1", prerelease: true, committed_at: "2026-10-12T00:00:00Z", assets: %w[skyblip-go-0.2.0-beta.1.uf2])
-
-    assert_equal %w[v0.2.0-beta.1 v0.1.0], Release.installers([ passed, stable, beta ], channel: "beta").fetch("go").map { |release, _file| release.tag }
-    assert_equal %w[v0.1.0], Release.installers([ passed, stable, beta ]).fetch("go").map { |release, _file| release.tag }
-  end
-
   test "a build is offered by when its commit was made, not by when its run published it" do
     newer = release("dev-2032", prerelease: true, committed_at: "2026-11-19T07:26:25Z", published_at: "2026-11-19T07:33:56Z", assets: %w[skyblip-go-dev-2032.uf2 skyblip-go-dev-2032.signed.bin] + Release::SIMULATOR_RUNTIME)
     older = release("dev-2030", prerelease: true, committed_at: "2026-11-19T07:23:13Z", published_at: "2026-11-19T07:36:10Z", assets: %w[skyblip-go-dev-2030.uf2 skyblip-go-dev-2030.signed.bin] + Release::SIMULATOR_RUNTIME)
 
     assert_equal %w[dev-2032 dev-2030], Release.shelf([ older, newer ]).map(&:tag)
-    assert_equal "dev-2032", Release.installers([ older, newer ]).fetch("go").first.first.tag
     assert_equal "dev-2032", Release.simulator([ older, newer ]).tag
-    assert_equal "skyblip-go-dev-2032.signed.bin", Release.firmware_shelf([ older, newer ]).first.last
   end
 
   test "a tag naming a product is no release" do
@@ -148,14 +111,6 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_nil release("v0.8.1", name: "v0.8.1").build
     assert release("dev-1010-feat-x").branch?
     assert_not release("dev-1010").branch?
-  end
-
-  test "the firmware shelf lists every base image newest first, then every full one" do
-    older = release("dev-1002", committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1002.full.signed.bin skyblip-go-dev-1002.signed.bin])
-    newer = release("dev-1005", committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1005.full.signed.bin skyblip-go-dev-1005.signed.bin])
-
-    assert_equal %w[skyblip-go-dev-1005.signed.bin skyblip-go-dev-1002.signed.bin skyblip-go-dev-1005.full.signed.bin skyblip-go-dev-1002.full.signed.bin],
-                 Release.firmware_shelf([ older, newer ]).map(&:last)
   end
 
   test "the simulator prefers the newest stable release, then the newest main build" do

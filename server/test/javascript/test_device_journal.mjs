@@ -207,7 +207,7 @@ test('a chooser pick and a failed connect record the pick, stage, connect durati
   assert.equal(unit.linked, false);
 
   const [picked] = journal.named('bluetooth.chooser_picked');
-  assert.equal(picked.device, 'activate-4c9d');
+  assert.equal(picked.device, 'activate-go-4c9d');
   assert.equal(picked.filter, 'activation');
   assert.equal(picked.known, true);
   assert.equal(typeof picked.lasted_ms, 'number');

@@ -30,10 +30,19 @@ function unsent(state, record) {
 }
 
 export function channelOf(state, record, betas = []) {
+  if (hasFixedChannel(state)) return trackChannel(state, betas);
   if (unsent(state, record)) return { channel: record.channel, from: 'browser' };
   if (holds(state) && state.channel.held) return { channel: state.channel.held, from: 'unit' };
   if (record?.channel) return { channel: record.channel, from: 'browser' };
-  const track = trackOf(state, betas);
+  return trackChannel(state, betas);
+}
+
+export function hasFixedChannel(state) {
+  return state?.identity?.product === 'skypost';
+}
+
+function trackChannel(state, betas) {
+  const track = trackOf(state, betas) ?? (hasFixedChannel(state) && typeof state?.identity?.release === 'boolean' ? (state.identity.release ? 'release' : 'development') : null);
   return track ? { channel: track, from: 'track' } : null;
 }
 

@@ -14,6 +14,7 @@ COMMAND_KEY = {"name": "command", "number": 0, "type": "enum", "enum": "command"
 TYPES = ("unsigned", "integer", "boolean", "text", "bytes", "unsigned_array", "enum")
 ENDPOINTS = ("config", "log", "peer")
 SENDERS = ("host", "unit", "both")
+UNSIGNED_BITS = 32
 CLANG_FORMAT_OFF = "// clang-format off"
 CPP_TYPES = {"unsigned": "Unsigned", "integer": "Integer", "boolean": "Boolean", "text": "Text",
              "bytes": "Bytes", "unsigned_array": "UnsignedArray", "enum": "Enum"}
@@ -66,6 +67,16 @@ def check_keys(command, keys, enums):
                              % (command, key["name"], key["type"], TYPES))
         if key["type"] == "enum" and key["enum"] != "command" and key["enum"] not in enums:
             raise ValueError("%s.%s: no enum %s" % (command, key["name"], key["enum"]))
+        if "bits" in key:
+            check_bits(command, key, enums)
+
+
+def check_bits(command, key, enums):
+    if key["type"] != "unsigned" or key["bits"] not in enums:
+        raise ValueError("%s.%s: bits name an enum, on an unsigned key" % (command, key["name"]))
+    if max(value["code"] for value in enums[key["bits"]]["values"]) >= UNSIGNED_BITS:
+        raise ValueError("%s.%s: a bit is numbered under %d"
+                         % (command, key["name"], UNSIGNED_BITS))
 
 
 def refuse_duplicates(what, items):
@@ -99,7 +110,8 @@ def firmware_header(registry):
              "#include <cstdint>", "",
              "namespace skyblip::link {", "",
              "constexpr uint32_t kCommandKey = %d;" % COMMAND_KEY["number"], ""]
-    for name in ("command", "reason"):
+    for name in ["command"] + [name for name, enum in registry["enums"].items()
+                               if name != "command" and "mirrors" not in enum]:
         lines += enum_class(pascal(name), registry["enums"][name]["values"])
     for frame in registry["frames"]:
         if "keys_of" in frame or len(frame["keys"]) == 1:

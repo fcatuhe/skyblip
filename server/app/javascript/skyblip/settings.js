@@ -1,3 +1,5 @@
+import { LINK_REGISTRY } from '#skyblip/link_registry';
+
 export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_address', 'alarm', 'flarm_id', 'panel_drive', 'power_switch', 'plot', 'mode_s'];
 
 const HEX_KEYS = new Set(['aircraft_address', 'flarm_id']);
@@ -8,6 +10,55 @@ const HEX_DIGITS = /^[0-9A-F]{6}$/;
 export function settingsOf(reply, keys = SETTING_KEYS) {
   const held = keys.filter(key => key in reply && !(key === 'alarm' && reply.alarm_from_go === true));
   return Object.fromEntries(held.map(key => [key, HEX_KEYS.has(key) ? hexText(reply[key]) : reply[key]]));
+}
+
+export const SKYPOST_SETTING_KEYS = Object.freeze(
+  LINK_REGISTRY.frames
+    .find(frame => frame.command === 'config')
+    .keys
+    .filter(key => key.product === 'skypost' && !key.write_only)
+    .map(key => key.name),
+);
+
+export function stationSettingsOf(reply) {
+  return settingsOf(reply, SKYPOST_SETTING_KEYS);
+}
+
+export function stationChanges(stored, values) {
+  const changes = {};
+  for (const key of SKYPOST_SETTING_KEYS) {
+    if (key in values && values[key] !== undefined && stored?.[key] !== values[key]) {
+      changes[key] = values[key];
+    }
+  }
+  if (values.clear_wifi_passphrase) {
+    changes.wifi_passphrase = '';
+  } else if (typeof values.wifi_passphrase === 'string' && values.wifi_passphrase.length > 0) {
+    changes.wifi_passphrase = values.wifi_passphrase;
+  }
+  return changes;
+}
+
+export function askedOf(command) {
+  if (!('wifi_passphrase' in command)) return command;
+  return { ...command, wifi_passphrase: command.wifi_passphrase.length > 0 };
+}
+
+const AIRBORNE = {
+  read: reply => settingsOf(reply),
+  changes: (stored, values) => settingsFrame(changedSettings(stored, values)),
+  keys: SETTING_KEYS,
+};
+const STATION = { read: stationSettingsOf, changes: stationChanges, keys: SKYPOST_SETTING_KEYS };
+
+export function settingsCodec(product) {
+  return product === 'skypost' ? STATION : AIRBORNE;
+}
+
+export function cachedSettings(product, settings) {
+  if (!settings) return null;
+  const { keys } = settingsCodec(product);
+  return Object.fromEntries(Object.entries(settings).filter(([key]) => keys.includes(key)));
 }
 
 export function soundsOf(reply) {

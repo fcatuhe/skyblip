@@ -27,12 +27,20 @@
       <div class="firmware-change-list" data-firmware-target="changeList"></div>
     </section>
 
+    <% if @product.ground? %>
+      <p class="note" data-firmware-target="track" hidden></p>
+      <p class="unit-message" data-firmware-target="trial" hidden><%= t("briefing.firmware.trial") %></p>
+    <% end %>
+
     <div class="app-actions">
-      <button type="button" class="button-app" data-unit-target="reconnect" data-action="unit#reconnect" hidden><%= t("briefing.unit.reconnect") %></button>
+      <button type="button" class="button-app" data-firmware-target="tryAgain" data-action="firmware#tryAgain" hidden><%= t("briefing.setup.try_again") %></button>
       <button type="button" class="button-app" data-firmware-target="installBoth" data-action="firmware#installBoth" hidden><%= t("briefing.firmware.update_both") %></button>
       <button type="button" class="button-app" data-firmware-target="install" data-action="firmware#install" data-label="<%= t("briefing.firmware.install") %>" disabled><%= t("briefing.firmware.install") %></button>
       <%= link_to t("briefing.channel.to_cable"), briefing_setup_path(channel: "development"), class: "button-app", hidden: true, data: { firmware_target: "cable" } %>
       <%= link_to t("briefing.channel.to_cable_release"), briefing_setup_path, class: "button-app button-app--quiet", hidden: true, data: { firmware_target: "cableRelease" } %>
+      <% if @product.ground? %>
+        <%= link_to t("briefing.firmware.later"), briefing_device_path(slug: @slug), class: "button-app button-app--quiet", hidden: true, data: { firmware_target: "later" } %>
+      <% end %>
     </div>
   </section>
 
@@ -82,17 +90,19 @@
       <a class="firmware-release" data-firmware-target="release" hidden><%= t("briefing.firmware.release") %></a>
     </details>
 
-    <details class="firmware-recovery" data-firmware-target="recovery">
-      <summary><%= t("briefing.firmware.recovery") %></summary>
-      <p class="note"><%= recovery_hint(@slug) %></p>
-      <button type="button" class="button-app button-app--quiet" data-firmware-target="recover" data-action="firmware#recover" disabled><%= t("briefing.firmware.recover") %></button>
-    </details>
+    <% unless @product.ground? %>
+      <details class="firmware-recovery" data-firmware-target="recovery">
+        <summary><%= t("briefing.firmware.recovery") %></summary>
+        <p class="note"><%= recovery_hint(@slug) %></p>
+        <button type="button" class="button-app button-app--quiet" data-firmware-target="recover" data-action="firmware#recover" disabled><%= t("briefing.firmware.recover") %></button>
+      </details>
 
-    <div class="unit-rows">
-      <%= link_to briefing_device_firmware_channel_path(device_slug: @slug), class: "unit-row", hidden: true, data: { firmware_target: "channel" } do %>
-        <span><%= t("briefing.channel.row") %></span>
-        <span class="unit-row-value"><span class="chip" data-firmware-target="channelValue"></span></span>
-      <% end %>
-    </div>
+      <div class="unit-rows">
+        <%= link_to briefing_device_firmware_channel_path(device_slug: @slug), class: "unit-row", hidden: true, data: { firmware_target: "channel" } do %>
+          <span><%= t("briefing.channel.row") %></span>
+          <span class="unit-row-value"><span class="chip" data-firmware-target="channelValue"></span></span>
+        <% end %>
+      </div>
+    <% end %>
   </section>
 <% end %>

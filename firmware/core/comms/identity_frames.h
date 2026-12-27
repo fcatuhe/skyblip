@@ -2,6 +2,7 @@
 #define SKYBLIP_CORE_COMMS_IDENTITY_FRAMES_H
 
 #include <cstdint>
+#include <optional>
 
 #include "core/comms/link_registry.h"
 #include "core/crypto/ed25519.h"
@@ -48,6 +49,7 @@ struct IdentityFrame {
     identity::DeviceId device_id{};
     uint16_t bluetooth_tag{0};
     bool usb_link{false};
+    std::optional<uint32_t> capabilities{};
 };
 
 struct FirmwareIdentity {
@@ -65,7 +67,8 @@ bool make_registration_frame(const identity::Unit& unit, const identity::Nonce& 
 bool make_attestation_frame(const identity::Unit& unit, const identity::Nonce& server_nonce,
                             const FirmwareIdentity& firmware, AttestationFrame& out);
 void make_identity_frame(const identity::Unit& unit, const FirmwareIdentity& firmware,
-                         bool usb_link, IdentityFrame& out);
+                         bool usb_link, IdentityFrame& out,
+                         std::optional<uint32_t> capabilities = std::nullopt);
 
 void write_challenge(cbor::Writer& writer, const ChallengeFrame& fields);
 void write_registration(cbor::Writer& writer, const RegistrationFrame& fields);

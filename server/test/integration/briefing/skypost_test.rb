@@ -1,7 +1,10 @@
 require "test_helper"
+require_relative "../../test_helpers/release_entries"
 
 class Briefing::SkypostTest < ActionDispatch::IntegrationTest
-  DISCLAIMER = "skyPost is a ground station for an airfield. It is not a skyBlip and does not go in an aircraft."
+  include ReleaseEntries
+
+  MENU = [ "Your devices", "Add a device", "Settings", "Developer tools", "Install the app", "skyblip.eu" ].freeze
 
   SAMPLE_CSV = <<~CSV
     #DEVICE_TYPE,DEVICE_ID,AIRCRAFT_MODEL,REGISTRATION,CN,TRACKED,IDENTIFIED
@@ -9,95 +12,82 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     'F','3DD123','ASK-21','F-CABC','CD','N','Y'
   CSV
 
-  test "every skyPost page uses the skyPost wordmark, opens on the disclaimer, and has no inline styles or scripts" do
-    %w[/briefing/skypost /briefing/skypost/install /briefing/skypost/stations/post-00012a].each do |path|
-      vcr("github/releases") { get path }
+  test "the skyPost pages of old lead for good into the unified Briefing" do
+    {
+      "/briefing/skypost" => "/briefing",
+      "/briefing/skypost/install" => "/briefing/setup?product=skypost",
+      "/briefing/skypost/install?installed=skypost&tag=0A44&build=0.9.0%2B4000" => "/briefing/setup?build=0.9.0%2B4000&installed=skypost&product=skypost&tag=0a44",
+      "/briefing/skypost/install?intent=activate" => "/briefing/setup?intent=activate&product=skypost",
+      "/briefing/skypost/install?intent=erase&next=https://example.com" => "/briefing/setup?product=skypost",
+      "/briefing/skypost/stations/post-00012a" => "/briefing/devices/post-00012a"
+    }.each do |from, to|
+      get from
+
+      assert_response :moved_permanently, from
+      assert_redirected_to to, from
+    end
+  end
+
+  test "a station's page renders in the Briefing shell, with the station's sections and none of an aircraft's" do
+    get briefing_device_path(slug: "post-00012a")
+
+    assert_response :success
+    assert_select "header.app-bar .wordmark[aria-label='skyBlip']", 1
+    assert_select "h1", text: "skyPost Deck 00012A"
+    assert_select "nav.fleet", 1
+    assert_select "[data-controller~=station]", 1
+    assert_select "[data-controller~=aircraft], [data-controller~=tango], [name=callsign]", 0
+    assert_select "input[type=password][data-station-passphrase]:not([name]):not([value])", 1
+    assert_select "select[name=relay_mode] option", 2
+    assert_select "select[name=feed_source] option", 3
+    assert_select "a[href='https://www.glidernet.org']", text: "Open Glider Network"
+    assert_select "a[href='https://opendatacommons.org/licenses/odbl/']", text: "ODbL"
+    assert_select "main script, main style, main [style], main [onclick]", 0
+
+    get briefing_device_path(slug: "go-00012a")
+    assert_select "[data-controller~=station], [data-station-passphrase]", 0
+    assert_select "[data-controller~=aircraft]"
+  end
+
+  test "a station answers the pages it supports and no other" do
+    { "firmware" => :success, "diagnostics" => :success, "browsers" => :success, "terminal" => :success, "handoff" => :success,
+      "firmware/channel" => :redirect, "screen_test" => :not_found }.each do |page, status|
+      get "/briefing/devices/post-00012a/#{page}"
+      assert_response status, page
+    end
+
+    %w[/briefing/devices/bravo-3f2a/screen_test /briefing/skypost/stations/go-00012a].each do |path|
+      get path
+      assert_response :not_found, path
+    end
+    post "/briefing/devices/post-00012a/captures"
+    assert_response :not_found
+  end
+
+  test "every page has the one menu, and Tools no longer detours to skyPost" do
+    %w[/briefing /briefing/setup /briefing/activate /briefing/preferences /briefing/tools /briefing/devices/post-00012a].each do |path|
+      get path
 
       assert_response :success, path
-      assert_select "header.app-bar .wordmark[aria-label='skyPost']", 1, path
-      assert_select "header.app-bar .wordmark[aria-label='skyBlip']", 0, path
       assert_select "meta[name=robots][content='noindex, nofollow']", 1, path
-      assert_select "main .unit-message", text: DISCLAIMER
-      assert_select "nav.fleet", 0, path
-      assert_select "main script, main style, main [style], main [onclick]", 0, path
+      assert_equal MENU, css_select("header.app-bar .app-menu li").map { it.text.strip }, path
+      assert_select "a[href*='/briefing/skypost']", 0, path
     end
   end
 
-  test "the stations index offers Bluetooth and USB connection buttons alongside station installation" do
-    get briefing_skypost_root_path
+  test "Home pictures the three products, and each card only hints Setup" do
+    get briefing_root_path
 
-    assert_response :success
-    assert_select "[data-controller='skypost-station'][data-skypost-station-install-path-value='/briefing/skypost/install']"
-    assert_select "button[data-action='skypost-station#connectBle']", text: "Connect over Bluetooth"
-    assert_select "button[data-action='skypost-station#connectUsb']", text: "Connect over USB"
-    assert_select "a[href='/briefing/skypost/install']", text: "Install a station"
+    assert_equal %w[go bravo skypost].map { "/briefing/setup?product=#{it}" }, css_select(".product-card a").map { it["href"] }
+    assert_select ".product-card img", 3
   end
 
-  test "the station page shows state, settings, relay modes, feed sources, firmware status, not-tracked list date, and OGN ODbL attribution" do
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, "skypost-not-tracked.bin")
-      with_config(skypost_not_tracked_list: path) do
-        list = Skypost::NotTrackedList.build(SAMPLE_CSV, generated_at: Time.utc(2026, 12, 25, 3, 15, 0))
-        Skypost::NotTrackedList.store(list.binary)
-        station = Unit.create!(device_id: "9999999999999999", product: "skypost", variant: "deck", serial: 0x012a, activated_at: Time.current)
-        station.record_firmware(version: "0.9.0+4000", release: true, source: "attested")
+  test "search engines and llms.txt do not list the skyPost addresses" do
+    assert_not_includes Content::Sitemap.new.to_xml, "/briefing/skypost"
 
-        get briefing_skypost_station_path(slug: "post-00012a")
-
-        assert_response :success
-        assert_select "h1", text: "skyPost Deck 00012A"
-        assert_select "dd", text: "00012A"
-        assert_select "dd", text: "Activated"
-        assert_select "dd", text: "0.9.0+4000"
-        assert_select "dd", text: /2026-12-25 03:15 UTC/
-        assert_select "form.unit-settings[method=post]"
-        assert_select "form.unit-settings fieldset[disabled]"
-        assert_select "form.unit-settings button[type=submit]", 0
-        assert_select "[data-controller='skypost-station'][data-skypost-station-manifest-value='/briefing/skypost/manifest']"
-        assert_select "button[data-action='skypost-station#connectBle']", text: "Connect over Bluetooth"
-        assert_select "button[data-action='skypost-station#connectUsb']", text: "Connect over USB"
-        assert_select "button[data-action='skypost-station#activate']", text: "Activate station"
-        assert_select "button[data-action='skypost-station#installLatest'][hidden]"
-        assert_select "button[data-action='skypost-station#chooseFirmware']", text: "Update firmware (.bin)"
-        assert_select "input[name=station_name][maxlength='23']"
-        assert_select "input[name=wifi_ssid]"
-        assert_select "input[name=wifi_password][type=password]"
-        assert_select "select[name=relay_mode] option[value=normal]", text: /Normal \(30 km\)/
-        assert_select "select[name=relay_mode] option[value=wide]", text: /Wide \(100 km, test\)/
-        assert_select "select[name=feed_source] option[value=ogn]", text: /OGN/
-        assert_select "select[name=feed_source] option[value=adsbfi]", text: /adsb\.fi/
-        assert_select "select[name=feed_source] option[value=both]", text: /OGN and adsb\.fi/
-        assert_select "a[href='https://www.glidernet.org']", text: /Open Glider Network/
-        assert_select "a[href='https://opendatacommons.org/licenses/odbl/']", text: /ODbL/
-      end
-    end
-  end
-
-  test "setup links to the T-Beam installer before and during drive selection" do
-    get briefing_setup_path
-
-    assert_response :success
-    %w[start drive].each do |panel|
-      assert_select "section[data-panel=#{panel}] a[href=?]", briefing_skypost_install_path, text: /T-Beam Supreme/
-    end
-  end
-
-  test "the install page explains WebSerial ESP32-S3 0x303A install and activation and warns when a skyBlip Go is plugged in" do
-    vcr("github/unavailable") { get briefing_skypost_install_path }
-
-    assert_select "button[data-action='skypost-install#latest']", 0
-    assert_select "button[data-action='skypost-install#local']"
-    assert_select "input[type='file'][accept='.bin']"
-    assert_select "progress[max='100']"
-    assert_select "details[open]", text: /Hold BOOT, tap RESET, release BOOT/
-    assert_select "button[data-action='skypost-station#connectUsb']"
-
-    assert_response :success
-    assert_select "main", text: /WebSerial/
-    assert_select "main", text: /ESP32-S3/
-    assert_select "code", text: "0x303A"
-    assert_select "main", text: /skyBlip Go/
-    assert_select "main a[href='/briefing/setup']"
+    get "/llms.txt"
+    assert_not_includes response.body, "/briefing/skypost"
+    assert_match Event::Journal::DEVICE, "post-00012a"
   end
 
   test "the not_tracked endpoint returns 503 when no list exists yet, and signed SKPN binary with Cache-Control once built" do
@@ -166,144 +156,54 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
 
     stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
 
-    get briefing_skypost_manifest_path(format: :json)
+    [ "/briefing/skypost/manifest", "/briefing/skypost/manifest.json" ].each do |path|
+      get path
 
-    assert_response :success
-    body = response.parsed_body
-    assert_equal "skypost", body["product"]
-    assert_equal "release", body.dig("latest", "production", "track")
-    assert_equal Release::KEYS.fetch("production"), body.dig("latest", "production", "key")
-    assert_equal "skypost-deck-0.9.0.signed.bin", body.dig("latest", "production", "file")
-    assert_equal 500000, body.dig("latest", "production", "size")
-    assert_equal prod_sha, body.dig("latest", "production", "sha256")
-    assert_equal "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.signed.bin", body.dig("latest", "production", "url")
+      assert_response :success
+      assert_equal "application/json", response.media_type
+      assert_equal "max-age=300, public", response.headers["Cache-Control"]
+      assert_equal({
+        "product" => "skypost",
+        "latest" => {
+          "production" => { "version" => "0.9.0+4000", "size" => 500000, "sha256" => prod_sha, "url" => "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.signed.bin" },
+          "development" => { "version" => "0.9.1+4001", "size" => 510000, "sha256" => dev_sha, "url" => "http://www.example.com/releases/dev-4001/skypost-deck-dev-4001.signed.bin" }
+        }
+      }, response.parsed_body)
+    end
 
-    assert_equal "development", body.dig("latest", "development", "track")
-    assert_equal Release::KEYS.fetch("development"), body.dig("latest", "development", "key")
-    assert_equal "dev-4001", body.dig("latest", "development", "tag")
-    assert_equal 510000, body.dig("latest", "development", "size")
-    assert_equal dev_sha, body.dig("latest", "development", "sha256")
-    assert_equal 3, body["releases"].size
-    production = body.dig("latest", "production")
-    assert_equal "skypost-deck-0.9.0.factory.bin", production["factory_file"]
-    assert_equal 650000, production["factory_size"]
-    assert_equal "1" * 64, production["factory_sha256"]
-    assert_equal "http://www.example.com/releases/v0.9.0/skypost-deck-0.9.0.factory.bin", production["factory_url"]
-    assert_not body.dig("latest", "development").key?("factory_file")
-
-    get briefing_skypost_install_path
-    assert_response :success
-    assert_select "button[data-action='skypost-install#latest']", text: "Flash T-Beam Supreme over USB"
-    assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
+    get briefing_installer_path
+    assert_select "[data-installer=skypost] option:first-child[value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin'][data-sha256='#{"1" * 64}'][data-track=release]"
   end
 
-  test "the install page prefers stable factory images over newer beta, main dev, and branch builds" do
-    releases_json = [
-      {
-        "tag_name" => "dev-4003-feat-x",
-        "name" => "skyBlip dev 0.9.1+4003",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-28T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-dev-4003-feat-x.factory.bin", "size" => 650000 } ]
-      },
-      {
-        "tag_name" => "v0.9.1-beta.1",
-        "name" => "skyBlip 0.9.1-beta.1",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-27T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-0.9.1-beta.1.factory.bin", "size" => 650000 } ]
-      },
-      {
-        "tag_name" => "dev-4001",
-        "name" => "skyBlip dev 0.9.1+4001",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-26T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-dev-4001.factory.bin", "size" => 650000 } ]
-      },
-      {
-        "tag_name" => "v0.9.0",
-        "name" => "skyBlip 0.9.0+4000",
-        "prerelease" => false,
-        "draft" => false,
-        "created_at" => "2026-12-25T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-0.9.0.factory.bin", "size" => 650000 } ]
-      }
-    ].to_json
+  test "the manifest stays under 1,000 bytes whatever the release history, and says null for a track with no build" do
+    long = "x" * 90
+    history = (1..100).map do |number|
+      release_entry("dev-#{5000 + number}", build: "0.9.1+#{5000 + number}", at: (Time.utc(2026, 12, 1) + number.hours).iso8601,
+        assets: [ "skypost-deck-#{long}-#{number}.signed.bin", "skypost-deck-#{long}-#{number}.factory.bin" ])
+    end
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: history.to_json)
 
-    stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
+    get "/briefing/skypost/manifest"
 
-    get briefing_skypost_install_path
     assert_response :success
-    assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
+    assert_operator response.body.bytesize, :<, 1000
+    assert_nil response.parsed_body.fetch("latest").fetch("production")
+    assert_equal "0.9.1+5100", response.parsed_body.dig("latest", "development", "version")
+
+    stable = release_entry("v0.9.0", build: "0.9.0+4000", assets: [ "skypost-deck-#{long}.signed.bin" ])
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: [ stable, *history ].to_json)
+    get "/briefing/skypost/manifest"
+
+    assert_equal %w[0.9.0+4000 0.9.1+5100], response.parsed_body["latest"].values_at("production", "development").map { it["version"] }
+    assert_operator response.body.bytesize, :<, 1000
   end
 
-  test "the install page falls back to the newest main dev factory image and ignores branch builds" do
-    releases_json = [
-      {
-        "tag_name" => "dev-4003-feat-x",
-        "name" => "skyBlip dev 0.9.1+4003",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-28T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-dev-4003-feat-x.factory.bin", "size" => 650000 } ]
-      },
-      {
-        "tag_name" => "dev-4001",
-        "name" => "skyBlip dev 0.9.1+4001",
-        "prerelease" => true,
-        "draft" => false,
-        "created_at" => "2026-12-26T00:00:00Z",
-        "body" => "",
-        "assets" => [ { "name" => "skypost-deck-dev-4001.factory.bin", "size" => 650000 } ]
-      }
-    ].to_json
+  test "the manifest answers 503 without a public cache when GitHub is unavailable" do
+    vcr("github/unavailable") { get "/briefing/skypost/manifest" }
 
-    stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
-
-    get briefing_skypost_install_path
-    assert_response :success
-    assert_select "[data-skypost-install-url-value='/releases/dev-4001/skypost-deck-dev-4001.factory.bin']"
-  end
-
-  test "station routes reject Go and Bravo slugs, and Briefing device routes reject post slugs" do
-    get "/briefing/skypost/stations/go-00012a"
-    assert_response :not_found
-
-    get "/briefing/devices/post-00012a"
-    assert_response :not_found
-  end
-
-  test "skyPost is linked quietly from Tools and roadmap, and stays absent from Briefing home, menu, fleet, sitemap, and llms.txt" do
-    get briefing_tools_path
-    assert_response :success
-    assert_select "ul.tools-list li:last-child a[href='/briefing/skypost']", text: /skyPost ground stations/
-
-    get "/roadmap"
-    assert_response :success
-    assert_select "a[href='/briefing/skypost']"
-
-    get briefing_root_path
-    assert_response :success
-    assert_select "header.app-bar a[href*='skypost']", 0
-    assert_select "a[href*='skypost']", 0
-    assert_select "nav.fleet", text: /\A(?!.*skyPost).*\z/m
-
-    sitemap_xml = Content::Sitemap.new.to_xml
-    assert_not_includes sitemap_xml, "/briefing/skypost"
-
-    get "/llms.txt"
-    assert_response :success
-    assert_not_includes response.body, "/briefing/skypost"
-
-    assert_match Event::Journal::DEVICE, "post-00012a"
+    assert_response :service_unavailable
+    assert_equal({ "error" => "unavailable" }, response.parsed_body)
+    assert_not_includes response.headers["Cache-Control"].to_s, "public"
   end
 
   test "the metar endpoint returns the closest European station QNH, validates coordinates, and handles upstream failure" do
