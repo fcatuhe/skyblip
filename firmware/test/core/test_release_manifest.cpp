@@ -3,6 +3,7 @@
 
 #include "core/dfu/release_manifest.h"
 #include "core/dfu/update.h"
+#include "core/util/json.h"
 #include "doctest/doctest.h"
 
 using namespace skyblip;
@@ -129,6 +130,10 @@ TEST_CASE("release manifest: an entry missing what an install needs is refused")
 
     const std::string trailing_slash = R"({"extra":"abc\)";
     CHECK(parse(trailing_slash, dfu::ReleaseTrack::Development, found) == Status::Invalid);
+    json::Cursor trailing(R"("abc\)");
+    std::string_view ignored;
+    CHECK_FALSE(trailing.string(ignored));
+    CHECK_FALSE(trailing.take_null());
     CHECK(dfu::parse_release_manifest(nullptr, 10, dfu::ReleaseTrack::Development, found) ==
           Status::Invalid);
 
