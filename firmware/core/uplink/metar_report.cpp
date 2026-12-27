@@ -41,11 +41,13 @@ size_t format_metar_path(char* out, size_t capacity, int32_t latitude_1e7, int32
 }
 
 Status parse_metar_report(const char* text, size_t bytes, ports::MetarReport& out) {
+    if (text == nullptr) return Status::Invalid;
     json::Cursor cursor{std::string_view(text, bytes)};
     if (!cursor.take('{')) return Status::Invalid;
 
     ports::MetarReport report{};
     bool has_icao = false;
+    bool has_distance = false;
     bool has_qnh = false;
     bool has_observed = false;
 
@@ -55,23 +57,24 @@ Status parse_metar_report(const char* text, size_t bytes, ports::MetarReport& ou
             if (!cursor.string(key) || !cursor.take(':')) return Status::Invalid;
             if (key == "icao") {
                 std::string_view icao;
-                if (!cursor.string(icao) || !valid_icao(icao)) return Status::Invalid;
+                if (has_icao || !cursor.string(icao) || !valid_icao(icao)) return Status::Invalid;
                 std::memcpy(report.icao, icao.data(), ports::MetarReport::kIcaoBytes);
                 report.icao[ports::MetarReport::kIcaoBytes] = '\0';
                 has_icao = true;
             } else if (key == "distance_km") {
                 uint32_t value = 0;
-                if (!cursor.number(value) || value > kMetarDistanceCeilingKm)
+                if (has_distance || !cursor.number(value) || value > kMetarDistanceCeilingKm)
                     return Status::Invalid;
                 report.distance_km = static_cast<uint16_t>(value);
+                has_distance = true;
             } else if (key == "observed_utc_s") {
                 uint32_t value = 0;
-                if (!cursor.number(value) || value == 0) return Status::Invalid;
+                if (has_observed || !cursor.number(value) || value == 0) return Status::Invalid;
                 report.observed_utc_s = value;
                 has_observed = true;
             } else if (key == "qnh_hpa") {
                 uint32_t value = 0;
-                if (!cursor.number(value) || value < kMetarQnhFloorHpa ||
+                if (has_qnh || !cursor.number(value) || value < kMetarQnhFloorHpa ||
                     value > kMetarQnhCeilingHpa)
                     return Status::Invalid;
                 report.qnh_hpa = static_cast<uint16_t>(value);
