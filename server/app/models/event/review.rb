@@ -97,10 +97,10 @@ class Event::Review
   end
 
   def firmware
-    read = rows("device.read", "device", "payload.running", "payload.image", "payload.settings")
+    read = rows("device.read", "occurred_at", "id", "device", "payload.running", "payload.image", "payload.settings")
     latest = read.group_by { it["device"] }.transform_values(&:last).values
 
-    { running: top(latest.map { it["payload.running"] }), images_not_confirmed: top(latest.map { it["payload.image"] } - [ "confirmed" ]),
+    { running: top(latest.map { it["payload.running"] }), images_not_confirmed: top(latest.filter_map { unconfirmed_image(it) }),
       settings_fallen_back: top(latest.filter_map { it["payload.settings"] }) }
   end
 
@@ -175,6 +175,33 @@ class Event::Review
         first = seen.add?(report.values_at("device", "payload.from", "payload.to"))
         first || report["payload.tried"]
       end
+    end
+
+    def unconfirmed_image(read)
+      image = read["payload.image"]
+
+      if image && image != "confirmed" && !confirmed_after?(read)
+        image
+      end
+    end
+
+    def confirmed_after?(read)
+      at = confirmed_installs[[ read["device"], read["payload.running"] ]]
+
+      if at
+        (at <=> [ read["occurred_at"], read["id"] ]) >= 0
+      else
+        false
+      end
+    end
+
+    def confirmed_installs
+      @confirmed_installs ||= rows("device.installed", "occurred_at", "id", "device", "payload.to")
+        .each_with_object({}) do |install, latest|
+          if install["device"] && install["payload.to"]
+            latest[[ install["device"], install["payload.to"] ]] = [ install["occurred_at"], install["id"] ]
+          end
+        end
     end
 
     def failure?(event)

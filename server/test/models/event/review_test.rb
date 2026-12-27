@@ -161,12 +161,35 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal({ cap: 50, busiest_day: 0 }, Event::Review.new.daily_cap)
   end
 
+  test "a device confirmed by device.installed after a probation read is not counted as unconfirmed" do
+    journey "PILOT001", "device.read", 10.minutes.ago, device: "go-000009", running: "0.8.5+3795", image: "probation"
+    journey "PILOT001", "device.installed", 9.minutes.ago, device: "go-000009", from: "0.8.4+3552", to: "0.8.5+3795"
+
+    journey "PILOT002", "device.read", 10.minutes.ago, device: "go-00000c", running: "0.8.4+3552", image: "probation"
+
+    journey "PILOT003", "device.installed", 20.minutes.ago, device: "go-000001", from: "0.8.4+3552", to: "0.8.5+3795"
+    journey "PILOT003", "device.read", 10.minutes.ago, device: "go-000001", running: "0.8.5+4003", image: "probation"
+
+    journey "PILOT004", "device.installed", 20.minutes.ago, device: "go-000002", from: "0.8.4+3552", to: "0.8.5+3795"
+    journey "PILOT004", "device.read", 10.minutes.ago, device: "go-000002", running: "0.8.5+3795", image: "probation"
+
+    freeze_time do
+      journey "PILOT005", "device.read", Time.current, device: "go-000003", running: "0.8.5+3795", image: "probation"
+      journey "PILOT005", "device.installed", Time.current, device: "go-000003", from: "0.8.4+3552", to: "0.8.5+3795"
+    end
+
+    firmware = Event::Review.new.firmware
+
+    assert_equal({ "probation" => 3 }, firmware[:images_not_confirmed])
+    assert_equal({ "0.8.5+3795" => 3, "0.8.4+3552" => 1, "0.8.5+4003" => 1 }, firmware[:running])
+  end
+
   private
     def answered(method, tool: nil, path: "/admin/mcp")
       Event.create! name: "mcp.answered", payload: { method:, tool: }.compact, context: { path: }, occurred_at: 1.minute.ago
     end
 
-    def journey(browser, name, at, **payload)
-      Event.create! name:, payload:, context: { browser:, device: "go-00012a" }, occurred_at: at
+    def journey(browser, name, at, device: "go-00012a", **payload)
+      Event.create! name:, payload:, context: { browser:, device: }, occurred_at: at
     end
 end
