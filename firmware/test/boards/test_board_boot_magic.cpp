@@ -25,7 +25,17 @@ TEST_CASE("boot magic: a T-Echo in cable mode switches off for the cable to wake
           doctest::test_suite("main")) {
     CHECK(power::boot_magic_for_system_off(boards::t_echo_plus::kFactoryDfuButton, false,
                                            power::Switch::Cable) == 0x00);
-    CHECK_FALSE(power::button_wakes(boards::t_echo_plus::kFactoryDfuButton, power::Switch::Cable));
-    CHECK(power::button_wakes(boards::t_echo_plus::kFactoryDfuButton, power::Switch::Button));
-    CHECK(power::button_wakes(boards::meshtracker_x1::kFactoryDfuButton, power::Switch::Cable));
+    CHECK_FALSE(
+        power::button_wakes(boards::t_echo_plus::kFactoryDfuButton, false, power::Switch::Cable));
+    CHECK(
+        power::button_wakes(boards::t_echo_plus::kFactoryDfuButton, false, power::Switch::Button));
+    CHECK(power::button_wakes(boards::meshtracker_x1::kFactoryDfuButton, false,
+                              power::Switch::Cable));
+}
+
+TEST_CASE("boot magic: a T-Echo in cable mode arms its button to wake into recovery" *
+          doctest::test_suite("main")) {
+    CHECK(power::boot_magic_for_system_off(boards::t_echo_plus::kFactoryDfuButton, true,
+                                           power::Switch::Cable) == 0x57);
+    CHECK(power::button_wakes(boards::t_echo_plus::kFactoryDfuButton, true, power::Switch::Cable));
 }

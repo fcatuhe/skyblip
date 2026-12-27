@@ -141,8 +141,8 @@ constexpr uint8_t boot_magic_for_system_off(DfuButton button, bool recovery_arme
     return kNoBootloaderMagic;
 }
 
-constexpr bool button_wakes(DfuButton button, Switch power_switch) {
-    return power_switch == Switch::Button || button == DfuButton::HoldEntersDfu;
+constexpr bool button_wakes(DfuButton button, bool recovery_armed, Switch power_switch) {
+    return recovery_armed || power_switch == Switch::Button || button == DfuButton::HoldEntersDfu;
 }
 
 constexpr uint32_t kLongPressHoldMs = 2000;
