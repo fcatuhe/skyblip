@@ -98,7 +98,7 @@ inline void Ag3335::acknowledge(uint16_t id, parts::PairResult result) {
     written += format_unsigned(line + written, id, 3);
     line[written++] = ',';
     written += format_unsigned(line + written, static_cast<uint32_t>(result), 1);
-    finish(line, written);
+    finish_sentence(line, written);
     if (id == 21 && result == parts::PairResult::Success) emit_setting();
     if (id == 105 && result == parts::PairResult::Success) emit_dual_band();
 }
@@ -107,7 +107,7 @@ inline void Ag3335::emit_dual_band() {
     char line[32];
     int written = format_string(line, "$PAIR105,");
     line[written++] = dual_band ? '1' : '0';
-    finish(line, written);
+    finish_sentence(line, written);
 }
 
 inline void Ag3335::emit_setting() {
@@ -117,7 +117,7 @@ inline void Ag3335::emit_setting() {
     line[written++] = ',';
     line[written++] = frequency;
     written += format_string(line + written, ",N");
-    finish(line, written);
+    finish_sentence(line, written);
 }
 
 inline void Ag3335::emit_burst() {
@@ -125,92 +125,16 @@ inline void Ag3335::emit_burst() {
     const auto due = [&](int type) {
         return sentence_every[type] != 0 && solution % sentence_every[type] == 0;
     };
-    if (due(kGga)) emit_gga();
-    if (due(kGll)) emit_gll();
+    if (due(kGga)) emit_gga_sentence("GN", latitude_1e7, fix_valid, true);
+    if (due(kGll)) emit_gll_sentence("GN", latitude_1e7, fix_valid, true);
     if (due(kGsa)) emit_gsa();
-    if (due(kGsv)) emit_gsv();
-    if (due(kRmc)) emit_rmc();
-    if (due(kVtg)) emit_vtg();
+    if (due(kGsv))
+        emit_gsv_sentence("GP", satellites_in_view, 1, satellites_in_view, 40, 3, false, '1');
+    if (due(kRmc))
+        emit_rmc_sentence("GN", latitude_1e7, fix_valid, true, true, true,
+                          fix_valid ? ",,,A,V" : ",,,N,V");
+    if (due(kVtg)) emit_vtg_sentence("GN", fix_valid, true);
     if (due(kZda)) emit_zda();
-}
-
-inline void Ag3335::emit_gsv() {
-    const int sentences = (satellites_in_view + 3) / 4;
-    uint8_t at = 0;
-    for (int number = 1; number <= sentences; number++) {
-        char line[128];
-        int written = format_string(line, "$GPGSV,");
-        written += format_unsigned(line + written, static_cast<uint32_t>(sentences), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, static_cast<uint32_t>(number), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, satellites_in_view, 2);
-        for (int slot = 0; slot < 4 && at < satellites_in_view; slot++, at++) {
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>(at + 1), 2);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>(15 + at * 3), 2);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>((at * 47) % 360), 3);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>(40 - at), 2);
-        }
-        written += format_string(line + written, ",1");
-        finish(line, written);
-    }
-}
-
-inline int Ag3335::put_stamp(char* out) const {
-    int written = put_time(out);
-    written += format_string(out + written, ".000");
-    return written;
-}
-
-inline void Ag3335::finish(char* line, int written) {
-    written = protocol::nmea_finish(line, written);
-    pending_.append(line, static_cast<size_t>(written));
-}
-
-inline void Ag3335::emit_gga() {
-    char line[128];
-    int written = format_string(line, "$GNGGA,");
-    written += put_stamp(line + written);
-    if (!fix_valid) {
-        written += format_string(line + written, ",,,,,0,0,,,M,,M,,");
-        finish(line, written);
-        return;
-    }
-    line[written++] = ',';
-    written += format_nmea_latitude(line + written, latitude_1e7);
-    line[written++] = ',';
-    written += format_nmea_longitude(line + written, longitude_1e7);
-    written += format_string(line + written, ",1,");
-    written += format_unsigned(line + written, satellites, 2);
-    line[written++] = ',';
-    written += format_unsigned(line + written, hdop_e2, 1, 2);
-    line[written++] = ',';
-    written += format_signed(line + written, msl_dm(), 1, 1, false);
-    written += format_string(line + written, ",M,");
-    if (emit_geoid_separation)
-        written += format_signed(line + written, geoid_separation_m * 10, 1, 1, false);
-    written += format_string(line + written, ",M,,");
-    finish(line, written);
-}
-
-inline void Ag3335::emit_gll() {
-    char line[96];
-    int written = format_string(line, "$GNGLL,");
-    if (fix_valid) {
-        written += format_nmea_latitude(line + written, latitude_1e7);
-        line[written++] = ',';
-        written += format_nmea_longitude(line + written, longitude_1e7);
-        line[written++] = ',';
-    } else {
-        written += format_string(line + written, ",,,,");
-    }
-    written += put_stamp(line + written);
-    written += format_string(line + written, fix_valid ? ",A,A" : ",V,N");
-    finish(line, written);
 }
 
 inline void Ag3335::emit_gsa() {
@@ -232,71 +156,9 @@ inline void Ag3335::emit_gsa() {
         int used = budget / emitted + (remainder > 0 ? 1 : 0);
         if (remainder > 0) remainder--;
         used = std::min(used, kGsaSlots);
-        emit_gsa_for(system.id, system.first_satellite, static_cast<uint8_t>(used));
+        emit_gsa_sentence(fix_valid ? 3u : 1u, system.id, system.first_satellite,
+                          static_cast<uint8_t>(used), fix_valid && used > 0);
     }
-}
-
-inline void Ag3335::emit_gsa_for(uint8_t system_id, uint8_t first_id, uint8_t used) {
-    char line[128];
-    int written = format_string(line, "$GNGSA,A,");
-    written += format_unsigned(line + written, fix_valid ? 3u : 1u, 1);
-    for (int slot = 0; slot < kGsaSlots; slot++) {
-        line[written++] = ',';
-        if (slot < used)
-            written += format_unsigned(line + written, static_cast<uint32_t>(first_id + slot), 2);
-    }
-    line[written++] = ',';
-    if (fix_valid && used > 0) {
-        written += format_unsigned(line + written, pdop_e2, 1, 2);
-        line[written++] = ',';
-        written += format_unsigned(line + written, hdop_e2, 1, 2);
-        line[written++] = ',';
-        written += format_unsigned(line + written, vdop_e2, 1, 2);
-    } else {
-        written += format_string(line + written, ",,");
-    }
-    line[written++] = ',';
-    written += format_unsigned(line + written, system_id, 1);
-    finish(line, written);
-}
-
-inline void Ag3335::emit_rmc() {
-    char line[128];
-    int written = format_string(line, "$GNRMC,");
-    written += put_stamp(line + written);
-    if (fix_valid) {
-        written += format_string(line + written, ",A,");
-        written += format_nmea_latitude(line + written, latitude_1e7);
-        line[written++] = ',';
-        written += format_nmea_longitude(line + written, longitude_1e7);
-        line[written++] = ',';
-        written += format_unsigned(line + written, knots_e2(), 1, 2);
-        line[written++] = ',';
-        written += format_unsigned(line + written, heading_e2(), 1, 2);
-    } else {
-        written += format_string(line + written, ",V,,,,,,");
-    }
-    line[written++] = ',';
-    written += format_string(line + written, date);
-    written += format_string(line + written, fix_valid ? ",,,A,V" : ",,,N,V");
-    finish(line, written);
-}
-
-inline void Ag3335::emit_vtg() {
-    char line[96];
-    int written = format_string(line, "$GNVTG,");
-    if (!fix_valid) {
-        written += format_string(line + written, ",T,,M,,N,,K,N");
-        finish(line, written);
-        return;
-    }
-    written += format_unsigned(line + written, heading_e2(), 1, 2);
-    written += format_string(line + written, ",T,,M,");
-    written += format_unsigned(line + written, knots_e2(), 1, 2);
-    written += format_string(line + written, ",N,");
-    written += format_unsigned(line + written, kmh_e2(), 1, 2);
-    written += format_string(line + written, ",K,A");
-    finish(line, written);
 }
 
 inline void Ag3335::emit_zda() {
@@ -314,7 +176,7 @@ inline void Ag3335::emit_zda() {
     line[written++] = date[4];
     line[written++] = date[5];
     written += format_string(line + written, ",,");
-    finish(line, written);
+    finish_sentence(line, written);
 }
 
 }
