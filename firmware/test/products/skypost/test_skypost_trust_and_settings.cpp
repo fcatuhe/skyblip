@@ -331,6 +331,12 @@ TEST_CASE(
     CHECK(std::string(trial.product.settings().wifi_ssid) == "TrialNet");
     CHECK(std::string(trial.product.settings().wifi_passphrase) == "rollbacksafe9");
 
+    trial.link.raise_usb_link();
+    trial.run_ms(50);
+    CHECK(send_cmd(trial, kUsbSession, "{\"command\":\"set\",\"station_name\":\"ON-TRIAL\"}") ==
+          "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
+    CHECK(std::string(trial.product.settings().station_name) == "ON-TRIAL");
+
     uint8_t probe[skypost::kSettingsBlobBytes]{};
     size_t probe_bytes = 0;
     CHECK(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
@@ -341,6 +347,7 @@ TEST_CASE(
     REQUIRE(skypost::from_legacy_blob(probe, probe_bytes, rollback_read));
     CHECK(std::string(rollback_read.wifi_ssid) == "TrialNet");
     CHECK(std::string(rollback_read.wifi_passphrase) == "rollbacksafe9");
+    CHECK(std::string(rollback_read.station_name) == "ON-TRIAL");
 
     skypost::Settings edited_on_old{};
     std::strcpy(edited_on_old.wifi_ssid, "EditedOnOld");
@@ -350,12 +357,13 @@ TEST_CASE(
     REQUIRE(skypost::to_legacy_v2_blob(edited_on_old, edited_blob, sizeof(edited_blob)) ==
             sizeof(edited_blob));
 
+    REQUIRE(is_ok(trial.key_value.write(skypost::LinkService::kLegacySettingsKey, edited_blob,
+                                        sizeof(edited_blob))));
     TBeamRig reupgraded;
     reupgraded.dfu.image_confirmed = false;
     reupgraded.pps = false;
     reupgraded.wifi.accepted_passphrase = "freshpass42";
-    REQUIRE(is_ok(reupgraded.key_value.write(skypost::LinkService::kLegacySettingsKey, edited_blob,
-                                             sizeof(edited_blob))));
+    reupgraded.key_value = trial.key_value;
     reupgraded.bring_up();
     CHECK(std::string(reupgraded.product.settings().wifi_ssid) == "EditedOnOld");
     CHECK(std::string(reupgraded.product.settings().wifi_passphrase) == "freshpass42");

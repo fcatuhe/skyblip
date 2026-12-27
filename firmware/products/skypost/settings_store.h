@@ -110,6 +110,20 @@ class SettingsStore : public common::SettingsStore {
 
         const Settings previous = settings_;
         if (!control_.apply_settings(candidate)) return Status::Invalid;
+        if (legacy_migration_due_) {
+            uint8_t legacy[kLegacySettingsBlobBytes];
+            const size_t legacy_bytes =
+                skypost::to_legacy_v2_blob(candidate, legacy, sizeof(legacy));
+            if (legacy_bytes == 0) {
+                (void)control_.apply_settings(previous);
+                return Status::Invalid;
+            }
+            if (!is_ok(key_value_.write(kLegacySettingsKey, legacy, legacy_bytes))) {
+                (void)control_.apply_settings(previous);
+                return Status::Down;
+            }
+            return Status::Ok;
+        }
         if (stored_bytes_ > 0 && !newer_kept_)
             (void)key_value_.write(kPriorSettingsKey, stored_, stored_bytes_);
         if (!is_ok(key_value_.write(write_key(), blob, bytes))) {
@@ -117,10 +131,6 @@ class SettingsStore : public common::SettingsStore {
             return Status::Down;
         }
         remember(blob, bytes);
-        if (legacy_migration_due_) {
-            legacy_migration_due_ = false;
-            legacy_cleanup_due_ = true;
-        }
         return Status::Ok;
     }
 
