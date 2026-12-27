@@ -21,6 +21,8 @@ constexpr size_t kAltitudeChars = 6;
 constexpr size_t kMostDigits = 6;
 constexpr int64_t kThousandthsPerMinute = 1000;
 constexpr int64_t kThousandthsPerDegree = 60 * kThousandthsPerMinute;
+constexpr int64_t kMaxLatitudeThousandths = 90 * kThousandthsPerDegree;
+constexpr int64_t kMaxLongitudeThousandths = 180 * kThousandthsPerDegree;
 constexpr int32_t kDegrees1e7 = 10000000;
 
 bool starts_with(std::string_view text, std::string_view prefix) {
@@ -181,15 +183,16 @@ void read_altitude(std::string_view extension, Frame& out) {
         extension.size() == kAltitudeChars && read_signed(extension, out.altitude_ft);
 }
 
-void read_precision(std::string_view token, int64_t& latitude, int64_t& longitude) {
-    if (token.size() != 5 || !starts_with(token, "!W") || token[4] != '!') return;
+bool read_precision(std::string_view token, int64_t& latitude, int64_t& longitude) {
+    if (token.size() != 5 || !starts_with(token, "!W") || token[4] != '!') return false;
     int32_t latitude_digit = 0;
     int32_t longitude_digit = 0;
     if (!read_digits(token.substr(2, 1), latitude_digit) ||
         !read_digits(token.substr(3, 1), longitude_digit))
-        return;
+        return false;
     latitude += latitude_digit;
     longitude += longitude_digit;
+    return true;
 }
 
 void read_rates(std::string_view token, Frame& out) {
@@ -253,16 +256,22 @@ Status parse(const char* line, size_t length, Frame& out) {
     read_altitude(extension, frame);
 
     bool identified = false;
+    bool precision_applied = false;
     for (std::string_view token = next_token(body); !token.empty(); token = next_token(body)) {
         if (starts_with(token, "id")) {
-            if (!read_identity(token.substr(2), frame)) return Status::Invalid;
+            if (identified || !read_identity(token.substr(2), frame)) return Status::Invalid;
             identified = true;
         } else if (token.front() == '!') {
-            read_precision(token, latitude, longitude);
+            if (read_precision(token, latitude, longitude)) {
+                if (precision_applied) return Status::Invalid;
+                precision_applied = true;
+            }
         } else if (token.size() > 3) {
             read_rates(token, frame);
         }
     }
+    if (latitude > kMaxLatitudeThousandths || longitude > kMaxLongitudeThousandths)
+        return Status::Invalid;
     const std::string_view callsign = header.substr(0, callsign_end);
     if (!identified && !read_callsign(callsign, frame)) return Status::Invalid;
     read_adsl_table(callsign, frame);

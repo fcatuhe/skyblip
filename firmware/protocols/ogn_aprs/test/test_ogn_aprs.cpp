@@ -180,6 +180,8 @@ TEST_CASE("ogn_aprs frame: an identity of another shape is refused, since it may
         CAPTURE(identity);
         CHECK(read(with(std::string("096/076/A=001302 ") + identity), frame) == Status::Invalid);
     }
+    CHECK(read(with("096/076/A=001302 id46DDF99F id06DDF99F"), frame) == Status::Invalid);
+    CHECK(read(with("096/076/A=001302 id86DDF99F id06DDF99F"), frame) == Status::Invalid);
 }
 
 TEST_CASE("ogn_aprs frame: without an identity the callsign names the address and its type") {
@@ -222,7 +224,14 @@ TEST_CASE("ogn_aprs frame: a position or time out of its range is refused") {
         CAPTURE(to);
         CHECK(read(replaced(kFlarm, from, to), frame) == Status::Invalid);
     }
-    CHECK(parsed(replaced(kFlarm, "5156.01N", "9000.00N")).latitude_1e7 > 899999999);
+    CHECK(
+        parsed(replaced(replaced(kFlarm, "5156.01N", "9000.00N"), "!W56!", "!W00!")).latitude_1e7 ==
+        900000000);
+    CHECK(parsed(replaced(replaced(kFlarm, "00112.51W", "18000.00W"), "!W56!", "!W00!"))
+              .longitude_1e7 == -1800000000);
+    CHECK(read(replaced(kFlarm, "5156.01N", "9000.00N"), frame) == Status::Invalid);
+    CHECK(read(replaced(kFlarm, "00112.51W", "18000.00W"), frame) == Status::Invalid);
+    CHECK(read(with("096/076/A=001302 !W56! !W99! id06DDF99F"), frame) == Status::Invalid);
 }
 
 TEST_CASE("ogn_aprs frame: a line cut anywhere is read inside its bytes and never misread") {
