@@ -12,11 +12,33 @@ class Skypost::IdentityDirectory
   MAX_ENTRIES = 100_000
   MAX_LOOKUP_IDS = 16
 
+  CACHE_LOCK = Mutex.new
+
   def self.current
     path = storage_path
-    if path.file?
-      from_binary(File.binread(path))
+    stat = File.stat(path)
+    return nil unless stat.file?
+
+    key = [ path.to_s, stat.mtime, stat.size, stat.ino ]
+    CACHE_LOCK.synchronize do
+      if @cached_key == key
+        return @cached_directory
+      end
     end
+
+    directory = from_binary(File.binread(path))
+    CACHE_LOCK.synchronize do
+      @cached_key = key
+      @cached_directory = directory
+    end
+  rescue Errno::ENOENT
+    CACHE_LOCK.synchronize do
+      if @cached_key&.first == path.to_s
+        @cached_key = nil
+        @cached_directory = nil
+      end
+    end
+    nil
   rescue InvalidSource => error
     Rails.logger.warn "skyPost: ignoring unreadable stored identity directory: #{error.message}"
     nil

@@ -10,6 +10,8 @@
 #include "doctest/doctest.h"
 #include "products/skypost/product.h"
 #include "protocols/adsl/packet.h"
+#include "protocols/adsl/uplink.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 #include "test/support/product_rig.h"
 #include "test/support/skypost_rig.h"
 
@@ -223,4 +225,87 @@ TEST_CASE("skypost to go: a Go relayed via OGN under table 58 never sees or alar
     CHECK(field.heard == field.sent);
     CHECK(field.go.state().traffic.count() == 0);
     CHECK(field.go.state().alarm_level == traffic::Level::None);
+}
+
+TEST_CASE("skypost to go: relayed callsigns for untracked aircraft never evict tracked names" *
+          doctest::test_suite("main")) {
+    Rig go;
+    REQUIRE(go.setup() == Status::Ok);
+    go.seconds(5, 25000, 900);
+
+    const auto refresh_tracked = [&]() {
+        const uint32_t now_s = go.state().traffic_now_s(go.now_ms);
+        for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++) {
+            model::AircraftObservation tracked{};
+            tracked.address = 0x100001u + static_cast<uint32_t>(i);
+            tracked.address_mapping_table = adsl::kAddressTableFlarm;
+            tracked.aircraft_category = 4;
+            tracked.flight_state = 2;
+            tracked.latitude_1e7 = go.state().own.latitude_1e7 + (i + 1) * 1000;
+            tracked.longitude_1e7 = go.state().own.longitude_1e7;
+            tracked.altitude_m = 900;
+            tracked.speed_q = 120;
+            tracked.track_c9 = 128;
+            tracked.position_valid = true;
+            tracked.altitude_valid = true;
+            tracked.speed_valid = true;
+            tracked.source = model::Source::AdslUplink;
+            tracked.received.at_s = now_s;
+            REQUIRE(go.state().traffic.update(tracked, now_s) >= 0);
+        }
+    };
+    refresh_tracked();
+    REQUIRE(go.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
+
+    const adsl_edge::CallsignUplink codec;
+    const auto deliver_batch = [&](int first_index, int count) {
+        refresh_tracked();
+        adsl_edge::CallsignRecord records[adsl_edge::kCallsignUplinkMaxTargets]{};
+        for (int i = 0; i < count; i++) {
+            const int id = first_index + i;
+            records[i].address = 0x100001u + static_cast<uint32_t>(id);
+            records[i].address_mapping_table = adsl::kAddressTableFlarm;
+            std::snprintf(records[i].callsign, sizeof(records[i].callsign), "D-%04u",
+                          static_cast<unsigned>(id + 1) % 10000u);
+        }
+        uint8_t packet[1 + adsl::kUplinkMaxLength]{};
+        REQUIRE(codec.encode(0x000042u, settings::kSkyblipAddressMappingTable, records, count,
+                             packet) == wire::Status::Ok);
+        uint8_t chips[adsl::kUplinkMaxBurstBytes]{};
+        const size_t chip_bytes = adsl::encode_o_band(packet, chips);
+
+        go.push_timed_fix(25000, 900);
+        const uint32_t keyed_ms = go.now_ms + 250;
+        go.run(go.now_ms, keyed_ms, 10);
+        go.platform.clock().set_milliseconds(keyed_ms);
+        go.product.run_pass(keyed_ms);
+        REQUIRE(go.platform.chips().radio.receive_air(chips, static_cast<uint16_t>(chip_bytes),
+                                                      false, -92, adsl::kUplinkChipRateBps));
+        go.run(keyed_ms + 10, go.now_ms + 950);
+        go.now_ms += 1000;
+        go.utc_offset_s++;
+    };
+
+    deliver_batch(0, 15);
+    for (int s = 0; s < 9; s++) go.second(25000, 900);
+    deliver_batch(15, 15);
+    for (int s = 0; s < 9; s++) go.second(25000, 900);
+    deliver_batch(30, 15);
+    for (int s = 0; s < 9; s++) go.second(25000, 900);
+    deliver_batch(45, 15);
+    for (int s = 0; s < 9; s++) go.second(25000, 900);
+    deliver_batch(60, 4);
+    for (int s = 0; s < 18; s++) {
+        refresh_tracked();
+        go.second(25000, 900);
+    }
+
+    const char* first = go.state().callsigns.find(adsl::kAddressTableFlarm, 0x100001u);
+    REQUIRE(first != nullptr);
+    CHECK(std::strcmp(first, "D-0001") == 0);
+    const char* last_tracked = go.state().callsigns.find(
+        adsl::kAddressTableFlarm, 0x100001u + traffic::TrafficTable::kMaxTargets - 1);
+    REQUIRE(last_tracked != nullptr);
+    CHECK(std::strcmp(last_tracked, "D-0048") == 0);
+    CHECK(go.state().callsigns.find(adsl::kAddressTableFlarm, 0x100001u + 60) == nullptr);
 }

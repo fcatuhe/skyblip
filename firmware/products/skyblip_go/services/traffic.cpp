@@ -210,9 +210,13 @@ void TrafficService::on_uplink(const events::RfEvent& event, const events::Stamp
             relay.source = model::Source::AdslUplink;
             log(event, stamp, radio::Verdict::Named, &relay);
             const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
-            for (int i = 0; i < name_stats.targets; i++)
-                context_.state.callsigns.learn(names[i].address_mapping_table, names[i].address,
-                                               names[i].callsign, utc_s);
+            for (int i = 0; i < name_stats.targets; i++) {
+                if (context_.state.traffic.find(names[i].address_mapping_table, names[i].address) >=
+                    0) {
+                    context_.state.callsigns.learn(names[i].address_mapping_table, names[i].address,
+                                                   names[i].callsign, utc_s);
+                }
+            }
             return;
         }
         if (named == wire::Status::Crc) {

@@ -26,4 +26,30 @@ class Skypost::IdentityDirectoryTest < ActiveSupport::TestCase
     result = reloaded.lookup([ icao_ok, flarm_ok, unidentified, untracked, 0x05000001 ])
     assert_equal({ "053C6586" => "D-EABC", "063DD123" => "F-CABC" }, result)
   end
+
+  test "memoizes current by file stat and reloads when replaced or removed" do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "skypost-identities.bin")
+      with_config(skypost_identity_directory: path) do
+        assert_nil Skypost::IdentityDirectory.current
+
+        first = Skypost::IdentityDirectory.build([ [ (5 << 24) | 0x3C6586, "D-EABC" ] ])
+        Skypost::IdentityDirectory.store(first.binary)
+
+        loaded = Skypost::IdentityDirectory.current
+        assert_not_nil loaded
+        assert_same loaded, Skypost::IdentityDirectory.current
+
+        second = Skypost::IdentityDirectory.build([ [ (6 << 24) | 0x3DD123, "F-CABC" ] ])
+        Skypost::IdentityDirectory.store(second.binary)
+
+        reloaded = Skypost::IdentityDirectory.current
+        assert_not_same loaded, reloaded
+        assert_equal({ "063DD123" => "F-CABC" }, reloaded.lookup([ (6 << 24) | 0x3DD123 ]))
+
+        File.delete(path)
+        assert_nil Skypost::IdentityDirectory.current
+      end
+    end
+  end
 end
