@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://skyblip.eu/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -531,7 +531,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -570,7 +570,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/anleitungen</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -1297,6 +1297,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/tango-koppeln</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/ueber-skyblip</loc>
     <lastmod>2026-12-05</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
@@ -1373,7 +1386,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -1918,6 +1931,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/es/emparejar-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/es/go</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
@@ -1945,7 +1971,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/guias</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -2173,7 +2199,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -2235,6 +2261,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/voeding-en-accu"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/zasilanie"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/appairer-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/applications-de-navigation</loc>
@@ -2817,7 +2856,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/guides</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -3012,7 +3051,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/guides</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -3051,7 +3090,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -3061,6 +3100,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/abbinare-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/acquista</loc>
@@ -3610,7 +3662,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/guide</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -3889,7 +3941,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -4457,7 +4509,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/handleidingen</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -4612,6 +4664,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/nl/tango-koppelen</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/nl/telefoon</loc>
     <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
@@ -4690,6 +4755,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/pair-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/phone</loc>
     <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
@@ -4704,7 +4782,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -5349,6 +5427,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/pl/parowanie-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/pl/planowane-projekty</loc>
     <lastmod>2026-12-06</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
@@ -5363,7 +5454,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/poradniki</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -5571,7 +5662,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
@@ -6061,7 +6152,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/guider</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
@@ -6201,6 +6292,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/over-skyblip"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/o-skyblip"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/parkoppla-tango</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/pair-tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/appairer-tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango-koppeln"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/abbinare-tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/emparejar-tango"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/parkoppla-tango"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/tango-koppelen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/parowanie-tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/pair-tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/planerade-projekt</loc>

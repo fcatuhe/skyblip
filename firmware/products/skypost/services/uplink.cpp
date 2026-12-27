@@ -85,7 +85,7 @@ void UplinkService::tick(uint32_t now_ms, uint64_t now_us, const GnssService& gn
     Burst& burst = bursts_[1 - flying_];
     burst.tx_at_us = tx_at_us;
     burst.first_try_us = tx_at_us;
-    if (!compose(burst, gnss) || !is_ok(arm(burst))) return;
+    if (!compose(burst, gnss, now_ms) || !is_ok(arm(burst))) return;
     flying_ = 1 - flying_;
     pending_ = true;
     second_.packets++;
@@ -102,23 +102,52 @@ void UplinkService::open_second(uint64_t edge_us) {
     second_.next_us = instant_us(edge_us, timing::kGroundEmitStartMs) + draw(kFirstJitterUs);
 }
 
-bool UplinkService::compose(Burst& burst, const GnssService& gnss) {
+bool UplinkService::compose(Burst& burst, const GnssService& gnss, uint32_t now_ms) {
     const std::optional<UtcInstant> sent_at = gnss.utc_at(burst.tx_at_us);
     const std::optional<uplink::StationPosition>& position = gnss.state().position;
     if (!sent_at || !position) return false;
+    const bool callsign_turn =
+        second_.packets == kMaxPacketsPerSecond - 1 &&
+        (!callsign_burst_ms_ || now_ms - *callsign_burst_ms_ >= kCallsignBurstPeriodMs);
+    if (callsign_turn && compose_callsigns(burst, *sent_at, *position, now_ms)) return true;
+    return compose_traffic(burst, *sent_at, *position) ||
+           compose_callsigns(burst, *sent_at, *position, now_ms);
+}
+
+bool UplinkService::compose_traffic(Burst& burst, const UtcInstant& sent_at,
+                                    const uplink::StationPosition& position) {
     std::array<model::AircraftObservation, uplink::RelayTable::kBatchTargets> targets{};
-    burst.aircraft = table_.select_batch(sent_at->utc_s, sent_at->into_ms, *position,
-                                         targets.data(), static_cast<int>(targets.size()));
+    burst.aircraft = table_.select_batch(sent_at.utc_s, sent_at.into_ms, position, targets.data(),
+                                         static_cast<int>(targets.size()));
     if (burst.aircraft == 0) return false;
     uint8_t packet[uplink::RelayTable::kPacketBytes];
-    if (!is_ok(table_.encode_batch(targets.data(), burst.aircraft, sent_at->utc_s, sent_at->into_ms,
+    if (!is_ok(table_.encode_batch(targets.data(), burst.aircraft, sent_at.utc_s, sent_at.into_ms,
                                    station_address_, packet)))
         return false;
     const size_t bytes = adsl::encode_o_band(packet, burst.chips.data());
     burst.bytes = static_cast<uint8_t>(bytes - sizeof(adsl::kUplinkSync));
     burst.air_us = air_us_of(burst.bytes);
+    burst.has_ages = true;
     for (size_t i = 0; i < static_cast<size_t>(burst.aircraft); i++)
         burst.age_ms[i] = targets[i].fix_age_ms;
+    return true;
+}
+
+bool UplinkService::compose_callsigns(Burst& burst, const UtcInstant& sent_at,
+                                      const uplink::StationPosition& position, uint32_t now_ms) {
+    std::array<adsl_edge::CallsignRecord, uplink::RelayTable::kCallsignBatchTargets> records{};
+    const int count = table_.select_callsign_batch(
+        sent_at.utc_s, sent_at.into_ms, position, records.data(), static_cast<int>(records.size()));
+    if (count == 0) return false;
+    uint8_t packet[uplink::RelayTable::kPacketBytes];
+    if (!is_ok(table_.encode_callsign_batch(records.data(), count, station_address_, packet)))
+        return false;
+    const size_t bytes = adsl::encode_o_band(packet, burst.chips.data());
+    burst.bytes = static_cast<uint8_t>(bytes - sizeof(adsl::kUplinkSync));
+    burst.air_us = air_us_of(burst.bytes);
+    burst.aircraft = 0;
+    burst.has_ages = false;
+    callsign_burst_ms_ = now_ms;
     return true;
 }
 
@@ -194,6 +223,7 @@ void UplinkService::count_sent(uint32_t now_ms) {
     state_.packets_sent++;
     sent_ms_ = now_ms;
     const Burst& burst = bursts_[flying_];
+    if (!burst.has_ages || burst.aircraft == 0) return;
     for (size_t i = 0; i < static_cast<size_t>(burst.aircraft); i++) {
         ages_ms_[next_age_] = burst.age_ms[i];
         next_age_ = (next_age_ + 1) % kAgeSamples;

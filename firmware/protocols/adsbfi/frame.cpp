@@ -223,6 +223,22 @@ void read_category(std::string_view text, Record& out) {
     out.emitter_category = static_cast<uint8_t>(text[1] - '0');
 }
 
+bool read_callsign(std::string_view text, char out[Record::kCallsignBytes + 1]) {
+    while (!text.empty() && text.front() == ' ') text.remove_prefix(1);
+    while (!text.empty() && text.back() == ' ') text.remove_suffix(1);
+    if (text.empty() || text.size() > Record::kCallsignBytes) return false;
+    char cleaned[Record::kCallsignBytes + 1]{};
+    for (size_t i = 0; i < text.size(); i++) {
+        char c = text[i];
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+        const bool allowed = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
+        if (!allowed) return false;
+        cleaned[i] = c;
+    }
+    for (size_t i = 0; i <= Record::kCallsignBytes; i++) out[i] = cleaned[i];
+    return true;
+}
+
 bool read_bounded(Reader& reader, int scale, int64_t floor, int64_t ceiling, bool& valid,
                   int32_t& out) {
     const char next = reader.peek();
@@ -255,6 +271,11 @@ class RecordReader {
         out.climb_geometric = geom_rate_valid_;
         out.climb_valid = geom_rate_valid_ || baro_rate_valid_;
         out.climb_fpm = geom_rate_valid_ ? geom_rate_fpm_ : baro_rate_fpm_;
+        if (flight_valid_) {
+            for (size_t i = 0; i <= Record::kCallsignBytes; i++) out.callsign[i] = flight_[i];
+        } else if (registration_valid_) {
+            for (size_t i = 0; i <= Record::kCallsignBytes; i++) out.callsign[i] = registration_[i];
+        }
         return reader_.take('}');
     }
 
@@ -266,9 +287,14 @@ class RecordReader {
     bool baro_rate_valid_{false};
     int32_t geom_rate_fpm_{0};
     int32_t baro_rate_fpm_{0};
+    bool flight_valid_{false};
+    bool registration_valid_{false};
+    char flight_[Record::kCallsignBytes + 1]{};
+    char registration_[Record::kCallsignBytes + 1]{};
 
     bool field(std::string_view key, Record& out, bool& identified) {
-        if (key == "hex" || key == "category" || key == "alt_baro") {
+        if (key == "hex" || key == "category" || key == "alt_baro" || key == "flight" ||
+            key == "r") {
             if (reader_.peek() == '"') return word_field(key, out, identified);
             if (key != "alt_baro") return reader_.skip();
             return read_bounded(reader_, 0, kAltitudeFloorFt, kAltitudeCeilingFt,
@@ -310,6 +336,10 @@ class RecordReader {
             identified = read_address(text, out);
         else if (key == "category")
             read_category(text, out);
+        else if (key == "flight")
+            flight_valid_ = read_callsign(text, flight_);
+        else if (key == "r")
+            registration_valid_ = read_callsign(text, registration_);
         else
             out.on_ground = text == "ground";
         return true;

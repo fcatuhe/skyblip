@@ -1,0 +1,102 @@
+---
+title: "Parkoppla skyBlip Go och Bravo till en Tango"
+nav_title: Parkoppla Go och Bravo
+slug: parkoppla-tango
+description: "Parkoppla skyBlip Go och Bravo en gång via Bluetooth, från Briefing i webbläsaren eller från Gos meny, så återansluter de själva."
+parent: guides
+share_image: tango
+updated_on: "2026-12-27"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Parkoppla Go och Bravo en gång.</h1>
+  <p class="lede">Go och Bravo ansluter inte till varandra av sig själva ur kartongen. Parkoppla dem en gång på marken, antingen i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> eller från Gos meny. Därefter återansluter de automatiskt via Bluetooth varje gång du slår på båda.</p>
+</section>
+
+<section id="briefing" class="band band--tint">
+  <h2 class="section-title">Alternativ 1: parkoppla i Briefing</h2>
+  <p class="section-intro">Använd en webbläsare med Web Bluetooth (Chrome eller Edge på dator eller Android). Om du använder samma webbläsare som installerade Bravo litar Bravo redan på den och kräver ingen knapptryckning.</p>
+  <ol class="steps-grid steps-grid--sequence">
+    <li>
+      <h3>Slå på båda enheterna.</h3>
+      <p>Håll Go och Bravo inom några meter från varandra på marken. Öppna <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> i Chrome eller Edge.</p>
+    </li>
+    <li>
+      <h3>Anslut båda enheterna.</h3>
+      <p>Anslut både Go och Bravo via Bluetooth i samma webbläsare. Om bara den ena är ansluten öppnar du dess sida och skrollar till avsnittet <strong>Bravo</strong> eller <strong>Go</strong> under Inställningar för att ansluta den andra.</p>
+    </li>
+    <li>
+      <h3>Klicka på Parkoppla.</h3>
+      <p>På någondera enhetens sida, under Inställningar, klickar du på <strong>Parkoppla med Bravo</strong> (eller <strong>Parkoppla med Go</strong>). Briefing visar varje steg.</p>
+    </li>
+    <li>
+      <h3>Bekräfta om du tillfrågas.</h3>
+      <p>Om Bravo ännu inte litar på webbläsaren blinkar lysdioden ovanför knappen snabbt blått: tryck en gång på Bravos knapp inom 30&nbsp;sekunder. Om Go frågar på skärmen trycker du en gång på Gos knapp.</p>
+    </li>
+  </ol>
+  <p>Om Briefing säger att programvaran är för gammal för parkoppling i webbläsaren, <%= link_to_page "updates", label: "uppdatera båda enheterna" %> eller använd Gos meny nedan.</p>
+</section>
+
+<section id="go-menu" class="band">
+  <h2 class="section-title">Alternativ 2: parkoppla från Gos meny</h2>
+  <p class="section-intro">Du behöver varken webbläsare, telefon eller dator. Slå på Go och Bravo inom några meter från varandra på marken, med färre än tre telefoner eller surfplattor anslutna till Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3>Öppna <span class="mono">BRAVO</span> i <span class="mono">SETUP</span>.</h3>
+      <ol>
+        <li>På Gos radarsida trycker du på sidoknappen för att öppna <span class="mono">SETTINGS</span>.</li>
+        <li>Tryck lätt på pekplattan ovanpå ned till <span class="mono">SETUP</span> och tryck på knappen.</li>
+        <li>Stega ned till <span class="mono">BRAVO</span> och tryck på knappen. Go söker efter Bravo i närheten och listar dem med sin fyrsiffriga kod, som <span class="mono">BRAVO D582</span>.</li>
+        <li>Välj din Bravo med pekplattan om flera visas, tryck på knappen (<span class="mono">PAIR</span>) och tryck sedan igen på <span class="mono">PAIR BRAVO</span> för att bekräfta.</li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Gos SETUP-meny med UNITS, PLOT, BRAVO, MODE S och POWER" %>
+      <figcaption>Öppna BRAVO i Gos SETUP-meny</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Tryck på Bravos knapp <span class="highlight">när lysdioden blinkar blått</span>.</h3>
+      <p>Go visar <span class="mono">PAIRING</span> och sedan <span class="mono">PUSH THE BUTTON ON BRAVO</span> med en 30-sekunders nedräkning. Samtidigt blinkar lysdioden ovanför Bravos runda knapp snabbt blått.</p>
+      <p>Tryck en gång på Bravos knapp (ett kort tryck efter att det blå blinkandet har börjat). Go växlar till <span class="mono">CONNECTED</span>. Båda enheterna sparar parkopplingen och återansluter själva framöver.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-pair-press", label: "skyBlip Bravo med sin runda knapp märkt Tryck och lysdioden tänd i blått", marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: "Tryck en gång på Bravos knapp medan lysdioden blinkar snabbt blått." %>
+  </div>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">I kabinen efter parkoppling</h2>
+  <p>När de väl är parkopplade kopplar Go och Bravo upp via Bluetooth Low Energy automatiskt varje gång båda är påslagna, utan kabel mellan dem. I ett lätt flygplan eller ultralätt finns gott om räckvidd i hela kabinen (flera meter). Om länken bryts visar Go <strong>BRAVO / NO LINK</strong> uppe till höger på radarn.</p>
+  <p>Placera Go med antennen lodrät och fri sikt mot himlen. Bravos 1090&nbsp;MHz-antenn sitter inuti höljet, så dess riktning är inte kritisk: häng den i remmen eller lägg den nära huven eller vindrutan, bort från metall och kolfiber. Parkopplad med en Go får Bravo dessutom GPS-tid från Go även i flygväskan, men fri sikt genom rutan ger längre ADS-B-räckvidd. Se <%= link_to_page "mount", label: "guiden för montering i kabinen" %>.</p>
+  <ul>
+    <li><strong>En radar och en dataström:</strong> Go slår ihop ADS-B och Mode&nbsp;S från Bravo med sin egen ADS-L och FLARM och skickar allt vidare via Bluetooth till din navigeringsapp.</li>
+    <li><strong>Gemensamt larm:</strong> inställningen <span class="mono">ALARM</span> på Go styr båda enheterna. Ett tryck på Bravos knapp eller en sekund på Gos pekplatta tystar båda.</li>
+    <li><strong>Gemensam avstängning på marken:</strong> att hålla in knappen i 2&nbsp;sekunder på Go eller Bravo stänger av båda så länge de är länkade på marken. I luften stänger en lång tryckning bara av den enhet du trycker på.</li>
+    <li><strong>Egen transponder dold:</strong> Go delar det aktiva luftfartygets ADS-B-adress med Bravo. På marken med transpondern på <span class="mono">ALT</span> föreslår Go luftfartyget som Bravo hör (<span class="mono">BRAVO HEARS</span>).</li>
+  </ul>
+</section>
+
+<section id="unpair" class="band">
+  <h2 class="section-title">Ta bort parkoppling eller felsök</h2>
+  <p>För att ta bort parkopplingen på Go öppnar du <span class="mono">SETTINGS</span> &gt; <span class="mono">SETUP</span> &gt; <span class="mono">BRAVO</span>, trycker på <span class="mono">UNPAIR</span> och bekräftar med <span class="mono">UNPAIR</span> igen. Om Bravo är ansluten tar den bort parkopplingen samtidigt. I Briefing ansluter du en annan Bravo tillsammans med Go och klickar på <strong>Parkoppla med ... i stället</strong>.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Meddelande på Go eller i Briefing</th><th>Åtgärd</th></tr></thead>
+      <tbody>
+        <tr><th><span class="mono">NO BRAVO FOUND</span> / <span class="mono">NOT FOUND</span></th><td>Slå på Bravo inom några meter från Go och försök igen.</td></tr>
+        <tr><th><span class="mono">3 PHONES CONNECTED</span></th><td>Go klarar totalt tre Bluetooth-anslutningar. Koppla bort en telefon eller surfplatta innan du parkopplar Bravo.</td></tr>
+        <tr><th><span class="mono">NO DATA FROM BRAVO</span> / tiden gick ut</th><td>Tryck en gång på Bravos knapp inom 30&nbsp;sekunder medan lysdioden blinkar snabbt blått. Att hålla inne eller börja före blinkandet räknas inte.</td></tr>
+        <tr><th><span class="mono">UNKNOWN PROTOCOL</span> / <span class="mono">UPDATE NECESSARY</span></th><td><%= link_to_page "updates", label: "Uppdatera både Go och Bravo" %> i Briefing och parkoppla igen.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

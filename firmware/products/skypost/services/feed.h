@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "core/crypto/ed25519.h"
+#include "core/uplink/callsign_directory.h"
 #include "core/uplink/not_tracked.h"
 #include "core/uplink/relay_table.h"
 #include "ports/station_network.h"
@@ -28,6 +29,8 @@ class FeedService {
     static constexpr uint32_t kAdsbFiLiveCeilingMs = 15000;
     static constexpr uint32_t kListRefreshPeriodMs = 86400000;
     static constexpr uint32_t kListRetryPeriodMs = 60000;
+    static constexpr uint32_t kCallsignQueryFloorMs = 2000;
+    static constexpr uint32_t kCallsignQueryRetryPeriodMs = 30000;
     static constexpr int kMaxLinesPerPass = 32;
 
     struct Links {
@@ -70,8 +73,9 @@ class FeedService {
     void read_adsbfi(const Moment& moment);
     void relay_adsbfi_answer(size_t bytes, const Moment& moment);
     void relay(const model::AircraftObservation& observation, const Moment& moment,
-               const UtcInstant& utc);
+               const UtcInstant& utc, const char* callsign = nullptr);
     void tick_list(uint32_t now_ms);
+    void tick_callsigns(uint32_t now_ms);
     void finish_list(uint32_t now_ms);
     void retry_list(uint32_t now_ms);
     void leave_feeds();
@@ -101,6 +105,11 @@ class FeedService {
     size_t list_bytes_{0};
     std::optional<uint32_t> list_done_ms_{};
     uint32_t list_rest_ms_{0};
+
+    std::array<uint32_t, uplink::kCallsignQueryMaxIds> query_ids_{};
+    size_t query_count_{0};
+    std::optional<uint32_t> callsigns_done_ms_{};
+    uint32_t callsigns_rest_ms_{0};
 };
 
 }
