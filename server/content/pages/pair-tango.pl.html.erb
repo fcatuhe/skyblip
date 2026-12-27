@@ -1,0 +1,102 @@
+---
+title: "Parowanie skyBlip Go i Bravo w zestaw Tango"
+nav_title: Parowanie Go i Bravo
+slug: parowanie-tango
+description: "Sparuj skyBlip Go i Bravo raz przez Bluetooth, z Briefing w przeglądarce lub z menu Go, aby łączyły się automatycznie."
+parent: guides
+share_image: tango
+updated_on: "2026-12-27"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Sparuj Go i Bravo tylko raz.</h1>
+  <p class="lede">Po wyjęciu z pudełka Go i Bravo nie łączą się same. Sparuj je raz na ziemi, w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> lub w menu Go. Później będą łączyć się automatycznie przez Bluetooth za każdym razem, gdy włączysz oba urządzenia.</p>
+</section>
+
+<section id="briefing" class="band band--tint">
+  <h2 class="section-title">Opcja 1: parowanie w Briefing</h2>
+  <p class="section-intro">Użyj przeglądarki obsługującej Web Bluetooth (Chrome lub Edge na komputerze albo Androidzie). Jeśli korzystasz z tej samej przeglądarki, z której zainstalowałeś Bravo, Bravo już jej ufa i nie wymaga naciśnięcia przycisku.</p>
+  <ol class="steps-grid steps-grid--sequence">
+    <li>
+      <h3>Włącz oba urządzenia.</h3>
+      <p>Trzymaj Go i Bravo na ziemi w odległości kilku metrów od siebie. Otwórz <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> w Chrome lub Edge.</p>
+    </li>
+    <li>
+      <h3>Połącz oba urządzenia.</h3>
+      <p>Połącz Go i Bravo przez Bluetooth w tej samej przeglądarce. Jeśli połączone jest tylko jedno, otwórz jego stronę i przewiń w Ustawieniach do sekcji <strong>Bravo</strong> lub <strong>Go</strong>, aby połączyć drugie.</p>
+    </li>
+    <li>
+      <h3>Kliknij Sparuj.</h3>
+      <p>Na stronie dowolnego z urządzeń, w Ustawieniach, kliknij <strong>Sparuj z Bravo</strong> (lub <strong>Sparuj z Go</strong>). Briefing pokazuje kolejne kroki.</p>
+    </li>
+    <li>
+      <h3>Potwierdź, jeśli pojawi się prośba.</h3>
+      <p>Jeśli Bravo jeszcze nie ufa tej przeglądarce, dioda LED nad przyciskiem szybko miga na niebiesko: naciśnij przycisk Bravo raz w ciągu 30&nbsp;sekund. Jeśli Go poprosi o potwierdzenie na ekranie, naciśnij raz przycisk Go.</p>
+    </li>
+  </ol>
+  <p>Jeśli Briefing zgłosi, że oprogramowanie jest zbyt stare do parowania w przeglądarce, <%= link_to_page "updates", label: "zaktualizuj oba urządzenia" %> lub użyj menu Go poniżej.</p>
+</section>
+
+<section id="go-menu" class="band">
+  <h2 class="section-title">Opcja 2: parowanie z menu Go</h2>
+  <p class="section-intro">Nie potrzebujesz przeglądarki, telefonu ani komputera. Włącz Go i Bravo na ziemi w odległości kilku metrów od siebie, z mniej niż trzema telefonami lub tabletami podłączonymi do Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3>Otwórz <span class="mono">BRAVO</span> w menu <span class="mono">SETUP</span>.</h3>
+      <ol>
+        <li>Na ekranie radaru Go naciśnij boczny przycisk, aby otworzyć <span class="mono">SETTINGS</span>.</li>
+        <li>Dotykaj górnego panelu aż do pozycji <span class="mono">SETUP</span> i naciśnij przycisk.</li>
+        <li>Przejdź do <span class="mono">BRAVO</span> i naciśnij przycisk. Go wyszukuje pobliskie Bravo i wyświetla je z czteroznakowym kodem, na przykład <span class="mono">BRAVO D582</span>.</li>
+        <li>Jeśli widać więcej urządzeń, wybierz swoje Bravo panelem dotykowym, naciśnij przycisk (<span class="mono">PAIR</span>), a potem naciśnij go ponownie na ekranie <span class="mono">PAIR BRAVO</span>, aby potwierdzić.</li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Menu SETUP na Go z pozycjami UNITS, PLOT, BRAVO, MODE S i POWER" %>
+      <figcaption>Otwórz BRAVO w menu SETUP urządzenia Go</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Naciśnij przycisk Bravo, <span class="highlight">gdy dioda miga na niebiesko</span>.</h3>
+      <p>Go wyświetla <span class="mono">PAIRING</span>, a następnie <span class="mono">PUSH THE BUTTON ON BRAVO</span> z 30-sekundowym odliczaniem. W tym samym czasie dioda nad okrągłym przyciskiem Bravo szybko miga na niebiesko.</p>
+      <p>Naciśnij przycisk Bravo raz (krótko, już po rozpoczęciu niebieskiego migania). Go przełączy się na <span class="mono">CONNECTED</span>. Oba urządzenia zapamiętają parę i odtąd będą łączyć się same.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-pair-press", label: "skyBlip Bravo z okrągłym przyciskiem oznaczonym Naciśnij i niebieską diodą LED", marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: "Naciśnij raz przycisk Bravo, gdy dioda LED szybko miga na niebiesko." %>
+  </div>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">W kokpicie po sparowaniu</h2>
+  <p>Po sparowaniu Go i Bravo łączą się automatycznie przez Bluetooth Low Energy za każdym razem, gdy oba są włączone, bez żadnego kabla między nimi. W kokpicie samolotu lekkiego lub ultralekkiego każde miejsce mieści się z zapasem w zasięgu Bluetooth (kilka metrów). Gdy połączenie zostanie przerwane, Go pokazuje w prawym górnym rogu radaru <strong>BRAVO / NO LINK</strong>.</p>
+  <p>Ustaw Go z anteną pionowo i wolnym widokiem na niebo. Antena 1090&nbsp;MHz w Bravo jest wewnętrzna, więc jego ułożenie nie jest krytyczne: powieś go na smyczy albo połóż blisko owiewki lub szyby, z dala od metalu i włókna węglowego. Sparowany z Go, Bravo pobiera czas GPS z Go nawet w torbie lotniczej, choć widok przez szybę zapewnia większy zasięg ADS-B. Zobacz <%= link_to_page "mount", label: "poradnik montażu w kokpicie" %>.</p>
+  <ul>
+    <li><strong>Jeden radar i jeden strumień:</strong> Go łączy ruch ADS-B i Mode&nbsp;S z Bravo ze swoim ADS-L i FLARM i przekazuje całość przez Bluetooth do aplikacji nawigacyjnej.</li>
+    <li><strong>Wspólny alarm:</strong> ustawienie <span class="mono">ALARM</span> na Go steruje oboma urządzeniami. Naciśnięcie przycisku Bravo lub przytrzymanie panelu Go przez sekundę ucisza oba.</li>
+    <li><strong>Wspólne wyłączanie na ziemi:</strong> przytrzymanie przycisku przez 2&nbsp;sekundy na Go albo na Bravo wyłącza oba urządzenia, gdy są połączone na ziemi. W locie długie przytrzymanie wyłącza tylko wybrane urządzenie.</li>
+    <li><strong>Ukryty własny transponder:</strong> Go przekazuje Bravo adres ADS-B wybranego statku powietrznego. Na ziemi z transponderem na <span class="mono">ALT</span> Go podpowiada statek słyszany przez Bravo (<span class="mono">BRAVO HEARS</span>).</li>
+  </ul>
+</section>
+
+<section id="unpair" class="band">
+  <h2 class="section-title">Rozparowanie i rozwiązywanie problemów</h2>
+  <p>Aby rozparować z poziomu Go, otwórz <span class="mono">SETTINGS</span> &gt; <span class="mono">SETUP</span> &gt; <span class="mono">BRAVO</span>, naciśnij <span class="mono">UNPAIR</span>, a następnie ponownie <span class="mono">UNPAIR</span>, aby potwierdzić. Jeśli Bravo jest połączony, równocześnie usuwa parę. W Briefing połącz inny Bravo obok Go i kliknij <strong>Sparuj zamiast tego z ...</strong>.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Komunikat na Go lub w Briefing</th><th>Co zrobić</th></tr></thead>
+      <tbody>
+        <tr><th><span class="mono">NO BRAVO FOUND</span> / <span class="mono">NOT FOUND</span></th><td>Włącz Bravo w odległości kilku metrów od Go i spróbuj ponownie.</td></tr>
+        <tr><th><span class="mono">3 PHONES CONNECTED</span></th><td>Go obsługuje łącznie trzy połączenia Bluetooth. Odłącz jeden telefon lub tablet przed parowaniem Bravo.</td></tr>
+        <tr><th><span class="mono">NO DATA FROM BRAVO</span> / przekroczony czas</th><td>Naciśnij raz przycisk Bravo w ciągu 30&nbsp;sekund, gdy dioda szybko miga na niebiesko. Przytrzymanie lub naciśnięcie przed miganiem nie działa.</td></tr>
+        <tr><th><span class="mono">UNKNOWN PROTOCOL</span> / <span class="mono">UPDATE NECESSARY</span></th><td><%= link_to_page "updates", label: "Zaktualizuj Go i Bravo" %> w Briefing i sparuj je ponownie.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,102 @@
+---
+title: "Appairer skyBlip Go et Bravo pour former un Tango"
+nav_title: Appairer Go et Bravo
+slug: appairer-tango
+description: "Appairez skyBlip Go et Bravo une fois en Bluetooth, depuis le Briefing dans votre navigateur ou depuis le menu du Go."
+parent: guides
+share_image: tango
+updated_on: "2026-12-27"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Appairez Go et Bravo une seule fois.</h1>
+  <p class="lede">Sortis de leur boîte, Go et Bravo ne se connectent pas tout seuls. Appairez-les une fois au sol, depuis le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> ou depuis le menu du Go. Ensuite, ils se reconnectent automatiquement en Bluetooth à chaque mise sous tension.</p>
+</section>
+
+<section id="briefing" class="band band--tint">
+  <h2 class="section-title">Option 1&nbsp;: appairer dans le Briefing</h2>
+  <p class="section-intro">Utilisez un navigateur compatible Web Bluetooth (Chrome ou Edge sur ordinateur ou sur Android). Si vous utilisez le navigateur qui a installé Bravo, Bravo lui fait déjà confiance et ne demande aucun appui sur son bouton.</p>
+  <ol class="steps-grid steps-grid--sequence">
+    <li>
+      <h3>Allumez les deux boîtiers.</h3>
+      <p>Gardez Go et Bravo à quelques mètres l&rsquo;un de l&rsquo;autre, au sol. Ouvrez le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> dans Chrome ou Edge.</p>
+    </li>
+    <li>
+      <h3>Connectez les deux appareils.</h3>
+      <p>Connectez Go et Bravo en Bluetooth dans le même navigateur. Si un seul est connecté, ouvrez sa page et descendez jusqu&rsquo;à la section <strong>Bravo</strong> ou <strong>Go</strong> sous Réglages pour connecter l&rsquo;autre.</p>
+    </li>
+    <li>
+      <h3>Cliquez sur Appairer.</h3>
+      <p>Sur la page de l&rsquo;un ou l&rsquo;autre appareil, sous Réglages, cliquez sur <strong>Appairer avec Bravo</strong> (ou <strong>Appairer avec Go</strong>). Le Briefing affiche chaque étape.</p>
+    </li>
+    <li>
+      <h3>Confirmez si demandé.</h3>
+      <p>Si Bravo ne fait pas encore confiance à ce navigateur, le voyant au-dessus de son bouton clignote vite en bleu&nbsp;: appuyez une fois sur le bouton de Bravo dans les 30&nbsp;secondes. Si le Go affiche une demande à l&rsquo;écran, appuyez une fois sur le bouton du Go.</p>
+    </li>
+  </ol>
+  <p>Si le Briefing indique que le logiciel est trop ancien pour l&rsquo;appairage depuis le navigateur, <%= link_to_page "updates", label: "mettez à jour les deux appareils" %> ou utilisez le menu du Go ci-dessous.</p>
+</section>
+
+<section id="go-menu" class="band">
+  <h2 class="section-title">Option 2&nbsp;: appairer depuis le menu du Go</h2>
+  <p class="section-intro">Aucun navigateur, téléphone ni ordinateur n&rsquo;est nécessaire. Allumez Go et Bravo à quelques mètres l&rsquo;un de l&rsquo;autre, au sol, avec moins de trois téléphones ou tablettes connectés au Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3>Ouvrez <span class="mono">BRAVO</span> dans <span class="mono">SETUP</span>.</h3>
+      <ol>
+        <li>Depuis la page radar du Go, appuyez sur le bouton latéral pour ouvrir <span class="mono">SETTINGS</span>.</li>
+        <li>Touchez le pavé tactile sur le dessus jusqu&rsquo;à <span class="mono">SETUP</span> puis appuyez sur le bouton.</li>
+        <li>Descendez jusqu&rsquo;à <span class="mono">BRAVO</span> et appuyez sur le bouton. Le Go recherche les Bravo à proximité et les affiche avec leur code à quatre caractères, par exemple <span class="mono">BRAVO D582</span>.</li>
+        <li>Sélectionnez votre Bravo avec le pavé si plusieurs apparaissent, appuyez sur le bouton (<span class="mono">PAIR</span>), puis appuyez une seconde fois sur <span class="mono">PAIR BRAVO</span> pour confirmer.</li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Menu SETUP du Go affichant UNITS, PLOT, BRAVO, MODE S et POWER" %>
+      <figcaption>Ouvrez BRAVO dans le menu SETUP du Go</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Appuyez sur le bouton de Bravo <span class="highlight">quand son voyant clignote en bleu</span>.</h3>
+      <p>Le Go affiche <span class="mono">PAIRING</span>, puis <span class="mono">PUSH THE BUTTON ON BRAVO</span> avec un compte à rebours de 30&nbsp;secondes. En même temps, le voyant au-dessus du bouton rond de Bravo clignote rapidement en bleu.</p>
+      <p>Appuyez une fois sur le bouton de Bravo (un appui court, déclenché après le début du clignotement bleu). Le Go passe sur <span class="mono">CONNECTED</span>. Les deux appareils mémorisent l&rsquo;appairage et se reconnectent seuls par la suite.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-pair-press", label: "skyBlip Bravo avec son bouton rond marqué Appuyer et son voyant allumé en bleu", marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: "Appuyez une fois sur le bouton de Bravo pendant que le voyant clignote vite en bleu." %>
+  </div>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">Dans le cockpit, une fois appairés</h2>
+  <p>Une fois appairés, Go et Bravo se relient automatiquement en Bluetooth Low Energy dès que les deux sont allumés, sans câble entre eux. Dans un avion léger ou un ULM, n&rsquo;importe quel emplacement du cockpit reste largement à portée Bluetooth (plusieurs mètres). Si le lien se coupe, le Go affiche <strong>BRAVO / NO LINK</strong> en haut à droite du radar.</p>
+  <p>Placez le Go antenne verticale et vue dégagée sur le ciel. L&rsquo;antenne 1090&nbsp;MHz de Bravo est interne, son orientation importe donc peu&nbsp;: suspendez-le à sa dragonne ou posez-le près de la verrière ou du pare-brise, à l&rsquo;écart du métal et du carbone. Appairé à un Go, Bravo récupère même l&rsquo;heure GPS auprès du Go dans un sac de vol, mais la vue par la verrière offre une meilleure portée ADS-B. Voir le <%= link_to_page "mount", label: "guide de fixation dans le cockpit" %>.</p>
+  <ul>
+    <li><strong>Un seul radar et un seul flux&nbsp;:</strong> le Go réunit l&rsquo;ADS-B et le Mode&nbsp;S reçus par Bravo avec son ADS-L et son FLARM, et transmet tout en Bluetooth à votre application de navigation.</li>
+    <li><strong>Alarme commune&nbsp;:</strong> le réglage <span class="mono">ALARM</span> du Go commande les deux boîtiers. Un appui sur le bouton de Bravo ou une touche d&rsquo;une seconde sur le pavé du Go coupe l&rsquo;alarme sur les deux.</li>
+    <li><strong>Extinction commune au sol&nbsp;:</strong> un appui long de 2&nbsp;secondes sur Go ou sur Bravo éteint les deux appareils tant qu&rsquo;ils sont reliés au sol. En vol, l&rsquo;appui long n&rsquo;éteint que l&rsquo;appareil touché.</li>
+    <li><strong>Propre transpondeur masqué&nbsp;:</strong> le Go transmet l&rsquo;adresse ADS-B de votre aéronef actif à Bravo. Au sol avec le transpondeur sur <span class="mono">ALT</span>, le Go propose l&rsquo;aéronef que Bravo entend (<span class="mono">BRAVO HEARS</span>).</li>
+  </ul>
+</section>
+
+<section id="unpair" class="band">
+  <h2 class="section-title">Dissocier ou dépanner un appairage</h2>
+  <p>Pour dissocier depuis le Go, ouvrez <span class="mono">SETTINGS</span> &gt; <span class="mono">SETUP</span> &gt; <span class="mono">BRAVO</span>, appuyez sur <span class="mono">UNPAIR</span>, puis encore sur <span class="mono">UNPAIR</span> pour confirmer. Si Bravo est connecté, il oublie le Go en même temps. Dans le Briefing, connectez un autre Bravo avec le Go et cliquez sur <strong>Appairer plutôt avec ...</strong> pour remplacer l&rsquo;ancien appairage.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Message sur le Go ou dans le Briefing</th><th>Que faire</th></tr></thead>
+      <tbody>
+        <tr><th><span class="mono">NO BRAVO FOUND</span> / <span class="mono">NOT FOUND</span></th><td>Allumez Bravo à quelques mètres du Go et réessayez.</td></tr>
+        <tr><th><span class="mono">3 PHONES CONNECTED</span></th><td>Le Go accepte trois connexions Bluetooth au total. Déconnectez un téléphone ou une tablette avant d&rsquo;appairer Bravo.</td></tr>
+        <tr><th><span class="mono">NO DATA FROM BRAVO</span> / délai dépassé</th><td>Appuyez une fois sur le bouton de Bravo dans les 30&nbsp;secondes pendant le clignotement bleu rapide. Un appui long, ou commencé avant le clignotement, ne compte pas.</td></tr>
+        <tr><th><span class="mono">UNKNOWN PROTOCOL</span> / <span class="mono">UPDATE NECESSARY</span></th><td><%= link_to_page "updates", label: "Mettez à jour Go et Bravo" %> dans le Briefing, puis recommencez l&rsquo;appairage.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

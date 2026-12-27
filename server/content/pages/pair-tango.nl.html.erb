@@ -1,0 +1,102 @@
+---
+title: "skyBlip Go en Bravo koppelen tot een Tango"
+nav_title: Go en Bravo koppelen
+slug: tango-koppelen
+description: "Koppel skyBlip Go en Bravo eenmalig via Bluetooth, vanuit Briefing in je browser of via het menu van de Go, zodat ze vanzelf verbinden."
+parent: guides
+share_image: tango
+updated_on: "2026-12-27"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Koppel Go en Bravo eenmalig.</h1>
+  <p class="lede">Uit de doos maken Go en Bravo niet vanzelf verbinding. Koppel ze eenmalig op de grond, via <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> of via het menu van de Go. Daarna verbinden ze elke keer automatisch via Bluetooth zodra je beide aanzet.</p>
+</section>
+
+<section id="briefing" class="band band--tint">
+  <h2 class="section-title">Optie 1: koppelen in Briefing</h2>
+  <p class="section-intro">Gebruik een browser met Web Bluetooth (Chrome of Edge op een computer of Android). Gebruik je dezelfde browser waarmee je Bravo hebt geïnstalleerd, dan vertrouwt Bravo die browser al en hoef je de knop niet in te drukken.</p>
+  <ol class="steps-grid steps-grid--sequence">
+    <li>
+      <h3>Zet beide apparaten aan.</h3>
+      <p>Houd Go en Bravo op de grond binnen een paar meter van elkaar. Open <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> in Chrome of Edge.</p>
+    </li>
+    <li>
+      <h3>Verbind beide apparaten.</h3>
+      <p>Verbind Go en Bravo via Bluetooth in dezelfde browser. Is er maar één verbonden, open dan de pagina ervan en scrol onder Instellingen naar <strong>Bravo</strong> of <strong>Go</strong> om de andere te verbinden.</p>
+    </li>
+    <li>
+      <h3>Klik op Koppelen.</h3>
+      <p>Klik op de pagina van een van beide apparaten onder Instellingen op <strong>Koppelen met Bravo</strong> (of <strong>Koppelen met Go</strong>). Briefing toont elke stap.</p>
+    </li>
+    <li>
+      <h3>Bevestig indien gevraagd.</h3>
+      <p>Vertrouwt Bravo deze browser nog niet, dan knippert de led boven de knop snel blauw: druk binnen 30&nbsp;seconden eenmaal op de knop van Bravo. Vraagt de Go om bevestiging op het scherm, druk dan eenmaal op de knop van de Go.</p>
+    </li>
+  </ol>
+  <p>Meldt Briefing dat de firmware te oud is om vanuit de browser te koppelen, <%= link_to_page "updates", label: "werk dan beide apparaten bij" %> of gebruik het menu van de Go hieronder.</p>
+</section>
+
+<section id="go-menu" class="band">
+  <h2 class="section-title">Optie 2: koppelen via het menu van de Go</h2>
+  <p class="section-intro">Je hebt geen browser, telefoon of computer nodig. Zet Go en Bravo op de grond binnen een paar meter van elkaar aan, met minder dan drie telefoons of tablets verbonden met de Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3>Open <span class="mono">BRAVO</span> in <span class="mono">SETUP</span>.</h3>
+      <ol>
+        <li>Druk op de radarpagina van de Go op de zijknop om <span class="mono">SETTINGS</span> te openen.</li>
+        <li>Tik op het aanraakvlak bovenop tot <span class="mono">SETUP</span> en druk op de knop.</li>
+        <li>Tik door naar <span class="mono">BRAVO</span> en druk op de knop. De Go zoekt naar Bravo-apparaten in de buurt en toont ze met hun viercijferige code, zoals <span class="mono">BRAVO D582</span>.</li>
+        <li>Selecteer jouw Bravo met het aanraakvlak als er meerdere staan, druk op de knop (<span class="mono">PAIR</span>) en druk nogmaals op <span class="mono">PAIR BRAVO</span> om te bevestigen.</li>
+      </ol>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP-menu van de Go met UNITS, PLOT, BRAVO, MODE S en POWER" %>
+      <figcaption>Open BRAVO in het SETUP-menu van de Go</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Druk op de knop van Bravo <span class="highlight">wanneer de led blauw knippert</span>.</h3>
+      <p>De Go toont <span class="mono">PAIRING</span> en daarna <span class="mono">PUSH THE BUTTON ON BRAVO</span> met een aftelling van 30&nbsp;seconden. Tegelijkertijd knippert de led boven de ronde knop van Bravo snel blauw.</p>
+      <p>Druk eenmaal kort op de knop van Bravo (nadat het blauwe knipperen is begonnen). De Go schakelt over op <span class="mono">CONNECTED</span>. Beide apparaten bewaren de koppeling en verbinden voortaan vanzelf.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-pair-press", label: "skyBlip Bravo met de ronde knop gemarkeerd met Indrukken en de led blauw verlicht", marks: { button: t("devices.press"), led: t("devices.led") }, lamp: %i[blue], caption: "Druk eenmaal op de knop van Bravo terwijl de led snel blauw knippert." %>
+  </div>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">In de cockpit na het koppelen</h2>
+  <p>Na het koppelen maken Go en Bravo elke keer automatisch verbinding via Bluetooth Low Energy zodra beide aan staan, zonder kabel ertussen. In de cockpit van een licht vliegtuig of microlight is elke plek ruim binnen Bluetooth-bereik (enkele meters). Valt de verbinding weg, dan toont de Go rechtsboven op de radar <strong>BRAVO / NO LINK</strong>.</p>
+  <p>Plaats de Go met de antenne verticaal en vrij zicht op de lucht. De 1090&nbsp;MHz-antenne van Bravo zit intern, dus de stand is niet kritisch: hang hem aan het koord of leg hem bij de kap of voorruit, weg van metaal en koolstofvezel. Gekoppeld met een Go krijgt Bravo zelfs de GPS-tijd van de Go in een vliegerstas, al geeft zicht door het raam wel een groter ADS-B-bereik. Zie de <%= link_to_page "mount", label: "handleiding voor montage in de cockpit" %>.</p>
+  <ul>
+    <li><strong>Eén radar en één gegevensstroom:</strong> de Go voegt ADS-B en Mode&nbsp;S van Bravo samen met zijn eigen ADS-L en FLARM en stuurt alles via Bluetooth door naar je navigatie-app.</li>
+    <li><strong>Gedeeld alarm:</strong> de instelling <span class="mono">ALARM</span> op de Go regelt beide apparaten. De knop van Bravo indrukken of het aanraakvlak van de Go een seconde vasthouden zet beide stil.</li>
+    <li><strong>Samen uitschakelen op de grond:</strong> de knop op de Go of Bravo 2&nbsp;seconden ingedrukt houden schakelt beide uit zolang ze op de grond verbonden zijn. In de vlucht schakelt lang indrukken alleen dat apparaat uit.</li>
+    <li><strong>Eigen transponder verborgen:</strong> de Go geeft het ADS-B-adres van je actieve luchtvaartuig door aan Bravo. Op de grond met de transponder op <span class="mono">ALT</span> stelt de Go het luchtvaartuig voor dat Bravo hoort (<span class="mono">BRAVO HEARS</span>).</li>
+  </ul>
+</section>
+
+<section id="unpair" class="band">
+  <h2 class="section-title">Ontkoppelen of een probleem oplossen</h2>
+  <p>Om op de Go te ontkoppelen, open <span class="mono">SETTINGS</span> &gt; <span class="mono">SETUP</span> &gt; <span class="mono">BRAVO</span>, druk op <span class="mono">UNPAIR</span> en druk nogmaals op <span class="mono">UNPAIR</span> ter bevestiging. Als Bravo verbonden is, wist hij de koppeling tegelijkertijd. In Briefing verbind je een andere Bravo naast de Go en klik je op <strong>In plaats daarvan koppelen met ...</strong>.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Melding op de Go of in Briefing</th><th>Wat te doen</th></tr></thead>
+      <tbody>
+        <tr><th><span class="mono">NO BRAVO FOUND</span> / <span class="mono">NOT FOUND</span></th><td>Zet Bravo binnen een paar meter van de Go aan en probeer het opnieuw.</td></tr>
+        <tr><th><span class="mono">3 PHONES CONNECTED</span></th><td>De Go ondersteunt in totaal drie Bluetooth-verbindingen. Verbreek de verbinding met één telefoon of tablet voordat je Bravo koppelt.</td></tr>
+        <tr><th><span class="mono">NO DATA FROM BRAVO</span> / verlopen</th><td>Druk binnen 30&nbsp;seconden eenmaal op de knop van Bravo terwijl de led snel blauw knippert. Ingedrukt houden of beginnen vóór het knipperen telt niet.</td></tr>
+        <tr><th><span class="mono">UNKNOWN PROTOCOL</span> / <span class="mono">UPDATE NECESSARY</span></th><td><%= link_to_page "updates", label: "Werk zowel Go als Bravo bij" %> in Briefing en koppel opnieuw.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>
