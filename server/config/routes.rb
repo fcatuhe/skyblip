@@ -136,6 +136,7 @@ Rails.application.routes.draw do
       resource :not_tracked, only: :show
       resource :manifest, only: :show, defaults: { format: :json }
       resource :metar, only: :show, defaults: { format: :json }
+      resource :callsigns, only: :show, defaults: { format: :json }
     end
   end
 

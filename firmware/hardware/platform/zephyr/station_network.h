@@ -218,11 +218,13 @@ class UpdateServer : public ports::OtaTransport {
                           ByteSpan out, size_t& out_bytes) override;
     Status fetch_metar(int32_t latitude_1e7, int32_t longitude_1e7,
                        ports::MetarReport& out) override;
+    Status fetch_callsigns(const uint32_t* packed_ids, size_t id_count, ports::CallsignEntry* out,
+                           size_t capacity, size_t& out_count) override;
 
    private:
     static constexpr size_t kAnswerBytes = 2048;
 
-    enum class Task : uint8_t { None, Manifest, Header, List, Image, Metar };
+    enum class Task : uint8_t { None, Manifest, Header, List, Image, Metar, Callsigns };
 
     bool claim(Task task, const char* path, uint32_t offset_bytes);
     void finish() { task_ = Task::None; }

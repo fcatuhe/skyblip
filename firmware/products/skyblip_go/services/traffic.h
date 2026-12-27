@@ -14,6 +14,7 @@
 #include "core/traffic/versions.h"
 #include "products/skyblip_go/own_flarm.h"
 #include "products/skyblip_go/settings.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 #include "runtime/service.h"
 
 namespace skyblip::go {
@@ -50,6 +51,7 @@ class TrafficService : public runtime::Service {
     static radio::Verdict verdict_of(Status decoded);
 
     protocol::AdslUplink uplink_codec_{};
+    adsl_edge::CallsignUplink callsign_uplink_codec_{};
     protocol::AlptasReceiver alptas_receiver_{};
     bus::RfQueue& rf_;
     const Settings& settings_;
