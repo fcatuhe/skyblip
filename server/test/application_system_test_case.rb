@@ -38,6 +38,8 @@ end
 
 module WarmHttpCacheCupriteReset
   CLEAR_STORAGE_TYPES = "cookies,local_storage,indexeddb,service_workers,cache_storage"
+  CLOSE_TIMEOUT_SECONDS = 5.0
+  CLOSE_POLL_SECONDS = 0.005
 
   private
     def start_browser
@@ -67,12 +69,29 @@ module WarmHttpCacheCupriteReset
       old_targets = context.targets.values.select(&:page?)
       fresh = context.create_target
       context.instance_variable_set(:@default_target, fresh)
+      closing_ids = []
       old_targets.each do |target|
         next if target.id == fresh.id
 
-        context.close_target(target.id)
-      rescue Ferrum::NoSuchTargetError
-        nil
+        closing_ids << target.id
+        target_browser.command("Target.closeTarget", targetId: target.id)
+        context.delete_target(target.id)
+      rescue Ferrum::NoSuchTargetError, Ferrum::BrowserError
+        context.delete_target(target.id)
+      end
+      wait_for_targets_closed(target_browser, closing_ids)
+    end
+
+    def wait_for_targets_closed(target_browser, closing_ids)
+      return if closing_ids.empty?
+
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + CLOSE_TIMEOUT_SECONDS
+      loop do
+        live_ids = target_browser.command("Target.getTargets")["targetInfos"].map { it["targetId"] }
+        break if (closing_ids & live_ids).empty?
+        break if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
+
+        sleep CLOSE_POLL_SECONDS
       end
     end
 end
@@ -115,7 +134,11 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     recheckMs: 100,
     androidReconnectCooldownMs: 0,
     usbOpenRetryMs: 100,
-    usbOpenIntervalMs: 10
+    usbOpenIntervalMs: 10,
+    retryDelayMs: 10,
+    espDelayMs: 0,
+    espProbeWithinMs: 20,
+    espSyncTimeoutMs: 20
   }.freeze
 
   PAGE_PRELUDE = <<~JS.freeze
@@ -149,10 +172,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     end
   end
 
+  def teardown
+    teardown_without_webmock
+  end
+
   def after_teardown
     super
   ensure
     VCR.eject_cassette while VCR.current_cassette
+    WebMock.reset!
   end
 
   STIMULUS_CONNECTED = <<~JS.freeze
