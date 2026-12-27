@@ -1,0 +1,183 @@
+---
+title: "Qu'est-ce que l'U-space ? Guide pour pilotes"
+nav_title: Qu'est-ce que l'U-space
+slug: blog/qu-est-ce-que-l-u-space
+description: "Fonctionnement de l'U-space en espace contrôlé et non contrôlé, conformité SERA.6005(c) en ADS-L et réception du trafic."
+published_on: "2026-12-27"
+parent: blog
+updated_on: "2026-12-27"
+card_diagram: u_space_fork
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 décembre 2026</p>
+  <h1>Qu'est-ce que l'U-space ? Un guide pragmatique pour les pilotes</h1>
+  <p class="lede">L'U-space est le système européen de gestion numérique du trafic de drones. Les États membres désignent des volumes d'espace aérien comme U-space afin que des drones automatisés ou hors vue directe (BVLOS) puissent y opérer en sécurité. Que ces zones se déploient lentement ou rapidement en Europe, les pilotes attachés à la liberté de voler ont deux besoins pratiques : pouvoir continuer à traverser ces volumes facilement, et rester informés du trafic à l'intérieur.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Une seule bifurcation</h2>
+  <h3>Le fait d'être sous contrôle aérien ou non divise toute la réglementation en deux cas.</h3>
+  <p>Un volume U-space se superpose à un espace aérien contrôlé ou non contrôlé existant sans en modifier la classe. Trois règlements d'exécution européens sont entrés en application le 26 janvier 2023 : le règlement (UE)&nbsp;2021/664 fixe le cadre U-space, le règlement (UE)&nbsp;2021/665 adapte les services de la circulation aérienne, et le règlement (UE)&nbsp;2021/666 modifie les règles de l'air européennes (SERA) pour l'aviation habitée.</p>
+  <p>Pour un pilote d'aéronef habité, l'ensemble tient en deux situations :</p>
+  <ul>
+    <li><strong>Vous bénéficiez d'un service de contrôle aérien (espace contrôlé).</strong> Vos procédures ne changent pas. Le contrôle aérien assure la séparation et utilise la reconfiguration dynamique de l'espace aérien (règlement (UE)&nbsp;2021/664, article&nbsp;4) pour réduire ou déplacer les limites de l'U-space autour de votre vol afin que les drones restent ségrégués.</li>
+    <li><strong>Vous ne bénéficiez pas d'un service de contrôle aérien (espace non contrôlé, comme la classe&nbsp;G ou le VFR en classe&nbsp;E).</strong> Vous gardez accès à la zone sans clairance, sans plan de vol et sans compte auprès d'un opérateur de drones. En vertu de <strong>SERA.6005(c)</strong>, vous avez une seule obligation : rendre votre aéronef continuellement visible électroniquement par les fournisseurs de services U-space (USSP).</li>
+  </ul>
+  <%= render "shared/u_space_fork" %>
+</section>
+
+<section>
+  <h2 class="kicker">Qui fait quoi</h2>
+  <h3>Chaque acteur a un rôle précis, et la charge administrative repose sur le côté drone.</h3>
+  <p>L'U-space répartit les responsabilités entre quatre acteurs afin que l'aviation habitée, les drones et le contrôle aérien partagent une même image du ciel :</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Rôle</th>
+          <th scope="col">Ce qu'il fait</th>
+          <th scope="col">Ce dont il a besoin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Pilote habité (sans ATC)</th>
+          <td>Consulte les cartes et l'AIP pour repérer les volumes U-space, vole selon les règles VFR habituelles et assure la surveillance visuelle</td>
+          <td>Un émetteur de visibilité électronique accepté au titre de SERA.6005(c)</td>
+        </tr>
+        <tr>
+          <th scope="row">Exploitant de drone</th>
+          <td>Demande une autorisation numérique de vol avant le décollage, partage sa position en direct et agit pour éviter les aéronefs habités visibles (article&nbsp;11)</td>
+          <td>Contrat avec un USSP certifié et télémétrie drone conforme</td>
+        </tr>
+        <tr>
+          <th scope="row">USSP (U-space Service Provider)</th>
+          <td>Fournisseur numérique certifié assurant quatre services obligatoires pour les drones : identification réseau, géovigilance, autorisation de vol et information de trafic</td>
+          <td>Certification par l'autorité nationale ou l'EASA</td>
+        </tr>
+        <tr>
+          <th scope="row">CISP (Common Information Service)</th>
+          <td>Publie la source unique de référence pour les limites, restrictions et modifications dynamiques ATC afin que tous les USSP voient le même ciel</td>
+          <td>Fournisseur unique désigné ou fonction étatique</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Selon l'évaluation locale des risques de l'espace aérien, un État membre peut aussi ajouter les services d'information météorologique et de suivi de conformité aux obligations des USSP.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Être vu et voir le trafic</h2>
+  <h3>SERA.6005(c) traite le fait d'être vu. Rester informé du trafic demande un second lien.</h3>
+  <p>Traverser sereinement un volume U-space met en jeu deux sens distincts : émettre sa position pour respecter la règle, et recevoir le trafic pour savoir ce qui partage le ciel autour de soi.</p>
+  <p><strong>1. Être vu pour conserver l'accès.</strong> Le moyen acceptable de conformité de l'EASA, <strong>AMC1 SERA.6005(c)</strong> (décision ED&nbsp;2022/024/R), retient quatre voies techniques pour l'aviation habitée en U-space non contrôlé :</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Équipement</th>
+          <th scope="col">Fréquence ou lien</th>
+          <th scope="col">Certification</th>
+          <th scope="col">Usage pratique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">ADS-B Out (1090ES)</th>
+          <td>1090&nbsp;MHz</td>
+          <td>Certifié (OACI Annexe&nbsp;10 Vol.&nbsp;IV)</td>
+          <td>Voie standard pour l'IFR et les aéronefs équipés d'un transpondeur avec source GNSS certifiée</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-B Out (UAT)</th>
+          <td>978&nbsp;MHz</td>
+          <td>Certifié (OACI Annexe&nbsp;10 Vol.&nbsp;III)</td>
+          <td>Accepté là où il est déployé, bien que l'Europe n'ait pas standardisé l'UAT</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-L 4 SRD-860</th>
+          <td>868&nbsp;MHz (sans licence)</td>
+          <td>Non certifié (déclaration fabricant)</td>
+          <td>Boîtiers de poche sur batterie ou installés pour avions légers, ULM, planeurs, ballons et vol libre</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-L 4 Mobile</th>
+          <td>Réseau cellulaire 4G / 5G</td>
+          <td>Non certifié (application ou balise)</td>
+          <td>Passe par les réseaux mobiles coordonnés pour l'usage aérien, tributaire de la couverture en altitude</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Deux équipements courants en cabine ne répondent pas seuls à l'AMC1 SERA.6005(c). Un transpondeur Mode&nbsp;S sans ADS-B Out ne transmet aucune position GPS. Un FLARM ancien qui n'émet que son protocole propriétaire reste hors AMC1, sauf s'il émet aussi en ADS-L (proposé par mise à jour ou licence sur les matériels PowerFLARM récents) ou si l'autorité nationale approuve un moyen alternatif de conformité (AltMoC).</p>
+  <p>Parce que l'<%= link_to_page "ads-l", label: "ADS-L" %> ne demande ni ETSO ni Form&nbsp;1, un émetteur 868&nbsp;MHz conforme reste compact, autonome sur batterie et abordable. Notre article sur <%= link_to_page "blog/non-certified-e-conspicuity", label: "la visibilité électronique non certifiée" %> explique comment ce choix réglementaire permet d'équiper l'aviation légère sans installation certifiée à plusieurs milliers d'euros.</p>
+  <p><strong>2. Rester informé du trafic autour de soi.</strong> SERA.6005(c) fonctionne dans un seul sens : votre position parvient à l'USSP, qui la transmet aux exploitants de drones voisins afin qu'ils s'écartent au titre de l'article&nbsp;11 du règlement (UE)&nbsp;2021/664. La règle n'affiche pas automatiquement ces drones en retour sur votre écran.</p>
+  <p>Voir le trafic dans et autour d'un volume U-space associe deux couches :</p>
+  <ul>
+    <li><strong>La radio directe air-air</strong> reçoit les aéronefs proches en ADS-L, en FLARM et (avec un récepteur 1090&nbsp;MHz) en ADS-B en moins d'une seconde, sans réseau mobile ni serveur au sol. Les drones qui émettent directement en ADS-L apparaissent sur le même écran.</li>
+    <li><strong>Les liaisons sol-air et les applications réseau</strong> ramènent le trafic qui n'existe que sur les serveurs au sol. Un <%= link_to_page "blog/ground-to-air", label: "relais sol-air ADS-L sur 869,525 MHz" %> ou une application connectée aux flux USSP peut renvoyer vers le cockpit les drones et les trafics d'autres systèmes là où la couverture existe.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Questions de cockpit</h2>
+  <h3>Cinq réponses pratiques pour les pilotes VFR.</h3>
+  <ul>
+    <li><strong>Les pilotes VFR peuvent-ils encore traverser un U-space ?</strong> Oui. La désignation laisse l'espace non contrôlé ouvert aux aéronefs habités qui restent visibles électroniquement selon SERA.6005(c).</li>
+    <li><strong>Faut-il s'inscrire chez un USSP ou payer un abonnement ?</strong> Non. Les contrats USSP concernent les exploitants de drones. Les pilotes habités émettent sur un standard accepté.</li>
+    <li><strong>Qui a la priorité ?</strong> L'aviation habitée garde la priorité. Dès que l'USSP transmet l'information de trafic d'un aéronef habité visible, l'exploitant du drone doit prendre les mesures d'évitement.</li>
+    <li><strong>Où figurent les limites des zones U-space ?</strong> Les États membres publient les volumes U-space dans l'AIP et dans les zones géographiques UAS, repris par les applications de navigation avec les autres espaces.</li>
+    <li><strong>L'U-space modifie-t-il les obligations de transpondeur ?</strong> Non. Là où l'espace impose un transpondeur Mode&nbsp;S ou ADS-B, conservez-le et utilisez-le comme avant.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Où en est l'Europe</h2>
+  <h3>Les premières zones actives ciblent des volumes précis à basse altitude.</h3>
+  <p>Le cadre juridique s'applique depuis janvier 2023 et le déploiement opérationnel passe désormais des essais aux zones actives. L'Italie a mis en service un espace U-space certifié à San Salvo (Abruzzes) le 1<sup>er</sup> janvier 2026, sur un rayon de 12&nbsp;km jusqu'à 120&nbsp;m AGL en classe&nbsp;G avec l'ENAC, l'ENAV et D-Flight. La Suisse a préparé sa première zone U-space opérationnelle autour de Zurich pour fin 2026. En France, en Espagne, en Allemagne, en Belgique et aux Pays-Bas, des démonstrateurs comme U-ELCOME et BURDI de SESAR ainsi que des sites industriels comme Anvers et Rotterdam valident l'exploitation multi-fournisseurs, tandis que les États membres poursuivent avec l'EASA la simplification du déploiement.</p>
+  <p>Les premiers volumes U-space visent des secteurs précis à basse altitude : ports, couloirs industriels, liaisons médicales et abords urbains. S'équiper d'un standard ouvert prépare le cockpit aussi bien pour le trafic air-air quotidien que pour les zones U-space qui s'ouvrent.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Rester prêt</h2>
+  <h3>Un équipement pragmatique préserve l'accès et apporte le trafic au cockpit.</h3>
+  <p>Se préparer à l'U-space repose sur les mêmes réflexes qui renforcent déjà la détection du trafic au quotidien :</p>
+  <ol>
+    <li><strong>Vérifier les volumes actifs avant le vol.</strong> Consulter l'AIP et son application de navigation pour repérer les zones U-space et leurs plafonds.</li>
+    <li><strong>Voler avec un émetteur ouvert accepté.</strong> Si l'appareil n'a pas déjà d'ADS-B Out 1090&nbsp;MHz certifié, un boîtier ADS-L 4 SRD-860 non certifié répond à AMC1 SERA.6005(c) sur batterie et sans formalité d'installation. Renseigner l'adresse OACI réelle lorsque l'aéronef possède un transpondeur Mode&nbsp;S, et vérifier un fix GPS 3D avant le décollage.</li>
+    <li><strong>Combiner radio directe et relais sol-air ou couche réseau.</strong> La réception directe 868&nbsp;MHz et 1090&nbsp;MHz couvre immédiatement les aéronefs voisins sans réseau cellulaire, tandis que les relais sol et les applications ajoutent les trafics issus des serveurs au sol.</li>
+    <li><strong>Maintenir la surveillance visuelle.</strong> Les petits drones restent difficiles à repérer à l'œil nu, et l'écran vient appuyer la veille visuelle sans la remplacer.</li>
+  </ol>
+  <p>C'est l'approche pragmatique de skyBlip. Un <%= link_to_page "features", label: "skyBlip Go" %> de poche (dès 68&nbsp;&euro;) émet en ADS-L pour répondre à SERA.6005(c) et reçoit l'ADS-L et le FLARM en air-air. Associé à un skyBlip Bravo en <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>, il ajoute la réception ADS-B 1090&nbsp;MHz sur le même radar e-paper et envoie le trafic en Bluetooth vers les applications de navigation. Au sol, des stations sol-air ADS-L comme <%= link_to_page "blog/ground-to-air", label: "skyPost" %> visent à relayer le trafic local du réseau au sol vers les cockpits sur 869,525&nbsp;MHz. Tout émetteur ADS-L conforme et tout récepteur compatible reposent sur le même standard ouvert, ce qui laisse chaque pilote libre de son matériel et libre de voler.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Commission européenne</strong> &middot; <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/664/oj/eng">Règlement (UE) 2021/664</a>, <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/665/oj/eng">Règlement (UE) 2021/665</a> et <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/666/oj/eng">Règlement (UE) 2021/666</a>, applicables depuis le 26 janvier 2023.
+      <span class="support">Cadre U-space (articles 2, 3, 4 et 11), règles ATM/ANS de reconfiguration dynamique et obligation SERA.6005(c) de visibilité électronique hors ATC.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-u-space-regulation-eu-2021664">Easy Access Rules for U-space</a> et <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ED Decision 2022/024/R</a> (AMC1 SERA.6005(c) et ADS-L 4 SRD-860 Issue&nbsp;2).
+      <span class="support">Moyens acceptés de visibilité électronique (ADS-B Out 1090ES, UAT, ADS-L 4 SRD-860 et ADS-L 4 Mobile) et déclaration fabricant non certifiée pour l'ADS-L.</span>
+    </li>
+    <li>
+      <strong>D-Flight (Groupe ENAV)</strong> &middot; <a href="https://www.d-flight.it/new_portal/en/">d-flight.it</a>, et <strong>SESAR Joint Undertaking</strong> &middot; <a href="https://www.sesarju.eu/projects/U-ELCOME">démonstrateur U-ELCOME</a>.
+      <span class="support">Plateforme U-space certifiée en Italie (mise en service à San Salvo le 1er janvier 2026) et démonstrations européennes multi-pays.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %>, <%= link_to_page "blog/non-certified-e-conspicuity", label: "Visibilité électronique non certifiée" %>, <%= link_to_page "blog/adsb-sil-and-layers", label: "Les deux couches de trafic en Europe" %>, <%= link_to_page "blog/ground-to-air", label: "Sol-air et skyPost" %> et <%= link_to_page "blog/one-protocol-one-database", label: "Un protocole, une base" %>.
+      <span class="support">Complémentarité entre ADS-L, réception 1090&nbsp;MHz et liaisons sol-air en aviation légère.</span>
+    </li>
+  </ul>
+</section>

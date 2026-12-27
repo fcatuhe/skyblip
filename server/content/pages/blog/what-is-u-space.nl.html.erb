@@ -1,0 +1,183 @@
+---
+title: "Wat is U-space? Praktische gids voor piloten"
+nav_title: Wat is U-space
+slug: blog/wat-is-u-space
+description: "Hoe Europees U-space werkt in gecontroleerd en ongecontroleerd luchtruim, hoe SERA.6005(c) werkt met ADS-L en hoe je verkeer ziet."
+published_on: "2026-12-27"
+parent: blog
+updated_on: "2026-12-27"
+card_diagram: u_space_fork
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 december 2026</p>
+  <h1>Wat is U-space? Een pragmatische gids voor piloten</h1>
+  <p class="lede">U-space is het Europese digitale verkeersmanagementsysteem voor drones. Lidstaten wijzen specifieke luchtruimvolumes aan als U-space zodat geautomatiseerde drones en vluchten buiten zicht (BVLOS) daar veilig kunnen plaatsvinden. Of die zones nu langzaam of snel groeien in Europa, piloten die hechten aan vliegvrijheid hebben twee praktische dingen nodig: eenvoudige toegang om door die zones te vliegen, en duidelijke verkeersinformatie zodra ze erin zitten.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Eén splitsing</h2>
+  <h3>Of de luchtverkeersleiding met je spreekt deelt het hele regelboek in twee gevallen.</h3>
+  <p>Een U-space-volume ligt over bestaand gecontroleerd of ongecontroleerd luchtruim heen en laat de onderliggende luchtruimklasse ongewijzigd. Drie EU-uitvoeringsverordeningen gelden sinds 26 januari 2023: Verordening (EU)&nbsp;2021/664 legt het U-space-kader vast, Verordening (EU)&nbsp;2021/665 past luchtverkeersdiensten aan en Verordening (EU)&nbsp;2021/666 wijzigt de Europese luchtverkeersregels (SERA) voor bemande luchtvaart.</p>
+  <p>Voor een piloot van een bemand luchtvaartuig zijn er twee situaties:</p>
+  <ul>
+    <li><strong>Je ontvangt luchtverkeersleiding (gecontroleerd luchtruim).</strong> Je cockpitprocedures blijven gelijk. De verkeersleiding separeert je en gebruikt dynamische herconfiguratie van het luchtruim (Verordening (EU)&nbsp;2021/664, artikel&nbsp;4) om de U-space-grenzen rond je vlucht aan te passen zodat drones gescheiden blijven.</li>
+    <li><strong>Je ontvangt geen luchtverkeersleiding (ongecontroleerd luchtruim, zoals klasse&nbsp;G of VFR in klasse&nbsp;E).</strong> Je houdt toegang tot het luchtruim zonder klaring, zonder vliegplan en zonder account bij een drone-aanbieder. Onder <strong>SERA.6005(c)</strong> geldt één verplichting: maak je luchtvaartuig continu elektronisch zichtbaar voor U-space-dienstverleners (USSP's).</li>
+  </ul>
+  <%= render "shared/u_space_fork" %>
+</section>
+
+<section>
+  <h2 class="kicker">Wie doet wat</h2>
+  <h3>Elke partij heeft een eigen taak, en de administratieve last ligt aan de dronekant.</h3>
+  <p>U-space verdeelt de verantwoordelijkheden over vier rollen zodat bemande luchtvaart, drones en luchtverkeersleiding hetzelfde luchtbeeld delen:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Rol</th>
+          <th scope="col">Wat deze doet</th>
+          <th scope="col">Wat ervoor nodig is</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Bemande piloot (geen ATC)</th>
+          <td>Controleert kaarten en AIP op U-space-grenzen, vliegt volgens normale VFR-regels en kijkt naar buiten</td>
+          <td>Eén geaccepteerde zender voor elektronische zichtbaarheid onder SERA.6005(c)</td>
+        </tr>
+        <tr>
+          <th scope="row">Drone-exploitant</th>
+          <td>Vraagt voor vertrek digitale vliegtoestemming aan, deelt live positie en wijkt uit voor zichtbare bemande luchtvaartuigen (artikel&nbsp;11)</td>
+          <td>Contract met een gecertificeerde USSP en conforme dronetelemetrie</td>
+        </tr>
+        <tr>
+          <th scope="row">USSP (U-space Service Provider)</th>
+          <td>Gecertificeerde digitale aanbieder met vier verplichte diensten voor drones: netwerkidentificatie, geobewustzijn, vluchttoestemming en verkeersinformatie</td>
+          <td>Certificering door de nationale autoriteit of EASA</td>
+        </tr>
+        <tr>
+          <th scope="row">CISP (Common Information Service)</th>
+          <td>Publiceert de enige gezaghebbende bron voor grenzen, beperkingen en dynamische ATC-wijzigingen zodat alle USSP's hetzelfde luchtruim zien</td>
+          <td>Aangewezen enkele aanbieder of overheidsfunctie</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Op basis van de lokale luchtruimrisicoanalyse kan een lidstaat ook weersinformatie en nalevingsbewaking toevoegen aan de verplichte USSP-diensten.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gezien worden en verkeer zien</h2>
+  <h3>SERA.6005(c) regelt gezien worden. Zelf verkeer zien vraagt een tweede schakel.</h3>
+  <p>Ontspannen door U-space vliegen kent twee richtingen: je positie uitzenden om aan de regel te voldoen, en verkeer ontvangen zodat je weet wat er om je heen vliegt.</p>
+  <p><strong>1. Gezien worden om toegang te behouden.</strong> EASA's Acceptable Means of Compliance, <strong>AMC1 SERA.6005(c)</strong> (ED Decision 2022/024/R), erkent vier technische wegen voor bemande luchtvaartuigen in ongecontroleerd U-space:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Apparatuur</th>
+          <th scope="col">Frequentie of pad</th>
+          <th scope="col">Certificering</th>
+          <th scope="col">Praktische inzet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">ADS-B Out (1090ES)</th>
+          <td>1090&nbsp;MHz</td>
+          <td>Gecertificeerd (ICAO Annex&nbsp;10 Vol.&nbsp;IV)</td>
+          <td>Standaardpad voor IFR en transponder-vliegtuigen met gecertificeerde GNSS-bron</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-B Out (UAT)</th>
+          <td>978&nbsp;MHz</td>
+          <td>Gecertificeerd (ICAO Annex&nbsp;10 Vol.&nbsp;III)</td>
+          <td>Geaccepteerd waar uitgerold, al heeft Europa UAT niet gestandaardiseerd</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-L 4 SRD-860</th>
+          <td>868&nbsp;MHz (vergunningvrij)</td>
+          <td>Ongecertificeerd (fabrikantverklaring)</td>
+          <td>Compacte batterij- of inbouwkastjes voor lichte vliegtuigen, ULM's, zweefvliegtuigen, ballonnen en vrije vlucht</td>
+        </tr>
+        <tr>
+          <th scope="row">ADS-L 4 Mobile</th>
+          <td>4G / 5G mobiel</td>
+          <td>Ongecertificeerd (app of tracker)</td>
+          <td>Gebruikt voor luchtvaart gecoördineerde mobiele netwerken, afhankelijk van dekking op hoogte</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Twee veelgebruikte cockpitapparaten voldoen op zichzelf niet aan AMC1 SERA.6005(c). Een Mode&nbsp;S-transponder zonder ADS-B Out zendt geen GPS-positie uit. Een oudere FLARM die alleen het eigen protocol uitzendt valt buiten AMC1, tenzij het toestel ook ADS-L uitzendt (via update of licentie op nieuwere PowerFLARM-hardware) of de nationale autoriteit een Alternative Means of Compliance (AltMoC) goedkeurt.</p>
+  <p>Doordat <%= link_to_page "ads-l", label: "ADS-L" %> geen ETSO en geen Form&nbsp;1 vereist, blijft een conforme 868&nbsp;MHz-zender klein, op batterij en betaalbaar. Ons artikel over <%= link_to_page "blog/non-certified-e-conspicuity", label: "ongecertificeerde elektronische zichtbaarheid" %> licht toe waarom deze grens de lichte luchtvaart zonder duizenden euro's kostende inbouw bereikbaar houdt.</p>
+  <p><strong>2. Geïnformeerd blijven over verkeer om je heen.</strong> SERA.6005(c) werkt één kant op: jouw positie gaat naar de USSP, en die stuurt een melding naar nabije drone-exploitanten zodat zij uitwijken onder artikel&nbsp;11 van Verordening (EU)&nbsp;2021/664. De regel zet die drones niet automatisch terug op jouw scherm.</p>
+  <p>Verkeer zien in en rond een U-space-volume combineert twee lagen:</p>
+  <ul>
+    <li><strong>Directe lucht-luchtradio</strong> ontvangt nabije ADS-L-, FLARM- en (met een 1090&nbsp;MHz-ontvanger) ADS-B-toestellen binnen een seconde, zonder mobiel netwerk of grondserver ertussen. Drones die rechtstreeks ADS-L uitzenden verschijnen op hetzelfde scherm.</li>
+    <li><strong>Grond-lucht-uplinks en netwerkapps</strong> brengen verkeer terug dat alleen op grondservers staat. Een <%= link_to_page "blog/ground-to-air", label: "ADS-L-gronduplink op 869,525 MHz" %> of een verkeersapp gekoppeld aan USSP-feeds kan drones en ander verkeer terugsturen naar de cockpit waar dekking bestaat.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Cockpitvragen</h2>
+  <h3>Vijf praktische antwoorden voor VFR-piloten.</h3>
+  <ul>
+    <li><strong>Mogen VFR-piloten nog door U-space vliegen?</strong> Ja. Aanwijzing houdt ongecontroleerd luchtruim open voor bemande luchtvaartuigen die onder SERA.6005(c) elektronisch zichtbaar zijn.</li>
+    <li><strong>Moeten piloten zich registreren bij een USSP of betalen?</strong> Nee. USSP-contracten gelden voor drone-exploitanten. Bemande piloten zenden uit via een geaccepteerde standaard.</li>
+    <li><strong>Wie heeft voorrang?</strong> Bemande luchtvaartuigen houden voorrang. Zodra de USSP verkeersinformatie over een zichtbaar bemand toestel doorgeeft, moet de drone-exploitant uitwijken.</li>
+    <li><strong>Waar staan U-space-grenzen?</strong> Lidstaten publiceren U-space-volumes in de AIP en in de UAS-geografische zones, die navigatieapps tonen naast andere luchtruimgebieden.</li>
+    <li><strong>Verandert U-space iets aan transponderplichten?</strong> Nee. Waar het luchtruim een Mode&nbsp;S- of ADS-B-transponder vereist, gebruik je die net als voorheen.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Stand van zaken in Europa</h2>
+  <h3>De eerste actieve zones starten op gerichte plekken op lage hoogte.</h3>
+  <p>Het juridische kader geldt sinds januari 2023 en de invoering schuift nu op van proeven naar actieve zones. Italië activeerde op 1 januari 2026 een gecertificeerde U-space in San Salvo (Abruzzen), met een straal van 12&nbsp;km tot 120&nbsp;m AGL in klasse&nbsp;G onder ENAC, ENAV en D-Flight. Zwitserland bereidde zijn eerste operationele U-space rond Zürich voor tegen eind 2026. In Frankrijk, Spanje, Duitsland, België en Nederland testen demonstratieprogramma's zoals SESAR's U-ELCOME en BURDI en industriële hubs zoals Antwerpen en Rotterdam de samenwerking tussen meerdere aanbieders, terwijl lidstaten met EASA werken aan verdere vereenvoudiging.</p>
+  <p>Vroege U-space-volumes richten zich op concrete gebieden op lage hoogte: havens, industriële corridors, medische routes en stadsranden. Vliegen met een open standaard maakt de cockpit klaar voor zowel het dagelijkse lucht-luchtverkeer als nieuwe U-space-zones zodra die openen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Klaar blijven</h2>
+  <h3>Een pragmatische uitrusting houdt toegang open en brengt verkeer in de cockpit.</h3>
+  <p>Voorbereid zijn op U-space vraagt dezelfde gewoonten die het verkeersbeeld elke vlucht verbeteren:</p>
+  <ol>
+    <li><strong>Controleer actieve volumes voor de vlucht.</strong> Bekijk de AIP en je navigatieapp op aangewezen U-space-zones en hun bovengrenzen.</li>
+    <li><strong>Vlieg met een geaccepteerde open zender.</strong> Heeft het toestel geen gecertificeerde 1090&nbsp;MHz ADS-B Out, dan voldoet een ongecertificeerd ADS-L 4 SRD-860-kastje op batterij aan AMC1 SERA.6005(c) zonder inbouwpapierwerk. Vul het echte ICAO-adres in als het vliegtuig een Mode&nbsp;S-transponder heeft en controleer vóór vertrek een 3D-GPS-fix.</li>
+    <li><strong>Combineer directe radio met gronduplinks of een netwerklaag.</strong> Directe ontvangst op 868&nbsp;MHz en 1090&nbsp;MHz toont nabije vliegtuigen meteen zonder mobiel bereik, terwijl gronduplinks en apps verkeer uit grondnetwerken toevoegen.</li>
+    <li><strong>Blijf naar buiten kijken.</strong> Kleine drones zijn visueel lastig te zien en elektronische schermen ondersteunen de uitkijk zonder die te vervangen.</li>
+  </ol>
+  <p>Dat is de pragmatische aanpak achter skyBlip. Een <%= link_to_page "features", label: "skyBlip Go" %> op zakformaat (vanaf &euro;68) zendt ADS-L uit voor SERA.6005(c) en ontvangt ADS-L en FLARM direct lucht-lucht. Gekoppeld aan skyBlip Bravo als <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> voegt hij 1090&nbsp;MHz ADS-B-ontvangst toe op dezelfde e-paperradar en stuurt het verkeer via Bluetooth naar navigatieapps. Op de grond zijn ADS-L-uplinkstations zoals <%= link_to_page "blog/ground-to-air", label: "skyPost" %> bedoeld om lokaal grondnetwerkverkeer op 869,525&nbsp;MHz terug naar cockpits te zenden. Elke conforme ADS-L-zender en compatibele ontvanger gebruikt dezelfde open standaard, zodat piloten vrij blijven in hun apparatuur en vrij om te vliegen.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Europese Commissie</strong> &middot; <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/664/oj/eng">Verordening (EU) 2021/664</a>, <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/665/oj/eng">Verordening (EU) 2021/665</a> en <a href="https://eur-lex.europa.eu/eli/reg_impl/2021/666/oj/eng">Verordening (EU) 2021/666</a>, van toepassing sinds 26 januari 2023.
+      <span class="support">U-space-kader (artikelen 2, 3, 4 en 11), ATM/ANS-regels voor dynamische herconfiguratie en SERA.6005(c) voor elektronische zichtbaarheid zonder ATC.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-u-space-regulation-eu-2021664">Easy Access Rules for U-space</a> en <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ED Decision 2022/024/R</a> (AMC1 SERA.6005(c) en ADS-L 4 SRD-860 Issue&nbsp;2).
+      <span class="support">Geaccepteerde middelen (1090ES ADS-B Out, UAT, ADS-L 4 SRD-860 en ADS-L 4 Mobile) en ongecertificeerde fabrikantverklaring voor ADS-L.</span>
+    </li>
+    <li>
+      <strong>D-Flight (ENAV Group)</strong> &middot; <a href="https://www.d-flight.it/new_portal/en/">d-flight.it</a>, en <strong>SESAR Joint Undertaking</strong> &middot; <a href="https://www.sesarju.eu/projects/U-ELCOME">U-ELCOME Digital Sky Demonstrator</a>.
+      <span class="support">Italië's gecertificeerde U-space-platform (operationele start San Salvo op 1 januari 2026) en Europese demonstraties in meerdere landen.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "ads-l", label: "Wat is ADS-L?" %>, <%= link_to_page "blog/non-certified-e-conspicuity", label: "Ongecertificeerde zichtbaarheid" %>, <%= link_to_page "blog/adsb-sil-and-layers", label: "Europa's twee verkeerslagen" %>, <%= link_to_page "blog/ground-to-air", label: "Grond-lucht en skyPost" %> en <%= link_to_page "blog/one-protocol-one-database", label: "Eén protocol, één database" %>.
+      <span class="support">Hoe ADS-L, 1090&nbsp;MHz-ontvangst en grond-lucht-uplinks samenwerken in de lichte luchtvaart.</span>
+    </li>
+  </ul>
+</section>
