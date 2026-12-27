@@ -36,6 +36,7 @@ class SettingsStore : public common::SettingsStore {
     void load() {
         fallback_ = settings::Fallback::None;
         newer_kept_ = false;
+        legacy_migration_due_ = false;
         legacy_cleanup_due_ = false;
         stored_bytes_ = 0;
         if (!key_value_.ready()) return;
@@ -64,7 +65,17 @@ class SettingsStore : public common::SettingsStore {
     }
 
     void retire_legacy() {
-        if (!legacy_cleanup_due_ || !key_value_.ready()) return;
+        if (!key_value_.ready()) return;
+        if (legacy_migration_due_) {
+            uint8_t sealed[kSettingsBlobBytes];
+            const size_t sealed_bytes = skypost::to_blob(settings_, sealed, sizeof(sealed));
+            if (sealed_bytes == 0) return;
+            if (!is_ok(key_value_.write(kSettingsKey, sealed, sealed_bytes))) return;
+            remember(sealed, sealed_bytes);
+            legacy_migration_due_ = false;
+            legacy_cleanup_due_ = true;
+        }
+        if (!legacy_cleanup_due_) return;
         if (is_ok(key_value_.erase(kLegacySettingsKey))) legacy_cleanup_due_ = false;
     }
 
@@ -106,6 +117,10 @@ class SettingsStore : public common::SettingsStore {
             return Status::Down;
         }
         remember(blob, bytes);
+        if (legacy_migration_due_) {
+            legacy_migration_due_ = false;
+            legacy_cleanup_due_ = true;
+        }
         return Status::Ok;
     }
 
@@ -192,13 +207,7 @@ class SettingsStore : public common::SettingsStore {
             fallback_ = settings::Fallback::Defaults;
             return;
         }
-        uint8_t sealed[kSettingsBlobBytes];
-        const size_t sealed_bytes = skypost::to_blob(migrated, sealed, sizeof(sealed));
-        if (sealed_bytes == 0) return;
-        if (is_ok(key_value_.write(kSettingsKey, sealed, sealed_bytes))) {
-            remember(sealed, sealed_bytes);
-            legacy_cleanup_due_ = true;
-        }
+        legacy_migration_due_ = true;
     }
 
     Settings& settings_;
@@ -208,6 +217,7 @@ class SettingsStore : public common::SettingsStore {
     uint8_t stored_[kSettingsBlobBytes]{};
     size_t stored_bytes_{0};
     bool newer_kept_{false};
+    bool legacy_migration_due_{false};
     bool legacy_cleanup_due_{false};
     settings::Fallback fallback_{settings::Fallback::None};
 };

@@ -333,9 +333,8 @@ TEST_CASE(
 
     uint8_t probe[skypost::kSettingsBlobBytes]{};
     size_t probe_bytes = 0;
-    CHECK(is_ok(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
-                                     probe_bytes)));
-    CHECK(settings::sealed(probe, probe_bytes));
+    CHECK(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
+                               probe_bytes) == Status::NotFound);
     REQUIRE(is_ok(trial.key_value.read(skypost::LinkService::kLegacySettingsKey, probe,
                                        sizeof(probe), probe_bytes)));
     skypost::Settings rollback_read{};
@@ -343,13 +342,36 @@ TEST_CASE(
     CHECK(std::string(rollback_read.wifi_ssid) == "TrialNet");
     CHECK(std::string(rollback_read.wifi_passphrase) == "rollbacksafe9");
 
-    trial.pps = true;
-    trial.seconds(3);
-    REQUIRE(trial.snapshot().update.confirmed);
-    CHECK(trial.key_value.read(skypost::LinkService::kLegacySettingsKey, probe, sizeof(probe),
-                               probe_bytes) == Status::NotFound);
-    CHECK(is_ok(trial.key_value.read(skypost::LinkService::kSettingsKey, probe, sizeof(probe),
-                                     probe_bytes)));
+    skypost::Settings edited_on_old{};
+    std::strcpy(edited_on_old.wifi_ssid, "EditedOnOld");
+    std::strcpy(edited_on_old.wifi_passphrase, "freshpass42");
+    std::strcpy(edited_on_old.station_name, "EDITED-DECK");
+    uint8_t edited_blob[skypost::kLegacySettingsBlobBytes]{};
+    REQUIRE(skypost::to_legacy_v2_blob(edited_on_old, edited_blob, sizeof(edited_blob)) ==
+            sizeof(edited_blob));
+
+    TBeamRig reupgraded;
+    reupgraded.dfu.image_confirmed = false;
+    reupgraded.pps = false;
+    reupgraded.wifi.accepted_passphrase = "freshpass42";
+    REQUIRE(is_ok(reupgraded.key_value.write(skypost::LinkService::kLegacySettingsKey, edited_blob,
+                                             sizeof(edited_blob))));
+    reupgraded.bring_up();
+    CHECK(std::string(reupgraded.product.settings().wifi_ssid) == "EditedOnOld");
+    CHECK(std::string(reupgraded.product.settings().wifi_passphrase) == "freshpass42");
+    CHECK(std::string(reupgraded.product.settings().station_name) == "EDITED-DECK");
+
+    reupgraded.pps = true;
+    reupgraded.seconds(3);
+    REQUIRE(reupgraded.snapshot().update.confirmed);
+    CHECK(reupgraded.key_value.read(skypost::LinkService::kLegacySettingsKey, probe, sizeof(probe),
+                                    probe_bytes) == Status::NotFound);
+    REQUIRE(is_ok(reupgraded.key_value.read(skypost::LinkService::kSettingsKey, probe,
+                                            sizeof(probe), probe_bytes)));
+    CHECK(settings::sealed(probe, probe_bytes));
+    skypost::Settings confirmed_read{};
+    REQUIRE(skypost::from_blob(probe, probe_bytes, confirmed_read) == Status::Ok);
+    CHECK(std::string(confirmed_read.wifi_ssid) == "EditedOnOld");
 }
 
 TEST_CASE(
