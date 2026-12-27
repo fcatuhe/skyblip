@@ -8,7 +8,6 @@ require "yaml"
 class ZephyrSdkPinTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
   PINS_FILE = File.join(ROOT, "firmware/zephyr-sdk.sha256")
-  SCRIPTS = %w[scripts/setup_zephyr_ci.sh scripts/build_local.sh].freeze
   ARCHES = %w[aarch64 x86_64].freeze
 
   def test_zephyr_sdk_archives_are_pinned_for_both_linux_architectures
@@ -38,12 +37,15 @@ class ZephyrSdkPinTest < Minitest::Test
   end
 
   def test_zephyr_install_scripts_verify_against_the_committed_pins_not_a_remote_checksum_file
-    SCRIPTS.each do |path|
-      source = File.read(File.join(ROOT, path))
-      refute_includes source, "sha256.sum", "#{path} still downloads sha256.sum from the network"
-      assert_includes source, "firmware/zephyr-sdk.sha256", "#{path} must read firmware/zephyr-sdk.sha256"
-      assert_includes source, "sha256sum -c", "#{path} must verify downloads with sha256sum -c"
-    end
+    setup_source = File.read(File.join(ROOT, "scripts/setup_zephyr_ci.sh"))
+    refute_includes setup_source, "sha256.sum", "scripts/setup_zephyr_ci.sh still downloads sha256.sum from the network"
+    assert_includes setup_source, "firmware/zephyr-sdk.sha256", "scripts/setup_zephyr_ci.sh must read firmware/zephyr-sdk.sha256"
+    assert_includes setup_source, "sha256sum -c", "scripts/setup_zephyr_ci.sh must verify downloads with sha256sum -c"
+
+    local_source = File.read(File.join(ROOT, "scripts/build_local.sh"))
+    assert_includes local_source, "scripts/setup_zephyr_ci.sh", "scripts/build_local.sh must delegate SDK setup to scripts/setup_zephyr_ci.sh"
+    refute_includes local_source, "curl", "scripts/build_local.sh must not download SDK archives itself"
+    refute_includes local_source, "sha256.sum", "scripts/build_local.sh still references sha256.sum"
   end
 
   def test_firmware_workflow_keys_the_zephyr_sdk_cache_on_the_committed_pins
@@ -118,6 +120,45 @@ class ZephyrSdkPinTest < Minitest::Test
       assert_equal [ "blobs fetch hal_espressif", "blobs fetch hal_espressif" ], File.readlines(west_log, chomp: true)
       assert_includes File.read(curl_log), xtensa
       assert File.executable?(File.join(env["HOME"], ".cache/zephyr-sdk/zephyr-sdk-#{version}/gnu/xtensa-espressif_esp32s3_zephyr-elf/bin/xtensa-espressif_esp32s3_zephyr-elf-gcc"))
+    end
+  end
+
+  def test_setup_zephyr_ci_supports_local_overrides_multiple_products_and_update_flag
+    host = "linux-#{`uname -m`.strip}"
+    version = "9.8.7"
+    minimal = "zephyr-sdk-#{version}_#{host}_minimal.tar.xz"
+    toolchain = "toolchain_gnu_#{host}_arm-zephyr-eabi.tar.xz"
+    xtensa = "toolchain_gnu_#{host}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz"
+
+    in_stubbed_tree(version:, minimal:, toolchain:, xtensa:, espressif: true) do |env, root, _server_dir, _curl_log|
+      local_venv = File.join(root, ".venv")
+      local_sdk = File.join(env["HOME"], ".local/opt")
+      FileUtils.cp_r(File.join(root, ".zephyr-venv"), local_venv)
+      west_log = File.join(root, "west.log")
+      write_executable(File.join(local_venv, "bin/west"), <<~SH)
+        #!/bin/sh
+        printf '%s\\n' "$*" >> "#{west_log}"
+        exit 0
+      SH
+
+      local_env = env.merge(
+        "SKYBLIP_VENV" => local_venv,
+        "SKYBLIP_SDK_BASE" => local_sdk,
+        "SKYBLIP_BLOB_RETRY_DELAY" => "0"
+      )
+      output, status = Open3.capture2e(local_env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", "skypost", chdir: root)
+      assert status.success?, output
+      assert File.executable?(File.join(local_sdk, "zephyr-sdk-#{version}/gnu/xtensa-espressif_esp32s3_zephyr-elf/bin/xtensa-espressif_esp32s3_zephyr-elf-gcc"))
+      assert_equal [ "blobs fetch hal_espressif" ], File.readlines(west_log, chomp: true)
+
+      output, status = Open3.capture2e(local_env.merge("SKYBLIP_UPDATE" => "1"),
+        File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", "skypost", chdir: root)
+      assert status.success?, output
+      assert_equal [
+        "blobs fetch hal_espressif",
+        "update --narrow --fetch-opt=--depth=1",
+        "blobs fetch hal_espressif"
+      ], File.readlines(west_log, chomp: true)
     end
   end
 

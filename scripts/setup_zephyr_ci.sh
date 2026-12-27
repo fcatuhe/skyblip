@@ -2,15 +2,16 @@
 set -euo pipefail
 
 mode=${1:-build}
-product=${2:-}
+shift || true
+products=("$@")
 case "$mode" in
   build|twister) ;;
-  *) echo "usage: setup_zephyr_ci.sh [build|twister] [product]" >&2; exit 1 ;;
+  *) echo "usage: setup_zephyr_ci.sh [build|twister] [product...]" >&2; exit 1 ;;
 esac
 
 root=$(pwd)
-venv=$root/.zephyr-venv
-sdk_base=$HOME/.cache/zephyr-sdk
+venv=${SKYBLIP_VENV:-$root/.zephyr-venv}
+sdk_base=${SKYBLIP_SDK_BASE:-$HOME/.cache/zephyr-sdk}
 python=$venv/bin/python3
 west=$venv/bin/west
 espressif=$root/modules/hal/espressif
@@ -27,15 +28,21 @@ fi
 wants_espressif() { grep -qs -- '- hal_espressif$' "$root/firmware/west.yml"; }
 needs_espressif() {
   [ "$mode" = build ] && wants_espressif || return 1
-  if [ -z "$product" ]; then return 0; fi
-  grep -qs '^skyblip_product_board(.*esp32' "$root/firmware/products/$product/CMakeLists.txt" 2>/dev/null
+  if [ ${#products[@]} -eq 0 ]; then return 0; fi
+  local p
+  for p in "${products[@]}"; do
+    if grep -qs '^skyblip_product_board(.*esp32' "$root/firmware/products/$p/CMakeLists.txt" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 fetch_espressif_blobs() {
   local module_yml=$espressif/zephyr/module.yml stamp=$root/.west/skyblip-espressif-blobs.sha256 hash="" attempt
   if [ -f "$module_yml" ]; then
     hash=$(sha256sum "$module_yml" | cut -d' ' -f1)
-    if [ "$(cat "$stamp" 2>/dev/null || true)" = "$hash" ]; then return 0; fi
+    if [ "${SKYBLIP_UPDATE:-0}" != 1 ] && [ "$(cat "$stamp" 2>/dev/null || true)" = "$hash" ]; then return 0; fi
   fi
   for attempt in 1 2 3 4 5; do
     if "$west" blobs fetch hal_espressif; then
@@ -48,9 +55,20 @@ fetch_espressif_blobs() {
   done
 }
 
-if [ ! -f "$root/zephyr/SDK_VERSION" ] || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ] \
-   || { wants_espressif && [ ! -d "$espressif" ]; }; then
+manifest_stamp=$root/.west/skyblip-manifest.sha256
+manifest_hash=""
+if [ -f "$root/firmware/west.yml" ]; then
+  manifest_hash=$(sha256sum "$root/firmware/west.yml" | cut -d' ' -f1)
+fi
+if [ "${SKYBLIP_UPDATE:-0}" = 1 ] \
+   || [ ! -f "$root/zephyr/SDK_VERSION" ] \
+   || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ] \
+   || { wants_espressif && [ ! -d "$espressif" ]; } \
+   || { [ -n "$manifest_hash" ] && [ -f "$manifest_stamp" ] && [ "$(cat "$manifest_stamp")" != "$manifest_hash" ]; }; then
   "$west" update --narrow --fetch-opt=--depth=1
+  if [ -n "$manifest_hash" ]; then echo "$manifest_hash" > "$manifest_stamp"; fi
+elif [ -n "$manifest_hash" ] && [ ! -f "$manifest_stamp" ]; then
+  echo "$manifest_hash" > "$manifest_stamp"
 fi
 
 requirements=("$root/zephyr/scripts/requirements-base.txt" "$root/bootloader/mcuboot/scripts/requirements.txt")
