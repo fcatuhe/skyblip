@@ -19,7 +19,7 @@ EXTENDS Naturals, Sequences
 CONSTANTS S, P, W, QCap, MaxFeed, MaxRot,
           Fixed, SkipPrepareOnDisarm, AnnounceOnClose, ReserveTailForRotation
 
-Tail == 2
+TailSlots == 2
 RotRecs == 3
 
 VARIABLES queue, rotNeed, rotBroken, slot, claimed, spare, roomBeyond,
@@ -40,9 +40,9 @@ RunSlots == IF ~claimed \/ slot = S THEN 1
 NextRun(most) ==
     LET run == Min(Min(RunSlots, most), Len(queue))
         left == SlotsLeft
-    IN IF left > Tail /\ run <= left - Tail THEN run
+    IN IF left > TailSlots /\ run <= left - TailSlots THEN run
        ELSE IF spare \/ roomBeyond THEN run
-       ELSE IF left > Tail THEN left - Tail ELSE 0
+       ELSE IF left > TailSlots THEN left - TailSlots ELSE 0
 
 StepNeed(need, k) ==
     IF need = 2 THEN IF k = "B" THEN 1 ELSE 99
@@ -67,7 +67,7 @@ Init == /\ queue = <<"B", "C">>
 Push(q, k) == IF Len(q) < QCap THEN Append(q, k) ELSE q
 
 FlightsEvicts ==
-    /\ pc = "idle" /\ open /\ owned >= 2 /\ rots < MaxRot /\ SlotsLeft >= Tail
+    /\ pc = "idle" /\ open /\ owned >= 2 /\ rots < MaxRot /\ SlotsLeft >= TailSlots
     /\ owned' = owned - 1
     /\ rots' = rots + 1
     /\ allocLost' = allocLost + 1
@@ -129,7 +129,7 @@ RunStep ==
                               written, fed, rots, owned, disarmedSpareEvict>>
             \/ /\ armed' = FALSE
                /\ stopped' = "NoSectors"
-               /\ IF SlotsLeft >= Tail
+               /\ IF SlotsLeft >= TailSlots
                   THEN /\ rotBroken' = (rotBroken \/ rotNeed # 0)
                        /\ rotNeed' = 0
                        /\ slot' = slot + 1
@@ -155,7 +155,7 @@ RunStep ==
 
 AnnounceFits ==
     /\ RunSlots >= RotRecs
-    /\ (~ReserveTailForRotation \/ spare \/ roomBeyond \/ SlotsLeft >= RotRecs + Tail)
+    /\ (~ReserveTailForRotation \/ spare \/ roomBeyond \/ SlotsLeft >= RotRecs + TailSlots)
 
 Announce ==
     /\ pc = "announce"
