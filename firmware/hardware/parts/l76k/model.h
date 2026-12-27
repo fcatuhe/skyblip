@@ -3,6 +3,7 @@
 
 #include <deque>
 #include <string>
+#include <string_view>
 
 #include "core/gnss/nmea.h"
 #include "hardware/io/io.h"
@@ -11,11 +12,10 @@
 
 namespace skyblip::models {
 
-class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssTruth {
+class L76k : public GnssModel, public io::UartRate, public io::Gpio {
    public:
-    bool fix_valid{true};
-    uint8_t satellites{9};
-    bool emit_geoid_separation{true};
+    L76k() : GnssModel(9, 90, 150, 180) {}
+
     bool solves_height{true};
     bool emit_speed{true};
     bool emit_course{true};
@@ -23,12 +23,7 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     uint8_t beidou_in_view{7};
     uint8_t glonass_in_view{5};
     uint8_t cn0_dbhz_base{44};
-    uint16_t hdop_e2{90};
-    uint16_t vdop_e2{150};
-    uint16_t pdop_e2{180};
 
-    static constexpr int kGsaSlots = 12;
-    static constexpr uint32_t kFactoryPeriodMs = 1000;
     static constexpr uint8_t kAviationDynamicModel = 6;
 
     bool accepts_commands{true};
@@ -58,12 +53,10 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     uint32_t walk_amplitude_m{0};
     uint32_t walk_duration_ms{15000};
 
-    uint32_t solution_period_ms{kFactoryPeriodMs};
     uint32_t latency_ms{0};
     uint32_t stall_period_ms{0};
     uint32_t stall_from_ms{0};
     uint32_t stall_until_ms{0};
-    uint8_t constellations{0};
     uint8_t dynamic_model{0};
     bool sentence_set_applied{false};
     bool gga_enabled{true};
@@ -72,15 +65,10 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     uint8_t gsv_every{1};
     bool rmc_enabled{true};
     bool vtg_enabled{true};
-    uint32_t commands_seen{0};
-    uint32_t commands_rejected{0};
     uint32_t wake_bytes{0};
     uint32_t deaf_bytes{0};
     uint32_t garbled_bytes{0};
     uint32_t baud_changes{0};
-    uint32_t restarts{0};
-    uint32_t factory_resets{0};
-    int last_restart_kind{-1};
 
     struct Solved {
         uint32_t at_ms{0};
@@ -99,8 +87,6 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     bool aviation_dynamic_model() const { return dynamic_model == kAviationDynamicModel; }
     bool gsa_enabled() const { return gsa_every != 0; }
     bool gsv_enabled() const { return gsv_every != 0; }
-
-    const std::string& heard() const { return heard_; }
 
     bool set(uint32_t rate) override {
         if (port_baud_ == rate) return true;
@@ -135,16 +121,7 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
                 command_length_ = 0;
                 continue;
             }
-            const char character = static_cast<char>(data[i]);
-            if (character == '$') {
-                command_length_ = 0;
-                command_[command_length_++] = character;
-            } else if (character == '\r' || character == '\n') {
-                if (command_length_ > 0) apply_command();
-                command_length_ = 0;
-            } else if (command_length_ > 0 && command_length_ < kCommandBytes - 1) {
-                command_[command_length_++] = character;
-            }
+            feed_command_byte(static_cast<char>(data[i]), [this] { apply_command(); });
         }
         return bytes;
     }
@@ -153,12 +130,8 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
             pending_.clear();
             return 0;
         }
-        size_t count = pending_.size() < capacity ? pending_.size() : capacity;
-        for (size_t i = 0; i < count; i++) out[i] = static_cast<uint8_t>(pending_[i]);
-        pending_.erase(0, count);
-        return count;
+        return GnssModel::read(out, capacity);
     }
-    size_t available() override { return pending_.size(); }
 
     void tick(uint32_t now_ms) {
         last_tick_ms_ = now_ms;
@@ -188,11 +161,6 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     }
 
    private:
-    static constexpr int kCommandBytes = 64;
-
-    char command_[kCommandBytes]{};
-    int command_length_{0};
-    uint32_t last_tick_ms_{0};
     uint32_t deaf_since_ms_{0};
     uint32_t reboot_since_ms_{0};
     uint32_t cold_since_ms_{0};
@@ -202,9 +170,7 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     uint32_t port_baud_{parts::L76k::kFactoryBaudRate};
     uint32_t solving_since_ms_{0};
     uint32_t walk_step_{0};
-    uint32_t solutions_{0};
     bool solving_since_set_{false};
-    std::string heard_;
     Solved solved_[kSolvedKept]{};
     int solved_count_{0};
     struct Said {
@@ -238,28 +204,14 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
         return ready_ms - phase_ms + stall_until_ms;
     }
 
-    void say(const char* line, int bytes) {
+    void emit_line(const char* line, int bytes) override {
         (solving_now_ ? saying_ : pending_).append(line, static_cast<size_t>(bytes));
     }
 
-    int put_stamp(char* out) const {
+    int put_stamp(char* out) const override {
         int written = put_time(out);
         out[written++] = '.';
         return written + format_unsigned(out + written, utc_ms(), 3);
-    }
-
-    static bool starts_with(const char* text, int bytes, const char* prefix) {
-        int i = 0;
-        for (; prefix[i]; i++) {
-            if (i >= bytes || text[i] != prefix[i]) return false;
-        }
-        return true;
-    }
-    static uint32_t argument(const char* text, int bytes, int at) {
-        uint32_t value = 0;
-        for (int i = at; i < bytes && text[i] >= '0' && text[i] <= '9'; i++)
-            value = value * 10 + (text[i] - '0');
-        return value;
     }
 
     void apply_command();
@@ -306,20 +258,11 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
 
     void emit_burst();
     void emit_version();
-    void emit_rmc();
     void emit_gsa();
     static uint8_t share_of_solution(uint8_t budget, uint8_t in_view, uint8_t total_in_view);
     void emit_gsa_for(uint8_t system_id, uint8_t first_id, uint8_t in_view, uint8_t budget);
-    void emit_gll();
     void emit_gsv();
-    void emit_gsv_set(const char* talker, uint8_t in_view, uint8_t first_id);
     uint8_t tracked_of(uint8_t in_view) const;
-    void emit_vtg();
-    void emit_gga();
-
-    std::string pending_;
-    uint32_t last_ms_{0};
-    bool armed_{false};
 };
 
 }

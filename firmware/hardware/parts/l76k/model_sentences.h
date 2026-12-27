@@ -13,47 +13,29 @@ inline void L76k::emit_burst() {
     if (time_lost) {
         const char* gga = "$GNGGA,,,,,,0,00,25.5,,,,,,*64\r\n";
         const char* rmc = "$GNRMC,,V,,,,,,,,,,N,V*37\r\n";
-        say(gga, static_cast<int>(std::strlen(gga)));
-        say(rmc, static_cast<int>(std::strlen(rmc)));
+        emit_line(gga, static_cast<int>(std::strlen(gga)));
+        emit_line(rmc, static_cast<int>(std::strlen(rmc)));
         return;
     }
     step_walk();
     const bool gsa_due = gsa_enabled() && solutions_ % gsa_every == 0;
     const bool gsv_due = gsv_enabled() && solutions_ % gsv_every == 0;
     solutions_++;
-    if (gga_enabled) emit_gga();
-    if (gll_enabled) emit_gll();
+    const int32_t lat = walked_latitude_1e7();
+    const bool valid = solving();
+    if (gga_enabled) emit_gga_sentence("GP", lat, valid, false);
+    if (gll_enabled) emit_gll_sentence("GP", lat, valid, false);
     if (gsa_due) emit_gsa();
     if (gsv_due) emit_gsv();
-    if (rmc_enabled) emit_rmc();
-    if (vtg_enabled) emit_vtg();
+    if (rmc_enabled) emit_rmc_sentence("GP", lat, valid, false, emit_speed, emit_course, ",,,A");
+    if (vtg_enabled) emit_vtg_sentence("GP", valid, false);
 }
 
 inline void L76k::emit_version() {
     char line[128];
     int written = format_string(line, "$GPTXT,01,01,02,SW=");
     written += format_string(line + written, firmware_version);
-    written = protocol::nmea_finish(line, written);
-    pending_.append(line, static_cast<size_t>(written));
-}
-
-inline void L76k::emit_rmc() {
-    char line[128];
-    int written = format_string(line, "$GPRMC,");
-    written += put_stamp(line + written);
-    written += format_string(line + written, solving() ? ",A," : ",V,");
-    written += format_nmea_latitude(line + written, walked_latitude_1e7());
-    line[written++] = ',';
-    written += format_nmea_longitude(line + written, longitude_1e7);
-    line[written++] = ',';
-    if (emit_speed) written += format_unsigned(line + written, knots_e2(), 1, 2);
-    line[written++] = ',';
-    if (emit_course) written += format_unsigned(line + written, heading_e2(), 1, 2);
-    line[written++] = ',';
-    written += format_string(line + written, date);
-    written += format_string(line + written, ",,,A");
-    written = protocol::nmea_finish(line, written);
-    say(line, written);
+    finish_sentence(line, written);
 }
 
 inline void L76k::emit_gsa() {
@@ -74,122 +56,20 @@ inline uint8_t L76k::share_of_solution(uint8_t budget, uint8_t in_view, uint8_t 
 inline void L76k::emit_gsa_for(uint8_t system_id, uint8_t first_id, uint8_t in_view,
                                uint8_t budget) {
     const uint8_t used = budget < in_view ? budget : in_view;
-    char line[128];
-    int written = format_string(line, "$GNGSA,A,");
-    written += format_unsigned(line + written, solving() ? (solves_height ? 3u : 2u) : 1u, 1);
-    for (int slot = 0; slot < kGsaSlots; slot++) {
-        line[written++] = ',';
-        if (slot < used)
-            written += format_unsigned(line + written, static_cast<uint32_t>(first_id + slot), 2);
-    }
-    line[written++] = ',';
-    if (solving() && used > 0) {
-        written += format_unsigned(line + written, pdop_e2, 3, 2);
-        line[written++] = ',';
-        written += format_unsigned(line + written, hdop_e2, 3, 2);
-        line[written++] = ',';
-        written += format_unsigned(line + written, vdop_e2, 3, 2);
-    } else {
-        written += format_string(line + written, ",,");
-    }
-    line[written++] = ',';
-    written += format_unsigned(line + written, system_id, 1);
-    written = protocol::nmea_finish(line, written);
-    say(line, written);
-}
-
-inline void L76k::emit_gll() {
-    char line[128];
-    int written = format_string(line, "$GPGLL,");
-    written += format_nmea_latitude(line + written, walked_latitude_1e7());
-    line[written++] = ',';
-    written += format_nmea_longitude(line + written, longitude_1e7);
-    line[written++] = ',';
-    written += put_stamp(line + written);
-    written += format_string(line + written, solving() ? ",A,A" : ",V,N");
-    written = protocol::nmea_finish(line, written);
-    say(line, written);
+    const uint8_t fix_type = solving() ? (solves_height ? 3u : 2u) : 1u;
+    emit_gsa_sentence(fix_type, system_id, first_id, used, solving() && used > 0);
 }
 
 inline void L76k::emit_gsv() {
-    emit_gsv_set("GP", gps_in_view, 1);
-    emit_gsv_set("BD", beidou_in_view, 7);
-    emit_gsv_set("GL", glonass_in_view, 65);
-}
-
-inline void L76k::emit_gsv_set(const char* talker, uint8_t in_view, uint8_t first_id) {
-    if (in_view == 0) return;
-    const int sentences = (in_view + 3) / 4;
-    uint8_t at = 0;
-    for (int number = 1; number <= sentences; number++) {
-        char line[128];
-        int written = format_string(line, "$");
-        written += format_string(line + written, talker);
-        written += format_string(line + written, "GSV,");
-        written += format_unsigned(line + written, static_cast<uint32_t>(sentences), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, static_cast<uint32_t>(number), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, in_view, 2);
-        for (int slot = 0; slot < 4 && at < in_view; slot++, at++) {
-            const uint8_t satellite_id = static_cast<uint8_t>(first_id + at);
-            line[written++] = ',';
-            written += format_unsigned(line + written, satellite_id, 2);
-            line[written++] = ',';
-            written +=
-                format_unsigned(line + written, static_cast<uint32_t>(15 + (at * 7) % 70), 2);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>((at * 47) % 360), 3);
-            line[written++] = ',';
-            if (at < tracked_of(in_view))
-                written +=
-                    format_unsigned(line + written, static_cast<uint32_t>(cn0_dbhz_base - at), 2);
-        }
-        written += format_string(line + written, ",0");
-        written = protocol::nmea_finish(line, written);
-        say(line, written);
-    }
+    emit_gsv_sentence("GP", gps_in_view, 1, tracked_of(gps_in_view), cn0_dbhz_base, 7, true, '0');
+    emit_gsv_sentence("BD", beidou_in_view, 7, tracked_of(beidou_in_view), cn0_dbhz_base, 7, true,
+                      '0');
+    emit_gsv_sentence("GL", glonass_in_view, 65, tracked_of(glonass_in_view), cn0_dbhz_base, 7,
+                      true, '0');
 }
 
 inline uint8_t L76k::tracked_of(uint8_t in_view) const {
     return solving() ? in_view : static_cast<uint8_t>(in_view / 2);
-}
-
-inline void L76k::emit_vtg() {
-    char line[128];
-    int written = format_string(line, "$GPVTG,");
-    written += format_unsigned(line + written, heading_e2(), 1, 2);
-    written += format_string(line + written, ",T,,M,");
-    written += format_unsigned(line + written, knots_e2(), 1, 2);
-    written += format_string(line + written, ",N,");
-    written += format_unsigned(line + written, kmh_e2(), 1, 2);
-    written += format_string(line + written, ",K,A");
-    written = protocol::nmea_finish(line, written);
-    say(line, written);
-}
-
-inline void L76k::emit_gga() {
-    char line[128];
-    int written = format_string(line, "$GPGGA,");
-    written += put_stamp(line + written);
-    line[written++] = ',';
-    written += format_nmea_latitude(line + written, walked_latitude_1e7());
-    line[written++] = ',';
-    written += format_nmea_longitude(line + written, longitude_1e7);
-    line[written++] = ',';
-    written += format_unsigned(line + written, solving() ? 1u : 0u, 1);
-    line[written++] = ',';
-    written += format_unsigned(line + written, solving() ? satellites : uint8_t{0}, 2);
-    line[written++] = ',';
-    written += format_unsigned(line + written, hdop_e2, 3, 2);
-    line[written++] = ',';
-    written += format_signed(line + written, msl_dm(), 1, 1, false);
-    written += format_string(line + written, ",M,");
-    if (emit_geoid_separation)
-        written += format_signed(line + written, geoid_separation_m * 10, 1, 1, false);
-    written += format_string(line + written, ",M,,");
-    written = protocol::nmea_finish(line, written);
-    say(line, written);
 }
 
 }
