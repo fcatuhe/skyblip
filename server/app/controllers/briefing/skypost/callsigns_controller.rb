@@ -1,6 +1,6 @@
 require "ipaddr"
 
-class Briefing::Skypost::CallsignsController < Briefing::Skypost::ApplicationController
+class Briefing::Skypost::CallsignsController < Briefing::ApplicationController
   skip_before_action :track_ahoy_visit
   skip_after_action :track_action
   rate_limit to: 60, within: 1.minute, by: -> { client_network }, with: :rate_limited
