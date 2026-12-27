@@ -4,6 +4,8 @@ require "puma/server"
 class SystemTestServer
   HOST = "127.0.0.1"
   BACKLOG = 1024
+  CACHEABLE_PREFIX = "/assets/"
+  STRIPPED_CACHE_HEADERS = %w[cache-control etag last-modified].freeze
 
   attr_reader :port
 
@@ -14,7 +16,7 @@ class SystemTestServer
   end
 
   def run(app)
-    @puma = Puma::Server.new(app, nil, min_threads: 0, max_threads: 4)
+    @puma = Puma::Server.new(no_store_dynamic(app), nil, min_threads: 0, max_threads: 4)
     @puma.binder.inherit_tcp_listener(HOST, port, listener)
     @puma.run.join
   end
@@ -24,6 +26,17 @@ class SystemTestServer
   end
 
   private
+    def no_store_dynamic(app)
+      ->(env) do
+        status, headers, body = app.call(env)
+        unless env["PATH_INFO"].to_s.start_with?(CACHEABLE_PREFIX)
+          headers = headers.reject { |key, _| STRIPPED_CACHE_HEADERS.include?(key.downcase) }
+          headers["cache-control"] = "no-store"
+        end
+        [ status, headers, body ]
+      end
+    end
+
     def listener
       @socket.setsockopt(Socket::IPPROTO_TCP, Socket::TCP_NODELAY, 1)
       @socket.listen(BACKLOG)
