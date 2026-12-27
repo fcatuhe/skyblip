@@ -93,27 +93,27 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: cache everystate 0.4.13
+      - name: cache everystate 0.4.14
         uses: actions/cache@v6
         with:
           path: ~/.cache/tla
-          key: everystate-v0.4.13-linux-arm64-0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a
+          key: everystate-v0.4.14-linux-arm64-f9fc450b5a23af0777d86ed7ea0973a9176f583709dd97f97ca0d2a8e16a85db
       - name: restore TLA+ results cache
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/tla-results
           key: tla-results-server-main-${{ github.sha }}
           restore-keys: tla-results-server-main-
-      - name: everystate 0.4.13, held to its digest
+      - name: everystate 0.4.14, held to its digest
         run: |
           mkdir -p ~/.cache/tla ~/.cache/tla-results
           if [ ! -x ~/.cache/tla/everystate ]; then
-            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.13/everystate-linux-arm64.tar.gz
-            echo "932de13ec3686c40b46abca388408d61f9de7dba7a893144565ea3f658e16231  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
+            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.14/everystate-linux-arm64.tar.gz
+            echo "0cedff4c1bf5a1e8aa1476937c176260637018f1984640fbf2c4fedb18041869  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
             tar -xzf ~/.cache/tla/everystate.tar.gz -C ~/.cache/tla
             rm -f ~/.cache/tla/everystate.tar.gz
           fi
-          echo "0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a  $HOME/.cache/tla/everystate" | sha256sum -c -
+          echo "f9fc450b5a23af0777d86ed7ea0973a9176f583709dd97f97ca0d2a8e16a85db  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: each model holds, and each configuration of the code as it was breaks
         run: ruby ../scripts/check_tla.rb --cache-dir ~/.cache/tla-results ~/.cache/tla/everystate test/tla
       - name: save TLA+ results cache on main
