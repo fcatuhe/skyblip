@@ -194,4 +194,26 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  test "navigation apps and Bravo pages link to their localized SkyDemon receiver article" do
+    %w[navigation-apps skyblip-bravo].each do |base_slug|
+      Content::Page.all.select { it.base_slug == base_slug }.each do |page|
+        get page.url_path
+
+        article_path = Content::Page.find_by(base_slug: "blog/skydemon-traffic-receiver", locale: page.locale).url_path
+        assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
+      end
+    end
+  end
+
+  test "ADS-L hubs link to their localized non-certified conspicuity and PowerFLARM Flex articles" do
+    Content::Page.all.select { it.base_slug == "ads-l" }.each do |page|
+      get page.url_path
+
+      %w[blog/non-certified-e-conspicuity blog/powerflarm-flex-or-adsl].each do |target_slug|
+        target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
+        assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
+      end
+    end
+  end
 end

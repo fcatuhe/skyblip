@@ -2,7 +2,7 @@
 title: "What is ADS-L? FLARM, ADS-B & devices"
 nav_title: ADS-L
 description: "EASA's open ADS-L standard for light aviation: how 868 MHz works, who sees you, how it compares with FLARM and ADS-B, and which devices use it."
-updated_on: "2026-12-19"
+updated_on: "2026-12-27"
 card_screen: pages/skyblip-go/status.png
 ---
 
@@ -16,6 +16,7 @@ card_screen: pages/skyblip-go/status.png
   <h2 class="section-title">How ADS-L works in the air</h2>
   <p>ADS-L (Automatic Dependent Surveillance &ndash; Light) broadcasts your GPS position, altitude, track and speed every second on the license-free 868&nbsp;MHz SRD-860 band at up to 25&nbsp;mW. Because transmit power is low, a pocket device runs a full day on battery and needs no aircraft certification or installed antenna.</p>
   <p>EASA published ADS-L 4 SRD-860 Issue&nbsp;2 in December 2025, and recognizes ADS-L under AMC1 SERA.6005(c) as an accepted way to be electronically conspicuous in U-space. Issue&nbsp;3 is expected in 2027 to improve interoperability across radio bands and add a standard callsign field.</p>
+  <p><%= link_to_page "blog/non-certified-e-conspicuity" %></p>
 </section>
 
 <section id="visibility" class="band band--tint">
@@ -32,7 +33,7 @@ card_screen: pages/skyblip-go/status.png
     <li><strong>FLARM (868&nbsp;MHz, proprietary):</strong> widely used in gliding. A skyBlip Go receives FLARM traffic directly on 868&nbsp;MHz and transmits ADS-L.</li>
     <li><strong>ADS-B (1090&nbsp;MHz, certified):</strong> used by airliners and transponder-equipped aircraft. Portable ADS-B transmitters are not permitted in Europe, so a skyBlip Bravo listens on 1090&nbsp;MHz and pairs with Go to form a <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
   </ul>
-  <p><%= link_to_page "blog/why-ads-l", label: "Why ADS-L when ADS-B and UAT already exist" %> &middot; <%= link_to_page "compare", label: "Compare FLARM, ADS-L, Stratux and SafeSky devices" %></p>
+  <p><%= link_to_page "blog/why-ads-l", label: "Why ADS-L when ADS-B and UAT already exist" %> &middot; <%= link_to_page "compare", label: "Compare FLARM, ADS-L, Stratux and SafeSky devices" %> &middot; <%= link_to_page "blog/powerflarm-flex-or-adsl" %></p>
 </section>
 
 <section id="devices" class="band band--tint">
