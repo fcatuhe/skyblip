@@ -53,8 +53,7 @@ void PowerService::measure(const ports::PowerReading& reading) {
         switched_off_ = false;
     }
     const bool plausible = power::plausible_mv(reading.battery_mv);
-    if (reading.external_power || plausible)
-        cutoff_.apply(events::BatterySample{reading.battery_mv, reading.external_power});
+    cutoff_.apply(events::BatterySample{reading.battery_mv, reading.external_power});
 
     state_.read = true;
     state_.external_power = reading.external_power;
