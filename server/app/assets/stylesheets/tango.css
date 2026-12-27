@@ -1,0 +1,81 @@
+@layer components {
+  .tango-flow {
+    margin: var(--space-2xl) 0;
+  }
+
+  .tango-flow-row {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .tango-flow-scene {
+    inline-size: min(600px, 100%);
+    block-size: auto;
+    font-family: var(--font-sans);
+  }
+
+  .tango-flow-scene text { text-anchor: middle; }
+
+  .tango-flow-craft--black { color: var(--ink); }
+  .tango-flow-craft--ghost { color: var(--ink); fill-opacity: 0.35; }
+  .tango-flow-craft--blue { color: var(--signal); }
+  .tango-flow-photo { mix-blend-mode: multiply; }
+
+  .tango-flow-arrow { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .tango-flow-arrow--receive { stroke: var(--ink-soft); }
+  .tango-flow-arrow--altitude { stroke-dasharray: 5 5; stroke-width: 2.5; }
+  .tango-flow-arrow--transmit { stroke: var(--blip); stroke-width: 3.5; }
+  .tango-flow-link { fill: none; stroke: var(--ink-muted); stroke-width: 2; stroke-dasharray: 6 5; }
+
+  .tango-flow-head--receive { fill: var(--ink-soft); }
+  .tango-flow-head--transmit { fill: var(--blip); }
+  .tango-flow-head--link { fill: var(--ink-muted); }
+
+  .tango-flow-name {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+
+  .tango-flow-band {
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--ink-muted);
+  }
+
+  .tango-flow-note {
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--ink-soft);
+  }
+
+  .tango-flow-sub {
+    font-size: 14px;
+    fill: var(--ink-muted);
+  }
+
+  .tango-flow-scene .tango-flow-note--start { text-anchor: start; }
+
+  .tango-flow-scene .tango-flow-legend-text {
+    font-size: 15px;
+    fill: var(--ink-soft);
+    text-anchor: start;
+  }
+
+  .tango-flow-out--side { display: none; }
+
+  @media (width >= 60rem) {
+    .tango-flow-row {
+      grid-template-columns: minmax(0, 600px) 250px;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .tango-flow-row .tablet { inline-size: 100%; }
+    .tango-flow-out--side { display: inline; }
+    .tango-flow-out--down { display: none; }
+  }
+}
