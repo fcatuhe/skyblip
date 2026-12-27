@@ -1,11 +1,12 @@
 class Briefing::ReleasesController < Briefing::ApplicationController
-  skip_before_action :track_ahoy_visit
-  skip_after_action :track_action
+  include MachineEndpoint
 
-  def index
-    manifest = Briefing::ReleaseManifest.current(locale: I18n.locale)
+  def show
+    manifest = Briefing::ReleaseManifest.new(Release.published).latest_for(
+      params[:product],
+      url_for_asset: ->(release, file) { release_asset_url(release_tag: release.tag, file:) }
+    )
     expires_in Briefing::ReleaseManifest::FRESH_FOR, public: true
-    response.headers["Vary"] = "Accept-Language, Cookie"
     render json: manifest
   rescue Release::Unavailable => error
     Rails.logger.warn(error.message)

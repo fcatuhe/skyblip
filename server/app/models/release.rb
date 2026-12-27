@@ -24,22 +24,30 @@ class Release
   BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
   KEYS = { "development" => "212602F2", "production" => "88A4BEF5" }.freeze
   RELEASES_CACHE_KEY = "github/releases".freeze
+  RELEASES_FRESH_KEY = "github/releases/fresh".freeze
   RELEASES_CACHE_TTL = 1.hour
+  RELEASES_FRESH_FOR = 1.minute
   ASSET_CACHE_TTL = 7.days
   RACE_CONDITION_TTL = 10.seconds
 
-  def self.all = shelf(published)
-
   def self.published
-    body = Rails.cache.fetch(RELEASES_CACHE_KEY, expires_in: RELEASES_CACHE_TTL, race_condition_ttl: RACE_CONDITION_TTL) do
-      fetch_releases_body
+    cached = cached_releases
+    if cached && Rails.cache.exist?(RELEASES_FRESH_KEY)
+      parse_releases(cached[:body])
+    else
+      refreshed = nil
+      Rails.cache.fetch(RELEASES_FRESH_KEY, expires_in: RELEASES_FRESH_FOR, race_condition_ttl: RACE_CONDITION_TTL) do
+        refreshed = revalidate_releases(cached)
+        true
+      end
+      body = refreshed || cached_releases&.fetch(:body) || revalidate_releases(nil)
+      parse_releases(body)
     end
-    parse_releases(body)
   end
 
   def self.refresh
-    body = fetch_releases_body
-    Rails.cache.write(RELEASES_CACHE_KEY, body, expires_in: RELEASES_CACHE_TTL)
+    body = fetch_and_cache_releases(cached_releases)
+    Rails.cache.write(RELEASES_FRESH_KEY, true, expires_in: RELEASES_FRESH_FOR)
     parse_releases(body)
   rescue Unavailable => error
     Rails.logger.warn(error.message)
@@ -63,12 +71,6 @@ class Release
   end
 
   def self.kind_of(file) = FULL_FIRMWARE.match?(file) ? "full" : "base"
-
-  def self.skypost_shelf(releases = all)
-    releases.sort_by(&:committed_at).reverse.flat_map do |release|
-      release.skypost_firmware_files.map { |file| [ release, file ] }
-    end
-  end
 
   def self.changelog(releases, locale)
     releases.sort_by(&:committed_at).reverse.filter_map do |release|
@@ -98,7 +100,7 @@ class Release
     end
   end
 
-  def self.simulator(releases = all)
+  def self.simulator(releases = published)
     available = releases.select(&:simulator?).sort_by(&:committed_at).reverse
     available.find(&:stable?) || available.find(&:main_development?)
   end
@@ -118,12 +120,40 @@ class Release
     end
   end
 
-  def self.fetch_releases_body
-    body = request(URI(API_URL)).body
-    parse_releases(body)
+  def self.cached_releases
+    entry = Rails.cache.read(RELEASES_CACHE_KEY)
+    if entry.is_a?(Hash) && entry[:body].is_a?(String)
+      entry
+    elsif entry.is_a?(String)
+      { body: entry, etag: nil }
+    end
+  end
+  private_class_method :cached_releases
+
+  def self.revalidate_releases(cached)
+    fetch_and_cache_releases(cached)
+  rescue Unavailable => error
+    raise unless cached
+
+    Rails.logger.warn(error.message)
+    cached[:body]
+  end
+  private_class_method :revalidate_releases
+
+  def self.fetch_and_cache_releases(cached)
+    response = request(URI(API_URL), etag: cached&.dig(:etag))
+    if response.is_a?(Net::HTTPNotModified)
+      body = cached.fetch(:body)
+      etag = response["etag"].presence || cached[:etag]
+    else
+      body = response.body
+      parse_releases(body)
+      etag = response["etag"].presence
+    end
+    Rails.cache.write(RELEASES_CACHE_KEY, { body:, etag: }, expires_in: RELEASES_CACHE_TTL)
     body
   end
-  private_class_method :fetch_releases_body
+  private_class_method :fetch_and_cache_releases
 
   def self.parse_releases(body)
     entries = JSON.parse(body)
@@ -137,7 +167,7 @@ class Release
   end
   private_class_method :parse_releases
 
-  def self.request(uri, downloads: false, redirects: 3)
+  def self.request(uri, downloads: false, etag: nil, redirects: 3)
     allowed = downloads ? DOWNLOAD_HOSTS.include?(uri.host) : uri.host == "api.github.com"
     raise Unavailable, "Unexpected GitHub destination" unless uri.scheme == "https" && allowed && uri.userinfo.nil?
 
@@ -145,6 +175,7 @@ class Release
       request = Net::HTTP::Get.new(uri)
       request["User-Agent"] = "skyblip-server"
       request["Accept"] = downloads ? "application/octet-stream" : "application/vnd.github+json"
+      request["If-None-Match"] = etag if etag.present?
       http.request(request) do |reply|
         body = +"".b
         reply.read_body do |chunk|
@@ -158,13 +189,17 @@ class Release
     case response
     when Net::HTTPSuccess
       response
+    when Net::HTTPNotModified
+      raise Unavailable, "GitHub returned HTTP 304" unless etag.present?
+
+      response
     when Net::HTTPRedirection
       raise Unavailable, "Too many GitHub redirects" unless redirects.positive?
 
       location = response["location"]
       raise Unavailable, "GitHub redirect without a location" unless location
 
-      request(URI.join(uri, location), downloads:, redirects: redirects - 1)
+      request(URI.join(uri, location), downloads:, etag:, redirects: redirects - 1)
     when Net::HTTPNotFound
       if downloads
         raise NotFound
@@ -236,7 +271,6 @@ class Release
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"
   def simulator? = (SIMULATOR_RUNTIME - assets).empty?
   def firmware_files = assets.grep(FIRMWARE)
-  def skypost_firmware_files = assets.grep(SKYPOST_FIRMWARE).grep_v(SKYPOST_FACTORY)
   def asset_size(file) = @asset_metadata.dig(file, :size)
   def asset_sha256(file) = @asset_metadata.dig(file, :sha256)
   def verifiable?(file) = asset_size(file).to_i.positive? && SHA256.match?(asset_sha256(file).to_s)

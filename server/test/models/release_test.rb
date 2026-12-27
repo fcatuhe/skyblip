@@ -69,7 +69,7 @@ class ReleaseTest < ActiveSupport::TestCase
   end
 
   test "the shelf lists the published development builds newest first, a branch's included" do
-    releases = VCR.use_cassette("github/releases") { Release.all }
+    releases = VCR.use_cassette("github/releases") { Release.shelf(Release.published) }
 
     assert_equal %w[dev-1765 dev-1758 dev-1748 dev-1673-feat-bravo-adsb-trial], releases.map(&:tag)
   end
@@ -186,16 +186,49 @@ class ReleaseTest < ActiveSupport::TestCase
                   "assets" => assets.map { |asset| { "name" => asset } }, "body" => body)
     end
 
-  test "the release list is asked of GitHub once, then read from the cache" do
+  test "the release list is asked of GitHub once within a minute, then revalidated with its ETag" do
+    first_body = [ { "tag_name" => "v0.9.0", "name" => "skyBlip 0.9.0+4000", "prerelease" => false, "draft" => false, "created_at" => "2026-12-25T00:00:00Z", "assets" => [], "body" => "" } ].to_json
+    second_body = [ { "tag_name" => "v0.9.1", "name" => "skyBlip 0.9.1+4001", "prerelease" => false, "draft" => false, "created_at" => "2026-12-26T00:00:00Z", "assets" => [], "body" => "" } ].to_json
+
     with_memory_cache do
-      VCR.use_cassette("github/releases") do
-        first = Release.all
-        assert_equal first.map(&:tag), Release.all.map(&:tag)
+      initial = stub_request(:get, Release::API_URL).to_return(status: 200, body: first_body, headers: { "ETag" => 'W/"v1"' })
+      assert_equal %w[v0.9.0], Release.published.map(&:tag)
+      assert_equal %w[v0.9.0], Release.published.map(&:tag)
+      assert_requested initial, times: 1
+
+      revalidation = stub_request(:get, Release::API_URL)
+        .with(headers: { "If-None-Match" => 'W/"v1"' })
+        .to_return({ status: 304 }, { status: 200, body: second_body, headers: { "ETag" => 'W/"v2"' } })
+
+      travel(Release::RELEASES_FRESH_FOR + 1.second) do
+        assert_equal %w[v0.9.0], Release.published.map(&:tag)
+        assert_equal %w[v0.9.0], Release.published.map(&:tag)
+        assert_requested revalidation, times: 1
+      end
+
+      travel(2 * Release::RELEASES_FRESH_FOR + 2.seconds) do
+        assert_equal %w[v0.9.1], Release.published.map(&:tag)
+        assert_equal %w[v0.9.1], Release.published.map(&:tag)
+        assert_requested revalidation, times: 2
       end
     end
   end
 
-  test "refresh warms the release list cache and keeps the cached list when GitHub is unavailable" do
+  test "a stale release list keeps serving its cached copy when GitHub is unavailable" do
+    first_body = [ { "tag_name" => "v0.9.0", "name" => "skyBlip 0.9.0+4000", "prerelease" => false, "draft" => false, "created_at" => "2026-12-25T00:00:00Z", "assets" => [], "body" => "" } ].to_json
+
+    with_memory_cache do
+      stub_request(:get, Release::API_URL).to_return(status: 200, body: first_body, headers: { "ETag" => 'W/"v1"' })
+      assert_equal %w[v0.9.0], Release.published.map(&:tag)
+
+      travel(Release::RELEASES_FRESH_FOR + 1.second) do
+        stub_request(:get, Release::API_URL).to_return(status: 503)
+        assert_equal %w[v0.9.0], Release.published.map(&:tag)
+      end
+    end
+  end
+
+  test "refresh warms the release list cache, sends its ETag, and keeps the cached list when GitHub is unavailable" do
     with_memory_cache do
       refreshed = VCR.use_cassette("github/releases") { Release.refresh }
 

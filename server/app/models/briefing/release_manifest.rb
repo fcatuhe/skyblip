@@ -1,21 +1,11 @@
 class Briefing::ReleaseManifest
-  FRESH_FOR = 5.minutes
+  FRESH_FOR = 1.minute
+  OTA_VERSION = /\A\d+\.\d+\.\d+(?:\+\d+)?\z/
+  LONGEST_OTA_VERSION = 21
+  LONGEST_OTA_URL = 191
 
-  def self.current(locale: I18n.locale)
-    Rails.cache.fetch([ "briefing/releases", locale.to_s ], expires_in: FRESH_FOR) { new(Release.published, locale:).as_json }
-  end
-
-  def initialize(releases, locale: I18n.locale)
+  def initialize(releases)
     @releases = releases
-    @locale = locale
-  end
-
-  def as_json(*)
-    {
-      products: Briefing::Product.all.to_h { |product| [ product.code, { artifacts: product.artifact_kinds.index_with { artifact(product, it) } } ] },
-      beta_builds: Release.beta_builds(@releases),
-      changelog:
-    }.as_json
   end
 
   def images
@@ -25,6 +15,20 @@ class Briefing::ReleaseManifest
 
   def installers(channel: nil)
     Briefing::Product.all.to_h { |product| [ product.code, offered(artifact(product, product.artifact_kinds.first), channel) ] }.compact_blank
+  end
+
+  def latest_for(product_code, url_for_asset:)
+    product = Briefing::Product.find(product_code)
+    raise KeyError, "Unknown product #{product_code}" unless product
+
+    candidates = @releases.sort_by(&:committed_at).reverse
+    {
+      product: product.code,
+      latest: {
+        production: latest_ota(candidates, product, url_for_asset:, &:stable?),
+        development: latest_ota(candidates, product, url_for_asset:, &:main_development?)
+      }
+    }
   end
 
   private
@@ -57,6 +61,25 @@ class Briefing::ReleaseManifest
       entry(release, usual_file(release, product, kind), product, kind) if release
     end
 
+    def latest_ota(releases, product, url_for_asset:, &track)
+      releases.lazy.select(&track).filter_map { ota_entry(it, product, url_for_asset:) }.first
+    end
+
+    def ota_entry(release, product, url_for_asset:)
+      file = usual_file(release, product, "signed")
+      return unless file
+
+      version = release.build || release.version
+      url = url_for_asset.call(release, file)
+      if readable_ota?(version, url)
+        { version:, size: release.asset_size(file), sha256: release.asset_sha256(file), url: }
+      end
+    end
+
+    def readable_ota?(version, url)
+      OTA_VERSION.match?(version.to_s) && version.length <= LONGEST_OTA_VERSION && url.bytesize <= LONGEST_OTA_URL
+    end
+
     def usual_file(release, product, kind) = files(release, product, kind).find { Release.kind_of(it) == "base" }
 
     def files(release, product, kind) = release.artifact_files(product.code, kind).select { release.verifiable?(it) }
@@ -69,12 +92,6 @@ class Briefing::ReleaseManifest
         file:, size: release.asset_size(file), sha256: release.asset_sha256(file),
         url: routes.release_asset_path(release_tag: release.tag, file:), release_url: release.url, usb_link: release.usb_link?(product.code)
       }
-    end
-
-    def changelog
-      Release.changelog(@releases, @locale).map do |release, changes|
-        { tag: release.tag, name: release.name, track: release.track, version: release.version, build: release.build, url: release.url, changes: changes.map(&:to_h) }
-      end
     end
 
     def routes = Rails.application.routes.url_helpers
