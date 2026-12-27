@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-FROM docker.io/library/ruby:4.0.10-slim@sha256:eaecebca63205af55a09292294e4d2421c20b07ae5ee7192ae6a9c3f7aff07f5 AS base
+FROM docker.io/library/ruby:4.1.0-slim@sha256:f256d8e2a1229fae4c101291b0b4ed535682536c9255e65eb95d889551689f29 AS base
 
 WORKDIR /rails
 
