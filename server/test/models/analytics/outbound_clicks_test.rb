@@ -55,8 +55,26 @@ class Analytics::OutboundClicksTest < ActiveSupport::TestCase
     assert_equal [ GO_PLUS ], Analytics::OutboundClicks.new(visits).each(limit: 1).map(&:href)
   end
 
+  test "links look up outbound clicks by visit and name instead of scanning every click in history" do
+    click @pilot, GO, text: "€68", section: "go"
+
+    sql = capture_analytics_sql { Analytics::OutboundClicks.new(visits).links }
+      .find { it.include?("ahoy_events") }
+    plan = AnalyticsRecord.connection.explain(sql)
+
+    assert_includes plan, "index_ahoy_events_on_visit_id_and_name"
+    assert_not_includes plan, "index_ahoy_events_on_name_and_time"
+  end
+
   private
     def visits(start_on: "2026-01-01", end_on: "2026-01-31")
       Analytics::Visit.filtered(start_on:, end_on:)
+    end
+
+    def capture_analytics_sql(&block)
+      queries = []
+      callback = ->(_name, _start, _finish, _id, payload) { queries << payload[:sql] if payload[:sql]&.start_with?("SELECT") }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &block)
+      queries
     end
 end
