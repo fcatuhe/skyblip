@@ -56,16 +56,20 @@ fetch_espressif_blobs() {
 }
 
 manifest_stamp=$root/.west/skyblip-manifest.sha256
+manifest_pending=$root/.west/skyblip-manifest.pending
 manifest_hash=""
 if [ -f "$root/firmware/west.yml" ]; then
   manifest_hash=$(sha256sum "$root/firmware/west.yml" | cut -d' ' -f1)
 fi
 if [ "${SKYBLIP_UPDATE:-0}" = 1 ] \
+   || [ -f "$manifest_pending" ] \
    || [ ! -f "$root/zephyr/SDK_VERSION" ] \
    || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ] \
    || { wants_espressif && [ ! -d "$espressif" ]; } \
    || { [ -n "$manifest_hash" ] && [ -f "$manifest_stamp" ] && [ "$(cat "$manifest_stamp")" != "$manifest_hash" ]; }; then
+  touch "$manifest_pending"
   "$west" update --narrow --fetch-opt=--depth=1
+  rm -f "$manifest_pending"
   if [ -n "$manifest_hash" ]; then echo "$manifest_hash" > "$manifest_stamp"; fi
 elif [ -n "$manifest_hash" ] && [ ! -f "$manifest_stamp" ]; then
   echo "$manifest_hash" > "$manifest_stamp"
