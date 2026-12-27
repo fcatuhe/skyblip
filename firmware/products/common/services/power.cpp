@@ -35,7 +35,7 @@ void PowerService::tick(uint32_t now_ms) {
     while (context_.bus.battery.pop(raw)) {
         const events::BatterySample sample = power::calibrated(raw, settings_.battery_offset_mv);
         gauge_.apply(sample);
-        if (sample.external_power || power::plausible_mv(sample.divider_mv)) cutoff_.apply(sample);
+        cutoff_.apply(sample);
     }
     context_.state.power.battery = gauge_.state();
     context_.state.power.level = cutoff_.level();

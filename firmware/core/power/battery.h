@@ -13,11 +13,6 @@ namespace skyblip::power {
 constexpr uint32_t kBatteryPeriodMs = 1000;
 
 constexpr uint16_t kEmptyMv = kFlatMv;
-constexpr uint16_t kImplausibleCeilingMv = 4700;
-
-constexpr bool plausible_mv(uint16_t divider_mv) {
-    return divider_mv > kImplausibleFloorMv && divider_mv <= kImplausibleCeilingMv;
-}
 
 struct CurvePoint {
     uint16_t cell_mv;

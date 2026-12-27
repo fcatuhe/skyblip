@@ -22,6 +22,11 @@ constexpr bool climbs_in_order(Ladder ladder) {
 }
 
 constexpr uint16_t kImplausibleFloorMv = 1800;
+constexpr uint16_t kImplausibleCeilingMv = 4700;
+
+constexpr bool plausible_mv(uint16_t divider_mv) {
+    return divider_mv > kImplausibleFloorMv && divider_mv <= kImplausibleCeilingMv;
+}
 
 constexpr uint8_t kLevelSamples = 3;
 

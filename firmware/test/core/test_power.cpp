@@ -377,6 +377,31 @@ TEST_CASE("cutoff: nothing acts on a terminal the charger is holding up") {
     CHECK_FALSE(monitor.cutoff());
 }
 
+TEST_CASE("cutoff: external power clears critical and unknown even with a disconnected divider") {
+    CutoffMonitor critical{kLadder};
+    for (int i = 0; i < kLevelSamples; i++) critical.apply(sample(3400));
+    REQUIRE(critical.level() == PowerLevel::Critical);
+    REQUIRE_FALSE(critical.may_write(DurableWrite::Settings));
+
+    CHECK(critical.apply(sample(0, true)) == PowerLevel::Normal);
+    CHECK(critical.may_write(DurableWrite::Settings));
+    CHECK(critical.implausible() == 0);
+
+    CutoffMonitor disconnected{kLadder};
+    CHECK(disconnected.apply(sample(kImplausibleFloorMv, true)) == PowerLevel::Normal);
+    CHECK(disconnected.implausible() == 0);
+}
+
+TEST_CASE("cutoff: an implausible high reading off the cable resets the run just like a low one") {
+    CutoffMonitor monitor{kLadder};
+    monitor.apply(sample(3100));
+    monitor.apply(sample(3100));
+    monitor.apply(sample(kImplausibleCeilingMv + 100));
+    CHECK(monitor.implausible() == 1);
+    monitor.apply(sample(3100));
+    CHECK_FALSE(monitor.cutoff());
+}
+
 TEST_CASE("cutoff: the decision latches once it is made") {
     CutoffMonitor monitor{kLadder};
     for (int i = 0; i < 3; i++) monitor.apply(sample(3100));
