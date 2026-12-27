@@ -35,10 +35,18 @@ TEST_CASE("metar report: rejects missing fields, bad ICAO codes and out-of-range
         R"({"icao":"LFBD","observed_utc_s":1798243200,"qnh_hpa":1200})",
         R"({"icao":"LFBD","observed_utc_s":0,"qnh_hpa":1034})",
         R"({"icao":"LFBD","observed_utc_s":1798243200,"qnh_hpa":1034,"raw":"unterminated)",
+        R"({"icao":"LFBD","observed_utc_s":1798243200,"qnh_hpa":1034,"qnh_hpa":1013})",
+        R"({"icao":"LFBD","icao":"LFPO","observed_utc_s":1798243200,"qnh_hpa":1034})",
+        R"({"icao":"LFBD","distance_km":2,"distance_km":5,"observed_utc_s":1798243200,"qnh_hpa":1034})",
+        R"({"icao":"LFBD","observed_utc_s":1798243200,"observed_utc_s":1798243300,"qnh_hpa":1034})",
+        R"({"extra":[1},"icao":"LFBD","observed_utc_s":1798243200,"qnh_hpa":1034})",
+        R"({"icao":"LFBD","observed_utc_s":1798243200,"qnh_hpa":1034,"raw":"trailing\)",
     };
     for (const char* input : bad) {
         CAPTURE(input);
         ports::MetarReport report{};
         CHECK(uplink::parse_metar_report(input, std::strlen(input), report) == Status::Invalid);
     }
+    ports::MetarReport report{};
+    CHECK(uplink::parse_metar_report(nullptr, 10, report) == Status::Invalid);
 }

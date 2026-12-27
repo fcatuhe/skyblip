@@ -3,6 +3,7 @@
 
 #include "core/dfu/release_manifest.h"
 #include "core/dfu/update.h"
+#include "core/util/json.h"
 #include "doctest/doctest.h"
 
 using namespace skyblip;
@@ -94,5 +95,47 @@ TEST_CASE("release manifest: an entry missing what an install needs is refused")
     std::string escaped = manifest("null", entry("0.8.11+4321"));
     escaped.replace(escaped.find("/briefing"), 9, "\\/briefin");
     CHECK(parse(escaped, dfu::ReleaseTrack::Development, found) == Status::Invalid);
+
+    std::string dup_url = entry("0.8.11+4321");
+    dup_url.insert(dup_url.size() - 1, R"(,"url":"https://skyblip.eu/short")");
+    CHECK(parse(manifest("null", dup_url), dfu::ReleaseTrack::Development, found) ==
+          Status::Invalid);
+
+    std::string dup_size = entry("0.8.11+4321");
+    dup_size.insert(dup_size.size() - 1, R"(,"size":999)");
+    CHECK(parse(manifest("null", dup_size), dfu::ReleaseTrack::Development, found) ==
+          Status::Invalid);
+
+    std::string dup_version = entry("0.8.11+4321");
+    dup_version.insert(dup_version.size() - 1, R"(,"version":"0.8.12+1")");
+    CHECK(parse(manifest("null", dup_version), dfu::ReleaseTrack::Development, found) ==
+          Status::Invalid);
+
+    std::string dup_sha = entry("0.8.11+4321");
+    dup_sha.insert(dup_sha.size() - 1, R"(,"sha256":")" + kDigest + "\"");
+    CHECK(parse(manifest("null", dup_sha), dfu::ReleaseTrack::Development, found) ==
+          Status::Invalid);
+
+    CHECK(parse(manifest("nullify", entry("0.8.11+4321")), dfu::ReleaseTrack::Production, found) ==
+          Status::Invalid);
+
+    std::string mismatched =
+        R"({"extra":[1},"latest":{"production":null,"development":)" + entry("0.8.11+4321") + "}}";
+    CHECK(parse(mismatched, dfu::ReleaseTrack::Development, found) == Status::Invalid);
+
+    const std::string deep = R"({"extra":)" + std::string(80, '[') + std::string(80, ']') +
+                             R"(,"latest":{"production":null,"development":)" +
+                             entry("0.8.11+4321") + "}}";
+    CHECK(parse(deep, dfu::ReleaseTrack::Development, found) == Status::Invalid);
+
+    const std::string trailing_slash = R"({"extra":"abc\)";
+    CHECK(parse(trailing_slash, dfu::ReleaseTrack::Development, found) == Status::Invalid);
+    json::Cursor trailing(R"("abc\)");
+    std::string_view ignored;
+    CHECK_FALSE(trailing.string(ignored));
+    CHECK_FALSE(trailing.take_null());
+    CHECK(dfu::parse_release_manifest(nullptr, 10, dfu::ReleaseTrack::Development, found) ==
+          Status::Invalid);
+
     CHECK(found.url[0] == 'x');
 }

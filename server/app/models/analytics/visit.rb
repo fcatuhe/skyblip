@@ -53,7 +53,7 @@ module Analytics
     end
 
     def self.activation_exists
-      Ahoy::Event.activations.where(Ahoy::Event.arel_table[:visit_id].eq(arel_table[:ahoy_visit_id])).arel.exists
+      Ahoy::Event.activations.where(Ahoy::Event.arel_table[:visit_id].eq(arel_table[:ahoy_visit_id])).select(1).arel.exists
     end
   end
 end

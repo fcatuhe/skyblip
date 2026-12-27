@@ -352,4 +352,14 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
 
     assert_equal Analytics::Overview::BREAKDOWN_LIMIT, overview.outbound_links.size
   end
+
+  test "metrics check activations through a covering index on ahoy_events" do
+    overview = Analytics::Overview.new(filter_params: { start_on: @start_on, end_on: @end_on })
+    queries = []
+    callback = ->(_name, _start, _finish, _id, payload) { queries << payload[:sql] if payload[:sql]&.start_with?("SELECT") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { overview.metrics }
+    plan = AnalyticsRecord.connection.explain(queries.find { it.include?("ahoy_events") })
+
+    assert_includes plan, "COVERING INDEX index_ahoy_events_on_visit_id_and_name"
+  end
 end

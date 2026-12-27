@@ -20,7 +20,9 @@ class Cursor {
 
     bool take_null() {
         skip_space();
-        if (text_.substr(at_, 4) != "null") return false;
+        if (at_ > text_.size() || text_.size() - at_ < 4 || text_.substr(at_, 4) != "null")
+            return false;
+        if (at_ + 4 < text_.size() && in_word(text_[at_ + 4])) return false;
         at_ += 4;
         return true;
     }
@@ -34,7 +36,10 @@ class Cursor {
                 at_++;
                 return true;
             }
-            if (text_[at_] == '\\') at_++;
+            if (text_[at_] == '\\') {
+                at_++;
+                if (at_ >= text_.size()) return false;
+            }
         }
         return false;
     }
@@ -52,7 +57,9 @@ class Cursor {
     }
 
     bool skip_value() {
+        constexpr int kMaxDepth = 64;
         int depth = 0;
+        uint64_t objects = 0;
         do {
             skip_space();
             if (at_ >= text_.size()) return false;
@@ -61,11 +68,18 @@ class Cursor {
                 std::string_view ignored;
                 if (!string(ignored)) return false;
             } else if (next == '{' || next == '[') {
+                if (depth >= kMaxDepth) return false;
+                if (next == '{')
+                    objects |= uint64_t{1} << depth;
+                else
+                    objects &= ~(uint64_t{1} << depth);
                 depth++;
                 at_++;
             } else if (next == '}' || next == ']') {
                 if (depth == 0) return false;
                 depth--;
+                const bool want_object = ((objects >> depth) & 1u) != 0;
+                if ((next == '}') != want_object) return false;
                 at_++;
             } else if (depth > 0 && (next == ',' || next == ':')) {
                 at_++;

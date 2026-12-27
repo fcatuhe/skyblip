@@ -8,7 +8,6 @@ require "yaml"
 class ZephyrSdkPinTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
   PINS_FILE = File.join(ROOT, "firmware/zephyr-sdk.sha256")
-  SCRIPTS = %w[scripts/setup_zephyr_ci.sh scripts/build_local.sh].freeze
   ARCHES = %w[aarch64 x86_64].freeze
 
   def test_zephyr_sdk_archives_are_pinned_for_both_linux_architectures
@@ -38,12 +37,15 @@ class ZephyrSdkPinTest < Minitest::Test
   end
 
   def test_zephyr_install_scripts_verify_against_the_committed_pins_not_a_remote_checksum_file
-    SCRIPTS.each do |path|
-      source = File.read(File.join(ROOT, path))
-      refute_includes source, "sha256.sum", "#{path} still downloads sha256.sum from the network"
-      assert_includes source, "firmware/zephyr-sdk.sha256", "#{path} must read firmware/zephyr-sdk.sha256"
-      assert_includes source, "sha256sum -c", "#{path} must verify downloads with sha256sum -c"
-    end
+    setup_source = File.read(File.join(ROOT, "scripts/setup_zephyr_ci.sh"))
+    refute_includes setup_source, "sha256.sum", "scripts/setup_zephyr_ci.sh still downloads sha256.sum from the network"
+    assert_includes setup_source, "firmware/zephyr-sdk.sha256", "scripts/setup_zephyr_ci.sh must read firmware/zephyr-sdk.sha256"
+    assert_includes setup_source, "sha256sum -c", "scripts/setup_zephyr_ci.sh must verify downloads with sha256sum -c"
+
+    local_source = File.read(File.join(ROOT, "scripts/build_local.sh"))
+    assert_includes local_source, "scripts/setup_zephyr_ci.sh", "scripts/build_local.sh must delegate SDK setup to scripts/setup_zephyr_ci.sh"
+    refute_includes local_source, "curl", "scripts/build_local.sh must not download SDK archives itself"
+    refute_includes local_source, "sha256.sum", "scripts/build_local.sh still references sha256.sum"
   end
 
   def test_firmware_workflow_keys_the_zephyr_sdk_cache_on_the_committed_pins
@@ -58,26 +60,23 @@ class ZephyrSdkPinTest < Minitest::Test
   end
 
   def test_setup_zephyr_ci_accepts_pinned_archives_and_refuses_tampered_or_unpinned_ones
-    host = "linux-#{`uname -m`.strip}"
     version = "9.8.7"
-    minimal = "zephyr-sdk-#{version}_#{host}_minimal.tar.xz"
-    toolchain = "toolchain_gnu_#{host}_arm-zephyr-eabi.tar.xz"
 
-    in_stubbed_tree(version:, minimal:, toolchain:) do |env, root, server_dir, curl_log|
+    in_stubbed_tree(version:) do |env, root, _server_dir, curl_log|
       output, status = Open3.capture2e(env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", chdir: root)
       assert status.success?, output
       assert File.executable?(File.join(env["HOME"], ".cache/zephyr-sdk/zephyr-sdk-#{version}/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc"))
       refute_includes File.read(curl_log), "sha256.sum"
     end
 
-    in_stubbed_tree(version:, minimal:, toolchain:, tamper: true) do |env, root, _server_dir, _curl_log|
+    in_stubbed_tree(version:, tamper: true) do |env, root, _server_dir, _curl_log|
       output, status = Open3.capture2e(env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", chdir: root)
       refute status.success?, "tampered SDK archive should have been rejected"
       refute File.exist?(File.join(env["HOME"], ".cache/zephyr-sdk/zephyr-sdk-#{version}/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc"))
       assert_match(/FAILED|did NOT match/, output)
     end
 
-    in_stubbed_tree(version:, minimal:, toolchain:, sdk_version_override: "9.9.9") do |env, root, _server_dir, curl_log|
+    in_stubbed_tree(version:, sdk_version_override: "9.9.9") do |env, root, _server_dir, curl_log|
       output, status = Open3.capture2e(env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", chdir: root)
       refute status.success?, "unpinned SDK version should have been rejected"
       assert_includes output, "does not pin"
@@ -86,13 +85,10 @@ class ZephyrSdkPinTest < Minitest::Test
   end
 
   def test_setup_zephyr_ci_only_fetches_espressif_blobs_and_toolchain_for_esp32_products_and_retries_blobs
-    host = "linux-#{`uname -m`.strip}"
     version = "9.8.7"
-    minimal = "zephyr-sdk-#{version}_#{host}_minimal.tar.xz"
-    toolchain = "toolchain_gnu_#{host}_arm-zephyr-eabi.tar.xz"
-    xtensa = "toolchain_gnu_#{host}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz"
+    xtensa = "toolchain_gnu_linux-#{`uname -m`.strip}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz"
 
-    in_stubbed_tree(version:, minimal:, toolchain:, xtensa:, espressif: true) do |env, root, _server_dir, curl_log|
+    in_stubbed_tree(version:, espressif: true) do |env, root, _server_dir, curl_log|
       west_log = File.join(root, "west.log")
       fail_once = File.join(root, "fail-once")
       File.write(fail_once, "")
@@ -121,8 +117,80 @@ class ZephyrSdkPinTest < Minitest::Test
     end
   end
 
+  def test_setup_zephyr_ci_supports_local_overrides_multiple_products_and_update_flag
+    version = "9.8.7"
+
+    in_stubbed_tree(version:, espressif: true) do |env, root, _server_dir, _curl_log|
+      local_venv = File.join(root, ".venv")
+      local_sdk = File.join(env["HOME"], ".local/opt")
+      FileUtils.cp_r(File.join(root, ".zephyr-venv"), local_venv)
+      west_log = File.join(root, "west.log")
+      write_executable(File.join(local_venv, "bin/west"), <<~SH)
+        #!/bin/sh
+        printf '%s\\n' "$*" >> "#{west_log}"
+        exit 0
+      SH
+
+      local_env = env.merge(
+        "SKYBLIP_VENV" => local_venv,
+        "SKYBLIP_SDK_BASE" => local_sdk,
+        "SKYBLIP_BLOB_RETRY_DELAY" => "0"
+      )
+      output, status = Open3.capture2e(local_env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", "skypost", chdir: root)
+      assert status.success?, output
+      assert File.executable?(File.join(local_sdk, "zephyr-sdk-#{version}/gnu/xtensa-espressif_esp32s3_zephyr-elf/bin/xtensa-espressif_esp32s3_zephyr-elf-gcc"))
+      assert_equal [ "blobs fetch hal_espressif" ], File.readlines(west_log, chomp: true)
+
+      output, status = Open3.capture2e(local_env.merge("SKYBLIP_UPDATE" => "1"),
+        File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", "skypost", chdir: root)
+      assert status.success?, output
+      assert_equal [
+        "blobs fetch hal_espressif",
+        "update --narrow --fetch-opt=--depth=1",
+        "blobs fetch hal_espressif"
+      ], File.readlines(west_log, chomp: true)
+    end
+  end
+
+  def test_setup_zephyr_ci_retries_an_interrupted_west_update
+    version = "9.8.7"
+
+    in_stubbed_tree(version:, espressif: true) do |env, root, _server_dir, _curl_log|
+      west_log = File.join(root, "west.log")
+      fail_once = File.join(root, "fail-update")
+      File.write(fail_once, "")
+      FileUtils.rm(File.join(root, "zephyr/SDK_VERSION"))
+      write_executable(File.join(root, ".zephyr-venv/bin/west"), <<~SH)
+        #!/bin/sh
+        printf '%s\\n' "$*" >> "#{west_log}"
+        if [ "$1" = "update" ] && [ -f "#{fail_once}" ]; then
+          rm -f "#{fail_once}"
+          printf '%s\\n' "#{version}" > "#{root}/zephyr/SDK_VERSION"
+          exit 1
+        fi
+        exit 0
+      SH
+
+      output, status = Open3.capture2e(env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", chdir: root)
+      refute status.success?, "expected interrupted west update to fail: #{output}"
+      assert File.exist?(File.join(root, ".west/skyblip-manifest.pending"))
+
+      output, status = Open3.capture2e(env, File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", chdir: root)
+      assert status.success?, output
+      refute File.exist?(File.join(root, ".west/skyblip-manifest.pending"))
+      assert_equal [
+        "update --narrow --fetch-opt=--depth=1",
+        "update --narrow --fetch-opt=--depth=1"
+      ], File.readlines(west_log, chomp: true)
+    end
+  end
+
   private
-    def in_stubbed_tree(version:, minimal:, toolchain:, xtensa: nil, espressif: false, tamper: false, sdk_version_override: nil)
+    def in_stubbed_tree(version: "9.8.7", espressif: false, tamper: false, sdk_version_override: nil)
+      host = "linux-#{`uname -m`.strip}"
+      minimal = "zephyr-sdk-#{version}_#{host}_minimal.tar.xz"
+      toolchain = "toolchain_gnu_#{host}_arm-zephyr-eabi.tar.xz"
+      xtensa = espressif ? "toolchain_gnu_#{host}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz" : nil
       Dir.mktmpdir do |dir|
         root = File.join(dir, "repo")
         home = File.join(dir, "home")

@@ -14,23 +14,24 @@ inline void L76k::apply_command() {
     for (int i = 1; i < command_length_ && i < 7; i++) heard_ += command_[i];
     heard_ += ',';
 
-    if (starts_with(command_, command_length_, "$PCAS06,")) {
+    const std::string_view text(command_, static_cast<size_t>(command_length_));
+    if (text.starts_with("$PCAS06,")) {
         if (answers_identification) emit_version();
         return;
     }
     if (!accepts_commands) return;
-    if (starts_with(command_, command_length_, "$PCAS01,"))
-        apply_baud(static_cast<int>(argument(command_, command_length_, 8)));
-    else if (starts_with(command_, command_length_, "$PCAS04,"))
-        constellations = static_cast<uint8_t>(argument(command_, command_length_, 8));
-    else if (starts_with(command_, command_length_, "$PCAS03,"))
+    if (text.starts_with("$PCAS01,"))
+        apply_baud(static_cast<int>(argument(command_, 8)));
+    else if (text.starts_with("$PCAS04,"))
+        constellations = static_cast<uint8_t>(argument(command_, 8));
+    else if (text.starts_with("$PCAS03,"))
         apply_sentence_set();
-    else if (starts_with(command_, command_length_, "$PCAS11,"))
-        dynamic_model = static_cast<uint8_t>(argument(command_, command_length_, 8));
-    else if (starts_with(command_, command_length_, "$PCAS02,"))
-        apply_rate(argument(command_, command_length_, 8));
-    else if (starts_with(command_, command_length_, "$PCAS10,"))
-        apply_restart(static_cast<int>(argument(command_, command_length_, 8)));
+    else if (text.starts_with("$PCAS11,"))
+        dynamic_model = static_cast<uint8_t>(argument(command_, 8));
+    else if (text.starts_with("$PCAS02,"))
+        apply_rate(argument(command_, 8));
+    else if (text.starts_with("$PCAS10,"))
+        apply_restart(static_cast<int>(argument(command_, 8)));
 }
 
 inline void L76k::apply_baud(int code) {
@@ -66,7 +67,7 @@ inline void L76k::apply_sentence_set() {
     int at = 8;
     while (at < command_length_ && field < 6) {
         const bool empty = command_[at] == ',' || command_[at] == '*';
-        const uint8_t every = static_cast<uint8_t>(argument(command_, command_length_, at));
+        const uint8_t every = static_cast<uint8_t>(argument(command_, at));
         if (!empty && field == kGsaField) gsa_every = every;
         if (!empty && field == kGsvField) gsv_every = every;
         if (!empty && flags[field] != nullptr) *flags[field] = every != 0;

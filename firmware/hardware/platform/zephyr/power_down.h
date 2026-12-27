@@ -109,7 +109,9 @@ class PowerDown : protected power::PowerDownSink {
     }
 
    protected:
-    bool button_wakes() const { return power::button_wakes(factory_dfu_button_, power_switch_); }
+    bool button_wakes() const {
+        return power::button_wakes(factory_dfu_button_, Dfu::recovery_armed(), power_switch_);
+    }
 
     static void lower(const struct gpio_dt_spec& pin) {
         (void)gpio_pin_configure_dt(&pin, GPIO_OUTPUT_INACTIVE);
