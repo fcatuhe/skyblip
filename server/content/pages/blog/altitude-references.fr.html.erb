@@ -2,7 +2,7 @@
 title: "Altitudes GPS, 1013 hPa et ADS-B sur skyBlip"
 nav_title: Altitudes et baromètre
 slug: blog/altitudes-gps-barometre
-description: "GPS, géoïde, 1013,25 hPa et écart ADS-B : comment skyBlip compare les altitudes sans mélanger les références, et pourquoi chaque boîtier a un baromètre."
+description: "GPS, géoïde, 1013,25 hPa et écart ADS-B : comment skyBlip compare les altitudes sans mélanger les références, et pourquoi chaque boîtier a un baromètre."
 published_on: "2026-12-11"
 parent: blog
 updated_on: "2026-12-11"
@@ -37,7 +37,7 @@ card_diagram: altitude_references
       <p>Si un récepteur GNSS omet le champ de séparation du géoïde, skyBlip applique une valeur de repli de 46&nbsp;m, représentative de l&rsquo;Europe de l&rsquo;Ouest, mais ne prétend pas que cette hauteur est vérifiée&nbsp;: il retire l&rsquo;indice de précision verticale de ses émissions ADS-L tant que la séparation du géoïde n&rsquo;est pas mesurée. Et lorsque le récepteur ne calcule qu&rsquo;un point 2D sans hauteur, la hauteur propre est marquée invalide.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "La page six cadrans du Go : FL 037 50 en altitude-pression au-dessus de l'horizon et ALT FT 3751 en altitude GPS MSL à droite" %>
+      <%= screen_image_tag "sixpack.png", alt: "La page six cadrans du Go : FL 037 50 en altitude-pression au-dessus de l'horizon et ALT FT 3751 en altitude GPS MSL à droite" %>
       <figcaption>FL barométrique au centre, altitude GPS MSL à droite.</figcaption>
     </figure>
   </div>

@@ -33,10 +33,10 @@ updated_on: "2026-12-25"
     Quand un Go et un Bravo sont appairés, Briefing les regroupe dans la liste et affiche <strong>Mettre à jour Go et Bravo</strong> sur l'accueil, dans le bandeau de mise à jour et sur la page Firmware.
   </p>
   <ul class="points">
-    <li><strong>Les deux connectés (ou déjà autorisés) :</strong> un seul clic lance les deux envois en parallèle</li>
-    <li><strong>Un connecté, l'autre hors ligne :</strong> un clic lance l'appareil connecté et ouvre la liste Bluetooth pour l'autre, dont l'envoi démarre en parallèle dès qu'il se connecte</li>
-    <li><strong>Les deux hors ligne :</strong> cliquez sur <strong>Mettre à jour Go et Bravo</strong> pour choisir le Go (sa mise à jour démarre aussitôt), puis cliquez sur <strong>Connecter Bravo</strong> sur la page Firmware pendant que le Go téléverse afin de mettre à jour les deux en parallèle</li>
-    <li><strong>Mises à jour partielles et coupures :</strong> un appareil déjà à jour est ignoré ; si une liaison coupe pendant l'envoi, l'autre appareil termine normalement et <strong>Reconnecter</strong> reprend celui qui a été interrompu</li>
+    <li><strong>Les deux connectés (ou déjà autorisés)&nbsp;:</strong> un seul clic lance les deux envois en parallèle</li>
+    <li><strong>Un connecté, l'autre hors ligne&nbsp;:</strong> un clic lance l'appareil connecté et ouvre la liste Bluetooth pour l'autre, dont l'envoi démarre en parallèle dès qu'il se connecte</li>
+    <li><strong>Les deux hors ligne&nbsp;:</strong> cliquez sur <strong>Mettre à jour Go et Bravo</strong> pour choisir le Go (sa mise à jour démarre aussitôt), puis cliquez sur <strong>Connecter Bravo</strong> sur la page Firmware pendant que le Go téléverse afin de mettre à jour les deux en parallèle</li>
+    <li><strong>Mises à jour partielles et coupures&nbsp;:</strong> un appareil déjà à jour est ignoré&nbsp;; si une liaison coupe pendant l'envoi, l'autre appareil termine normalement et <strong>Reconnecter</strong> reprend celui qui a été interrompu</li>
   </ul>
   <p class="lede">
     Pour ne mettre à jour qu'un seul appareil depuis une page Firmware appairée, utilisez <strong>Go seul</strong> ou <strong>Bravo seul</strong> à côté du bouton principal.
@@ -58,16 +58,16 @@ updated_on: "2026-12-25"
     Une fois l'envoi terminé, l'appareil installe l'image et redémarre (environ trente secondes). Avant de conserver le nouveau firmware, il vérifie sa radio, son récepteur GPS et (sur Go) son écran. En cas d'échec, il revient automatiquement à la version et aux réglages précédents, puis Briefing se reconnecte et signale la cause.
   </p>
   <p class="lede">
-    Sous <strong>Canal</strong> sur la page Firmware, vous pouvez choisir <strong>Version stable</strong> (pour voler), <strong>Bêta</strong> (la prochaine version en avance) ou <strong>Développement</strong> (chaque changement sur main, nécessitant le chargeur de développement installé une fois par USB). Le chargeur de production refuse les versions plus anciennes : le retour de Bêta vers Version stable se fait donc à la version stable suivante, sauf réinstallation en USB.
+    Sous <strong>Canal</strong> sur la page Firmware, vous pouvez choisir <strong>Version stable</strong> (pour voler), <strong>Bêta</strong> (la prochaine version en avance) ou <strong>Développement</strong> (chaque changement sur main, nécessitant le chargeur de développement installé une fois par USB). Le chargeur de production refuse les versions plus anciennes&nbsp;: le retour de Bêta vers Version stable se fait donc à la version stable suivante, sauf réinstallation en USB.
   </p>
 
-  <h3 id="recovery">Si la mise à jour échoue : <span class="highlight">récupération USB</span>.</h3>
+  <h3 id="recovery">Si la mise à jour échoue&nbsp;: <span class="highlight">récupération USB</span>.</h3>
   <p class="lede">
-    Si les mises à jour Bluetooth ne passent pas, ouvrez <strong>Le firmware ne s'installe pas ?</strong> sur la page Firmware pour redémarrer l'appareil en disque USB, ou ouvrez le disque à la main et copiez le fichier <span class="mono">.uf2</span> depuis la <%= link_to "page des versions skyBlip", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Rien n'émet en mode récupération.
+    Si les mises à jour Bluetooth ne passent pas, ouvrez <strong>Le firmware ne s'installe pas&nbsp;?</strong> sur la page Firmware pour redémarrer l'appareil en disque USB, ou ouvrez le disque à la main et copiez le fichier <span class="mono">.uf2</span> depuis la <%= link_to "page des versions skyBlip", "#{Rails.configuration.x.repository_url}/releases/latest" %>. Rien n'émet en mode récupération.
   </p>
   <ul class="points">
-    <li><strong>Go ou Go+ :</strong> branchez-le sur un ordinateur et appuyez deux fois vite sur <span class="mono">RESET</span> pour ouvrir le disque <span class="mono">TECHOBOOT</span></li>
-    <li><strong>Bravo :</strong> débranchez-le, maintenez son bouton, rebranchez-le et relâchez dès que la LED passe au blanc fixe pour ouvrir le disque <span class="mono">X1</span></li>
+    <li><strong>Go ou Go+&nbsp;:</strong> branchez-le sur un ordinateur et appuyez deux fois vite sur <span class="mono">RESET</span> pour ouvrir le disque <span class="mono">TECHOBOOT</span></li>
+    <li><strong>Bravo&nbsp;:</strong> débranchez-le, maintenez son bouton, rebranchez-le et relâchez dès que la LED passe au blanc fixe pour ouvrir le disque <span class="mono">X1</span></li>
   </ul>
 
   <figure class="shot">

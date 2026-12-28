@@ -40,7 +40,7 @@ updated_on: "2026-11-25"
   <p class="lede"><span class="mono">NO FIX</span> indique que patienter peut servir. Le récepteur a décodé la date dans le message de navigation des satellites. Il a donc progressé depuis l&rsquo;absence de signal exploitable. La page d&rsquo;état indique aussi le temps passé à l&rsquo;étape en cours, jusqu&rsquo;à 9:59. L&rsquo;anneau du radar et la liste NEARBY affichent seulement le message. Cela évite de redessiner une partie de l&rsquo;écran chaque seconde tant que le boîtier n&rsquo;a pas de point GPS.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "La page radar sans position : l'anneau vide affiche NO FIX" %>
+    <%= screen_image_tag "no-fix.png", alt: "La page radar sans position : l'anneau vide affiche NO FIX" %>
     <figcaption>Pas encore de point, mais le récepteur a décodé une date</figcaption>
   </figure>
 
@@ -55,7 +55,7 @@ updated_on: "2026-11-25"
   <p class="lede">Le récepteur calcule deux solutions par seconde, à la seconde pleine et à la demi-seconde. L&rsquo;ADS-L date chaque position au quart de seconde, à 10&nbsp;ms près de l&rsquo;instant où le récepteur l&rsquo;a mesurée, et n&rsquo;émet aucune position mesurée plus de 500&nbsp;ms plus tôt. La solution de la seconde pleine ne sert donc aux émissions que jusqu&rsquo;à 490&nbsp;ms, en gardant 10&nbsp;ms pour l&rsquo;émission elle-même, et celle de la demi-seconde sert le reste de la plage. Le récepteur ignore une demande de quatre solutions par seconde. À cinq par seconde, seule la seconde pleine tombe sur un quart. Nos <%= link_to_page "easa/ads-l/questions", label: "questions ouvertes à l&rsquo;EASA".html_safe, anchor: "sb-q2" %> demandent si la règle veut dire cela.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "satellites.png", alt: "La page satellites : une barre par satellite, regroupées par constellation, devant une ligne pointillée à 40 dB-Hz" %>
+    <%= screen_image_tag "satellites.png", alt: "La page satellites : une barre par satellite, regroupées par constellation, devant une ligne pointillée à 40 dB-Hz" %>
     <figcaption>Les niveaux de signal ne sont demandés que lorsque cette page est ouverte</figcaption>
   </figure>
 

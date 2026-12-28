@@ -1,5 +1,5 @@
 ---
-title: "Mode S sans GPS : ce que dit skyBlip Bravo"
+title: "Mode S sans GPS : ce que dit skyBlip Bravo"
 nav_title: Mode S sans GPS
 slug: blog/mode-s-sans-gps
 description: "Un transpondeur Mode S donne son altitude, pas sa position. Pourquoi skyBlip ne devine pas sa distance et comment Bravo filtre les faux échos."
@@ -51,7 +51,7 @@ card_diagram: mode_s_band
       <p>Une cible Mode&nbsp;S sans position ne déclenche jamais d&rsquo;alarme sonore ni de vibration sur le Go ou le Bravo&nbsp;: sans distance, un avion 200&nbsp;ft plus haut mais à 10&nbsp;NM ferait sonner le cockpit en boucle. En revanche, l&rsquo;indication dans le coin de l&rsquo;écran rappelle qu&rsquo;un avion non localisé évolue dans votre tranche d&rsquo;altitude, et invite à redoubler de veille visuelle.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "radar-mode-s.png", alt: "La page radar du Go en Tango : en haut à droite, le S encadré suivi d'un triangle haut, d'un triangle bas et de +1, à côté des deux aéronefs placés dans l'anneau" %>
+      <%= screen_image_tag "radar-mode-s.png", alt: "La page radar du Go en Tango : en haut à droite, le S encadré suivi d'un triangle haut, d'un triangle bas et de +1, à côté des deux aéronefs placés dans l'anneau" %>
       <figcaption>En haut à droite du radar&nbsp;: deux Mode&nbsp;S les plus proches en altitude, plus un troisième.</figcaption>
     </figure>
   </div>
@@ -61,7 +61,7 @@ card_diagram: mode_s_band
       <p>Vers les <%= link_to_page "navigation-apps", label: "applications de navigation" %> en Bluetooth, le Go (dans un <%= link_to_page "skyblip-tango", label: "Tango" %>) ou un Bravo seul envoie chaque seconde uniquement le transpondeur Mode&nbsp;S le plus proche en hauteur, au format FLARM de cible non directionnelle (<span class="mono">$PFLAA</span> avec source&nbsp;6 et niveau d&rsquo;alarme&nbsp;0). Selon la convention PowerFLARM, le champ distance indique toujours 7&nbsp;408&nbsp;m (4&nbsp;NM) et le champ est reste vide&nbsp;: ce chiffre est une convention de protocole, jamais une distance mesurée. L&rsquo;avion peut se trouver beaucoup plus près, ou beaucoup plus loin.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "La page NEARBY d'un Tango : en haut les batteries de Go (93%) et Bravo (77%), puis trois transpondeurs Mode S sans distance (3C4B12 à +04, 3A0001 à -06, +1 MORE) au-dessus d'un aéronef ADS-L et d'un ADS-B" %>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "La page NEARBY d'un Tango : en haut les batteries de Go (93 %) et Bravo (77 %), puis trois transpondeurs Mode S sans distance (3C4B12 à +04, 3A0001 à -06, +1 MORE) au-dessus d'un aéronef ADS-L et d'un ADS-B" %>
       <figcaption>Sur la page NEARBY, les cibles Mode&nbsp;S restent séparées du trafic localisé.</figcaption>
     </figure>
   </div>

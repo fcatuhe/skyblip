@@ -28,10 +28,10 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="radar">Votre route en haut, le trafic autour de vous</h3>
       <p>Un symbole en haut à droite vous dit de chercher devant vous, sur votre droite. La pointe indique si l&rsquo;aéronef est au-dessus ou en dessous. Un losange indique qu&rsquo;il est à peu près à votre niveau. Le trait montre où il sera dans une minute s&rsquo;il garde sa trajectoire. Choisissez un cercle de 1, 2, 4 ou 8 milles nautiques (NM).</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire le radar", anchor: "heading-up" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire le radar", anchor: "heading-up" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "radar.png", alt: "La page radar : trois aéronefs, un au-dessus, un en dessous, un à votre niveau en montée, chacun avec un trait indiquant sa position dans une minute, et votre route en pointillés." %>
+      <%= screen_image_tag "radar.png", alt: "La page radar : trois aéronefs, un au-dessus, un en dessous, un à votre niveau en montée, chacun avec un trait indiquant sa position dans une minute, et votre route en pointillés." %>
     </figure>
   </div>
   <div class="blip-legend">
@@ -52,17 +52,17 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="every-aircraft">Le trafic reste visible au-delà du cercle</h3>
       <p>En mode PLOT ALL, le réglage d&rsquo;origine, le bord du cercle ne coupe pas le trafic. Le Go place les aéronefs reçus au-delà du cercle sur une bande extérieure, dans leur direction. Vous voyez par où ils arrivent sans changer d&rsquo;échelle. Préférez-vous que leur position soit toujours dessinée à l&rsquo;échelle ? Choisissez PLOT TO SCALE.</p>
-      <p class="feature-guide"><%= link_to_page "displays", label: "Comparer les deux modes du radar", anchor: "both-ways" %> <small>(Extrait du guide « Tous les écrans »)</small></p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Comparer les deux modes du radar", anchor: "both-ways" %> <small>(Extrait du guide «&nbsp;Tous les écrans&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "far-all.png", alt: "La page radar en PLOT ALL : deux aéronefs dans le cercle, et sur la bande autour un aéronef devant, un groupe de trois en haut à droite et un aéronef à gauche." %>
+      <%= screen_image_tag "far-all.png", alt: "La page radar en PLOT ALL : deux aéronefs dans le cercle, et sur la bande autour un aéronef devant, un groupe de trois en haut à droite et un aéronef à gauche." %>
     </figure>
   </div>
   <div class="feature">
     <div>
       <h3 id="alarm">L&rsquo;alerte vous dit où regarder</h3>
       <p>Lorsqu&rsquo;un trafic déclenche une alerte, le Go revient au radar. Un quart de l&rsquo;écran clignote du côté du trafic. Regardez dans cette direction. Le Go ne vous dit ni de monter ni de descendre.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire une alerte", anchor: "alarm" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire une alerte", anchor: "alarm" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
       <%= render "shared/alarm_screen" %>
@@ -72,10 +72,10 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="nearby">Nearby : qui est là, et à quelle distance ?</h3>
       <p>La liste place les alertes en premier, puis les aéronefs proches de votre altitude. Chaque ligne indique la source, l&rsquo;indicatif s&rsquo;il est reçu, la distance horizontale et l&rsquo;écart d&rsquo;altitude s&rsquo;il est connu.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire la liste Nearby", anchor: "nearby" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire la liste Nearby", anchor: "nearby" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "La page Nearby : cinq aéronefs, à votre hauteur d'abord, avec leur source, leur indicatif, leur distance et leur écart d'altitude avec vous." %>
+      <%= screen_image_tag "nearby.png", alt: "La page Nearby : cinq aéronefs, à votre hauteur d'abord, avec leur source, leur indicatif, leur distance et leur écart d'altitude avec vous." %>
     </figure>
   </div>
 </section>
@@ -85,17 +85,17 @@ updated_on: "2026-12-23"
   <div class="feature">
     <div>
       <p>En vol, le Go émet votre position en ADS-L chaque seconde. Il émet aussi votre indicatif, si vous l&rsquo;avez saisi, dans un message séparé. Les pilotes équipés pour recevoir ces données peuvent vous repérer et vous identifier sur leur écran.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Où passe la seconde", anchor: "second" %> <small>(Extrait du guide « La seconde radio »)</small> &middot; <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Où passe la seconde", anchor: "second" %> <small>(Extrait du guide «&nbsp;La seconde radio&nbsp;»)</small> &middot; <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "radio-log.png", alt: "Le journal radio : une ligne par trame reçue ou émise, avec son heure, son canal, son adresse et son niveau." %>
+      <%= screen_image_tag "radio-log.png", alt: "Le journal radio : une ligne par trame reçue ou émise, avec son heure, son canal, son adresse et son niveau." %>
     </figure>
   </div>
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Gardez vos aéronefs sur le Go, changez en quelques pressions</h3>
       <p id="asked">Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS-B et son ID FLARM. Choisissez celui que vous pilotez dans le menu du Go, ou ajoutez-les et modifiez-les en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide «&nbsp;Commandes et menus&nbsp;»)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs montre D-EFLY, F-JXYZ et D-KABC. Une étoile marque F-JXYZ, l'aéronef en service. Le bouton affiche USE sur D-EFLY." %>
@@ -106,7 +106,7 @@ updated_on: "2026-12-23"
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Le même trafic dans vos applications</h2>
   <p>Choisissez votre Go dans SDVFR Next, SkyDemon, EasyVFR ou une autre <%= link_to_page "navigation-apps", label: "application compatible" %>. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
-  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide «&nbsp;Téléphone et firmware&nbsp;»)</small></p>
   <%= render "shared/to_your_app" %>
 </section>
 
@@ -116,20 +116,20 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="six-pack">Les mesures du GPS et du baromètre</h3>
       <p>Les six cadrans affichent la vitesse sol, l&rsquo;horizon, l&rsquo;altitude, le virage, la route et le vario. Ces affichages sont indicatifs. Ils ne remplacent pas vos instruments de vol.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire les six cadrans", anchor: "six-pack" %> <small>(Extrait du guide « Instruments »)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire les six cadrans", anchor: "six-pack" %> <small>(Extrait du guide «&nbsp;Instruments&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "La page des six cadrans : vitesse sol, horizon, altimètre, bille, route et vario." %>
+      <%= screen_image_tag "sixpack.png", alt: "La page des six cadrans : vitesse sol, horizon, altimètre, bille, route et vario." %>
     </figure>
   </div>
   <div class="feature feature--reverse">
     <div>
       <h3 id="g-meter">Le g-mètre du Go+ garde les valeurs extrêmes du vol</h3>
       <p>Le g-mètre affiche les charges mesurées par l&rsquo;accéléromètre du Go+. Vous pouvez lire la charge instantanée et retrouver les valeurs extrêmes de votre vol. Le Go+ ajoute aussi le son et la vibration à l&rsquo;alerte à l&rsquo;écran.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire le g-mètre", anchor: "g-meter" %> <small>(Extrait du guide « Instruments »)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire le g-mètre", anchor: "g-meter" %> <small>(Extrait du guide «&nbsp;Instruments&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "gmeter.png", alt: "La page G-mètre : un repère indique les charges normale et latérale, un cadre montre les extrêmes du vol et une bande affiche la charge avant-arrière." %>
+      <%= screen_image_tag "gmeter.png", alt: "La page G-mètre : un repère indique les charges normale et latérale, un cadre montre les extrêmes du vol et une bande affiche la charge avant-arrière." %>
     </figure>
   </div>
 </section>
