@@ -1135,8 +1135,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "skypost update: a local install stays on probation without watchdog rollback when GNSS or "
-    "radio fails" *
+    "skypost update: a local install whose GNSS or radio never proves rolls back after 10 minutes" *
     doctest::test_suite("main")) {
     const struct {
         const char* missing;
@@ -1153,12 +1152,27 @@ TEST_CASE(
         rig.fix = false;
         row.fail(rig);
         rig.bring_up();
-        rig.rest(skypost::UpdateService::kConfirmCeilingMs + 10000);
+        rig.rest(skypost::UpdateService::kConfirmCeilingMs - 10000);
+        CHECK(rig.product.may_feed_watchdog());
+        CHECK(rig.snapshot().update.stage == UpdateStage::OnTrial);
+        rig.rest(10000);
         CHECK(rig.dfu.confirms == 0);
         CHECK_FALSE(rig.snapshot().update.confirmed);
-        CHECK(rig.snapshot().update.stage == UpdateStage::OnTrial);
-        CHECK(rig.product.may_feed_watchdog());
+        CHECK_FALSE(rig.product.may_feed_watchdog());
+        CHECK(rig.snapshot().update.stage == UpdateStage::RollingBack);
     }
+}
+
+TEST_CASE("skypost update: a Wi-Fi OTA refuses to swap if writing update.ota fails" *
+          doctest::test_suite("main")) {
+    TBeamRig ota;
+    ota.offer(kNewer);
+    ota.key_value.refuse_writes = true;
+    ota.bring_up();
+    ota.rest(kQuarterHourMs + 60000);
+    CHECK(ota.dfu.swap_requests == 0);
+    CHECK(ota.dfu.triggered == 0);
+    CHECK(ota.snapshot().update.stage == UpdateStage::Failed);
 }
 
 TEST_CASE(
