@@ -29,8 +29,8 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>0 à 200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>la fin de la plage commencée à 830&nbsp;ms dans la seconde précédente. Des appareils de génération FLARM émettent encore sur ce canal. L&rsquo;appareil continue donc d&rsquo;écouter. Il y émet aussi son indicatif toutes les 10&nbsp;s</td></tr>
-        <tr><th>210 à 440&nbsp;ms</th><td>869,525&nbsp;MHz</td><td>la liaison montante skyPost, c&rsquo;est-à-dire les messages envoyés par la station sol&nbsp;: le trafic ADS-B qu&rsquo;elle reçoit et les données météo dont elle dispose, à 200&nbsp;kbit/s. Sur ce canal, le Go écoute et n&rsquo;émet jamais</td></tr>
-        <tr><th>450 à 820&nbsp;ms</th><td>868,200&nbsp;MHz</td><td>le trafic direct sur le canal bas, ADS-L et génération FLARM ensemble</td></tr>
+        <tr><th>210 à 440&nbsp;ms</th><td>869,525&nbsp;MHz</td><td>la liaison montante skyPost, c&rsquo;est-à-dire les messages envoyés par la station sol&nbsp;: le trafic ADS&#8209;B qu&rsquo;elle reçoit et les données météo dont elle dispose, à 200&nbsp;kbit/s. Sur ce canal, le Go écoute et n&rsquo;émet jamais</td></tr>
+        <tr><th>450 à 820&nbsp;ms</th><td>868,200&nbsp;MHz</td><td>le trafic direct sur le canal bas, ADS&#8209;L et génération FLARM ensemble</td></tr>
         <tr><th>830 à 1200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>la même chose sur le canal haut, jusqu&rsquo;à 200&nbsp;ms dans la seconde suivante</td></tr>
       </tbody>
     </table>
@@ -39,14 +39,14 @@ updated_on: "2026-11-25"
   <%= render "shared/second" %>
 
   <p class="lede">
-    Écouter les deux canaux 868 est important. ADS-L alterne
+    Écouter les deux canaux 868 est important. ADS&#8209;L alterne
     les canaux d&rsquo;une émission à la suivante. Un appareil de génération
     FLARM émet sur le canal bas dans la première moitié de la seconde et sur le
     canal haut dans la seconde moitié. Un récepteur qui resterait sur un seul
     canal entendrait la moitié de ses voisins, sans savoir quelle moitié.
   </p>
   <p class="lede">
-    Sur ces deux canaux, le Go reçoit l&rsquo;ADS-L et le format de génération FLARM dans la même plage. Les deux systèmes placent avant leurs trames un repère de 32&nbsp;bits, appelé mot de synchronisation. Ces repères ont leurs dix-huit premiers éléments du signal en commun. La radio détecte cette partie commune. Le logiciel reconnaît ensuite le système grâce aux éléments qui suivent. Chaque passage d&rsquo;une
+    Sur ces deux canaux, le Go reçoit l&rsquo;ADS&#8209;L et le format de génération FLARM dans la même plage. Les deux systèmes placent avant leurs trames un repère de 32&nbsp;bits, appelé mot de synchronisation. Ces repères ont leurs dix-huit premiers éléments du signal en commun. La radio détecte cette partie commune. Le logiciel reconnaît ensuite le système grâce aux éléments qui suivent. Chaque passage d&rsquo;une
     plage à la suivante prend 10&nbsp;ms&nbsp;: 2&nbsp;ms encore à
     l&rsquo;écoute de l&rsquo;ancien canal pour une émission tardive,
     5&nbsp;ms pour changer de fréquence, puis 3&nbsp;ms à l&rsquo;écoute du
@@ -64,7 +64,7 @@ updated_on: "2026-11-25"
     de cette seconde. L&rsquo;indicatif fait exception&nbsp;: toutes les
     10&nbsp;s, il part entre 1000 et 1190&nbsp;ms sur 868,4&nbsp;MHz, dans
     la fin de plage qui déborde sur la seconde suivante.
-    Le Go émet des messages ADS-L. Ce format n&rsquo;a pas encore de champ pour l&rsquo;indicatif. Le Go l&rsquo;envoie donc dans un message séparé, au format d&rsquo;enregistrement d&rsquo;OGN-Tracker. Il reçoit le format de génération FLARM, mais ne l&rsquo;émet jamais.
+    Le Go émet des messages ADS&#8209;L. Ce format n&rsquo;a pas encore de champ pour l&rsquo;indicatif. Le Go l&rsquo;envoie donc dans un message séparé, au format d&rsquo;enregistrement d&rsquo;OGN-Tracker. Il reçoit le format de génération FLARM, mais ne l&rsquo;émet jamais.
     La station sol émet sur 869,525&nbsp;MHz. Sur cette fréquence,
     l&rsquo;appareil écoute et n&rsquo;émet jamais. L&rsquo;instant prévu
     de l&rsquo;émission dans chaque plage est calculé à partir de
@@ -79,7 +79,7 @@ updated_on: "2026-11-25"
     <li>Le GPS cale quatre plages par seconde à la microseconde près</li>
     <li>L&rsquo;appareil utilise 868,200 et 868,400&nbsp;MHz pendant 375&nbsp;ms chacune</li>
     <li>Il écoute la station sol sur 869,525&nbsp;MHz pendant 235&nbsp;ms</li>
-    <li>Il décode l&rsquo;ADS-L et le format de génération FLARM dans une même plage</li>
+    <li>Il décode l&rsquo;ADS&#8209;L et le format de génération FLARM dans une même plage</li>
     <li>Chaque émission dure environ 5&nbsp;ms. Un canal occupé peut la retarder</li>
     <li>Le Go peut émettre pendant 1&nbsp;% de toute période d&rsquo;une heure. Il utilise environ 0,6&nbsp;% en vol ou 0,15&nbsp;% au sol. Le logiciel fait respecter cette limite</li>
   </ul>

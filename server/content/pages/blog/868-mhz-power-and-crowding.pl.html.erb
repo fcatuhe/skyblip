@@ -12,7 +12,7 @@ card_diagram: srd860_bands
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 grudnia 2026</p>
   <h1>868&nbsp;MHz zatłoczone, a 25&nbsp;mW za słabe?</h1>
-  <p class="lede">Na forum Pilot und Flugzeug za każdym razem, gdy wraca temat ADS-L na 868&nbsp;MHz, pojawiają się dwa zarzuty. Po pierwsze: 25&nbsp;mW brzmi skromnie, więc dlaczego EASA nie wybrała podpasmo 500&nbsp;mW? Po drugie: 868&nbsp;MHz to pasmo bez zezwolenia współdzielone przez kluczyki samochodowe, piloty do bram i czujniki LoRa. Oba argumenty mają sens na ziemi. W powietrzu fizyka fal radiowych i europejskie przepisy pokazują inny obraz.</p>
+  <p class="lede">Na forum Pilot und Flugzeug za każdym razem, gdy wraca temat ADS&#8209;L na 868&nbsp;MHz, pojawiają się dwa zarzuty. Po pierwsze: 25&nbsp;mW brzmi skromnie, więc dlaczego EASA nie wybrała podpasmo 500&nbsp;mW? Po drugie: 868&nbsp;MHz to pasmo bez zezwolenia współdzielone przez kluczyki samochodowe, piloty do bram i czujniki LoRa. Oba argumenty mają sens na ziemi. W powietrzu fizyka fal radiowych i europejskie przepisy pokazują inny obraz.</p>
 </section>
 
 <section>
@@ -43,10 +43,10 @@ card_diagram: srd860_bands
 
 <section>
   <h2 class="kicker">Dlaczego nie 500&nbsp;mW powietrze-powietrze</h2>
-  <h3>Pasmo O o mocy 500&nbsp;mW istnieje w ADS-L, ale służy do transmisji ziemia-powietrze i nie pokrywa się z kanałami FLARM.</h3>
-  <p>ERC/REC 70-03 przewiduje tuż obok podpasmo o większej mocy: pasmo O, od 869,4 do 869,65&nbsp;MHz, dopuszczone do <strong>500&nbsp;mW ERP</strong> przy współczynniku wypełnienia 10%. EASA go nie pominęła. Norma ADS-L 4 SRD-860 wykorzystuje je na 869,525&nbsp;MHz, w szczególności dla stacji naziemnych (wysyłających dane o ruchu i informacje lotnicze) oraz wybranych dedykowanych nadajników.</p>
+  <h3>Pasmo O o mocy 500&nbsp;mW istnieje w ADS&#8209;L, ale służy do transmisji ziemia-powietrze i nie pokrywa się z kanałami FLARM.</h3>
+  <p>ERC/REC 70-03 przewiduje tuż obok podpasmo o większej mocy: pasmo O, od 869,4 do 869,65&nbsp;MHz, dopuszczone do <strong>500&nbsp;mW ERP</strong> przy współczynniku wypełnienia 10%. EASA go nie pominęła. Norma ADS&#8209;L 4 SRD-860 wykorzystuje je na 869,525&nbsp;MHz, w szczególności dla stacji naziemnych (wysyłających dane o ruchu i informacje lotnicze) oraz wybranych dedykowanych nadajników.</p>
   <%= render "shared/srd860_bands" %>
-  <p>Dlaczego utrzymać transmisję powietrze-powietrze w Go na paśmie M przy 25&nbsp;mW zamiast na paśmie O przy 500&nbsp;mW? Z dwóch praktycznych powodów. Po pierwsze, 868,2 i 868,4&nbsp;MHz to kanały, na których już latają szybowce z FLARM. Pozostanie w paśmie M pozwala Go słuchać FLARM i ADS-L jednocześnie oraz przygotowuje grunt pod interoperacyjność powietrze-powietrze, do której dąży <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %>. Po drugie, na zatłoczonym niebie dwudziestokrotne zwiększenie mocy nadawania każdego statku powietrznego rozszerzyłoby promień, na jakim urządzenia wzajemnie się zagłuszają.</p>
+  <p>Dlaczego utrzymać transmisję powietrze-powietrze w Go na paśmie M przy 25&nbsp;mW zamiast na paśmie O przy 500&nbsp;mW? Z dwóch praktycznych powodów. Po pierwsze, 868,2 i 868,4&nbsp;MHz to kanały, na których już latają szybowce z FLARM. Pozostanie w paśmie M pozwala Go słuchać FLARM i ADS&#8209;L jednocześnie oraz przygotowuje grunt pod interoperacyjność powietrze-powietrze, do której dąży <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %>. Po drugie, na zatłoczonym niebie dwudziestokrotne zwiększenie mocy nadawania każdego statku powietrznego rozszerzyłoby promień, na jakim urządzenia wzajemnie się zagłuszają.</p>
   <div class="feature feature--reverse">
     <div>
       <p>Jeśli chodzi o uprzejmy dostęp do kanału (<em>Listen Before Talk</em>, LBT), przy właściwym doborze parametrów nie utrudnia on unikania kolizji. Przed każdą 5-milisekundową transmisją Go nasłuchuje kanału przez 200&nbsp;&mu;s (powyżej minimum 160&nbsp;&mu;s z EN 300 220-1). Gdy poziom przekracza próg zajętości kanału (&minus;78&nbsp;dBm na układzie), przesuwa nadawanie o 15 do 250&nbsp;ms w obrębie tego samego okna, zamiast zagłuszać sąsiada. Ekran autotestu sprawdza ocenę wolnego kanału (<span class="mono">CCA OK</span>) przy włączeniu.</p>
@@ -61,7 +61,7 @@ card_diagram: srd860_bands
 <section>
   <h2 class="kicker">A dlaczego nie UAT na 978&nbsp;MHz</h2>
   <h3>Otwarte w Stanach Zjednoczonych, zablokowane w kilku krajach Europy.</h3>
-  <p>W tym samym wątku na Pilot und Flugzeug jeden z pilotów przypomniał praktyczną przeszkodę: pasmo 978&nbsp;MHz używane przez amerykańskie UAT pozostaje zajęte przez służby wojskowe i radionawigacyjne w kilku dużych krajach europejskich, co ogranicza próby do pojedynczych lokalnych inicjatyw. Natomiast pasmo SRD 868&nbsp;MHz jest otwarte w całej Europie bez indywidualnego pozwolenia radiowego. Sekunda ADS-L już rezerwuje okno od 200 do 450&nbsp;ms na nasłuch stacji naziemnych na 869,525&nbsp;MHz, więc jedno radio 868&nbsp;MHz odbiera zarówno bezpośredni ruch, jak i przyszłe przekaźniki ziemia-powietrze.</p>
+  <p>W tym samym wątku na Pilot und Flugzeug jeden z pilotów przypomniał praktyczną przeszkodę: pasmo 978&nbsp;MHz używane przez amerykańskie UAT pozostaje zajęte przez służby wojskowe i radionawigacyjne w kilku dużych krajach europejskich, co ogranicza próby do pojedynczych lokalnych inicjatyw. Natomiast pasmo SRD 868&nbsp;MHz jest otwarte w całej Europie bez indywidualnego pozwolenia radiowego. Sekunda ADS&#8209;L już rezerwuje okno od 200 do 450&nbsp;ms na nasłuch stacji naziemnych na 869,525&nbsp;MHz, więc jedno radio 868&nbsp;MHz odbiera zarówno bezpośredni ruch, jak i przyszłe przekaźniki ziemia-powietrze.</p>
 </section>
 
 <section class="band band--tint">
@@ -76,7 +76,7 @@ card_diagram: srd860_bands
   <h2 class="kicker">Źródła</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 listopada do 5 grudnia 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, 27 listopada do 5 grudnia 2026.
       <span class="support">Pytania o moc 25&nbsp;mW, pasmo 500&nbsp;mW, LBT, zatłoczenie pasma 868&nbsp;MHz i blokadę 978&nbsp;MHz.</span>
     </li>
     <li>
@@ -84,7 +84,7 @@ card_diagram: srd860_bands
       <span class="support">Limity dla pasma M (868,0 do 868,6&nbsp;MHz, 25&nbsp;mW ERP, 1%), pasma O (869,4 do 869,65&nbsp;MHz, 500&nbsp;mW ERP, 10%) i parametry LBT/CCA.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, załączniki C i D.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860</a>, Issue&nbsp;2, załączniki C i D.
       <span class="support">Pasma M i O, szczeliny czasowe 200 do 450&nbsp;ms oraz 450 do 1000&nbsp;ms i dostęp do kanału.</span>
     </li>
     <li>

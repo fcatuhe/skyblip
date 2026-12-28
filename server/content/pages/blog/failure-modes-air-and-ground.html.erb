@@ -47,8 +47,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Cross-protocol reach</th>
           <td>Only protocols the onboard receiver decodes</td>
-          <td>Merges dozens of feeds (ADS-B, FLARM via ground, ADS-L, FANET, apps)</td>
-          <td>Merges local radio and online feeds (ADS-B, OGN, Remote ID)</td>
+          <td>Merges dozens of feeds (ADS&#8209;B, FLARM via ground, ADS&#8209;L, FANET, apps)</td>
+          <td>Merges local radio and online feeds (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Dominant failure and reach</th>
@@ -60,7 +60,7 @@ card_diagram: failure_chain
           <th scope="row">What it adds to the pair</th>
           <td>Sub-second local traffic with zero ground dependency</td>
           <td>Bridges protocol silos, ridges and distant traffic where mobile works</td>
-          <td>Brings ADS-B, OGN and Remote ID around a field with no phone in the cockpit</td>
+          <td>Brings ADS&#8209;B, OGN and Remote ID around a field with no phone in the cockpit</td>
         </tr>
       </tbody>
     </table>
@@ -156,7 +156,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0.5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>ADS-L max fix age at transmission (G.1.16) <strong>[C]</strong></td>
+          <td>ADS&#8209;L max fix age at transmission (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -171,7 +171,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1,029&nbsp;m</td>
-          <td>ADS-L ground uplink maximum age before drop (G.3) <strong>[C]</strong></td>
+          <td>ADS&#8209;L ground uplink maximum age before drop (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -216,7 +216,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Altitude reference mismatch</th>
           <td>Compare geometric height against geometric, pressure altitude against pressure</td>
-          <td>Compares HAE against HAE first (ADS-L, FLARM, ADS-B with geometric delta), then 1013&nbsp;hPa against its onboard barometer as fallback. Never mixes the two.</td>
+          <td>Compares HAE against HAE first (ADS&#8209;L, FLARM, ADS&#8209;B with geometric delta), then 1013&nbsp;hPa against its onboard barometer as fallback. Never mixes the two.</td>
         </tr>
         <tr>
           <th scope="row">Wrong address or self-ghost</th>
@@ -226,7 +226,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Protocol and band silos</th>
           <td>Multi-protocol and dual-band reception on common standards</td>
-          <td>Go transmits ADS-L and receives ADS-L and FLARM on both 868.2 and 868.4&nbsp;MHz; paired with Bravo (Tango) it adds 1090&nbsp;MHz ADS-B (SIL=3 and SIL=0) and Mode&nbsp;S altitude bands.</td>
+          <td>Go transmits ADS&#8209;L and receives ADS&#8209;L and FLARM on both 868.2 and 868.4&nbsp;MHz; paired with Bravo (Tango) it adds 1090&nbsp;MHz ADS&#8209;B (SIL=3 and SIL=0) and Mode&nbsp;S altitude bands.</td>
         </tr>
         <tr>
           <th scope="row">868&nbsp;MHz collisions and duty cycle</th>
@@ -236,7 +236,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Mobile dead zones, server outages and latency</th>
           <td>Direct air-to-air radio without ground dependency; ground relay as backup only</td>
-          <td>Direct radio under 1&nbsp;s with no mobile network, server or subscription. When a ground station (such as skyPost on 869.525&nbsp;MHz) is heard, Go prefers direct reception first, then ADS-B, then the relay (<%= link_to_page "traffic", label: "traffic guide" %>).</td>
+          <td>Direct radio under 1&nbsp;s with no mobile network, server or subscription. When a ground station (such as skyPost on 869.525&nbsp;MHz) is heard, Go prefers direct reception first, then ADS&#8209;B, then the relay (<%= link_to_page "traffic", label: "traffic guide" %>).</td>
         </tr>
         <tr>
           <th scope="row">Stale positions and silent targets</th>
@@ -298,7 +298,7 @@ card_diagram: failure_chain
       <span class="support">Limits of unalerted visual lookout and the gain from layered traffic cues.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 December 2025), C.5, G.1.16, G.3 and ground receiver guidance.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 December 2025), C.5, G.1.16, G.3 and ground receiver guidance.
       <span class="support">Maximum 500&nbsp;ms fix age at transmission, 10&nbsp;s relay age limit, 200 to 450&nbsp;ms uplink slot and &ge;10&nbsp;km optimal ground receiver range.</span>
     </li>
     <li>

@@ -18,12 +18,12 @@ card_diagram: air_to_air_failures
 <section>
   <h2 class="kicker">Fyra sätt att bli blind</h2>
   <h3>Korta kedjor brister på fysik, spektrum och protokollgränser.</h3>
-  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (klausul G.1.16) kräver att en sänd position är under 500&nbsp;ms gammal vid utsändning, och mottagning plus visning lägger bara till en bråkdel av en sekund. Inget på marken behöver ström eller nät. När direktradio missar ett luftfartyg beror det nästan alltid på en av fyra mekanismer:</p>
+  <p>EASA ADS&#8209;L 4 SRD-860 Issue&nbsp;2 (klausul G.1.16) kräver att en sänd position är under 500&nbsp;ms gammal vid utsändning, och mottagning plus visning lägger bara till en bråkdel av en sekund. Inget på marken behöver ström eller nät. När direktradio missar ett luftfartyg beror det nästan alltid på en av fyra mekanismer:</p>
   <%= render "shared/air_to_air_failures" %>
   <ul>
     <li><strong>Antennskuggning.</strong> Kolfiberhuvar, metallskrov, motorblock och åkande dämpar radiovågor i bestämda sektorer, och vertikala sprötantenner har nollzoner rakt ovanför och under. En avioniktillverkare beskriver hur en skuggad antenn kan sänka räckvidden från 10&nbsp;km till 2&nbsp;km medan skärmen ser helt normal ut.</li>
     <li><strong>Terräng och räckviddsgräns.</strong> Direktradio går i fri sikt. En bergsrygg blockerar signalen helt tills båda passerar krönet. I fri luft på kort kollisionsavstånd finns nästan alltid siktlinje, men bakom ett krön kommer varningen sent.</li>
-    <li><strong>Skilda system och bortfiltrerade mål.</strong> Det vanligaste felet i luft-till-luft är ingen trasig enhet: FLARM, ADS-L, FANET, 1090ES ADS-B och Mode&nbsp;S utan GPS hör inte varandra utan en mottagare som överbryggar dem. Även på 1090&nbsp;MHz filtrerar certifierad avionik och flygtrafikledning bort ocertifierade <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-mål" %>. Gammal firmware fallerar lika tyst.</li>
+    <li><strong>Skilda system och bortfiltrerade mål.</strong> Det vanligaste felet i luft-till-luft är ingen trasig enhet: FLARM, ADS&#8209;L, FANET, 1090ES ADS&#8209;B och Mode&nbsp;S utan GPS hör inte varandra utan en mottagare som överbryggar dem. Även på 1090&nbsp;MHz filtrerar certifierad avionik och flygtrafikledning bort ocertifierade <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-mål" %>. Gammal firmware fallerar lika tyst.</li>
     <li><strong>Upptagen kanal och lokalt brus.</strong> I europeiska band&nbsp;M på 868&nbsp;MHz begränsar ETSI EN&nbsp;300&nbsp;220-2 sändare till 25&nbsp;mW e.r.p. och &le;1&nbsp;% sändningstid eller artig kanalåtkomst (Listen Before Talk). I täta blåsor eller på flygdagar krockar paket eller väntar på ledig kanal, som vår artikel om <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz effekt och trängsel" %> beskriver. På 1090&nbsp;MHz ger tät trafik överlagring. Upprepning varje sekund läker slumpmässigt bortfall snabbt, men en störande USB-laddare eller nära sändare försämrar mottagaren kontinuerligt.</li>
   </ul>
 </section>
@@ -100,7 +100,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Motåtgärder</h2>
   <h3>Bra montering, flerprotokollsmottagning och en parallell nätväg.</h3>
   <ul>
-    <li><strong>Överbrygga silos.</strong> Använd en mottagare som hör mer än en standard. skyBlip Go sänder ADS-L och tar emot ADS-L och FLARM på 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS-B (SIL=3 och SIL=0) samt Mode-S-höjdband.</li>
+    <li><strong>Överbrygga silos.</strong> Använd en mottagare som hör mer än en standard. skyBlip Go sänder ADS&#8209;L och tar emot ADS&#8209;L och FLARM på 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS&#8209;B (SIL=3 och SIL=0) samt Mode-S-höjdband.</li>
     <li><strong>Respektera delad kanal.</strong> Slumpade tider varje sekund, 200&nbsp;&mu;s Listen Before Talk, kanalväxling och firmware-begränsad sändningstid (~0,6&nbsp;% i luften på Go) håller kollisioner korta och sällsynta (<%= link_to_page "radio", label: "radioguide" %>).</li>
     <li><strong>Kontrollera antenn och räckvidd.</strong> Placera antenner fritt från kolfiber, metallramar och störande laddare, och kontrollera verklig räckvidd ibland via markloggar.</li>
     <li><strong>Täck berg och silos parallellt.</strong> Direktradio ser inte genom berg och avkodar inte främmande protokoll. Att kombinera den med en <%= link_to_page "blog/failure-modes-mobile-network", label: "mobilnätsapp" %> eller ett <%= link_to_page "blog/failure-modes-radio-relay", label: "radiorelä på marken" %> täcker de döda vinklarna utan att ge upp lokal trafik under en sekund.</li>
@@ -119,7 +119,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Källor</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
       <span class="support">Högst 500&nbsp;ms positionsålder vid sändning.</span>
     </li>
     <li>

@@ -48,8 +48,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Zasięg między protokołami</th>
           <td>Wyłącznie protokoły dekodowane przez odbiornik pokładowy</td>
-          <td>Łączy dziesiątki źródeł (ADS-B, FLARM z ziemi, ADS-L, FANET, aplikacje)</td>
-          <td>Łączy lokalne radio i strumienie online (ADS-B, OGN, Remote ID)</td>
+          <td>Łączy dziesiątki źródeł (ADS&#8209;B, FLARM z ziemi, ADS&#8209;L, FANET, aplikacje)</td>
+          <td>Łączy lokalne radio i strumienie online (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Główna awaria i zasięg</th>
@@ -61,7 +61,7 @@ card_diagram: failure_chain
           <th scope="row">Co wnosi do zestawu</th>
           <td>Lokalny ruch poniżej sekundy bez zależności od ziemi</td>
           <td>Omija silosy protokołów, granie i duże dystanse w zasięgu sieci</td>
-          <td>Dostarcza ADS-B, OGN i Remote ID na lotnisku bez telefonu w kabinie</td>
+          <td>Dostarcza ADS&#8209;B, OGN i Remote ID na lotnisku bez telefonu w kabinie</td>
         </tr>
       </tbody>
     </table>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Maks. wiek pozycji ADS-L przy nadawaniu (G.1.16) <strong>[C]</strong></td>
+          <td>Maks. wiek pozycji ADS&#8209;L przy nadawaniu (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1&nbsp;029&nbsp;m</td>
-          <td>Maks. wiek na łączu ADS-L przed odrzuceniem (G.3) <strong>[C]</strong></td>
+          <td>Maks. wiek na łączu ADS&#8209;L przed odrzuceniem (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Rozbieżność odniesienia wysokości</th>
           <td>Porównywać wysokość geometryczną z geometryczną, a ciśnieniową z ciśnieniową</td>
-          <td>Najpierw porównuje HAE z HAE (ADS-L, FLARM, ADS-B z deltą geometryczną), a w rezerwie 1013&nbsp;hPa z własnym barometrem. Nigdy nie miesza obu.</td>
+          <td>Najpierw porównuje HAE z HAE (ADS&#8209;L, FLARM, ADS&#8209;B z deltą geometryczną), a w rezerwie 1013&nbsp;hPa z własnym barometrem. Nigdy nie miesza obu.</td>
         </tr>
         <tr>
           <th scope="row">Zły adres lub własny duch</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Silosy protokołów i pasm</th>
           <td>Odbiór wieloprotokołowy i dwupasmowy na wspólnych standardach</td>
-          <td>Go nadaje ADS-L oraz odbiera ADS-L i FLARM na 868,2 i 868,4&nbsp;MHz; w parze z Bravo (Tango) dodaje ADS-B 1090&nbsp;MHz (SIL=3 i SIL=0) oraz pasma wysokości Modu&nbsp;S.</td>
+          <td>Go nadaje ADS&#8209;L oraz odbiera ADS&#8209;L i FLARM na 868,2 i 868,4&nbsp;MHz; w parze z Bravo (Tango) dodaje ADS&#8209;B 1090&nbsp;MHz (SIL=3 i SIL=0) oraz pasma wysokości Modu&nbsp;S.</td>
         </tr>
         <tr>
           <th scope="row">Kolizje na 868&nbsp;MHz i czas nadawania</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Brak zasięgu, awarie serwerów i opóźnienie</th>
           <td>Bezpośrednie radio powietrze-powietrze bez zależności od ziemi; przekaźnik tylko jako zapas</td>
-          <td>Bezpośrednie radio poniżej 1&nbsp;s bez sieci komórkowej, serwerów i abonamentu. Gdy stacja naziemna (jak skyPost na 869,525&nbsp;MHz) jest słyszalna, Go stawia odbiór bezpośredni przed ADS-B i przekaźnikiem (<%= link_to_page "traffic", label: "przewodnik ruchu" %>).</td>
+          <td>Bezpośrednie radio poniżej 1&nbsp;s bez sieci komórkowej, serwerów i abonamentu. Gdy stacja naziemna (jak skyPost na 869,525&nbsp;MHz) jest słyszalna, Go stawia odbiór bezpośredni przed ADS&#8209;B i przekaźnikiem (<%= link_to_page "traffic", label: "przewodnik ruchu" %>).</td>
         </tr>
         <tr>
           <th scope="row">Stare pozycje i milczące cele</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Ograniczenia samej obserwacji wzrokowej i korzyść z warstwowych ostrzeżeń o ruchu.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decyzja ED 2022/024/R, 1 grudnia 2025), C.5, G.1.16, G.3 oraz wytyczne dla odbiorników naziemnych.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (Decyzja ED 2022/024/R, 1 grudnia 2025), C.5, G.1.16, G.3 oraz wytyczne dla odbiorników naziemnych.
       <span class="support">Maks. 500&nbsp;ms przy emisji, limit 10&nbsp;s na przekaźniku, okno uplink 200-450&nbsp;ms i optymalny zasięg &ge;10&nbsp;km.</span>
     </li>
     <li>

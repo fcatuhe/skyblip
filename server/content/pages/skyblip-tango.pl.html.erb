@@ -10,7 +10,7 @@ updated_on: "2026-12-19"
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
-  <h1>Dodaj ruch ADS-B do radaru swojego Go</h1>
+  <h1>Dodaj ruch ADS&#8209;B do radaru swojego Go</h1>
   <p class="page-hero-subtitle">Go i Bravo sparowane przez Bluetooth. Go pokazuje ADS&#8209;L, FLARM i ADS&#8209;B na swoim radarze oraz nadaje w ADS&#8209;L.</p>
   <p class="signature"><%= link_to_page "buy", label: "Kup od 288 zł + 52 €", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Wypróbuj radar" %></p>
   <figure class="pair">
@@ -23,16 +23,16 @@ updated_on: "2026-12-19"
 
 <section id="traffic" class="band band--tint">
   <h2 class="section-title">Trzy rodzaje ruchu <span class="highlight">na jednym radarze</span></h2>
-  <p>Na tym samym ekranie widzisz szybowiec z FLARM, mikrolot nadający ADS-L oraz samolot nadający ADS-B. Może to być nowszy samolot albo starsza maszyna zmodernizowana o szklany kokpit podłączony do nadajnika ADS-B lub nowy transponder ADS-B. W pobliżu lotniska widzisz też samoloty pasażerskie i odrzutowce biznesowe nadające ADS-B.</p>
+  <p>Na tym samym ekranie widzisz szybowiec z FLARM, mikrolot nadający ADS&#8209;L oraz samolot nadający ADS&#8209;B. Może to być nowszy samolot albo starsza maszyna zmodernizowana o szklany kokpit podłączony do nadajnika ADS&#8209;B lub nowy transponder ADS&#8209;B. W pobliżu lotniska widzisz też samoloty pasażerskie i odrzutowce biznesowe nadające ADS&#8209;B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Większość lekkich statków powietrznych ma transponder Mode&nbsp;S bez ADS-B. Nadaje on wysokość, ale nie pozycję. Go pokazuje do dwóch takich maszyn w zakresie 2000&nbsp;ft od Twojej wysokości w prawym górnym rogu radaru. Mniej więcej raz na sekundę Go przesyła przez Bluetooth wysokość tej najbliższej Twojej wysokości do <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji nawigacyjnej" %>. Aplikacja nie dostaje kierunku ani zmierzonej odległości. Go zawsze raportuje 4&nbsp;NM (7,4&nbsp;km), ale statek powietrzny może być znacznie bliżej. Te obiekty nie wywołują alarmu. Opcja <span class="mono">MODE S</span> w menu <span class="mono">SETUP</span> ukrywa je wyłącznie na ekranie Go.</p>
+  <p>Większość lekkich statków powietrznych ma transponder Mode&nbsp;S bez ADS&#8209;B. Nadaje on wysokość, ale nie pozycję. Go pokazuje do dwóch takich maszyn w zakresie 2000&nbsp;ft od Twojej wysokości w prawym górnym rogu radaru. Mniej więcej raz na sekundę Go przesyła przez Bluetooth wysokość tej najbliższej Twojej wysokości do <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji nawigacyjnej" %>. Aplikacja nie dostaje kierunku ani zmierzonej odległości. Go zawsze raportuje 4&nbsp;NM (7,4&nbsp;km), ale statek powietrzny może być znacznie bliżej. Te obiekty nie wywołują alarmu. Opcja <span class="mono">MODE S</span> w menu <span class="mono">SETUP</span> ukrywa je wyłącznie na ekranie Go.</p>
   <%= render "shared/tango" %>
-  <p>Go nadal nadaje Twoją pozycję wyłącznie w ADS-L. Podłącz aplikację nawigacyjną do Go, aby widzieć połączony ruch. Bravo zajmuje jedno połączenie Bluetooth na Go, zostawiając dwa dla Twoich urządzeń.</p>
+  <p>Go nadal nadaje Twoją pozycję wyłącznie w ADS&#8209;L. Podłącz aplikację nawigacyjną do Go, aby widzieć połączony ruch. Bravo zajmuje jedno połączenie Bluetooth na Go, zostawiając dwa dla Twoich urządzeń.</p>
 </section>
 
 <section id="alarm" class="band">
   <h2 class="section-title">Ekran pokazuje, <span class="highlight">gdzie patrzeć</span></h2>
-  <p>Gdy uruchomi się alert, fragment ekranu Go zaczyna migać w kierunku ruchu. Jeśli Go straci połączenie z Bravo, w prawym górnym rogu ekranu pojawia się <strong>B NO LINK</strong>. Go nadal pokazuje ruch ADS-L i FLARM. Bravo nadal odbiera ruch ADS-B i alarmuje samodzielnie. Aby wyciszyć alert, użyj urządzenia, które go zgłasza.</p>
+  <p>Gdy uruchomi się alert, fragment ekranu Go zaczyna migać w kierunku ruchu. Jeśli Go straci połączenie z Bravo, w prawym górnym rogu ekranu pojawia się <strong>B NO LINK</strong>. Go nadal pokazuje ruch ADS&#8209;L i FLARM. Bravo nadal odbiera ruch ADS&#8209;B i alarmuje samodzielnie. Aby wyciszyć alert, użyj urządzenia, które go zgłasza.</p>
   <p>Jeśli Go straci własną pozycję GPS, gdy Bravo ją ma, radar i lista Nearby nadal pokazują ruch wokół pozycji Bravo, a na radarze pojawia się <strong>NO FIX / BRAVO GPS</strong>. Go nie uruchamia alertów i nic nie nadaje do czasu odzyskania własnej pozycji.</p>
   <p>Tango jest niecertyfikowanym wsparciem dla obserwacji wzrokowej. Nie przestawaj patrzeć na zewnątrz, nawet gdy ekran jest pusty.</p>
 </section>
@@ -50,20 +50,20 @@ updated_on: "2026-12-19"
   <h2 class="section-title">O co piloci pytają <span class="highlight">w sprawie Tango</span></h2>
   <div class="faq">
     <details>
-      <summary>Czyli jedno urządzenie do ADS-B, a drugie do ADS-L i FLARM?</summary>
-      <p>Tak. Bravo odbiera ADS-B, Go nadaje ADS-L oraz odbiera ADS-L i FLARM, a wszystkie trzy pokazuje na jednym radarze. Każde urządzenie działa na własnej baterii i komunikuje się przez Bluetooth.</p>
+      <summary>Czyli jedno urządzenie do ADS&#8209;B, a drugie do ADS&#8209;L i FLARM?</summary>
+      <p>Tak. Bravo odbiera ADS&#8209;B, Go nadaje ADS&#8209;L oraz odbiera ADS&#8209;L i FLARM, a wszystkie trzy pokazuje na jednym radarze. Każde urządzenie działa na własnej baterii i komunikuje się przez Bluetooth.</p>
     </details>
     <details>
       <summary>Jakie pasma obsługuje Tango?</summary>
-      <p>1090&nbsp;MHz dla ADS-B i Mode&nbsp;S przez Bravo. 868&nbsp;MHz dla ADS-L (odbiór i nadawanie) oraz FLARM (odbiór) przez Go. Go nasłuchuje także transmisji ADS-L ze stacji naziemnych na 869,525&nbsp;MHz. Żadne z urządzeń nie odbiera UAT na 978&nbsp;MHz, który nie jest dopuszczony w Europie. <%= link_to_page "blog/who-sees-ads-l", label: "Wszystkie pasma i kto z nich korzysta" %>.</p>
+      <p>1090&nbsp;MHz dla ADS&#8209;B i Mode&nbsp;S przez Bravo. 868&nbsp;MHz dla ADS&#8209;L (odbiór i nadawanie) oraz FLARM (odbiór) przez Go. Go nasłuchuje także transmisji ADS&#8209;L ze stacji naziemnych na 869,525&nbsp;MHz. Żadne z urządzeń nie odbiera UAT na 978&nbsp;MHz, który nie jest dopuszczony w Europie. <%= link_to_page "blog/who-sees-ads-l", label: "Wszystkie pasma i kto z nich korzysta" %>.</p>
     </details>
     <details>
       <summary>Czy samolot z GTX&nbsp;345 mnie zobaczy?</summary>
-      <p>Nie. Ty widzisz jego, ponieważ jego sygnał ADS-B dociera do Bravo. On nie widzi Ciebie, ponieważ nasłuchuje tylko na 1090&nbsp;MHz, a Go nadaje w ADS-L. Takie jest ograniczenie radia niewymagającego certyfikacji. <%= link_to_page "blog/why-ads-l", label: "Dlaczego ADS-L, skoro istnieje ADS-B" %>.</p>
+      <p>Nie. Ty widzisz jego, ponieważ jego sygnał ADS&#8209;B dociera do Bravo. On nie widzi Ciebie, ponieważ nasłuchuje tylko na 1090&nbsp;MHz, a Go nadaje w ADS&#8209;L. Takie jest ograniczenie radia niewymagającego certyfikacji. <%= link_to_page "blog/why-ads-l", label: "Dlaczego ADS-L, skoro istnieje ADS-B" %>.</p>
     </details>
     <details>
       <summary>Czy mogę przenosić Tango z jednego samolotu do drugiego?</summary>
-      <p>Tak, oba urządzenia mieszczą się w torbie lotniczej. Bravo nie potrzebuje tam własnego sygnału z satelitów: dopóki Go ma czas GPS, Bravo pobiera czas z Go i nadal przesyła ruch ADS-B. Jeśli samolot ma transponder, przed lotem trzeba ustawić jego adres ICAO, aby Twój sygnał ADS-L i jego ADS-B wskazywały ten sam statek powietrzny. Go przechowuje do 8 statków powietrznych z ich adresami. Na ziemi, z transponderem ustawionym na ALT, Go rozpoznaje statek powietrzny słyszany przez Bravo i proponuje jego wybór lub dodanie przy pierwszym użyciu. <%= link_to_page "controls", label: "Przełączanie statku powietrznego w Go", anchor: "aircraft" %>.</p>
+      <p>Tak, oba urządzenia mieszczą się w torbie lotniczej. Bravo nie potrzebuje tam własnego sygnału z satelitów: dopóki Go ma czas GPS, Bravo pobiera czas z Go i nadal przesyła ruch ADS&#8209;B. Jeśli samolot ma transponder, przed lotem trzeba ustawić jego adres ICAO, aby Twój sygnał ADS&#8209;L i jego ADS&#8209;B wskazywały ten sam statek powietrzny. Go przechowuje do 8 statków powietrznych z ich adresami. Na ziemi, z transponderem ustawionym na ALT, Go rozpoznaje statek powietrzny słyszany przez Bravo i proponuje jego wybór lub dodanie przy pierwszym użyciu. <%= link_to_page "controls", label: "Przełączanie statku powietrznego w Go", anchor: "aircraft" %>.</p>
     </details>
     <details>
       <summary>Czy nadal potrzebuję telefonu?</summary>

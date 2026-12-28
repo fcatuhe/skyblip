@@ -10,7 +10,7 @@ updated_on: "2026-12-19"
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
-  <h1>Add ADS-B traffic to your Go&rsquo;s radar</h1>
+  <h1>Add ADS&#8209;B traffic to your Go&rsquo;s radar</h1>
   <p class="page-hero-subtitle">A Go and a Bravo paired over Bluetooth. Go shows ADS&#8209;L, FLARM and ADS&#8209;B on its radar and transmits in ADS&#8209;L.</p>
   <p class="signature"><%= link_to_page "buy", label: "Buy from €120", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Try the radar" %></p>
   <figure class="pair">
@@ -23,16 +23,16 @@ updated_on: "2026-12-19"
 
 <section id="traffic" class="band band--tint">
   <h2 class="section-title">Three types of traffic <span class="highlight">on one radar</span></h2>
-  <p>On the same screen, see the glider fitted with FLARM, the microlight transmitting ADS-L and the aeroplane transmitting ADS-B. It could be a newer aeroplane or an older one upgraded with a glass cockpit connected to an ADS-B transmitter or with a new ADS-B transponder. Near an airfield you also see airliners and business jets transmitting ADS-B.</p>
+  <p>On the same screen, see the glider fitted with FLARM, the microlight transmitting ADS&#8209;L and the aeroplane transmitting ADS&#8209;B. It could be a newer aeroplane or an older one upgraded with a glass cockpit connected to an ADS&#8209;B transmitter or with a new ADS&#8209;B transponder. Near an airfield you also see airliners and business jets transmitting ADS&#8209;B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Most light aircraft carry a Mode&nbsp;S transponder without ADS-B. It sends altitude, not position. Go shows up to two of these aircraft within 2,000&nbsp;ft of your altitude in the radar&rsquo;s top-right corner. About once a second, Go sends the altitude of the one nearest your altitude to a <%= link_to_page "navigation-apps", label: "compatible navigation app" %> over Bluetooth. The app gets no direction or measured distance. Go always reports 4&nbsp;NM (7.4&nbsp;km), but the aircraft can be much closer. These aircraft trigger no alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
+  <p>Most light aircraft carry a Mode&nbsp;S transponder without ADS&#8209;B. It sends altitude, not position. Go shows up to two of these aircraft within 2,000&nbsp;ft of your altitude in the radar&rsquo;s top-right corner. About once a second, Go sends the altitude of the one nearest your altitude to a <%= link_to_page "navigation-apps", label: "compatible navigation app" %> over Bluetooth. The app gets no direction or measured distance. Go always reports 4&nbsp;NM (7.4&nbsp;km), but the aircraft can be much closer. These aircraft trigger no alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
   <%= render "shared/tango" %>
-  <p>Go still transmits your position in ADS-L only. Connect your navigation app to Go to see the combined traffic. Bravo uses one Bluetooth connection on Go. That leaves two for your devices.</p>
+  <p>Go still transmits your position in ADS&#8209;L only. Connect your navigation app to Go to see the combined traffic. Bravo uses one Bluetooth connection on Go. That leaves two for your devices.</p>
 </section>
 
 <section id="alarm" class="band">
   <h2 class="section-title">The screen shows you <span class="highlight">where to look</span></h2>
-  <p>When an alert triggers, part of Go&rsquo;s screen flashes in the direction of the traffic. If Go loses its link to Bravo, it shows <strong>B NO LINK</strong> at the top right of the screen. Go still shows ADS-L and FLARM traffic. Bravo still receives ADS-B traffic and alerts on its own. To silence an alert, use the device reporting it.</p>
+  <p>When an alert triggers, part of Go&rsquo;s screen flashes in the direction of the traffic. If Go loses its link to Bravo, it shows <strong>B NO LINK</strong> at the top right of the screen. Go still shows ADS&#8209;L and FLARM traffic. Bravo still receives ADS&#8209;B traffic and alerts on its own. To silence an alert, use the device reporting it.</p>
   <p>If Go loses its own GPS position while Bravo has one, the radar and the Nearby list keep showing traffic around Bravo&rsquo;s position, and the radar shows <strong>NO FIX / BRAVO GPS</strong>. Go raises no alert and transmits nothing until its own position returns.</p>
   <p>Tango is an uncertified aid to visual lookout. Keep looking outside, even when the screen is empty.</p>
 </section>
@@ -50,20 +50,20 @@ updated_on: "2026-12-19"
   <h2 class="section-title">What pilots ask <span class="highlight">about Tango</span></h2>
   <div class="faq">
     <details>
-      <summary>So one box for ADS-B, and one for ADS-L and FLARM?</summary>
-      <p>Yes. Bravo receives ADS-B, Go transmits ADS-L and receives ADS-L and FLARM, and Go shows all three on one radar. Each device runs on its own battery, and they talk over Bluetooth.</p>
+      <summary>So one box for ADS&#8209;B, and one for ADS&#8209;L and FLARM?</summary>
+      <p>Yes. Bravo receives ADS&#8209;B, Go transmits ADS&#8209;L and receives ADS&#8209;L and FLARM, and Go shows all three on one radar. Each device runs on its own battery, and they talk over Bluetooth.</p>
     </details>
     <details>
       <summary>Which bands does a Tango cover?</summary>
-      <p>1090&nbsp;MHz ADS-B and Mode&nbsp;S with Bravo. 868&nbsp;MHz ADS-L, received and transmitted, and FLARM, received, with Go. Go also listens for ADS-L uplinks from ground stations on 869.525&nbsp;MHz. Neither device receives UAT on 978&nbsp;MHz, which is not open in Europe. <%= link_to_page "blog/who-sees-ads-l", label: "Every band, and who uses it" %>.</p>
+      <p>1090&nbsp;MHz ADS&#8209;B and Mode&nbsp;S with Bravo. 868&nbsp;MHz ADS&#8209;L, received and transmitted, and FLARM, received, with Go. Go also listens for ADS&#8209;L uplinks from ground stations on 869.525&nbsp;MHz. Neither device receives UAT on 978&nbsp;MHz, which is not open in Europe. <%= link_to_page "blog/who-sees-ads-l", label: "Every band, and who uses it" %>.</p>
     </details>
     <details>
       <summary>Will an aircraft with a GTX&nbsp;345 see me?</summary>
-      <p>No. You see it, because its ADS-B reaches Bravo. It does not see you, because it listens on 1090&nbsp;MHz only and Go transmits ADS-L. That is the limit of a radio that needs no certification. <%= link_to_page "blog/why-ads-l", label: "Why ADS-L, when ADS-B exists" %>.</p>
+      <p>No. You see it, because its ADS&#8209;B reaches Bravo. It does not see you, because it listens on 1090&nbsp;MHz only and Go transmits ADS&#8209;L. That is the limit of a radio that needs no certification. <%= link_to_page "blog/why-ads-l", label: "Why ADS-L, when ADS-B exists" %>.</p>
     </details>
     <details>
       <summary>Can I carry a Tango from one aircraft to another?</summary>
-      <p>Yes, both devices fit in a flight bag. Bravo needs no satellites of its own there: while Go has GPS time, Bravo takes the time from Go and keeps sending it ADS-B traffic. If the aircraft has a transponder, its ICAO address must be set before you fly, so your ADS-L and its ADS-B name the same aircraft. Go keeps up to 8 aircraft with their addresses. On the ground, with the transponder on ALT, Go recognises the aircraft Bravo hears and offers to use it, or to add it the first time. <%= link_to_page "controls", label: "Switch aircraft on Go", anchor: "aircraft" %>.</p>
+      <p>Yes, both devices fit in a flight bag. Bravo needs no satellites of its own there: while Go has GPS time, Bravo takes the time from Go and keeps sending it ADS&#8209;B traffic. If the aircraft has a transponder, its ICAO address must be set before you fly, so your ADS&#8209;L and its ADS&#8209;B name the same aircraft. Go keeps up to 8 aircraft with their addresses. On the ground, with the transponder on ALT, Go recognises the aircraft Bravo hears and offers to use it, or to add it the first time. <%= link_to_page "controls", label: "Switch aircraft on Go", anchor: "aircraft" %>.</p>
     </details>
     <details>
       <summary>Do I still need a phone?</summary>

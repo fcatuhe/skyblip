@@ -120,7 +120,7 @@
         <div class="hint" data-dev-simulator-target="modeHint">mode: dev, every control visible</div>
       </div>
       <div class="panel" data-dev-simulator-target="devPanel">
-        <h2>Traffic (real ADS-L / ALP-TAS frames)</h2>
+        <h2>Traffic (real ADS&#8209;L / ALP-TAS frames)</h2>
         <div class="row">
           <button data-action="dev-simulator#addTraffic">+ Aircraft</button>
           <button class="warn" data-action="dev-simulator#addThreat">+ Collision threat</button>
@@ -130,9 +130,9 @@
         <div class="row dev-row-space">
           <label class="hint" for="tfc_system">new traffic is equipped with</label>
           <select id="tfc_system" data-dev-simulator-target="equipment">
-            <option value="adsl" selected>ADS-L</option>
+            <option value="adsl" selected>ADS&#8209;L</option>
             <option value="alptas">ALP-TAS</option>
-            <option value="adsb" data-dev-simulator-target="adsbOption" hidden>ADS-B, heard by Bravo</option>
+            <option value="adsb" data-dev-simulator-target="adsbOption" hidden>ADS&#8209;B, heard by Bravo</option>
           </select>
         </div>
         <div class="ctl dev-space-top"><label for="rng">Range</label>
@@ -140,7 +140,7 @@
                  data-dev-simulator-target="range" data-dev-simulator-axis-param="range" data-action="dev-simulator#steer">
           <output data-dev-simulator-target="rangeReadout">4 NM</output></div>
         <div class="hint">Each aircraft is encoded as a real frame of its own system and
-          decoded by the firmware's receive path: ADS-L scrambled + CRC'd, ALP-TAS
+          decoded by the firmware's receive path: ADS&#8209;L scrambled + CRC'd, ALP-TAS
           encrypted the way the 2024 protocol does. Both are Manchester bursts on the
           same channels, framed by the one sync window the dwell arms.</div>
       </div>
@@ -159,7 +159,7 @@
         <div class="tape" data-dev-simulator-target="phone">-</div>
         <div class="hint">Bravo has no screen: a phone EFB reads this stream. Each
           aircraft is a real DF17 squitter on 1090 MHz, heard by the modelled LR2021
-          and decoded, assembled and gated by the firmware. ADS-B targets carry
+          and decoded, assembled and gated by the firmware. ADS&#8209;B targets carry
           Source 1 in <code>$PFLAA</code>. Paired, Bravo also sends the Go each target
           over the Bluetooth link, and the Go shows it under <code>B</code>. <span data-dev-simulator-target="adsbHint"></span></div>
       </div>

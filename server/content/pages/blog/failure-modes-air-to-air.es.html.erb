@@ -18,12 +18,12 @@ card_diagram: air_to_air_failures
 <section>
   <h2 class="kicker">Cuatro formas de quedar a ciegas</h2>
   <h3>Las cadenas cortas fallan por física, espectro y barreras de protocolo.</h3>
-  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.1.16) exige que la posición emitida tenga menos de 500&nbsp;ms al salir de la antena, y la recepción más la pantalla añaden solo una pequeña fracción de segundo. Nada en tierra requiere energía ni internet. Cuando la radio directa pierde una aeronave, casi siempre actúa uno de cuatro mecanismos:</p>
+  <p>EASA ADS&#8209;L 4 SRD-860 Issue&nbsp;2 (cláusula G.1.16) exige que la posición emitida tenga menos de 500&nbsp;ms al salir de la antena, y la recepción más la pantalla añaden solo una pequeña fracción de segundo. Nada en tierra requiere energía ni internet. Cuando la radio directa pierde una aeronave, casi siempre actúa uno de cuatro mecanismos:</p>
   <%= render "shared/air_to_air_failures" %>
   <ul>
     <li><strong>Apantallamiento de antena.</strong> Cúpulas de carbono, fuselajes metálicos, motores y ocupantes absorben señal en sectores concretos, y las antenas verticales tienen nulos justo encima y debajo. Un fabricante de aviónica señala que una antena apantallada puede recortar el alcance de 10&nbsp;km a 2&nbsp;km mientras la pantalla parece normal.</li>
     <li><strong>Relieve y límite de alcance.</strong> La radio directa funciona en línea de vista. Una cresta bloquea por completo la señal hasta que ambas aeronaves la superan. En aire abierto a distancia de colisión casi siempre hay vista directa, pero tras una loma el aviso llega tarde.</li>
-    <li><strong>Sistemas separados y objetivos filtrados.</strong> El fallo aire-aire más común no es una avería: FLARM, ADS-L, FANET, 1090ES ADS-B y Modo&nbsp;S sin GPS no se escuchan entre sí sin un receptor que haga de puente. Incluso en 1090&nbsp;MHz, la aviónica certificada y el control aéreo filtran los objetivos <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> no certificados. Un firmware antiguo falla con el mismo silencio.</li>
+    <li><strong>Sistemas separados y objetivos filtrados.</strong> El fallo aire-aire más común no es una avería: FLARM, ADS&#8209;L, FANET, 1090ES ADS&#8209;B y Modo&nbsp;S sin GPS no se escuchan entre sí sin un receptor que haga de puente. Incluso en 1090&nbsp;MHz, la aviónica certificada y el control aéreo filtran los objetivos <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> no certificados. Un firmware antiguo falla con el mismo silencio.</li>
     <li><strong>Canal ocupado y ruido local.</strong> En la banda&nbsp;M europea de 868&nbsp;MHz, ETSI EN&nbsp;300&nbsp;220-2 limita los transmisores a 25&nbsp;mW p.r.a. con ciclo de trabajo &le;1&nbsp;% o acceso cortés al espectro (Listen Before Talk). En térmicas densas o concentraciones, los paquetes colisionan o esperan canal libre, como detalla nuestro artículo sobre <%= link_to_page "blog/868-mhz-power-and-crowding", label: "potencia y congestión en 868 MHz" %>. En 1090&nbsp;MHz, la densidad produce solapamientos. Repetir cada segundo recupera rápido las pérdidas aleatorias, pero un cargador USB ruidoso o un transmisor cercano desensibiliza el receptor de forma continua.</li>
   </ul>
 </section>
@@ -100,7 +100,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Mitigaciones</h2>
   <h3>Buen montaje, recepción multiprotocolo y un camino de red en paralelo.</h3>
   <ul>
-    <li><strong>Superar los silos.</strong> Lleva un receptor capaz de escuchar más de un estándar. skyBlip Go emite ADS-L y recibe ADS-L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) añade ADS-B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</li>
+    <li><strong>Superar los silos.</strong> Lleva un receptor capaz de escuchar más de un estándar. skyBlip Go emite ADS&#8209;L y recibe ADS&#8209;L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) añade ADS&#8209;B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</li>
     <li><strong>Respetar el canal compartido.</strong> Ranuras aleatorias cada segundo, escucha previa LBT de 200&nbsp;&mu;s, alternancia de canal y ciclo de trabajo limitado por firmware (~0,6&nbsp;% en vuelo en Go) mantienen las colisiones breves y raras (<%= link_to_page "radio", label: "guía de radio" %>).</li>
     <li><strong>Cuidar antena y alcance.</strong> Coloca las antenas lejos de carbono, marcos metálicos y cargadores ruidosos, y comprueba de vez en cuando tu alcance real en registros de recepción en tierra.</li>
     <li><strong>Cubrir crestas y silos en paralelo.</strong> La radio directa no atraviesa montañas ni decodifica protocolos ajenos. Combinarla con una <%= link_to_page "blog/failure-modes-mobile-network", label: "app de red móvil" %> o un <%= link_to_page "blog/failure-modes-radio-relay", label: "relé de radio en tierra" %> tapa esos puntos ciegos sin renunciar al tráfico local bajo el segundo.</li>
@@ -119,7 +119,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Fuentes</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), G.1.16.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), G.1.16.
       <span class="support">Edad máxima de 500&nbsp;ms al emitir.</span>
     </li>
     <li>

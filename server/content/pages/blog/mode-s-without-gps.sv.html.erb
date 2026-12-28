@@ -12,13 +12,13 @@ card_diagram: mode_s_band
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 december 2026</p>
   <h1>Mode&nbsp;S utan GPS: vad en mottagare kan och inte kan tala om</h1>
-  <p class="lede">De flesta lätta flygplan i Europa flyger med en Mode&nbsp;S-transponder utan ADS-B Out. Sedan version 0.8.3 upptäcker skyBlip Bravo dem och Go visar de som ligger närmast i höjd. På Forum ULM ELA LSA och Pilot und Flugzeug frågar piloter vad den visningen är värd: varför finns ingen bäring eller uppmätt avstånd, och hur undviker man spökmål? Här är vad en Mode&nbsp;S-signal faktiskt bär på och skydden som byggts in i firmwaren.</p>
+  <p class="lede">De flesta lätta flygplan i Europa flyger med en Mode&nbsp;S-transponder utan ADS&#8209;B Out. Sedan version 0.8.3 upptäcker skyBlip Bravo dem och Go visar de som ligger närmast i höjd. På Forum ULM ELA LSA och Pilot und Flugzeug frågar piloter vad den visningen är värd: varför finns ingen bäring eller uppmätt avstånd, och hur undviker man spökmål? Här är vad en Mode&nbsp;S-signal faktiskt bär på och skydden som byggts in i firmwaren.</p>
 </section>
 
 <section>
   <h2 class="kicker">Vad en Mode&nbsp;S-ram innehåller</h2>
   <h3>En ICAO-adress och en tryckhöjd, aldrig GPS-koordinater.</h3>
-  <p>En Mode&nbsp;S-transponder utan ADS-B känner inte till flygplanets position. Den sänder spontant ut sin 24-bitars ICAO-adress i en kort förvärvssquitter (DF11), och svarar på sekundärradaranrop med sin tryckhöjd (1013,25&nbsp;hPa, i steg om 25 eller 100&nbsp;fot, i DF4 och DF20). Ingenting i de ramarna säger om luftfartyget ligger framför dig, bakom dig, 1&nbsp;NM bort eller 12&nbsp;NM bort.</p>
+  <p>En Mode&nbsp;S-transponder utan ADS&#8209;B känner inte till flygplanets position. Den sänder spontant ut sin 24-bitars ICAO-adress i en kort förvärvssquitter (DF11), och svarar på sekundärradaranrop med sin tryckhöjd (1013,25&nbsp;hPa, i steg om 25 eller 100&nbsp;fot, i DF4 och DF20). Ingenting i de ramarna säger om luftfartyget ligger framför dig, bakom dig, 1&nbsp;NM bort eller 12&nbsp;NM bort.</p>
   <p>Den enda användbara informationen för trafikuppfattning är därför höjdskillnaden i förhållande till din egen tryckhöjd, uppmätt av Gos eller Bravos barometer, så som vi förklarar i vårt <%= link_to_page "blog/altitude-references", label: "inlägg om höjder och barometrar" %>.</p>
 </section>
 
@@ -26,7 +26,7 @@ card_diagram: mode_s_band
   <h2 class="kicker">Varför skyBlip inte gissar avstånd</h2>
   <h3>Mottagen signalstyrka varierar för mycket mellan olika luftfartyg för att ge en pålitlig siffra.</h3>
   <p>Vissa bärbara mottagare försöker räkna om mottagen radioeffekt (RSSI) till ett ungefärligt avstånd. Vi valde att inte visa ett gissat avstånd. En Mode&nbsp;S-transponder i allmänflyg sänder omkring 70 till 250&nbsp;W, ett trafikflygplans transponder upp till 500&nbsp;W. Antennen sitter under buken, ofta skymd av flygkropp, motor eller en vinge i sväng, och mottagningen varierar även med var mottagaren sitter i din cockpit.</p>
-  <p>En stark signal kan komma från ett kraftfullt trafikflygplan 15&nbsp;NM bort, medan en svag signal skymd av en motorkåpa kan komma från ett lätt flygplan 1&nbsp;NM bort. Att rapportera &rdquo;4&nbsp;NM&rdquo; eller &rdquo;1&nbsp;NM&rdquo; på den grunden riskerar att ge falsk trygghet. I diagnostikläge loggar Bravo mottagen signalstyrka mot kända ADS-B-avstånd så att vi kan studera sambandet i fält, men i luften låtsas Go aldrig känna till avståndet till ett Mode&nbsp;S-mål.</p>
+  <p>En stark signal kan komma från ett kraftfullt trafikflygplan 15&nbsp;NM bort, medan en svag signal skymd av en motorkåpa kan komma från ett lätt flygplan 1&nbsp;NM bort. Att rapportera &rdquo;4&nbsp;NM&rdquo; eller &rdquo;1&nbsp;NM&rdquo; på den grunden riskerar att ge falsk trygghet. I diagnostikläge loggar Bravo mottagen signalstyrka mot kända ADS&#8209;B-avstånd så att vi kan studera sambandet i fält, men i luften låtsas Go aldrig känna till avståndet till ett Mode&nbsp;S-mål.</p>
 </section>
 
 <section>
@@ -35,7 +35,7 @@ card_diagram: mode_s_band
   <p>Passiv avkodning av Mode&nbsp;S har välkända fallgropar. Bravo tillämpar fyra filter innan ett mål skickas vidare till Go eller en navigationsapp:</p>
   <ul>
     <li><strong>Adress verifierad i klartext innan något höjdsvar accepteras.</strong> I DF4- och DF20-svar är ICAO-adressen XOR-kodad in i 24-bitars CRC-kontrollsumman. Ett enda bitfel i en brusig signal skulle se ut som en slumpmässig ny ICAO-adress. Bravo släpper bara in en transponder efter att ha hört dess adress i klartext i en verifierad squitter (DF11 med förfrågningskod noll, eller en giltig DF17). Svar från okända adresser kastas.</li>
-    <li><strong>En väntan på 5 sekunder.</strong> Ett ADS-B-flygplan svarar också på radar i Mode&nbsp;S. Bravo väntar i 5&nbsp;sekunder efter att ha godkänt en transponder innan den rapporterar den som enbart Mode&nbsp;S, så att eventuella ADS-B-ramar hinner placera den på radarn. Så snart ett luftfartyg har en position (från ADS-B, ADS-L eller FLARM under samma ICAO-adress) försvinner det ur Mode&nbsp;S-listan.</li>
+    <li><strong>En väntan på 5 sekunder.</strong> Ett ADS&#8209;B-flygplan svarar också på radar i Mode&nbsp;S. Bravo väntar i 5&nbsp;sekunder efter att ha godkänt en transponder innan den rapporterar den som enbart Mode&nbsp;S, så att eventuella ADS&#8209;B-ramar hinner placera den på radarn. Så snart ett luftfartyg har en position (från ADS&#8209;B, ADS&#8209;L eller FLARM under samma ICAO-adress) försvinner det ur Mode&nbsp;S-listan.</li>
     <li><strong>Ditt eget flygplans adress krävs.</strong> Tills ditt flygplans ICAO-adress har ställts in exporterar Bravo inga Mode&nbsp;S-mål alls. Utan det skyddet skulle din egen transponder visas ständigt på exakt din höjd. Se <%= link_to_page "blog/own-aircraft", label: "hur du döljer ditt eget flygplan" %>.</li>
     <li><strong>Ett band på &plusmn;2&nbsp;000&nbsp;fot och 30 sekunders utgångstid.</strong> Go följer upp till 16 Mode&nbsp;S-transpondrar i 30&nbsp;sekunder efter deras senaste höjdsvar och behåller bara dem inom 610&nbsp;m (2&nbsp;000&nbsp;fot) från din tryckhöjd, sorterade från närmast i höjd till längst bort.</li>
   </ul>
@@ -87,7 +87,7 @@ card_diagram: mode_s_band
       <span class="support">Godkännande via verifierad adress, 5&nbsp;s-väntan, kravet på egen adress och 30&nbsp;s-fönstret.</span>
     </li>
     <li>
-      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> och <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2026.
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a> och <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2026.
       <span class="support">Piloters återkoppling om att visa riktningslösa Mode&nbsp;S-transpondrar.</span>
     </li>
   </ul>

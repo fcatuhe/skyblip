@@ -12,19 +12,19 @@ card_diagram: radio_relay_failures
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
   <h1>Radioreläer mark-till-luft: var trafikupplänkar brister</h1>
-  <p class="lede">Ett radiorelä tar bort telefonen ur cockpit: en station på en mast tar emot radiotrafik, slår ihop den med nätflöden och sänder upp den igen via en särskild upplänk som ADS-L på 869,525&nbsp;MHz eller TIS-B. Utan mobillänk försvinner telefonvärme och mobila hål, men lokala infrastrukturgränser och ett strikt ålderstak tillkommer. Denna fördjupning täcker relävägen i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark" %>.</p>
+  <p class="lede">Ett radiorelä tar bort telefonen ur cockpit: en station på en mast tar emot radiotrafik, slår ihop den med nätflöden och sänder upp den igen via en särskild upplänk som ADS&#8209;L på 869,525&nbsp;MHz eller TIS-B. Utan mobillänk försvinner telefonvärme och mobila hål, men lokala infrastrukturgränser och ett strikt ålderstak tillkommer. Denna fördjupning täcker relävägen i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Inuti en markstations bubbla</h2>
   <h3>Ensam mast, terrängskugga, Wi-Fi och databaser samt delad upplänkslucka.</h3>
-  <p>Vår artikel om <%= link_to_page "blog/ground-to-air", label: "mark-till-luft och flygfältsstationer" %> visar hur klubbstationer för in ADS-B, OGN och Remote ID i en 868-MHz-mottagare. En markstation tar emot lokal radiotrafik direkt och ansluter via Wi-Fi eller Ethernet till databaser, så de fyra felfallen skiljer sig från mobilnät:</p>
+  <p>Vår artikel om <%= link_to_page "blog/ground-to-air", label: "mark-till-luft och flygfältsstationer" %> visar hur klubbstationer för in ADS&#8209;B, OGN och Remote ID i en 868-MHz-mottagare. En markstation tar emot lokal radiotrafik direkt och ansluter via Wi-Fi eller Ethernet till databaser, så de fyra felfallen skiljer sig från mobilnät:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
     <li><strong>Ensam mast och hårdvarufel.</strong> En enda station över ett flygfält är en lokal enkel felpunkt. Strömavbrott, slitet SD-kort, antennfel eller försenad takåtkomst släcker hela bubblan utan varning i cockpit om inte mottagaren visar stationsstatus.</li>
-    <li><strong>Täckningsluckor och terrängskugga.</strong> EASA:s vägledning för ADS-L-markmottagare anger minst 10&nbsp;km väntad räckvidd vid optimal installation. Lågt flygande luftfartyg i dalar eller bakom åsar försvinner ur sikt både vid mottagning och sändning.</li>
-    <li><strong>Wi-Fi-, internet- eller databasfel mot direkt RF-vidarebefordran.</strong> Eftersom stationen sänder vidare lokal ADS-B, FLARM och Remote ID direkt från egen antenn stoppar ett avbrott på klubbens Wi-Fi, internet eller en databas inte den lokala radiotrafiken. Bara nätflödena (fjärr-OGN, mobilappar, externa servrar) försvinner tyst, och enligt ADS-L 4 SRD-860 Issue&nbsp;2 (klausul G.3) kastas varje nätposition äldre än 10&nbsp;sekunder i stället för att sändas försenad.</li>
-    <li><strong>Upplänkskapacitet och delad sändare.</strong> ADS-L-upplänken delar en lucka på 200 till 450&nbsp;ms varje sekund, upp till 10 mål per paket. Runt ett livligt fält måste stationen prioritera närmaste trafik och tyst lämna ut avlägsna mål. Dessutom är ett radiorelä inte oberoende av <%= link_to_page "blog/failure-modes-air-to-air", label: "direkt luft-till-luft-radio" %> när båda kräver det andra luftfartygets radiosändare.</li>
+    <li><strong>Täckningsluckor och terrängskugga.</strong> EASA:s vägledning för ADS&#8209;L-markmottagare anger minst 10&nbsp;km väntad räckvidd vid optimal installation. Lågt flygande luftfartyg i dalar eller bakom åsar försvinner ur sikt både vid mottagning och sändning.</li>
+    <li><strong>Wi-Fi-, internet- eller databasfel mot direkt RF-vidarebefordran.</strong> Eftersom stationen sänder vidare lokal ADS&#8209;B, FLARM och Remote ID direkt från egen antenn stoppar ett avbrott på klubbens Wi-Fi, internet eller en databas inte den lokala radiotrafiken. Bara nätflödena (fjärr-OGN, mobilappar, externa servrar) försvinner tyst, och enligt ADS&#8209;L 4 SRD-860 Issue&nbsp;2 (klausul G.3) kastas varje nätposition äldre än 10&nbsp;sekunder i stället för att sändas försenad.</li>
+    <li><strong>Upplänkskapacitet och delad sändare.</strong> ADS&#8209;L-upplänken delar en lucka på 200 till 450&nbsp;ms varje sekund, upp till 10 mål per paket. Runt ett livligt fält måste stationen prioritera närmaste trafik och tyst lämna ut avlägsna mål. Dessutom är ett radiorelä inte oberoende av <%= link_to_page "blog/failure-modes-air-to-air", label: "direkt luft-till-luft-radio" %> när båda kräver det andra luftfartygets radiosändare.</li>
   </ul>
 </section>
 
@@ -67,7 +67,7 @@ card_diagram: radio_relay_failures
         </tr>
         <tr>
           <th scope="row">Nätfördröjning och 10-s-gräns</th>
-          <td>Långsamt internet eller server får positioner att överskrida 10&nbsp;s ADS-L och kastas <strong>[C]</strong></td>
+          <td>Långsamt internet eller server får positioner att överskrida 10&nbsp;s ADS&#8209;L och kastas <strong>[C]</strong></td>
           <td>Tillfälligt</td>
           <td>Tyst: målet försvinner</td>
           <td>Lokalt till alla användare</td>
@@ -100,8 +100,8 @@ card_diagram: radio_relay_failures
   <h2 class="kicker">Motåtgärder</h2>
   <h3>Håll direktradio primär, reläa lokalt utan omväg och överlappa täckningen.</h3>
   <ul>
-    <li><strong>Föredra alltid direktmottagning först.</strong> Ett relä kompletterar direktradio men ersätter den aldrig. På skyBlip Go går direkt ADS-L och FLARM alltid före ADS-B, och ADS-B före ett markrelä som skyPost på 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "trafikguide" %>).</li>
-    <li><strong>Reläa lokalt utan extra serverhopp.</strong> Att direkt skicka vidare ADS-B och Remote ID som hörs vid stationen undviker internetlatens och håller sig långt under 10&nbsp;s.</li>
+    <li><strong>Föredra alltid direktmottagning först.</strong> Ett relä kompletterar direktradio men ersätter den aldrig. På skyBlip Go går direkt ADS&#8209;L och FLARM alltid före ADS&#8209;B, och ADS&#8209;B före ett markrelä som skyPost på 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "trafikguide" %>).</li>
+    <li><strong>Reläa lokalt utan extra serverhopp.</strong> Att direkt skicka vidare ADS&#8209;B och Remote ID som hörs vid stationen undviker internetlatens och håller sig långt under 10&nbsp;s.</li>
     <li><strong>Prioritera närmaste trafik och övervaka stationen.</strong> Avståndsprioritet skyddar trafikvarvet vid toppar, medan övervakning och överlappande grannstationer tar bort ensammast-risken.</li>
     <li><strong>Minns vad reläet ändå missar.</strong> Kombinera direktradio med ett <%= link_to_page "blog/failure-modes-mobile-network", label: "mobilnätslager" %> utanför stationstäckning och håll utkik efter outrustade luftfartyg.</li>
   </ul>
@@ -119,7 +119,7 @@ card_diagram: radio_relay_failures
   <h2 class="kicker">Källor</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.3 och vägledning för markmottagare.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.3 och vägledning för markmottagare.
       <span class="support">10&nbsp;s maxålder för reläade positioner, 200-450&nbsp;ms upplänkslucka med upp till 10 mål per paket och &ge;10&nbsp;km väntad räckvidd för optimal mottagare.</span>
     </li>
     <li>

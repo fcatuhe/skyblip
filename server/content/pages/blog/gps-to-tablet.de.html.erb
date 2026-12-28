@@ -18,9 +18,9 @@ card_screen: pages/skyblip-go/satellites.png
 <section>
   <h2 class="kicker">Position und Verkehr per Bluetooth</h2>
   <h3>Die App bezieht beides vom Go.</h3>
-  <p>Markus fliegt mit SkyDemon auf einem iPad ohne GPS. Bei Pilot und Flugzeug fragte er, ob der Go neben dem Verkehr auch seine Position liefern kann. Er hat einen LilyGO T-Echo Plus bestellt und will ihn in der nächsten Saison im Motorflugzeug ausprobieren. Ein iPad ohne Mobilfunk hat keinen GPS-Empfänger. Die Mobilfunkversion hat einen, doch die App bezieht Position und Verkehr aus derselben Quelle. Wenn Sie mit dem Go als Quelle fliegen, zeigt die App Ihr Flugzeug an der vom Go ermittelten Position an, auch wenn das iPad eigenes GPS hat.</p>
+  <p>Markus fliegt mit SkyDemon auf einem iPad ohne GPS. Bei Pilot und Flugzeug fragte er, ob der Go neben dem Verkehr auch seine Position liefern kann. Er hat einen LilyGO T&#8209;Echo Plus bestellt und will ihn in der nächsten Saison im Motorflugzeug ausprobieren. Ein iPad ohne Mobilfunk hat keinen GPS-Empfänger. Die Mobilfunkversion hat einen, doch die App bezieht Position und Verkehr aus derselben Quelle. Wenn Sie mit dem Go als Quelle fliegen, zeigt die App Ihr Flugzeug an der vom Go ermittelten Position an, auch wenn das iPad eigenes GPS hat.</p>
   <p>Der Go sendet mehrere Meldungen in einem Format namens FLARM-NMEA. Warnungen und Status kommen zuerst. Danach folgen die GPS-Position, die Druckhöhe bezogen auf 1013,25&nbsp;hPa, die Steig- oder Sinkrate, der Akkustand und bis zu zehn Verkehrsmeldungen. Der Go sendet eine Position nur, wenn der Empfänger eine gültige Position und eine gültige Uhrzeit liefert. Meldet der Empfänger den Verlust der GPS-Position, lässt der Go sie in den folgenden Meldungen sofort weg.</p>
-  <p>Der Empfänger bestimmt die Position zweimal pro Sekunde für ADS-L. Damit funkt der Go seine Position an andere Luftfahrzeuge. Das Tablet und das Flugprotokoll erhalten nur die jeweils zur vollen Sekunde gemessene Position. Der Go gibt sie unverändert und mit ihrer Messzeit weiter. Auch Bravo, unser ADS-B-Empfänger, liefert einer direkt verbundenen App jede Sekunde eine Position aus seinem eigenen GPS-Empfänger.</p>
+  <p>Der Empfänger bestimmt die Position zweimal pro Sekunde für ADS&#8209;L. Damit funkt der Go seine Position an andere Luftfahrzeuge. Das Tablet und das Flugprotokoll erhalten nur die jeweils zur vollen Sekunde gemessene Position. Der Go gibt sie unverändert und mit ihrer Messzeit weiter. Auch Bravo, unser ADS&#8209;B-Empfänger, liefert einer direkt verbundenen App jede Sekunde eine Position aus seinem eigenen GPS-Empfänger.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Wahl der GPS-Quelle</h2>
   <h3>Sie sollten das GPS des Tablets weiter nutzen können.</h3>
   <p>Die FLARM-Verkehrsmeldung <code>$PFLAA</code> gibt an, wie weit ein anderes Luftfahrzeug nördlich, östlich und über oder unter dem Go liegt. Um es richtig auf der Karte einzutragen, braucht die App die Position des Go als Bezugspunkt.</p>
-  <p>Am 13. November 2026 haben wir unseren <%= link_to_page "easa/ads-l/nmea", label: "Vorschlag für ADS-L-NMEA" %> bei der EASA und dem für ADS-L zuständigen Gremium eingereicht. Nach dem Vorschlag enthält jede Verkehrsmeldung die Koordinaten und die Höhe des anderen Luftfahrzeugs. Eine App könnte den Verkehr dann anzeigen und für Ihr Flugzeug das GPS des Tablets nutzen. Für Tablets ohne GPS würde der Go weiterhin seine eigene Position liefern.</p>
+  <p>Am 13. November 2026 haben wir unseren <%= link_to_page "easa/ads-l/nmea", label: "Vorschlag für ADS-L-NMEA" %> bei der EASA und dem für ADS&#8209;L zuständigen Gremium eingereicht. Nach dem Vorschlag enthält jede Verkehrsmeldung die Koordinaten und die Höhe des anderen Luftfahrzeugs. Eine App könnte den Verkehr dann anzeigen und für Ihr Flugzeug das GPS des Tablets nutzen. Für Tablets ohne GPS würde der Go weiterhin seine eigene Position liefern.</p>
   <p>Firmware 0.8.1 sendet die Position des Go früher. Die GPS-Quelle lässt sich damit noch nicht wählen. Das Gremium müsste das Format annehmen. SkyDemon und andere Apps müssten es lesen und Sie die GPS-Quelle getrennt vom Verkehr wählen lassen. Den Stand halten wir in <a href="https://github.com/fcatuhe/skyblip/issues/529">GitHub-Issue #529</a> fest.</p>
 </section>
 
@@ -59,7 +59,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Quellen</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, November 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, November 2026.
       <span class="support">Markus&rsquo; Frage zum Fliegen mit einem iPad ohne GPS.</span>
     </li>
     <li>

@@ -51,13 +51,13 @@ card_diagram: app_links
     <li>Dans <span class="mono">$PGRMZ</span>, skyBlip envoyait le code <span class="mono">3</span> (altitude GPS au sens Garmin) au lieu du code <span class="mono">2</span> (altitude barométrique utilisateur) qu&rsquo;envoie un FLARM.</li>
     <li>skyBlip n&rsquo;envoyait pas la phrase <span class="mono">$GPGSA</span> (qui indique un point 3D et les indices PDOP/HDOP/VDOP) après <span class="mono">$GPGGA</span>.</li>
   </ul>
-  <p>La version 0.8.4 a corrigé ces deux points dès le lendemain, et des pilotes ont confirmé recevoir ADS-L, FLARM et ADS-B dans SkyDemon. Cette liaison a même un avantage inattendu sur le GDL&nbsp;90&nbsp;: SkyDemon sait afficher les cibles Mode&nbsp;S non directionnelles en NMEA FLARM, pas en GDL&nbsp;90.</p>
+  <p>La version 0.8.4 a corrigé ces deux points dès le lendemain, et des pilotes ont confirmé recevoir ADS&#8209;L, FLARM et ADS&#8209;B dans SkyDemon. Cette liaison a même un avantage inattendu sur le GDL&nbsp;90&nbsp;: SkyDemon sait afficher les cibles Mode&nbsp;S non directionnelles en NMEA FLARM, pas en GDL&nbsp;90.</p>
 </section>
 
 <section>
   <h2 class="kicker">Pourquoi nous avons proposé $PDSL</h2>
-  <h3>Traduire l&rsquo;ADS-L dans les phrases FLARM fait perdre des données en route.</h3>
-  <p>Comme nous l&rsquo;avons expliqué à l&rsquo;auteur de SDVFR Next sur Pilotes Privés, le format <span class="mono">$PFLAA</span> de FLARM fonctionne partout aujourd&rsquo;hui, mais il a été conçu pour FLARM&nbsp;: il transmet des positions <em>relatives</em> en mètres (ce qui oblige l&rsquo;application à abandonner son propre GPS), confond les tables d&rsquo;adresses ADS-L dans deux codes seulement, perd la finesse des 18 catégories d&rsquo;aéronefs, supprime les six indicateurs de qualité et force les cibles Mode&nbsp;S dans une fausse distance de 4&nbsp;NM.</p>
+  <h3>Traduire l&rsquo;ADS&#8209;L dans les phrases FLARM fait perdre des données en route.</h3>
+  <p>Comme nous l&rsquo;avons expliqué à l&rsquo;auteur de SDVFR Next sur Pilotes Privés, le format <span class="mono">$PFLAA</span> de FLARM fonctionne partout aujourd&rsquo;hui, mais il a été conçu pour FLARM&nbsp;: il transmet des positions <em>relatives</em> en mètres (ce qui oblige l&rsquo;application à abandonner son propre GPS), confond les tables d&rsquo;adresses ADS&#8209;L dans deux codes seulement, perd la finesse des 18 catégories d&rsquo;aéronefs, supprime les six indicateurs de qualité et force les cibles Mode&nbsp;S dans une fausse distance de 4&nbsp;NM.</p>
   <p>C&rsquo;est pourquoi nous avons soumis à l&rsquo;EASA et aux éditeurs d&rsquo;applications la <%= link_to_page "easa/ads-l/nmea", label: "proposition NMEA $PDSL" %> (en anglais). Elle transporte la position absolue, la référence d&rsquo;altitude explicite (GNSS ou pression), la catégorie, l&rsquo;indicatif et les indicateurs de qualité, uniquement à la demande d&rsquo;une application qui la réclame. Le NMEA FLARM reste le format par défaut pour ne casser aucune application existante.</p>
 </section>
 
@@ -84,11 +84,11 @@ card_diagram: app_links
       <span class="support">Les services GATT, les phrases exactes envoyées depuis la version 0.8.4 et la proposition $PDSL.</span>
     </li>
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 8 au 12 décembre 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, 8 au 12 décembre 2026.
       <span class="support">Les échanges sur l&rsquo;absence d&rsquo;appairage BLE dans les réglages système et le correctif SkyDemon v0.8.4.</span>
     </li>
     <li>
-      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, 7 au 9 décembre 2026.
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a>, 7 au 9 décembre 2026.
       <span class="support">Les échanges techniques avec SDVFR Next sur BLE, NMEA FLARM et $PDSL.</span>
     </li>
     <li>

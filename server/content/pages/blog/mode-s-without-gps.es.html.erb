@@ -12,13 +12,13 @@ card_diagram: mode_s_band
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 de diciembre de 2026</p>
   <h1>Modo&nbsp;S sin GPS: qué puede y qué no puede decirte un receptor</h1>
-  <p class="lede">La mayoría de las avionetas en Europa vuelan con un transpondedor Modo&nbsp;S, sin ADS-B Out. Desde la versión 0.8.3, skyBlip Bravo los detecta y el Go muestra los más cercanos en altitud. Tanto en el Forum ULM ELA LSA como en Pilot und Flugzeug, los pilotos preguntan cuánto vale realmente esa indicación: ¿por qué no hay ni rumbo ni distancia medida, y cómo se evitan los falsos ecos? Esto es lo que contiene una señal Modo&nbsp;S y los filtros integrados en el firmware.</p>
+  <p class="lede">La mayoría de las avionetas en Europa vuelan con un transpondedor Modo&nbsp;S, sin ADS&#8209;B Out. Desde la versión 0.8.3, skyBlip Bravo los detecta y el Go muestra los más cercanos en altitud. Tanto en el Forum ULM ELA LSA como en Pilot und Flugzeug, los pilotos preguntan cuánto vale realmente esa indicación: ¿por qué no hay ni rumbo ni distancia medida, y cómo se evitan los falsos ecos? Esto es lo que contiene una señal Modo&nbsp;S y los filtros integrados en el firmware.</p>
 </section>
 
 <section>
   <h2 class="kicker">Qué contiene una trama Modo&nbsp;S</h2>
   <h3>Una dirección OACI y una altitud de presión, nunca coordenadas GPS.</h3>
-  <p>Un transpondedor Modo&nbsp;S sin ADS-B no conoce la posición de la aeronave. Emite espontáneamente su dirección OACI de 24&nbsp;bits en un mensaje breve de llamada (DF11), y responde a las interrogaciones de los radares secundarios con su altitud de presión (1013,25&nbsp;hPa, en saltos de 25&nbsp;ft o 100&nbsp;ft, en DF4 y DF20). Nada en esas tramas dice si el avión está delante de ti, detrás, a 1&nbsp;NM o a 12&nbsp;NM.</p>
+  <p>Un transpondedor Modo&nbsp;S sin ADS&#8209;B no conoce la posición de la aeronave. Emite espontáneamente su dirección OACI de 24&nbsp;bits en un mensaje breve de llamada (DF11), y responde a las interrogaciones de los radares secundarios con su altitud de presión (1013,25&nbsp;hPa, en saltos de 25&nbsp;ft o 100&nbsp;ft, en DF4 y DF20). Nada en esas tramas dice si el avión está delante de ti, detrás, a 1&nbsp;NM o a 12&nbsp;NM.</p>
   <p>El único dato aprovechable para la alerta de tráfico es la diferencia de altitud respecto a tu propia altitud de presión, medida por el barómetro del Go o del Bravo, como explicamos en nuestro <%= link_to_page "blog/altitude-references", label: "artículo sobre altitudes y barómetro" %>.</p>
 </section>
 
@@ -26,7 +26,7 @@ card_diagram: mode_s_band
   <h2 class="kicker">Por qué skyBlip no adivina la distancia</h2>
   <h3>La potencia recibida varía demasiado entre aeronaves como para dar una cifra fiable.</h3>
   <p>Algunos receptores portátiles intentan convertir la potencia radio recibida (RSSI) en una distancia aproximada. Hemos preferido no mostrar una distancia inventada. Un transpondedor Modo&nbsp;S de aviación general emite entre 70 y 250&nbsp;W, y el de un avión comercial hasta 500&nbsp;W. La antena va bajo el vientre del avión, a veces apantallada por el fuselaje, el motor o un ala al virar, y la recepción cambia además según dónde coloques el equipo en tu cabina.</p>
-  <p>Una señal fuerte puede venir de un avión comercial potente a 15&nbsp;NM, mientras que una señal débil tapada por un capó puede venir de una avioneta a 1&nbsp;NM. Anunciar «4&nbsp;NM» o «1&nbsp;NM» sobre esa base podría dar una falsa sensación de seguridad. En modo diagnóstico, Bravo registra el nivel recibido frente a las distancias conocidas de aviones ADS-B para estudiar esa relación sobre el terreno, pero en vuelo el Go no pretende conocer la distancia de un objetivo Modo&nbsp;S.</p>
+  <p>Una señal fuerte puede venir de un avión comercial potente a 15&nbsp;NM, mientras que una señal débil tapada por un capó puede venir de una avioneta a 1&nbsp;NM. Anunciar «4&nbsp;NM» o «1&nbsp;NM» sobre esa base podría dar una falsa sensación de seguridad. En modo diagnóstico, Bravo registra el nivel recibido frente a las distancias conocidas de aviones ADS&#8209;B para estudiar esa relación sobre el terreno, pero en vuelo el Go no pretende conocer la distancia de un objetivo Modo&nbsp;S.</p>
 </section>
 
 <section>
@@ -35,7 +35,7 @@ card_diagram: mode_s_band
   <p>La decodificación pasiva de Modo&nbsp;S tiene varias trampas bien conocidas. Bravo aplica cuatro filtros antes de pasar un objetivo al Go o a una aplicación:</p>
   <ul>
     <li><strong>Dirección verificada en claro antes de cualquier respuesta de altitud.</strong> En las respuestas DF4 y DF20, la dirección OACI va mezclada con la suma de verificación CRC de 24&nbsp;bits. Un simple error de bit en una señal con ruido parecería una nueva dirección OACI al azar. Bravo solo admite un transpondedor tras oír su dirección en claro en un squitter verificado (DF11 sin código interrogador o DF17 válido). Las respuestas de direcciones desconocidas se descartan.</li>
-    <li><strong>Espera de 5&nbsp;segundos.</strong> Un avión equipado con ADS-B también responde a los radares en Modo&nbsp;S. Bravo espera 5&nbsp;segundos tras admitir un transpondedor antes de anunciarlo como solo Modo&nbsp;S, para dar tiempo a que sus tramas ADS-B lo sitúen en el radar. En cuanto una aeronave tiene posición (por ADS-B, ADS-L o FLARM con la misma dirección OACI), desaparece de los objetivos Modo&nbsp;S.</li>
+    <li><strong>Espera de 5&nbsp;segundos.</strong> Un avión equipado con ADS&#8209;B también responde a los radares en Modo&nbsp;S. Bravo espera 5&nbsp;segundos tras admitir un transpondedor antes de anunciarlo como solo Modo&nbsp;S, para dar tiempo a que sus tramas ADS&#8209;B lo sitúen en el radar. En cuanto una aeronave tiene posición (por ADS&#8209;B, ADS&#8209;L o FLARM con la misma dirección OACI), desaparece de los objetivos Modo&nbsp;S.</li>
     <li><strong>Dirección de tu propia aeronave obligatoria.</strong> Mientras no configures la dirección OACI de tu avión, Bravo no exporta ningún transpondedor Modo&nbsp;S. Sin esta precaución, tu propio transpondedor aparecería siempre a tu altitud exacta. Consulta <%= link_to_page "blog/own-aircraft", label: "cómo ocultar tu propia aeronave" %>.</li>
     <li><strong>Franja de &plusmn;2000&nbsp;ft y olvido tras 30&nbsp;segundos.</strong> El Go conserva hasta 16 transpondedores Modo&nbsp;S durante 30&nbsp;segundos desde su última altitud recibida, y solo retiene los situados a 610&nbsp;m (2000&nbsp;ft) o menos de tu altitud de presión, ordenados del más cercano verticalmente al más lejano.</li>
   </ul>
@@ -87,7 +87,7 @@ card_diagram: mode_s_band
       <span class="support">En inglés. La admisión con dirección verificada, la espera de 5&nbsp;s, la condición de dirección propia y la retención de 30&nbsp;s.</span>
     </li>
     <li>
-      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip: l'ADS-L sur du matériel à 68&nbsp;&euro;</a> y <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, diciembre de 2026.
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip: l'ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a> y <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, diciembre de 2026.
       <span class="support">Los comentarios de pilotos sobre la visualización de transpondedores Modo&nbsp;S sin posición.</span>
     </li>
   </ul>

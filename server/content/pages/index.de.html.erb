@@ -67,7 +67,7 @@ updated_on: "2026-12-27"
   <div class="feature">
     <div>
       <h3>Ihre Position <span class="highlight">wird jede Sekunde gesendet</span>.</h3>
-      <p>Im Flug sendet Go Ihre Position jede Sekunde per ADS-L. Wer ADS-L empfängt, sieht Sie. Go sendet Ihr Rufzeichen in einer eigenen Meldung, und nur Geräte, die diese Meldung lesen, zeigen es an. <%= link_to_page "ads-l", label: "Was ist ADS-L?" %></p>
+      <p>Im Flug sendet Go Ihre Position jede Sekunde per ADS&#8209;L. Wer ADS&#8209;L empfängt, sieht Sie. Go sendet Ihr Rufzeichen in einer eigenen Meldung, und nur Geräte, die diese Meldung lesen, zeigen es an. <%= link_to_page "ads-l", label: "Was ist ADS-L?" %></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "nearby.png", alt: "Ansicht NEARBY: fünf Luftfahrzeuge, zuerst die auf gleicher Höhe. Angezeigt werden die Quelle ADS-L oder FLARM, das Rufzeichen, die Entfernung und die relative Höhe." %>
@@ -89,7 +89,7 @@ updated_on: "2026-12-27"
   <h2 class="section-title">Probieren Sie <span class="highlight">das Radar aus</span></h2>
   <p class="section-intro">Das Symbol zeigt die relative Höhe, die Linie die Position in einer Minute.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
-  <p class="try-radar-bravo">Wählen Sie »Mit Bravo (skyBlip Tango)«, um den Simulator neu zu starten. Dann sehen Sie auch weiter entfernte Luftfahrzeuge mit ADS-B.</p>
+  <p class="try-radar-bravo">Wählen Sie »Mit Bravo (skyBlip Tango)«, um den Simulator neu zu starten. Dann sehen Sie auch weiter entfernte Luftfahrzeuge mit ADS&#8209;B.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Simulator in voller Größe öffnen", class: "button button--primary" %></p>
 </section>
 
@@ -104,7 +104,7 @@ updated_on: "2026-12-27"
       </li>
       <li>
         <h3><%= link_to_page "install", label: "skyBlip installieren" %></h3>
-        <p>Schließen Sie es per USB-C-Kabel an einen Computer an und öffnen Sie Briefing in Chrome oder Edge.</p>
+        <p>Schließen Sie es per USB&#8209;C-Kabel an einen Computer an und öffnen Sie Briefing in Chrome oder Edge.</p>
       </li>
       <li>
         <h3><%= link_to_page "navigation-apps", label: "App verbinden" %></h3>
@@ -125,7 +125,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Ein Pilot, der fremde Flugzeuge fliegt</h3>
-      <p>Samstags das Vereinsflugzeug, sonntags das eines Freundes, im Urlaub ein Charterflugzeug, und keines ist gleich ausgerüstet. Ein Tango in der Flugtasche zeigt ADS-L, FLARM und ADS-B auf demselben Radar, in jedem Cockpit.</p>
+      <p>Samstags das Vereinsflugzeug, sonntags das eines Freundes, im Urlaub ein Charterflugzeug, und keines ist gleich ausgerüstet. Ein Tango in der Flugtasche zeigt ADS&#8209;L, FLARM und ADS&#8209;B auf demselben Radar, in jedem Cockpit.</p>
       <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
     </article>
     <article>
@@ -140,7 +140,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Ein Flugzeug mit Transponder</h3>
-      <p>Die Flugsicherung sieht Ihren Transponder, ein Ultraleicht mit nur ADS-L oder FLARM aber nicht. Go ergänzt ADS-L unter der Adresse Ihres Flugzeugs und zeigt Ihnen auch den FLARM-Verkehr.</p>
+      <p>Die Flugsicherung sieht Ihren Transponder, ein Ultraleicht mit nur ADS&#8209;L oder FLARM aber nicht. Go ergänzt ADS&#8209;L unter der Adresse Ihres Flugzeugs und zeigt Ihnen auch den FLARM-Verkehr.</p>
       <p><%= link_to_page "blog/who-sees-ads-l", label: "Wer sieht was" %></p>
     </article>
     <article>
@@ -168,15 +168,15 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>Brauche ich Go und Bravo?</summary>
-      <p>Nein. Ein Go allein sendet Ihre Position und zeigt ADS-L- und FLARM-Verkehr. Bravo ergänzt nur ADS-B-Verkehr. Er sendet nichts: Mit einem Bravo allein sieht Sie niemand.</p>
+      <p>Nein. Ein Go allein sendet Ihre Position und zeigt ADS&#8209;L- und FLARM-Verkehr. Bravo ergänzt nur ADS&#8209;B-Verkehr. Er sendet nichts: Mit einem Bravo allein sieht Sie niemand.</p>
     </details>
     <details>
       <summary>Wer sieht mich?</summary>
-      <p>Jeder ADS-L-Empfänger in Reichweite: ein anderer Go, andere ADS-L-Geräte, FLARM-Geräte mit aktiviertem ADS-L wie der PowerFLARM Flex und OGN-Bodenstationen, die Sie an Apps wie SafeSky weiterleiten. Go empfängt FLARM, sendet aber kein FLARM. Das Radar der Flugsicherung zeigt kein ADS-L an: Behalten Sie den Transponder, den Ihr Luftraum vorschreibt. <%= link_to_page "blog/who-sees-ads-l", label: "Wer ADS-L sieht" %>.</p>
+      <p>Jeder ADS&#8209;L-Empfänger in Reichweite: ein anderer Go, andere ADS&#8209;L-Geräte, FLARM-Geräte mit aktiviertem ADS&#8209;L wie der PowerFLARM Flex und OGN-Bodenstationen, die Sie an Apps wie SafeSky weiterleiten. Go empfängt FLARM, sendet aber kein FLARM. Das Radar der Flugsicherung zeigt kein ADS&#8209;L an: Behalten Sie den Transponder, den Ihr Luftraum vorschreibt. <%= link_to_page "blog/who-sees-ads-l", label: "Wer ADS-L sieht" %>.</p>
     </details>
     <details>
-      <summary>Warum ADS-L und nicht ADS-B?</summary>
-      <p>ADS-L sendet mit 25&nbsp;mW. Deshalb hält ein Taschengerät mit seinem Akku einen Tag durch, und es braucht keine Zulassung. ADS-B braucht einen zugelassenen Transponder mit 70&nbsp;W oder mehr, und tragbares ADS-B darf in der EU nicht senden. Mit Bravo sehen Sie trotzdem Luftfahrzeuge mit ADS-B. <%= link_to_page "blog/why-ads-l", label: "Warum ADS-L" %>.</p>
+      <summary>Warum ADS&#8209;L und nicht ADS&#8209;B?</summary>
+      <p>ADS&#8209;L sendet mit 25&nbsp;mW. Deshalb hält ein Taschengerät mit seinem Akku einen Tag durch, und es braucht keine Zulassung. ADS&#8209;B braucht einen zugelassenen Transponder mit 70&nbsp;W oder mehr, und tragbares ADS&#8209;B darf in der EU nicht senden. Mit Bravo sehen Sie trotzdem Luftfahrzeuge mit ADS&#8209;B. <%= link_to_page "blog/why-ads-l", label: "Warum ADS-L" %>.</p>
     </details>
     <details>
       <summary>Welche Apps zeigen den Verkehr an?</summary>
@@ -184,11 +184,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Wie lange hält der Akku?</summary>
-      <p>Auf unserem Prüfstand im Stillstand lief ein Go 18&nbsp;Stunden und ein Go+ 49&nbsp;Stunden mit einer Ladung. Go läuft während des gesamten Flugs auch am USB-C-Kabel. <%= link_to_page "power", label: "Stromversorgung und Akku" %>.</p>
+      <p>Auf unserem Prüfstand im Stillstand lief ein Go 18&nbsp;Stunden und ein Go+ 49&nbsp;Stunden mit einer Ladung. Go läuft während des gesamten Flugs auch am USB&#8209;C-Kabel. <%= link_to_page "power", label: "Stromversorgung und Akku" %>.</p>
     </details>
     <details>
       <summary>Ich nutze schon SafeSky. Warum noch ein Go?</summary>
-      <p>SafeSky braucht Mobilfunk. Go arbeitet ohne ihn von Luftfahrzeug zu Luftfahrzeug und macht Sie für jeden ADS-L-Empfänger in Ihrer Nähe sichtbar. Beide arbeiten nebeneinander. <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %>.</p>
+      <p>SafeSky braucht Mobilfunk. Go arbeitet ohne ihn von Luftfahrzeug zu Luftfahrzeug und macht Sie für jeden ADS&#8209;L-Empfänger in Ihrer Nähe sichtbar. Beide arbeiten nebeneinander. <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %>.</p>
     </details>
     <details>
       <summary>Brauche ich ein Abo?</summary>
@@ -215,7 +215,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3><%= link_to_page "blog", label: "Blog" %></h3>
-      <p>Ausführlichere Antworten auf die Fragen, die Piloten uns in Foren stellen: ADS-L oder ADS-B, Netz oder Funk, Taschengerät oder Einbau.</p>
+      <p>Ausführlichere Antworten auf die Fragen, die Piloten uns in Foren stellen: ADS&#8209;L oder ADS&#8209;B, Netz oder Funk, Taschengerät oder Einbau.</p>
     </article>
     <article>
       <h3><%= link_to_page "compare", label: "Vergleich" %></h3>

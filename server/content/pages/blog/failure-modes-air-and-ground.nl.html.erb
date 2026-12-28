@@ -48,8 +48,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Inter-protocolbereik</th>
           <td>Alleen protocollen die de boordontvanger decodeert</td>
-          <td>Combineert tientallen feeds (ADS-B, FLARM via grond, ADS-L, FANET, apps)</td>
-          <td>Combineert lokale radio en online feeds (ADS-B, OGN, Remote ID)</td>
+          <td>Combineert tientallen feeds (ADS&#8209;B, FLARM via grond, ADS&#8209;L, FANET, apps)</td>
+          <td>Combineert lokale radio en online feeds (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Hoofdfout en bereik</th>
@@ -61,7 +61,7 @@ card_diagram: failure_chain
           <th scope="row">Wat het toevoegt in de mix</th>
           <td>Lokaal verkeer onder een seconde zonder grondafhankelijkheid</td>
           <td>Overbrugt protocolsilo&rsquo;s, kammen en grote afstand bij bereik</td>
-          <td>Brengt ADS-B, OGN en Remote ID rond het veld zonder telefoon in de cockpit</td>
+          <td>Brengt ADS&#8209;B, OGN en Remote ID rond het veld zonder telefoon in de cockpit</td>
         </tr>
       </tbody>
     </table>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Max. ADS-L-leeftijd bij verzending (G.1.16) <strong>[C]</strong></td>
+          <td>Max. ADS&#8209;L-leeftijd bij verzending (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1.029&nbsp;m</td>
-          <td>Max. leeftijd op ADS-L-grond-uplink vóór weglaten (G.3) <strong>[C]</strong></td>
+          <td>Max. leeftijd op ADS&#8209;L-grond-uplink vóór weglaten (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Verkeerde hoogtereferentie</th>
           <td>Geometrische hoogte met geometrische vergelijken en druk met druk</td>
-          <td>Vergelijkt eerst HAE met HAE (ADS-L, FLARM, ADS-B met geometrisch verschil), daarna 1013&nbsp;hPa met zijn eigen barometer als terugval. Mengt ze nooit.</td>
+          <td>Vergelijkt eerst HAE met HAE (ADS&#8209;L, FLARM, ADS&#8209;B met geometrisch verschil), daarna 1013&nbsp;hPa met zijn eigen barometer als terugval. Mengt ze nooit.</td>
         </tr>
         <tr>
           <th scope="row">Fout adres of spookdoel</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Protocol- en bandgrenzen</th>
           <td>Multiprotocol- en tweebandsontvangst op open standaarden</td>
-          <td>Go zendt ADS-L uit en ontvangt ADS-L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS-B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</td>
+          <td>Go zendt ADS&#8209;L uit en ontvangt ADS&#8209;L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS&#8209;B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</td>
         </tr>
         <tr>
           <th scope="row">868-MHz-botsingen en zendtijd</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Mobiele gaten, serverstoringen en vertraging</th>
           <td>Directe lucht-luchtradio zonder grondafhankelijkheid; lokaal relais enkel als aanvulling</td>
-          <td>Directe radio onder 1&nbsp;s zonder mobiel netwerk, server of abonnement. Als een grondstation (zoals skyPost op 869,525&nbsp;MHz) hoorbaar is, kiest Go eerst direct, dan ADS-B, dan pas het relais (<%= link_to_page "traffic", label: "verkeersgids" %>).</td>
+          <td>Directe radio onder 1&nbsp;s zonder mobiel netwerk, server of abonnement. Als een grondstation (zoals skyPost op 869,525&nbsp;MHz) hoorbaar is, kiest Go eerst direct, dan ADS&#8209;B, dan pas het relais (<%= link_to_page "traffic", label: "verkeersgids" %>).</td>
         </tr>
         <tr>
           <th scope="row">Verouderde posities en stille doelen</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Grenzen van ongeleide uitkijk en winst van gelaagde verkeerswaarschuwingen.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 en richtlijn voor grondontvangers.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 en richtlijn voor grondontvangers.
       <span class="support">Max. 500&nbsp;ms bij verzending, 10&nbsp;s relaisgrens, 200-450&nbsp;ms uplink-slot en &ge;10&nbsp;km optimaal bereik.</span>
     </li>
     <li>

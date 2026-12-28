@@ -15,7 +15,7 @@ updated_on: "2026-12-27"
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
-  <h1>Se ADS-B-trafik i din navigeringsapp</h1>
+  <h1>Se ADS&#8209;B-trafik i din navigeringsapp</h1>
   <p class="page-hero-subtitle">Tar emot ADS&#8209;B och Mode&nbsp;S och skickar dem via Bluetooth till din app eller en Go. Utan skärm, piper och vibrerar vid varning.</p>
   <p class="signature"><%= link_to_page "buy", label: "Köp från 52 €", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Prova radarn" %></p>
   <figure class="hero-figure">
@@ -26,14 +26,14 @@ updated_on: "2026-12-27"
 
 <section id="status" class="band band--tint">
   <h2 class="section-title">Se luftfartyg du <span class="highlight">redan flyger bredvid</span></h2>
-  <p>Bravo ser nyare flygplan utrustade med ADS-B och äldre flygplan som uppgraderats med glascockpit kopplad till en ADS-B-sändare eller med en ny ADS-B-transponder. Nära ett flygfält eller en flygplats ser du också trafikflygplan, affärsjet och helikoptrar som sänder ADS-B.</p>
-  <p>Bravo upptäcker också Mode S-transpondrar utan ADS-B. De sänder höjd, inte position. En parkopplad Go visar den höjden i hörnet på sin radar. På egen hand skickar Bravo höjden för ett sådant luftfartyg till en kompatibel navigeringsapp via Bluetooth. Bravo tar emot dessa signaler ombord på 1090 MHz, utan markstation. Den tar inte emot ADS-L eller FLARM och sänder inte din position.</p>
+  <p>Bravo ser nyare flygplan utrustade med ADS&#8209;B och äldre flygplan som uppgraderats med glascockpit kopplad till en ADS&#8209;B-sändare eller med en ny ADS&#8209;B-transponder. Nära ett flygfält eller en flygplats ser du också trafikflygplan, affärsjet och helikoptrar som sänder ADS&#8209;B.</p>
+  <p>Bravo upptäcker också Mode S-transpondrar utan ADS&#8209;B. De sänder höjd, inte position. En parkopplad Go visar den höjden i hörnet på sin radar. På egen hand skickar Bravo höjden för ett sådant luftfartyg till en kompatibel navigeringsapp via Bluetooth. Bravo tar emot dessa signaler ombord på 1090 MHz, utan markstation. Den tar inte emot ADS&#8209;L eller FLARM och sänder inte din position.</p>
   <p>Bravo är ett ocertifierat hjälpmedel för visuell utkik.</p>
 </section>
 
 <section id="with-go" class="band">
   <h2 class="section-title">Lägg till trafiken <span class="highlight">på Gos radar</span></h2>
-  <p>Har du redan en Go? Parkoppla den med Bravo så får du en Tango. Go visar då ADS-B bredvid ADS-L och FLARM på sin radar, samt höjden på luftfartyg med enbart Mode&nbsp;S. Den fortsätter sända din position i ADS-L.</p>
+  <p>Har du redan en Go? Parkoppla den med Bravo så får du en Tango. Go visar då ADS&#8209;B bredvid ADS&#8209;L och FLARM på sin radar, samt höjden på luftfartyg med enbart Mode&nbsp;S. Den fortsätter sända din position i ADS&#8209;L.</p>
 </section>
 
 <section id="questions" class="band band--tint">
@@ -41,23 +41,23 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>Sänder Bravo min position?</summary>
-      <p>Nej. Bravo lyssnar bara på 1090&nbsp;MHz. För att synas i ADS-L lägger du till en Go. För att synas för flygtrafikledningen behöver du en transponder. <%= link_to_page "blog/who-sees-ads-l", label: "Vem som tar emot din position och vilken trafik du ser" %>.</p>
+      <p>Nej. Bravo lyssnar bara på 1090&nbsp;MHz. För att synas i ADS&#8209;L lägger du till en Go. För att synas för flygtrafikledningen behöver du en transponder. <%= link_to_page "blog/who-sees-ads-l", label: "Vem som tar emot din position och vilken trafik du ser" %>.</p>
     </details>
     <details>
-      <summary>Hur långt bort ser den ADS-B-luftfartyg?</summary>
-      <p>Tiotals nautiska mil, ibland nära hundra. ADS-B-transpondrar sänder med tiotals eller hundratals watt, så signalen når långt.</p>
+      <summary>Hur långt bort ser den ADS&#8209;B-luftfartyg?</summary>
+      <p>Tiotals nautiska mil, ibland nära hundra. ADS&#8209;B-transpondrar sänder med tiotals eller hundratals watt, så signalen når långt.</p>
     </details>
     <details>
-      <summary>Hur är det med luftfartyg som har Mode S men inte ADS-B?</summary>
-      <p>Ett Mode S-svar innehåller höjd, inte position. Bravo på egen hand eller en parkopplad Go rapporterar ett luftfartyg åt gången till en kompatibel navigeringsapp: det närmast din höjd inom 2&nbsp;000&nbsp;ft. Ange ditt luftfartygs ADS-B-adress först så att din egen transponder hålls utanför. Rapporten använder FLARM:s format och anger det andra luftfartygets höjd i förhållande till dig, utan riktning. Det rapporterade avståndet är alltid 4&nbsp;NM (7,4&nbsp;km). Bravo mäter inte avståndet, och luftfartyget kan vara mycket närmare. En parkopplad Go visar upp till två i radarns övre högra hörn och listar dem först i NEARBY med bokstaven S. De utlöser ingen varning. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
+      <summary>Hur är det med luftfartyg som har Mode S men inte ADS&#8209;B?</summary>
+      <p>Ett Mode S-svar innehåller höjd, inte position. Bravo på egen hand eller en parkopplad Go rapporterar ett luftfartyg åt gången till en kompatibel navigeringsapp: det närmast din höjd inom 2&nbsp;000&nbsp;ft. Ange ditt luftfartygs ADS&#8209;B-adress först så att din egen transponder hålls utanför. Rapporten använder FLARM:s format och anger det andra luftfartygets höjd i förhållande till dig, utan riktning. Det rapporterade avståndet är alltid 4&nbsp;NM (7,4&nbsp;km). Bravo mäter inte avståndet, och luftfartyget kan vara mycket närmare. En parkopplad Go visar upp till två i radarns övre högra hörn och listar dem först i NEARBY med bokstaven S. De utlöser ingen varning. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
     </details>
     <details>
-      <summary>Kan en enda dosa utan skärm klara ADS-L och FLARM också?</summary>
-      <p>Inte idag. X1 har en radio, som Bravo håller på 1090&nbsp;MHz. Vi skulle kunna skriva en version som sänder ADS-L och tar emot ADS-L och FLARM på X1, men den skulle inte kunna ta emot ADS-B samtidigt. En Go med skärm är knappt större än X1: montera den med antennen uppåt och använd skärmen enbart för inställningar.</p>
+      <summary>Kan en enda dosa utan skärm klara ADS&#8209;L och FLARM också?</summary>
+      <p>Inte idag. X1 har en radio, som Bravo håller på 1090&nbsp;MHz. Vi skulle kunna skriva en version som sänder ADS&#8209;L och tar emot ADS&#8209;L och FLARM på X1, men den skulle inte kunna ta emot ADS&#8209;B samtidigt. En Go med skärm är knappt större än X1: montera den med antennen uppåt och använd skärmen enbart för inställningar.</p>
     </details>
     <details>
       <summary>Tar den emot UAT på 978&nbsp;MHz?</summary>
-      <p>Nej. UAT är ADS-B för lätt flyg i USA och är inte öppet i Europa. Bravo tar emot 1090&nbsp;MHz ADS-B som används över hela världen. <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L i stället för ADS-B" %>.</p>
+      <p>Nej. UAT är ADS&#8209;B för lätt flyg i USA och är inte öppet i Europa. Bravo tar emot 1090&nbsp;MHz ADS&#8209;B som används över hela världen. <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L i stället för ADS-B" %>.</p>
     </details>
     <details>
       <summary>Vilka appar visar dess trafik?</summary>
@@ -76,6 +76,6 @@ updated_on: "2026-12-27"
 
 <section id="buy" class="band">
   <h2 class="section-title">Letar du efter <span class="highlight">en MeshTracker X1?</span></h2>
-  <p>Köp hårdvaran och installera sedan programvaran skyBlip Bravo. Programvaran som följer med X1 tar inte emot ADS-B.</p>
+  <p>Köp hårdvaran och installera sedan programvaran skyBlip Bravo. Programvaran som följer med X1 tar inte emot ADS&#8209;B.</p>
   <p id="install" class="signature"><%= link_to_page "buy", label: "Se var du köper MeshTracker X1", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installera skyBlip Bravo" %> · <%= link_to_page "compare", label: "Jämför med andra system" %></p>
 </section>

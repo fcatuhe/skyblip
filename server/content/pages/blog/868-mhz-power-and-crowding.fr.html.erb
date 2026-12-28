@@ -12,7 +12,7 @@ card_diagram: srd860_bands
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 décembre 2026</p>
   <h1>868&nbsp;MHz encombré, 25&nbsp;mW trop faible&nbsp;?</h1>
-  <p class="lede">Sur Pilot und Flugzeug, deux objections reviennent dès qu&rsquo;on parle d&rsquo;ADS-L sur 868&nbsp;MHz. La première&nbsp;: 25&nbsp;mW semblent peu, alors pourquoi l&rsquo;EASA n&rsquo;a-t-elle pas choisi la sous-bande à 500&nbsp;mW&nbsp;? La seconde&nbsp;: le 868&nbsp;MHz est une bande sans licence où émettent clés de voiture, télécommandes de portail et capteurs LoRa. Ces deux remarques sont légitimes au sol. En vol, la physique radio et le règlement européen racontent une autre histoire.</p>
+  <p class="lede">Sur Pilot und Flugzeug, deux objections reviennent dès qu&rsquo;on parle d&rsquo;ADS&#8209;L sur 868&nbsp;MHz. La première&nbsp;: 25&nbsp;mW semblent peu, alors pourquoi l&rsquo;EASA n&rsquo;a-t-elle pas choisi la sous-bande à 500&nbsp;mW&nbsp;? La seconde&nbsp;: le 868&nbsp;MHz est une bande sans licence où émettent clés de voiture, télécommandes de portail et capteurs LoRa. Ces deux remarques sont légitimes au sol. En vol, la physique radio et le règlement européen racontent une autre histoire.</p>
 </section>
 
 <section>
@@ -43,10 +43,10 @@ card_diagram: srd860_bands
 
 <section>
   <h2 class="kicker">Pourquoi pas 500&nbsp;mW en air-air</h2>
-  <h3>La bande O à 500&nbsp;mW existe bien dans l&rsquo;ADS-L, mais elle sert aux liaisons sol-air et ne partage pas les canaux de FLARM.</h3>
-  <p>L&rsquo;ERC/REC 70-03 comporte bien une sous-bande plus puissante juste à côté&nbsp;: la bande O, de 869,4 à 869,65&nbsp;MHz, autorisée jusqu&rsquo;à <strong>500&nbsp;mW p.a.r.</strong> avec un cycle d&rsquo;utilisation de 10&nbsp;%. L&rsquo;EASA ne l&rsquo;a pas oubliée&nbsp;: la norme ADS-L 4 SRD-860 l&rsquo;utilise sur 869,525&nbsp;MHz, notamment pour les stations sol (liaison montante de trafic et d&rsquo;informations de vol) et certains émetteurs dédiés.</p>
+  <h3>La bande O à 500&nbsp;mW existe bien dans l&rsquo;ADS&#8209;L, mais elle sert aux liaisons sol-air et ne partage pas les canaux de FLARM.</h3>
+  <p>L&rsquo;ERC/REC 70-03 comporte bien une sous-bande plus puissante juste à côté&nbsp;: la bande O, de 869,4 à 869,65&nbsp;MHz, autorisée jusqu&rsquo;à <strong>500&nbsp;mW p.a.r.</strong> avec un cycle d&rsquo;utilisation de 10&nbsp;%. L&rsquo;EASA ne l&rsquo;a pas oubliée&nbsp;: la norme ADS&#8209;L 4 SRD-860 l&rsquo;utilise sur 869,525&nbsp;MHz, notamment pour les stations sol (liaison montante de trafic et d&rsquo;informations de vol) et certains émetteurs dédiés.</p>
   <%= render "shared/srd860_bands" %>
-  <p>Pourquoi garder les émissions air-air du Go sur la bande M à 25&nbsp;mW plutôt que sur la bande O à 500&nbsp;mW&nbsp;? Pour deux raisons concrètes. D&rsquo;abord, les canaux 868,2 et 868,4&nbsp;MHz sont ceux sur lesquels volent déjà les planeurs FLARM&nbsp;: rester en bande M permet au Go d&rsquo;écouter FLARM et ADS-L en même temps, et prépare l&rsquo;interopérabilité air-air visée par l&rsquo;<%= link_to_page "blog/adsl-interoperability", label: "Issue 3 de l'ADS-L" %>. Ensuite, dans un ciel chargé, multiplier par vingt la puissance d&rsquo;émission de tous les aéronefs augmenterait le rayon dans lequel ils se brouillent mutuellement.</p>
+  <p>Pourquoi garder les émissions air-air du Go sur la bande M à 25&nbsp;mW plutôt que sur la bande O à 500&nbsp;mW&nbsp;? Pour deux raisons concrètes. D&rsquo;abord, les canaux 868,2 et 868,4&nbsp;MHz sont ceux sur lesquels volent déjà les planeurs FLARM&nbsp;: rester en bande M permet au Go d&rsquo;écouter FLARM et ADS&#8209;L en même temps, et prépare l&rsquo;interopérabilité air-air visée par l&rsquo;<%= link_to_page "blog/adsl-interoperability", label: "Issue 3 de l'ADS-L" %>. Ensuite, dans un ciel chargé, multiplier par vingt la puissance d&rsquo;émission de tous les aéronefs augmenterait le rayon dans lequel ils se brouillent mutuellement.</p>
   <div class="feature feature--reverse">
     <div>
       <p>Quant à l&rsquo;accès poli au canal (<em>Listen Before Talk</em>, LBT), il ne bloque pas la veille anti-abordage quand il est bien dimensionné&nbsp;: avant chaque émission de 5&nbsp;ms, le Go écoute le canal pendant 200&nbsp;&mu;s (au-dessus du minimum de 160&nbsp;&mu;s d&rsquo;EN 300 220-1). Si le niveau dépasse le seuil de canal occupé (&minus;78&nbsp;dBm à la puce), il décale simplement son envoi de 15 à 250&nbsp;ms à l&rsquo;intérieur de la même fenêtre, au lieu d&rsquo;écraser un voisin. La page d&rsquo;autotest vérifie ce contrôle d&rsquo;écoute (<span class="mono">CCA OK</span>) dès la mise en marche.</p>
@@ -61,7 +61,7 @@ card_diagram: srd860_bands
 <section>
   <h2 class="kicker">Et pourquoi pas l&rsquo;UAT sur 978&nbsp;MHz</h2>
   <h3>Libre aux États-Unis, bloqué dans plusieurs pays européens.</h3>
-  <p>Dans la même discussion sur Pilot und Flugzeug, un pilote a rappelé la raison pragmatique&nbsp;: la bande 978&nbsp;MHz de l&rsquo;UAT américain reste bloquée par des usages militaires et de radionavigation dans plusieurs grands pays européens, ce qui limite les essais à quelques initiatives locales. La bande SRD 868&nbsp;MHz, elle, est ouverte dans toute l&rsquo;Europe sans licence de station individuelle. Et le découpage de la seconde ADS-L réserve déjà la plage de 200 à 450&nbsp;ms à l&rsquo;écoute des stations sol sur 869,525&nbsp;MHz&nbsp;: une seule radio 868&nbsp;MHz suffit donc pour recevoir à la fois le trafic direct et les futurs relais sol-air.</p>
+  <p>Dans la même discussion sur Pilot und Flugzeug, un pilote a rappelé la raison pragmatique&nbsp;: la bande 978&nbsp;MHz de l&rsquo;UAT américain reste bloquée par des usages militaires et de radionavigation dans plusieurs grands pays européens, ce qui limite les essais à quelques initiatives locales. La bande SRD 868&nbsp;MHz, elle, est ouverte dans toute l&rsquo;Europe sans licence de station individuelle. Et le découpage de la seconde ADS&#8209;L réserve déjà la plage de 200 à 450&nbsp;ms à l&rsquo;écoute des stations sol sur 869,525&nbsp;MHz&nbsp;: une seule radio 868&nbsp;MHz suffit donc pour recevoir à la fois le trafic direct et les futurs relais sol-air.</p>
 </section>
 
 <section class="band band--tint">
@@ -76,7 +76,7 @@ card_diagram: srd860_bands
   <h2 class="kicker">Sources</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 novembre au 5 décembre 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, 27 novembre au 5 décembre 2026.
       <span class="support">Les questions sur la puissance de 25&nbsp;mW, la bande 500&nbsp;mW, le LBT, l&rsquo;encombrement du 868&nbsp;MHz et le blocage du 978&nbsp;MHz.</span>
     </li>
     <li>
@@ -84,7 +84,7 @@ card_diagram: srd860_bands
       <span class="support">Les limites de la bande M (868,0 à 868,6&nbsp;MHz, 25&nbsp;mW p.a.r., 1&nbsp;%), de la bande O (869,4 à 869,65&nbsp;MHz, 500&nbsp;mW p.a.r., 10&nbsp;%) et les paramètres LBT/CCA.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, annexes C et D.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860</a>, Issue&nbsp;2, annexes C et D.
       <span class="support">Les bandes M et O, les créneaux de 200 à 450&nbsp;ms et de 450 à 1000&nbsp;ms, et l&rsquo;accès au canal.</span>
     </li>
     <li>

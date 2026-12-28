@@ -9,14 +9,14 @@ updated_on: "2026-12-08"
 
 <section>
   <p class="kicker"><%= link_to_page "easa/ads-l", label_type: :nav, class: "cta" %></p>
-  <h1>A display should receive the fields ADS-L carries.</h1>
-  <p class="lede">We propose one NMEA 0183 sentence family for the link from ADS-L equipment to a pilot&rsquo;s navigation display. It carries the Traffic and Status fields without translating them into FLARM&rsquo;s fields. It also replaces the position, alarm, barometer and battery sentences the display needs today.</p>
+  <h1>A display should receive the fields ADS&#8209;L carries.</h1>
+  <p class="lede">We propose one NMEA 0183 sentence family for the link from ADS&#8209;L equipment to a pilot&rsquo;s navigation display. It carries the Traffic and Status fields without translating them into FLARM&rsquo;s fields. It also replaces the position, alarm, barometer and battery sentences the display needs today.</p>
   <p>The full proposal is <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-nmea-proposal.md"><code>docs/adsl-nmea-proposal.md</code></a>. It defines the fields, units, rates and widths, with their source clauses. The names below use the proposed NMEA code <code>DSL</code>. The family is not implemented yet.</p>
 </section>
 
 <section>
   <h2 class="kicker">The stack today</h2>
-  <h3>An ADS-L device speaks as a FLARM unit does.</h3>
+  <h3>An ADS&#8209;L device speaks as a FLARM unit does.</h3>
   <p>Today&rsquo;s electronic flight bags, or EFBs, read traffic through FLARM&rsquo;s data port format. It combines NMEA position sentences, FLARM&rsquo;s traffic and alarm sentences, and Garmin&rsquo;s pressure-altitude sentence. skyBlip adds LK8000&rsquo;s sensor sentence because it is the only one XCSoar and LK8000 read a battery level from.</p>
   <div class="table-scroll">
     <table>
@@ -40,17 +40,17 @@ updated_on: "2026-12-08"
 
 <section>
   <h2 class="kicker">What is lost</h2>
-  <h3>Most ADS-L fields have no place in that stack.</h3>
+  <h3>Most ADS&#8209;L fields have no place in that stack.</h3>
   <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>ADS-L carries</th><th>The stack gives it</th></tr>
+        <tr><th>ADS&#8209;L carries</th><th>The stack gives it</th></tr>
       </thead>
       <tbody>
         <tr><th>Absolute position and ellipsoid altitude, G.1.5 and G.1.7</th><td>Metres north, east and up from the receiving aircraft</td></tr>
         <tr><th>Time of the target&rsquo;s fix, G.1.1</th><td>No field</td></tr>
         <tr><th>64 Address Mapping Table entries, F.2.2</th><td>Three ID types. OGN-Tracker at entry 7 and skyBlip at entry 58 both read as FLARM</td></tr>
-        <tr><th>18 aircraft categories, G.1.3</th><td>16 FLARM types, with several ADS-L categories merged</td></tr>
+        <tr><th>18 aircraft categories, G.1.3</th><td>16 FLARM types, with several ADS&#8209;L categories merged</td></tr>
         <tr><th>Flight state and emergency status, G.1.2 and G.1.4</th><td>No field</td></tr>
         <tr><th>Six integrity, assurance and accuracy indicators, G.1.11 to G.1.16</th><td>No field</td></tr>
         <tr><th>Status payload, G.2</th><td>No field</td></tr>
@@ -85,8 +85,8 @@ updated_on: "2026-12-08"
     </table>
   </div>
   <p class="note">Widths count characters from <code>$</code> through CR LF at the widest values each field&rsquo;s range allows.</p>
-  <p>The Traffic and Status fields keep ADS-L&rsquo;s table values. Measurements use metres, metres per second and signed decimal degrees, with enough precision to recover the encoded values. Positions are absolute. Each target retains the time of its fix. The device sends what it heard and does not extrapolate it.</p>
-  <p>One traffic sentence carries every source, identified by a letter: ADS-L direct or relayed, FLARM-generation, PilotAware, FANET, OGN, ADS-L 4 Mobile, ADS-B, ADS-R or TIS-B. The display uses own-ship to calculate the geometry. The alarm sentence carries the device&rsquo;s decision, not a second copy of that geometry.</p>
+  <p>The Traffic and Status fields keep ADS&#8209;L&rsquo;s table values. Measurements use metres, metres per second and signed decimal degrees, with enough precision to recover the encoded values. Positions are absolute. Each target retains the time of its fix. The device sends what it heard and does not extrapolate it.</p>
+  <p>One traffic sentence carries every source, identified by a letter: ADS&#8209;L direct or relayed, FLARM-generation, PilotAware, FANET, OGN, ADS&#8209;L 4 Mobile, ADS&#8209;B, ADS-R or TIS-B. The display uses own-ship to calculate the geometry. The alarm sentence carries the device&rsquo;s decision, not a second copy of that geometry.</p>
   <div class="table-scroll">
     <table>
       <thead>
@@ -97,7 +97,7 @@ updated_on: "2026-12-08"
         <tr><th>The device answers</th><td><code>$PDSLV,1,skyBlip,Go,1.0.0+874*33</code></td></tr>
         <tr><th>A skyBlip glider, climbing</th><td><code>$PDSLA,L,58,000012,7.25,2,4,45.21468,5.84731,31.5,1842,G,2.4,273.5*5C</code></td></tr>
         <tr><th>Its identity</th><td><code>$PDSLI,58,000012,4,0,0,0,6,2,2,F-CGXY*10</code></td></tr>
-        <tr><th>An ADS-B aircraft, pressure altitude</th><td><code>$PDSLA,A,5,3C6589,7.00,2,1,45.36294,5.32906,61.0,1524,P,-2.5,211.6*2F</code></td></tr>
+        <tr><th>An ADS&#8209;B aircraft, pressure altitude</th><td><code>$PDSLA,A,5,3C6589,7.00,2,1,45.36294,5.32906,61.0,1524,P,-2.5,211.6*2F</code></td></tr>
         <tr><th>An alarm on the glider</th><td><code>$PDSLW,2,58,000012*4C</code></td></tr>
       </tbody>
     </table>
@@ -108,23 +108,23 @@ updated_on: "2026-12-08"
 
 <section>
   <h2 class="kicker">Why not GDL 90</h2>
-  <h3>GDL 90 cannot preserve all the ADS-L fields.</h3>
-  <p>Garmin&rsquo;s binary interface carries FIS-B and ForeFlight reads it. Its six address types describe ADS-B or TIS-B, not ADS-L&rsquo;s 64-entry Address Mapping Table. It combines ultralight, hang-glider and paraglider in one category, has none for a paramotor or eVTOL, and carries pressure altitude in 25&nbsp;ft steps. It has no battery or vario field.</p>
-  <p>GDL 90 also uses Wi-Fi in nearly every display in the proposal&rsquo;s support table that reads it. ForeFlight specifies UDP port 4000 and no Bluetooth transport. An ADS-L device used with a paraglider pilot&rsquo;s phone has no Wi-Fi link to spare. The proposal keeps the existing Bluetooth stream. Its technical document compares the formats field by field.</p>
+  <h3>GDL 90 cannot preserve all the ADS&#8209;L fields.</h3>
+  <p>Garmin&rsquo;s binary interface carries FIS-B and ForeFlight reads it. Its six address types describe ADS&#8209;B or TIS-B, not ADS&#8209;L&rsquo;s 64-entry Address Mapping Table. It combines ultralight, hang-glider and paraglider in one category, has none for a paramotor or eVTOL, and carries pressure altitude in 25&nbsp;ft steps. It has no battery or vario field.</p>
+  <p>GDL 90 also uses Wi-Fi in nearly every display in the proposal&rsquo;s support table that reads it. ForeFlight specifies UDP port 4000 and no Bluetooth transport. An ADS&#8209;L device used with a paraglider pilot&rsquo;s phone has no Wi-Fi link to spare. The proposal keeps the existing Bluetooth stream. Its technical document compares the formats field by field.</p>
 </section>
 
 <section>
   <h2 class="kicker">The NMEA code</h2>
   <h3>We ask the governing body to hold the code.</h3>
   <p>A proprietary NMEA sentence starts with <code>$P</code> and a three-letter manufacturer code. NMEA issues codes to companies only, for a $200 administrative fee and purchase of the standard. The listed price is $1,150 for an NMEA manufacturer member, $7,500 for government, industrial and testing, or $10,000 for consumer electronics.</p>
-  <p><code>ADS</code> is occupied by the standard sentence &ldquo;Automatic Device Status&rdquo;. <code>DSL</code> was free in the public identifier list of 1 August 2013. We found no sentence under it in public GitHub code on 13 November 2026. It reads as ADS-L and names no manufacturer. The live register is behind an NMEA login and must be checked before an application.</p>
+  <p><code>ADS</code> is occupied by the standard sentence &ldquo;Automatic Device Status&rdquo;. <code>DSL</code> was free in the public identifier list of 1 August 2013. We found no sentence under it in public GitHub code on 13 November 2026. It reads as ADS&#8209;L and names no manufacturer. The live register is behind an NMEA login and must be checked before an application.</p>
 </section>
 
 <section class="pledge">
   <h2 class="kicker">What we ask</h2>
-  <h3>Adopt one family for every ADS-L device.</h3>
+  <h3>Adopt one family for every ADS&#8209;L device.</h3>
   <ol>
-    <li>Adopt the family as a companion to ADS-L 4 SRD-860 or an annex of a later issue.</li>
+    <li>Adopt the family as a companion to ADS&#8209;L 4 SRD-860 or an annex of a later issue.</li>
     <li>Hold its NMEA manufacturer code, <code>DSL</code> or another.</li>
     <li>Map Issue 3&rsquo;s callsign onto field 10 of <code>$PDSLI</code>, with its length and character set.</li>
   </ol>
@@ -145,7 +145,7 @@ updated_on: "2026-12-08"
     </li>
     <li>
       <strong>EASA</strong> &middot;
-      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2.
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2.
       <span class="support">F.2 addresses and relaying, G.1 Traffic, G.2 Status and G.3 Traffic Uplink.</span>
     </li>
     <li>

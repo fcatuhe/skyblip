@@ -18,12 +18,12 @@ card_diagram: air_to_air_failures
 <section>
   <h2 class="kicker">Vier manieren om blind te worden</h2>
   <h3>Korte ketens falen op fysica, spectrum en protocolgrenzen.</h3>
-  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (clausule G.1.16) eist dat een uitgezonden positie bij vertrek hoogstens 500&nbsp;ms oud is, en ontvangst plus weergave voegen maar een fractie van een seconde toe. Op de grond is geen stroom of internet nodig. Mist directe radio een toestel, dan speelt bijna altijd een van vier oorzaken:</p>
+  <p>EASA ADS&#8209;L 4 SRD-860 Issue&nbsp;2 (clausule G.1.16) eist dat een uitgezonden positie bij vertrek hoogstens 500&nbsp;ms oud is, en ontvangst plus weergave voegen maar een fractie van een seconde toe. Op de grond is geen stroom of internet nodig. Mist directe radio een toestel, dan speelt bijna altijd een van vier oorzaken:</p>
   <%= render "shared/air_to_air_failures" %>
   <ul>
     <li><strong>Antenne-afscherming.</strong> Koolstofkappen, metalen rompen, motorblokken en inzittenden dempen signalen in bepaalde richtingen, en verticale antennes hebben nulzones recht boven en onder. Een avionicafabrikant beschrijft hoe afscherming het bereik van 10&nbsp;km naar 2&nbsp;km drukt terwijl het scherm normaal oogt.</li>
     <li><strong>Terrein en bereikgrens.</strong> Directe radio werkt op zichtlijn. Een bergkam blokkeert het signaal volledig tot beide toestellen erbovenuit komen. Op korte botsingsafstand in vrije lucht is er bijna altijd zichtlijn, maar achter een heuvel komt de melding laat.</li>
-    <li><strong>Gescheiden systemen en gefilterde doelen.</strong> De meest voorkomende lucht-luchtfout is geen defect: FLARM, ADS-L, FANET, 1090ES ADS-B en Mode&nbsp;S zonder GPS horen elkaar niet zonder ontvanger die ze verbindt. Zelfs op 1090&nbsp;MHz filteren gecertificeerde avionica en luchtverkeersleiding ongecertificeerde <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-doelen" %> weg. Oude firmware faalt even stil.</li>
+    <li><strong>Gescheiden systemen en gefilterde doelen.</strong> De meest voorkomende lucht-luchtfout is geen defect: FLARM, ADS&#8209;L, FANET, 1090ES ADS&#8209;B en Mode&nbsp;S zonder GPS horen elkaar niet zonder ontvanger die ze verbindt. Zelfs op 1090&nbsp;MHz filteren gecertificeerde avionica en luchtverkeersleiding ongecertificeerde <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-doelen" %> weg. Oude firmware faalt even stil.</li>
     <li><strong>Druk kanaal en lokale ruis.</strong> In de Europese band&nbsp;M op 868&nbsp;MHz beperkt ETSI EN&nbsp;300&nbsp;220-2 zenders tot 25&nbsp;mW e.r.p. met &le;1&nbsp;% duty cycle of beleefde kanaaltoegang (Listen Before Talk). In drukke bellen of op vliegdagen botsen pakketten of wachten ze op vrije ruimte, zoals ons stuk over <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz-vermogen en drukte" %> toelicht. Op 1090&nbsp;MHz geeft drukte overlappingen. Elke seconde herhalen herstelt toevallig verlies snel, terwijl een storende USB-lader of nabije zender een ontvanger continu doof maakt.</li>
   </ul>
 </section>
@@ -100,7 +100,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Maatregelen</h2>
   <h3>Goede montage, multiprotocol-ontvangst en een parallel netwerkpad.</h3>
   <ul>
-    <li><strong>Silo&rsquo;s overbruggen.</strong> Gebruik een ontvanger die meerdere standaarden hoort. skyBlip Go zendt ADS-L uit en ontvangt ADS-L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS-B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</li>
+    <li><strong>Silo&rsquo;s overbruggen.</strong> Gebruik een ontvanger die meerdere standaarden hoort. skyBlip Go zendt ADS&#8209;L uit en ontvangt ADS&#8209;L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS&#8209;B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</li>
     <li><strong>Het gedeelde kanaal respecteren.</strong> Willekeurige tijdsloten per seconde, 200&nbsp;&mu;s Listen Before Talk, kanaalwisseling en een door firmware begrensde duty cycle (~0,6&nbsp;% in vlucht op Go) houden botsingen kort en zeldzaam (<%= link_to_page "radio", label: "radiogids" %>).</li>
     <li><strong>Antenne en bereik controleren.</strong> Plaats antennes vrij van koolstof, metalen frames en storende omvormers, en check af en toe het echte bereik via grondontvangstlogs.</li>
     <li><strong>Bergkammen en silo&rsquo;s parallel afdekken.</strong> Directe radio kijkt niet door bergen en decodeert geen gesloten protocollen. Combineren met een <%= link_to_page "blog/failure-modes-mobile-network", label: "mobiele netwerkapp" %> of een <%= link_to_page "blog/failure-modes-radio-relay", label: "radiorelais op de grond" %> dekt die blinde vlekken zonder lokaal verkeer onder een seconde op te geven.</li>
@@ -119,7 +119,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Bronnen</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
       <span class="support">Maximaal 500&nbsp;ms leeftijd bij verzending.</span>
     </li>
     <li>

@@ -27,16 +27,16 @@ card_photo: pages/guides/briefing-setup.avif
   <ul>
     <li><strong>Klar utan verkstad.</strong> Inte varje pilot har tid eller vana att bygga ihop en Stratux, och delarna kostar mer. Du kan köpa hårdvaran till en Go färdigmonterad från LilyGO eller på Amazon, och <%= link_to_page "install", label: "Briefing installerar skyBlip från en webbläsare" %>, utan lödning, utan kommandorad och utan konto.</li>
     <li><strong>En dag på batteri.</strong> Ingen kabel och inget eluttag att planera i cockpit. I bänktest gick en parkerad Go i 19&nbsp;timmar på en laddning som del av en Tango, kopplad till en Bravo via Bluetooth med GPS-uppdatering två gånger i sekunden. En parkerad Go+ gick i 49&nbsp;timmar på en laddning. Därför valde vi en strömsnål processor och en e-pappersskärm som går att läsa i starkt solljus.</li>
-    <li><strong>Efterlevnad som du kan kontrollera.</strong> skyBlip har haft sitt eget tillverkaradressintervall i ADS-L-registret sedan oktober 2026. Varje punkt i specifikationen som firmwaren implementerar har sitt eget överensstämmelsetest. Varje utgåva klarar dessa tester. Dokumentationen genereras från samma tester. Vi förbereder <%= link_to_page "easa/ads-l/conformity", label: "försäkran om överensstämmelse" %>.</li>
+    <li><strong>Efterlevnad som du kan kontrollera.</strong> skyBlip har haft sitt eget tillverkaradressintervall i ADS&#8209;L-registret sedan oktober 2026. Varje punkt i specifikationen som firmwaren implementerar har sitt eget överensstämmelsetest. Varje utgåva klarar dessa tester. Dokumentationen genereras från samma tester. Vi förbereder <%= link_to_page "easa/ads-l/conformity", label: "försäkran om överensstämmelse" %>.</li>
   </ul>
 </section>
 
 <section>
   <h2 class="kicker">Vad den inte gör</h2>
   <h3>En Stratux tar emot fler system. En Go tar emot färre, men ryms i fickan.</h3>
-  <p>En Stratux tar emot ADS-B, UAT, OGN med mera och skickar allt till din surfplatta via Wi-Fi i GDL&nbsp;90. Har du en som passar dig, behåll den.</p>
+  <p>En Stratux tar emot ADS&#8209;B, UAT, OGN med mera och skickar allt till din surfplatta via Wi-Fi i GDL&nbsp;90. Har du en som passar dig, behåll den.</p>
   <p>Vi valde ett kort med Bluetooth men utan Wi-Fi, eftersom Wi-Fi drar mycket mer ström. GDL&nbsp;90 skickas över Wi-Fi, så Go kan inte sända det. I stället skickar den NMEA-data över Bluetooth till upp till tre enheter samtidigt. SDVFR Next, SkyDemon och EasyVFR läser detta format. <%= link_to_page "navigation-apps", label: "Kompatibla navigationsappar" %>.</p>
-  <p>En Go tar emot ADS-L och FLARM. För ADS-B paras den ihop med en andra fickenhet, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, i stället för att växa till en större låda.</p>
+  <p>En Go tar emot ADS&#8209;L och FLARM. För ADS&#8209;B paras den ihop med en andra fickenhet, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, i stället för att växa till en större låda.</p>
 </section>
 
 <section class="band band--tint">

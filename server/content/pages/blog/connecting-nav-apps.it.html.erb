@@ -51,13 +51,13 @@ card_diagram: app_links
     <li>In <span class="mono">$PGRMZ</span>, skyBlip inviava il codice <span class="mono">3</span> (quota GPS secondo Garmin) invece del codice <span class="mono">2</span> (quota barometrica utente) inviato da un FLARM.</li>
     <li>skyBlip non inviava la frase <span class="mono">$GPGSA</span> (che indica un fix 3D e gli indici PDOP/HDOP/VDOP) dopo <span class="mono">$GPGGA</span>.</li>
   </ul>
-  <p>La versione 0.8.4 ha corretto entrambi i punti il giorno dopo e diversi piloti hanno confermato di ricevere ADS-L, FLARM e ADS-B in SkyDemon. Questo collegamento ha perfino un vantaggio inatteso rispetto al GDL&nbsp;90: SkyDemon mostra i bersagli Mode&nbsp;S non direzionali in NMEA FLARM, non in GDL&nbsp;90.</p>
+  <p>La versione 0.8.4 ha corretto entrambi i punti il giorno dopo e diversi piloti hanno confermato di ricevere ADS&#8209;L, FLARM e ADS&#8209;B in SkyDemon. Questo collegamento ha perfino un vantaggio inatteso rispetto al GDL&nbsp;90: SkyDemon mostra i bersagli Mode&nbsp;S non direzionali in NMEA FLARM, non in GDL&nbsp;90.</p>
 </section>
 
 <section>
   <h2 class="kicker">Perché abbiamo proposto $PDSL</h2>
-  <h3>Tradurre ADS-L nelle frasi FLARM fa perdere dati lungo la strada.</h3>
-  <p>Come abbiamo spiegato all&rsquo;autore di SDVFR Next su Pilotes Privés, il formato <span class="mono">$PFLAA</span> di FLARM funziona ovunque oggi, ma è nato per FLARM: trasmette posizioni <em>relative</em> in metri (costringendo l&rsquo;app a rinunciare al proprio GPS), comprime le tabelle di indirizzi ADS-L in soli due codici, perde la precisione delle 18 categorie di aeromobili, elimina i sei indicatori di qualità e costringe i bersagli Mode&nbsp;S in una falsa distanza di 4&nbsp;NM.</p>
+  <h3>Tradurre ADS&#8209;L nelle frasi FLARM fa perdere dati lungo la strada.</h3>
+  <p>Come abbiamo spiegato all&rsquo;autore di SDVFR Next su Pilotes Privés, il formato <span class="mono">$PFLAA</span> di FLARM funziona ovunque oggi, ma è nato per FLARM: trasmette posizioni <em>relative</em> in metri (costringendo l&rsquo;app a rinunciare al proprio GPS), comprime le tabelle di indirizzi ADS&#8209;L in soli due codici, perde la precisione delle 18 categorie di aeromobili, elimina i sei indicatori di qualità e costringe i bersagli Mode&nbsp;S in una falsa distanza di 4&nbsp;NM.</p>
   <p>Per questo abbiamo presentato a EASA e agli sviluppatori di app la <%= link_to_page "easa/ads-l/nmea", label: "proposta NMEA $PDSL" %> (in inglese). Trasporta posizione assoluta, riferimento di quota esplicito (GNSS o pressione), categoria, nominativo e indicatori di qualità, solo su richiesta dell&rsquo;app che la attiva. NMEA FLARM resta il formato predefinito per non compromettere nessuna app esistente.</p>
 </section>
 
@@ -84,11 +84,11 @@ card_diagram: app_links
       <span class="support">I servizi GATT, le frasi esatte inviate dalla versione 0.8.4 e la proposta $PDSL.</span>
     </li>
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, dall&rsquo;8 al 12 dicembre 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, dall&rsquo;8 al 12 dicembre 2026.
       <span class="support">Le discussioni sull&rsquo;assenza di abbinamento BLE nelle impostazioni di sistema e sulla correzione SkyDemon v0.8.4.</span>
     </li>
     <li>
-      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, dal 7 al 9 dicembre 2026.
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a>, dal 7 al 9 dicembre 2026.
       <span class="support">Gli scambi tecnici con SDVFR Next su BLE, NMEA FLARM e $PDSL.</span>
     </li>
     <li>

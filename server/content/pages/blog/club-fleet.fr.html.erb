@@ -37,14 +37,14 @@ card_screen: pages/skyblip-go/menu-aircraft.png
 <section>
   <h2 class="kicker">Les avions équipés d&rsquo;un transpondeur</h2>
   <h3>Donnez à ces avions leur propre Go.</h3>
-  <p>Un avion qui émet en Mode S ou en ADS-B doit émettre l&rsquo;ADS-L sous la même adresse OACI, pour que les récepteurs sachent que les deux signaux viennent du même avion. La spécification ADS-L le demande. Cette adresse appartient à l&rsquo;avion, pas au pilote. Un Go partagé entre plusieurs avions demanderait donc une nouvelle adresse avant chaque vol.</p>
+  <p>Un avion qui émet en Mode S ou en ADS&#8209;B doit émettre l&rsquo;ADS&#8209;L sous la même adresse OACI, pour que les récepteurs sachent que les deux signaux viennent du même avion. La spécification ADS&#8209;L le demande. Cette adresse appartient à l&rsquo;avion, pas au pilote. Un Go partagé entre plusieurs avions demanderait donc une nouvelle adresse avant chaque vol.</p>
   <p>La règle la plus simple : un Go par avion équipé d&rsquo;un transpondeur, son adresse réglée une fois pour toutes dans <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, et des Go partagés pour les avions sans transpondeur. Un Bravo associé au Go peut lire l&rsquo;adresse du transpondeur au sol, et personne n&rsquo;a à la saisir. Emporté dans un autre avion, un Tango propose la nouvelle adresse, et un appui l&rsquo;enregistre&nbsp;: <%= link_to_page "blog/own-aircraft", label: "ce que montre le Go" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Pour les avions les plus utilisés du club</h2>
-  <h3>Ajoutez le trafic ADS-B là où il compte.</h3>
-  <p>Près d&rsquo;un aérodrome fréquenté ou sous une trajectoire d&rsquo;approche, un Go seul ne montre pas les avions qui émettent uniquement en ADS-B. Un Bravo à côté du Go forme un <%= link_to_page "skyblip-tango", label: "Tango" %> et les place sur le même radar. Un club peut garder un ou deux Tango pour les navigations et l&rsquo;instruction près des espaces contrôlés.</p>
+  <h3>Ajoutez le trafic ADS&#8209;B là où il compte.</h3>
+  <p>Près d&rsquo;un aérodrome fréquenté ou sous une trajectoire d&rsquo;approche, un Go seul ne montre pas les avions qui émettent uniquement en ADS&#8209;B. Un Bravo à côté du Go forme un <%= link_to_page "skyblip-tango", label: "Tango" %> et les place sur le même radar. Un club peut garder un ou deux Tango pour les navigations et l&rsquo;instruction près des espaces contrôlés.</p>
 </section>
 
 <section>

@@ -18,9 +18,9 @@ card_screen: pages/skyblip-go/satellites.png
 <section>
   <h2 class="kicker">Positie en verkeer via Bluetooth</h2>
   <h3>De app haalt beide bij de Go.</h3>
-  <p>Markus vliegt met SkyDemon op een iPad zonder gps. Op Pilot und Flugzeug vroeg hij of de Go behalve verkeer ook zijn positie kon leveren. Hij had een LilyGO T-Echo Plus besteld om volgend seizoen in zijn motorvliegtuig te proberen. Een wifi-iPad heeft geen gps-ontvanger. Een iPad met mobiel netwerk heeft er wel een, maar de app betrekt positie en verkeer uit één bron. Vlieg je met de Go als die bron, dan tekent de app je vliegtuig op de positie van de Go, zelfs als de iPad een eigen gps heeft.</p>
+  <p>Markus vliegt met SkyDemon op een iPad zonder gps. Op Pilot und Flugzeug vroeg hij of de Go behalve verkeer ook zijn positie kon leveren. Hij had een LilyGO T&#8209;Echo Plus besteld om volgend seizoen in zijn motorvliegtuig te proberen. Een wifi-iPad heeft geen gps-ontvanger. Een iPad met mobiel netwerk heeft er wel een, maar de app betrekt positie en verkeer uit één bron. Vlieg je met de Go als die bron, dan tekent de app je vliegtuig op de positie van de Go, zelfs als de iPad een eigen gps heeft.</p>
   <p>De Go verstuurt een reeks berichten in een formaat dat FLARM NMEA heet. Elke update begint met waarschuwingen en status. Daarna volgen de gps-positie, drukhoogte op 1013,25&nbsp;hPa, stijg- of daalsnelheid, accuniveau en tot tien verkeersmeldingen. De Go verstuurt alleen een positie als de ontvanger een geldige fix en een geldige tijd heeft. Zodra de ontvanger meldt dat de fix weg is, laten nieuwe updates de positie weg.</p>
-  <p>De ontvanger meet twee posities per seconde voor ADS-L, waarmee de Go zijn positie uitzendt naar andere luchtvaartuigen. De tablet en het vluchtlog krijgen de fix van het begin van elke seconde. De Go verstuurt die precies zoals gemeten, met zijn oorspronkelijke tijdstip. Ook Bravo, onze ADS-B-ontvanger, geeft een rechtstreeks gekoppelde app één positie per seconde uit zijn eigen gps-ontvanger.</p>
+  <p>De ontvanger meet twee posities per seconde voor ADS&#8209;L, waarmee de Go zijn positie uitzendt naar andere luchtvaartuigen. De tablet en het vluchtlog krijgen de fix van het begin van elke seconde. De Go verstuurt die precies zoals gemeten, met zijn oorspronkelijke tijdstip. Ook Bravo, onze ADS&#8209;B-ontvanger, geeft een rechtstreeks gekoppelde app één positie per seconde uit zijn eigen gps-ontvanger.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Een gps-bron kiezen</h2>
   <h3>Je zou de gps van je tablet moeten kunnen houden.</h3>
   <p>Het FLARM-verkeersbericht <code>$PFLAA</code> meldt hoeveel meter ten noorden, ten oosten en boven of onder de Go een ander luchtvaartuig vliegt. De app heeft de positie van de Go nodig om dat toestel op de juiste plek op de kaart te zetten.</p>
-  <p>Op 13 november 2026 dienden we ons <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-voorstel" %> in bij EASA en het ADS-L-bestuursorgaan. In dat voorstel bevat elke verkeersmelding de eigen breedtegraad, lengtegraad en hoogte van het andere luchtvaartuig. Een app kan dat verkeer dan tonen terwijl ze de gps van de tablet gebruikt voor je eigen vliegtuig. De Go blijft zijn eigen positie meesturen voor tablets zonder gps.</p>
+  <p>Op 13 november 2026 dienden we ons <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-voorstel" %> in bij EASA en het ADS&#8209;L-bestuursorgaan. In dat voorstel bevat elke verkeersmelding de eigen breedtegraad, lengtegraad en hoogte van het andere luchtvaartuig. Een app kan dat verkeer dan tonen terwijl ze de gps van de tablet gebruikt voor je eigen vliegtuig. De Go blijft zijn eigen positie meesturen voor tablets zonder gps.</p>
   <p>Firmware 0.8.1 stuurt de positie van de Go sneller door. Het geeft je nog geen keuze uit gps-bronnen. Het bestuursorgaan moet het formaat eerst aannemen, en SkyDemon en andere apps moeten het lezen en vliegers hun gps-bron los laten kiezen. Dat werk volgen we in <a href="https://github.com/fcatuhe/skyblip/issues/529">issue #529</a>.</p>
 </section>
 
@@ -59,7 +59,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Bronnen</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, november 2026.
       <span class="support">De vraag van Markus over het gebruik van een iPad zonder gps.</span>
     </li>
     <li>

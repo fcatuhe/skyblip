@@ -12,13 +12,13 @@ card_diagram: mode_s_band
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 grudnia 2026</p>
   <h1>Mode&nbsp;S bez GPS: co odbiornik może, a czego nie może Ci powiedzieć</h1>
-  <p class="lede">Większość lekkich samolotów w Europie lata z transponderem Mode&nbsp;S bez ADS-B Out. Od wersji 0.8.3 skyBlip Bravo je wykrywa, a Go pokazuje te najbliższe wysokością. Na Forum ULM ELA LSA i Pilot und Flugzeug piloci pytają, ile wart jest taki odczyt: dlaczego brakuje namiaru i zmierzonej odległości oraz jak unika się fałszywych celów? Oto co naprawdę zawiera sygnał Mode&nbsp;S i jakie zabezpieczenia wbudowano w oprogramowanie.</p>
+  <p class="lede">Większość lekkich samolotów w Europie lata z transponderem Mode&nbsp;S bez ADS&#8209;B Out. Od wersji 0.8.3 skyBlip Bravo je wykrywa, a Go pokazuje te najbliższe wysokością. Na Forum ULM ELA LSA i Pilot und Flugzeug piloci pytają, ile wart jest taki odczyt: dlaczego brakuje namiaru i zmierzonej odległości oraz jak unika się fałszywych celów? Oto co naprawdę zawiera sygnał Mode&nbsp;S i jakie zabezpieczenia wbudowano w oprogramowanie.</p>
 </section>
 
 <section>
   <h2 class="kicker">Co zawiera ramka Mode&nbsp;S</h2>
   <h3>Adres ICAO i wysokość ciśnieniową, nigdy współrzędnych GPS.</h3>
-  <p>Transponder Mode&nbsp;S bez ADS-B nie zna pozycji statku powietrznego. Samorzutnie nadaje swój 24-bitowy adres ICAO w krótkim sygnale akwizycji (DF11), a na zapytania radaru wtórnego odpowiada swoją wysokością ciśnieniową (1013,25&nbsp;hPa w krokach co 25&nbsp;ft lub 100&nbsp;ft, w ramkach DF4 i DF20). Nic w tych ramkach nie zdradza, czy samolot jest przed Tobą, za Tobą, 1&nbsp;NM czy 12&nbsp;NM stąd.</p>
+  <p>Transponder Mode&nbsp;S bez ADS&#8209;B nie zna pozycji statku powietrznego. Samorzutnie nadaje swój 24-bitowy adres ICAO w krótkim sygnale akwizycji (DF11), a na zapytania radaru wtórnego odpowiada swoją wysokością ciśnieniową (1013,25&nbsp;hPa w krokach co 25&nbsp;ft lub 100&nbsp;ft, w ramkach DF4 i DF20). Nic w tych ramkach nie zdradza, czy samolot jest przed Tobą, za Tobą, 1&nbsp;NM czy 12&nbsp;NM stąd.</p>
   <p>Jedyną użyteczną informacją dla świadomości ruchu jest zatem różnica jego wysokości względem Twojej własnej wysokości ciśnieniowej, zmierzonej barometrem Go lub Bravo, jak opisaliśmy w naszym <%= link_to_page "blog/altitude-references", label: "wpisie o wysokościach i barometrach" %>.</p>
 </section>
 
@@ -26,7 +26,7 @@ card_diagram: mode_s_band
   <h2 class="kicker">Dlaczego skyBlip nie zgaduje odległości</h2>
   <h3>Siła odbieranego sygnału zmienia się zbyt mocno między samolotami, by podać rzetelną liczbę.</h3>
   <p>Część odbiorników przenośnych próbuje przeliczać moc odbieranego sygnału radiowego (RSSI) na przybliżoną odległość. Zdecydowaliśmy się nie wyświetlać zgadywanego dystansu. Transponder Mode&nbsp;S w lotnictwie ogólnym nadaje z mocą około 70 do 250&nbsp;W, a transponder samolotu liniowego do 500&nbsp;W. Antena siedzi pod brzuchem kadłuba, często przesłaniana przez kadłub, silnik lub skrzydło w zakręcie, a odbiór zależy też od położenia odbiornika w Twojej kabinie.</p>
-  <p>Silny sygnał może pochodzić od samolotu liniowego o dużej mocy oddalonego o 15&nbsp;NM, podczas gdy słaby sygnał przesłonięty maską silnika może pochodzić od lekkiego samolotu w odległości 1&nbsp;NM. Podawanie na tej podstawie &bdquo;4&nbsp;NM&rdquo; albo &bdquo;1&nbsp;NM&rdquo; grozi fałszywym poczuciem bezpieczeństwa. W trybie diagnostycznym Bravo zapisuje siłę sygnału obok znanych odległości ADS-B, abyśmy mogli badać tę zależność w praktyce, ale w locie Go nigdy nie udaje, że zna odległość celu Mode&nbsp;S.</p>
+  <p>Silny sygnał może pochodzić od samolotu liniowego o dużej mocy oddalonego o 15&nbsp;NM, podczas gdy słaby sygnał przesłonięty maską silnika może pochodzić od lekkiego samolotu w odległości 1&nbsp;NM. Podawanie na tej podstawie &bdquo;4&nbsp;NM&rdquo; albo &bdquo;1&nbsp;NM&rdquo; grozi fałszywym poczuciem bezpieczeństwa. W trybie diagnostycznym Bravo zapisuje siłę sygnału obok znanych odległości ADS&#8209;B, abyśmy mogli badać tę zależność w praktyce, ale w locie Go nigdy nie udaje, że zna odległość celu Mode&nbsp;S.</p>
 </section>
 
 <section>
@@ -35,7 +35,7 @@ card_diagram: mode_s_band
   <p>Pasywne dekodowanie Mode&nbsp;S ma dobrze znane pułapki. Bravo stosuje cztery filtry, zanim przekaże cel do Go lub aplikacji nawigacyjnej:</p>
   <ul>
     <li><strong>Adres zweryfikowany otwartym tekstem przed przyjęciem odpowiedzi wysokościowej.</strong> W odpowiedziach DF4 i DF20 adres ICAO jest nałożony operacją XOR na 24-bitową sumę kontrolną CRC. Pojedynczy przekłamany bit w zaszumionym sygnale wyglądałby jak losowy nowy adres ICAO. Bravo dopuszcza transponder dopiero po usłyszeniu jego adresu otwartym tekstem w zweryfikowanym sygnale (DF11 z zerowym kodem zapytującego albo poprawnym DF17). Odpowiedzi z nieznanych adresów są odrzucane.</li>
-    <li><strong>Pięciosekundowe opóźnienie.</strong> Samolot z ADS-B również odpowiada radarowi w Mode&nbsp;S. Po dopuszczeniu transpondera Bravo czeka 5&nbsp;sekund, zanim zgłosi go jako wyłącznie Mode&nbsp;S, dając czas jego ramkom ADS-B na umieszczenie go na radarze. Gdy tylko statek powietrzny uzyska pozycję (z ADS-B, ADS-L lub FLARM pod tym samym adresem ICAO), znika z listy Mode&nbsp;S.</li>
+    <li><strong>Pięciosekundowe opóźnienie.</strong> Samolot z ADS&#8209;B również odpowiada radarowi w Mode&nbsp;S. Po dopuszczeniu transpondera Bravo czeka 5&nbsp;sekund, zanim zgłosi go jako wyłącznie Mode&nbsp;S, dając czas jego ramkom ADS&#8209;B na umieszczenie go na radarze. Gdy tylko statek powietrzny uzyska pozycję (z ADS&#8209;B, ADS&#8209;L lub FLARM pod tym samym adresem ICAO), znika z listy Mode&nbsp;S.</li>
     <li><strong>Wymagany adres własnego statku powietrznego.</strong> Dopóki adres ICAO Twojego samolotu nie jest wpisany, Bravo nie eksportuje żadnych celów Mode&nbsp;S. Bez tego zabezpieczenia Twój własny transponder wyświetlałby się na stałe dokładnie na Twojej wysokości. Zobacz <%= link_to_page "blog/own-aircraft", label: "jak ukryć własny samolot" %>.</li>
     <li><strong>Pasmo &plusmn;2000&nbsp;ft i 30-sekundowe wygasanie.</strong> Go śledzi do 16 transponderów Mode&nbsp;S przez 30&nbsp;sekund od ostatniej odpowiedzi wysokościowej i zatrzymuje tylko te w granicach 610&nbsp;m (2000&nbsp;ft) od Twojej wysokości ciśnieniowej, posortowane od najbliższego pionowo do najdalszego.</li>
   </ul>
@@ -87,7 +87,7 @@ card_diagram: mode_s_band
       <span class="support">Dopuszczenie po weryfikacji adresu, 5-sekundowe czekanie, wymóg własnego adresu i 30-sekundowe okno wygasania.</span>
     </li>
     <li>
-      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> oraz <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, grudzień 2026.
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a> oraz <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, grudzień 2026.
       <span class="support">Opinie pilotów na temat wyświetlania bezkierunkowych transponderów Mode&nbsp;S.</span>
     </li>
   </ul>

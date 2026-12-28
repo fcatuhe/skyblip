@@ -48,8 +48,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Portata inter-protocollo</th>
           <td>Solo i protocolli decodificati dal ricevitore di bordo</td>
-          <td>Unisce decine di flussi (ADS-B, FLARM via terra, ADS-L, FANET, app)</td>
-          <td>Unisce radio locale e flussi online (ADS-B, OGN, Remote ID)</td>
+          <td>Unisce decine di flussi (ADS&#8209;B, FLARM via terra, ADS&#8209;L, FANET, app)</td>
+          <td>Unisce radio locale e flussi online (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Guasto dominante e impatto</th>
@@ -61,7 +61,7 @@ card_diagram: failure_chain
           <th scope="row">Cosa aggiunge in coppia</th>
           <td>Traffico locale sotto il secondo senza dipendenza da terra</td>
           <td>Supera silos di protocolli, creste e lunghe distanze dove c&rsquo;è campo</td>
-          <td>Porta ADS-B, OGN e Remote ID sul campo senza telefono in cabina</td>
+          <td>Porta ADS&#8209;B, OGN e Remote ID sul campo senza telefono in cabina</td>
         </tr>
       </tbody>
     </table>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Età massima ADS-L alla trasmissione (G.1.16) <strong>[C]</strong></td>
+          <td>Età massima ADS&#8209;L alla trasmissione (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1.029&nbsp;m</td>
-          <td>Età massima su uplink ADS-L prima dello scarto (G.3) <strong>[C]</strong></td>
+          <td>Età massima su uplink ADS&#8209;L prima dello scarto (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Riferimento di quota errato</th>
           <td>Confrontare quota geometrica con geometrica e pressione con pressione</td>
-          <td>Confronta prima HAE con HAE (ADS-L, FLARM, ADS-B con delta geometrico), poi 1013&nbsp;hPa con il barometro interno come riserva. Non li mescola mai.</td>
+          <td>Confronta prima HAE con HAE (ADS&#8209;L, FLARM, ADS&#8209;B con delta geometrico), poi 1013&nbsp;hPa con il barometro interno come riserva. Non li mescola mai.</td>
         </tr>
         <tr>
           <th scope="row">Indirizzo errato o bersaglio fantasma</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Silos di protocolli e bande</th>
           <td>Ricezione multiprotocollo e doppia banda su standard comuni</td>
-          <td>Go trasmette ADS-L e riceve ADS-L e FLARM su 868,2 e 868,4&nbsp;MHz; abbinato a Bravo (Tango) aggiunge ADS-B 1090&nbsp;MHz (SIL=3 e SIL=0) e bande di quota Modo&nbsp;S.</td>
+          <td>Go trasmette ADS&#8209;L e riceve ADS&#8209;L e FLARM su 868,2 e 868,4&nbsp;MHz; abbinato a Bravo (Tango) aggiunge ADS&#8209;B 1090&nbsp;MHz (SIL=3 e SIL=0) e bande di quota Modo&nbsp;S.</td>
         </tr>
         <tr>
           <th scope="row">Collisioni 868&nbsp;MHz e duty cycle</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Zone senza rete, guasti server e latenza</th>
           <td>Radio diretta aria-aria senza dipendenza da terra; ripetitore locale solo come riserva</td>
-          <td>Radio diretta sotto 1&nbsp;s senza rete mobile, server né abbonamento. Quando riceve una stazione a terra (come skyPost su 869,525&nbsp;MHz), Go preferisce prima la ricezione diretta, poi ADS-B, infine il ripetitore (<%= link_to_page "traffic", label: "guida traffico" %>).</td>
+          <td>Radio diretta sotto 1&nbsp;s senza rete mobile, server né abbonamento. Quando riceve una stazione a terra (come skyPost su 869,525&nbsp;MHz), Go preferisce prima la ricezione diretta, poi ADS&#8209;B, infine il ripetitore (<%= link_to_page "traffic", label: "guida traffico" %>).</td>
         </tr>
         <tr>
           <th scope="row">Posizioni vecchie e bersagli muti</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Limiti della sorveglianza visiva non assistita e vantaggio degli avvisi di traffico stratificati.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisione ED 2022/024/R, 1 dicembre 2025), C.5, G.1.16, G.3 e guida ai ricevitori a terra.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (Decisione ED 2022/024/R, 1 dicembre 2025), C.5, G.1.16, G.3 e guida ai ricevitori a terra.
       <span class="support">Max. 500&nbsp;ms in trasmissione, limite 10&nbsp;s sui ripetitori, finestra uplink 200-450&nbsp;ms e portata ottimale &ge;10&nbsp;km.</span>
     </li>
     <li>

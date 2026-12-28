@@ -48,8 +48,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Portée inter-protocoles</th>
           <td>Uniquement les protocoles décodés par le récepteur de bord</td>
-          <td>Fusionne des dizaines de flux (ADS-B, FLARM via le sol, ADS-L, FANET, apps)</td>
-          <td>Fusionne radio locale et flux en ligne (ADS-B, OGN, Remote ID)</td>
+          <td>Fusionne des dizaines de flux (ADS&#8209;B, FLARM via le sol, ADS&#8209;L, FANET, apps)</td>
+          <td>Fusionne radio locale et flux en ligne (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Panne dominante et portée</th>
@@ -61,7 +61,7 @@ card_diagram: failure_chain
           <th scope="row">Apport dans la combinaison</th>
           <td>Trafic local sous la seconde sans dépendance au sol</td>
           <td>Franchit silos de protocoles, crêtes et longues distances où la 4G passe</td>
-          <td>Apporte ADS-B, OGN et Remote ID autour d&rsquo;un terrain sans téléphone en cabine</td>
+          <td>Apporte ADS&#8209;B, OGN et Remote ID autour d&rsquo;un terrain sans téléphone en cabine</td>
         </tr>
       </tbody>
     </table>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Âge maximal ADS-L à l&rsquo;émission (G.1.16) <strong>[C]</strong></td>
+          <td>Âge maximal ADS&#8209;L à l&rsquo;émission (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1&nbsp;029&nbsp;m</td>
-          <td>Âge maximal sur un relais ADS-L avant rejet (G.3) <strong>[C]</strong></td>
+          <td>Âge maximal sur un relais ADS&#8209;L avant rejet (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Décalage de référence d&rsquo;altitude</th>
           <td>Comparer hauteur géométrique contre géométrique et pression contre pression</td>
-          <td>Compare d&rsquo;abord HAE contre HAE (ADS-L, FLARM, ADS-B avec écart géométrique), puis 1013&nbsp;hPa contre son baromètre interne en repli, sans jamais mélanger les deux.</td>
+          <td>Compare d&rsquo;abord HAE contre HAE (ADS&#8209;L, FLARM, ADS&#8209;B avec écart géométrique), puis 1013&nbsp;hPa contre son baromètre interne en repli, sans jamais mélanger les deux.</td>
         </tr>
         <tr>
           <th scope="row">Adresse erronée ou fantôme propre</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Silos de protocoles et de bandes</th>
           <td>Réception multiprotocole et bibande sur des standards ouverts</td>
-          <td>Le Go émet en ADS-L et reçoit ADS-L et FLARM sur 868,2 et 868,4&nbsp;MHz&nbsp;; associé au Bravo (Tango), il ajoute l&rsquo;ADS-B 1090&nbsp;MHz (SIL=3 et SIL=0) et les bandes d&rsquo;altitude Mode&nbsp;S.</td>
+          <td>Le Go émet en ADS&#8209;L et reçoit ADS&#8209;L et FLARM sur 868,2 et 868,4&nbsp;MHz&nbsp;; associé au Bravo (Tango), il ajoute l&rsquo;ADS&#8209;B 1090&nbsp;MHz (SIL=3 et SIL=0) et les bandes d&rsquo;altitude Mode&nbsp;S.</td>
         </tr>
         <tr>
           <th scope="row">Collisions sur 868&nbsp;MHz et temps d&rsquo;antenne</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Zones blanches mobiles, pannes serveurs et latence</th>
           <td>Radio directe air-air sans dépendance au sol&nbsp;; relais local uniquement en secours</td>
-          <td>Radio directe sous la seconde sans réseau mobile, sans serveur ni abonnement. Quand une station au sol (comme skyPost sur 869,525&nbsp;MHz) est reçue, le Go privilégie d&rsquo;abord le direct, puis l&rsquo;ADS-B, puis le relais (<%= link_to_page "traffic", label: "guide du trafic" %>).</td>
+          <td>Radio directe sous la seconde sans réseau mobile, sans serveur ni abonnement. Quand une station au sol (comme skyPost sur 869,525&nbsp;MHz) est reçue, le Go privilégie d&rsquo;abord le direct, puis l&rsquo;ADS&#8209;B, puis le relais (<%= link_to_page "traffic", label: "guide du trafic" %>).</td>
         </tr>
         <tr>
           <th scope="row">Positions anciennes et cibles muettes</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Limites de la surveillance visuelle non assistée et gain apporté par des alertes en couches.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), C.5, G.1.16, G.3 et guide des récepteurs au sol.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), C.5, G.1.16, G.3 et guide des récepteurs au sol.
       <span class="support">Âge maximal de 500&nbsp;ms à l&rsquo;émission, limite de 10&nbsp;s sur relais, créneau montant 200-450&nbsp;ms et portée optimale &ge;10&nbsp;km.</span>
     </li>
     <li>

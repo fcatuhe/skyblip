@@ -18,7 +18,7 @@ card_diagram: sdvfr_next_tablet
   <div class="table-scroll">
     <table class="compare systems-table">
       <thead>
-        <tr><th scope="col">App</th><th scope="col">ADS-L, from a Go</th><th scope="col">FLARM, from a Go</th><th scope="col">ADS-B, from a Bravo or a Tango</th><th scope="col">Mode S, from a Bravo or a Tango</th></tr>
+        <tr><th scope="col">App</th><th scope="col">ADS&#8209;L, from a Go</th><th scope="col">FLARM, from a Go</th><th scope="col">ADS&#8209;B, from a Bravo or a Tango</th><th scope="col">Mode S, from a Bravo or a Tango</th></tr>
       </thead>
       <tbody>
         <tr><th scope="row">SDVFR Next</th><td>Reported to work <small>By pilots</small></td><td>Reported to work <small>By pilots</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
@@ -33,7 +33,7 @@ card_diagram: sdvfr_next_tablet
         <tr><th scope="row">ForeFlight</th><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">A Go sends ADS-L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 9 December 2026.</td></tr>
+        <tr><td colspan="5">A Go sends ADS&#8209;L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 9 December 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -44,7 +44,7 @@ card_diagram: sdvfr_next_tablet
   <p>Go and Bravo have Bluetooth and no Wi-Fi, because Wi-Fi draws far more current. They send the traffic the way a FLARM unit does, as a FLARM NMEA data stream. They offer it through both Bluetooth serial profiles that apps look for, the one FLARM devices use and Nordic UART.</p>
   <p>An app shows skyBlip traffic when it reads FLARM traffic over Bluetooth. An app that takes traffic only over Wi-Fi, as GDL&nbsp;90 or as FLARM NMEA over a network connection, cannot connect to a Go or a Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Why the Go has no Wi-Fi" %>.</p>
   <p>Go and Bravo also send their own GPS position once a second, so an app on a tablet without GPS can use it. A Go accepts three apps at once. <%= link_to_page "phone", label: "Connect your app" %>.</p>
-  <p>A Go in a Tango and a Bravo alone also send the Mode S aircraft nearest your height that has no ADS-B position, the way a FLARM unit sends a target with no bearing. The app learns that the aircraft is there, not where. Each app draws it its own way, and some show it only when a setting is on.</p>
+  <p>A Go in a Tango and a Bravo alone also send the Mode S aircraft nearest your height that has no ADS&#8209;B position, the way a FLARM unit sends a target with no bearing. The app learns that the aircraft is there, not where. Each app draws it its own way, and some show it only when a setting is on.</p>
 </section>
 
 <section id="apps" class="band band--tint">
@@ -57,17 +57,17 @@ card_diagram: sdvfr_next_tablet
 
     <article id="skydemon" class="system">
       <h3>SkyDemon</h3>
-      <p>Under Connectivity, add a Bluetooth device, choose the Go or the <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %>, and select &ldquo;NMEA (FLARM or GPS)&rdquo;. FLARM gives the same steps for its PowerFLARM. A pilot reported in December 2026 that SkyDemon shows ADS-L, FLARM and ADS-B traffic from skyBlip. We have not tested it ourselves yet. SkyDemon shows Mode S aircraft with no position when it reads FLARM&rsquo;s format, as it does from a PowerFLARM. <%= link_to_page "blog/skydemon-traffic-receiver" %>.</p>
+      <p>Under Connectivity, add a Bluetooth device, choose the Go or the <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %>, and select &ldquo;NMEA (FLARM or GPS)&rdquo;. FLARM gives the same steps for its PowerFLARM. A pilot reported in December 2026 that SkyDemon shows ADS&#8209;L, FLARM and ADS&#8209;B traffic from skyBlip. We have not tested it ourselves yet. SkyDemon shows Mode S aircraft with no position when it reads FLARM&rsquo;s format, as it does from a PowerFLARM. <%= link_to_page "blog/skydemon-traffic-receiver" %>.</p>
     </article>
 
     <article id="easyvfr" class="system">
       <h3>EasyVFR&nbsp;4</h3>
-      <p>A pilot saw the ADS-B traffic of his Bravo in EasyVFR over Bluetooth in December 2026. We have not tested it with a Go yet.</p>
+      <p>A pilot saw the ADS&#8209;B traffic of his Bravo in EasyVFR over Bluetooth in December 2026. We have not tested it with a Go yet.</p>
     </article>
 
     <article id="vfrnav" class="system">
       <h3>VFRnav</h3>
-      <p>A pilot saw the traffic of their Go in VFRnav over Bluetooth, on the ground, in November 2026. SoftRF also lists VFRnav for its T-Echo firmware. We have not tested it ourselves yet.</p>
+      <p>A pilot saw the traffic of their Go in VFRnav over Bluetooth, on the ground, in November 2026. SoftRF also lists VFRnav for its T&#8209;Echo firmware. We have not tested it ourselves yet.</p>
     </article>
 
     <article id="xcsoar" class="system">
@@ -77,7 +77,7 @@ card_diagram: sdvfr_next_tablet
 
     <article id="should-work" class="system">
       <h3>SeeYou Navigator, Enroute Flight Navigation and XCTrack</h3>
-      <p>Each reads FLARM traffic over Bluetooth from other devices. FLARM lists SeeYou Navigator and Enroute for its PowerFLARM, and SoftRF lists Enroute and XCTrack for its T-Echo firmware. Tell us if you try one with skyBlip.</p>
+      <p>Each reads FLARM traffic over Bluetooth from other devices. FLARM lists SeeYou Navigator and Enroute for its PowerFLARM, and SoftRF lists Enroute and XCTrack for its T&#8209;Echo firmware. Tell us if you try one with skyBlip.</p>
     </article>
 
     <article id="foreflight" class="system">
@@ -89,7 +89,7 @@ card_diagram: sdvfr_next_tablet
 
 <section id="report" class="band">
   <h2 class="section-title">Fly with another app?</h2>
-  <p>We want this table to cover every navigation app pilots fly with. Write to <%= mail_to Rails.configuration.x.contact_email %> with the app, its version, your phone or tablet, your skyBlip device, and the traffic you saw: ADS-L, FLARM, ADS-B or Mode S. We add every result to this table.</p>
+  <p>We want this table to cover every navigation app pilots fly with. Write to <%= mail_to Rails.configuration.x.contact_email %> with the app, its version, your phone or tablet, your skyBlip device, and the traffic you saw: ADS&#8209;L, FLARM, ADS&#8209;B or Mode S. We add every result to this table.</p>
   <p>If you develop a navigation app, read <%= link_to_page "navigation-apps/developers" %>. It lists the Bluetooth services, the sentences and their fields.</p>
 </section>
 
@@ -99,7 +99,7 @@ card_diagram: sdvfr_next_tablet
     <li>FLARM: the <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">electronic flight bag guide</a> for the PowerFLARM Flex and Fusion, FTD-115 version 1.02.</li>
     <li>ForeFlight: <a href="https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM">Does ForeFlight support FLARM?</a>, updated 4 November 2024.</li>
     <li>SkyDemon: <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.</li>
-    <li>SoftRF: the <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Badge Edition</a> page for the T-Echo.</li>
+    <li>SoftRF: the <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Badge Edition</a> page for the T&#8209;Echo.</li>
   </ul>
   <p>skyBlip Go and Bravo are uncertified aids to lookout. An app shows only the traffic your device receives.</p>
   <%= render "shared/pager", page: @page %>

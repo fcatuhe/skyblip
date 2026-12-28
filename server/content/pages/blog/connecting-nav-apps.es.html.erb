@@ -51,13 +51,13 @@ card_diagram: app_links
     <li>En <span class="mono">$PGRMZ</span>, skyBlip enviaba el código <span class="mono">3</span> (altitud GPS según Garmin) en lugar del código <span class="mono">2</span> (altitud barométrica de usuario) que envía un FLARM.</li>
     <li>skyBlip no enviaba la sentencia <span class="mono">$GPGSA</span> (que indica una posición 3D y los índices PDOP/HDOP/VDOP) tras <span class="mono">$GPGGA</span>.</li>
   </ul>
-  <p>La versión 0.8.4 corrigió ambos puntos al día siguiente, y varios pilotos confirmaron recibir ADS-L, FLARM y ADS-B en SkyDemon. Este enlace tiene además una ventaja inesperada frente a GDL&nbsp;90: SkyDemon sabe mostrar los objetivos Modo&nbsp;S sin marcación en NMEA FLARM, pero no en GDL&nbsp;90.</p>
+  <p>La versión 0.8.4 corrigió ambos puntos al día siguiente, y varios pilotos confirmaron recibir ADS&#8209;L, FLARM y ADS&#8209;B en SkyDemon. Este enlace tiene además una ventaja inesperada frente a GDL&nbsp;90: SkyDemon sabe mostrar los objetivos Modo&nbsp;S sin marcación en NMEA FLARM, pero no en GDL&nbsp;90.</p>
 </section>
 
 <section>
   <h2 class="kicker">Por qué propusimos $PDSL</h2>
-  <h3>Traducir ADS-L a las sentencias de FLARM pierde datos por el camino.</h3>
-  <p>Como explicamos al autor de SDVFR Next en Pilotes Privés, el formato <span class="mono">$PFLAA</span> de FLARM funciona hoy en todas partes, pero nació para FLARM: transmite posiciones <em>relativas</em> en metros (lo que obliga a la aplicación a renunciar a su propio GPS), mezcla las tablas de direcciones ADS-L en solo dos códigos, pierde el detalle de las 18 categorías de aeronaves, elimina los seis indicadores de calidad y mete los objetivos Modo&nbsp;S en una distancia falsa de 4&nbsp;NM.</p>
+  <h3>Traducir ADS&#8209;L a las sentencias de FLARM pierde datos por el camino.</h3>
+  <p>Como explicamos al autor de SDVFR Next en Pilotes Privés, el formato <span class="mono">$PFLAA</span> de FLARM funciona hoy en todas partes, pero nació para FLARM: transmite posiciones <em>relativas</em> en metros (lo que obliga a la aplicación a renunciar a su propio GPS), mezcla las tablas de direcciones ADS&#8209;L en solo dos códigos, pierde el detalle de las 18 categorías de aeronaves, elimina los seis indicadores de calidad y mete los objetivos Modo&nbsp;S en una distancia falsa de 4&nbsp;NM.</p>
   <p>Por eso presentamos a EASA y a los desarrolladores de aplicaciones la <%= link_to_page "easa/ads-l/nmea", label: "propuesta NMEA $PDSL" %> (en inglés). Transporta la posición absoluta, la referencia de altitud explícita (GNSS o presión), la categoría, el indicativo y los indicadores de calidad, solo cuando la aplicación la solicita. NMEA FLARM sigue siendo el formato por defecto para no romper ninguna aplicación existente.</p>
 </section>
 
@@ -84,11 +84,11 @@ card_diagram: app_links
       <span class="support">Los servicios GATT, las sentencias exactas enviadas desde la versión 0.8.4 y la propuesta $PDSL.</span>
     </li>
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 8 al 12 de diciembre de 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, 8 al 12 de diciembre de 2026.
       <span class="support">Los comentarios sobre la ausencia de emparejamiento BLE en los ajustes del sistema y la corrección para SkyDemon en v0.8.4.</span>
     </li>
     <li>
-      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip: l'ADS-L sur du matériel à 68&nbsp;&euro;</a>, 7 al 9 de diciembre de 2026.
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip: l'ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a>, 7 al 9 de diciembre de 2026.
       <span class="support">Los intercambios técnicos con SDVFR Next sobre BLE, NMEA FLARM y $PDSL.</span>
     </li>
     <li>

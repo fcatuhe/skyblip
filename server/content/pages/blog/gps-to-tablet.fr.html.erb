@@ -18,9 +18,9 @@ card_screen: pages/skyblip-go/satellites.png
 <section>
   <h2 class="kicker">Position et trafic en Bluetooth</h2>
   <h3>L&rsquo;application reçoit les deux du Go.</h3>
-  <p>Markus vole avec SkyDemon sur un iPad sans GPS. Sur Pilot und Flugzeug, il a demandé si le Go pouvait lui fournir sa position en plus du trafic. Il a commandé un LilyGO T-Echo Plus pour l&rsquo;essayer en avion à moteur la saison prochaine. Un iPad Wi-Fi n&rsquo;a pas de récepteur GPS. Un modèle avec connexion cellulaire en a un, mais l&rsquo;application prend la position et le trafic à la même source. Si vous choisissez le Go comme source, l&rsquo;application place votre avion à la position donnée par le Go, même si l&rsquo;iPad a son propre GPS.</p>
+  <p>Markus vole avec SkyDemon sur un iPad sans GPS. Sur Pilot und Flugzeug, il a demandé si le Go pouvait lui fournir sa position en plus du trafic. Il a commandé un LilyGO T&#8209;Echo Plus pour l&rsquo;essayer en avion à moteur la saison prochaine. Un iPad Wi-Fi n&rsquo;a pas de récepteur GPS. Un modèle avec connexion cellulaire en a un, mais l&rsquo;application prend la position et le trafic à la même source. Si vous choisissez le Go comme source, l&rsquo;application place votre avion à la position donnée par le Go, même si l&rsquo;iPad a son propre GPS.</p>
   <p>Le Go envoie ses messages au format NMEA FLARM. Chaque envoi commence par les alertes et l&rsquo;état du Go. Viennent ensuite la position GPS, l&rsquo;altitude-pression à 1013,25&nbsp;hPa, la vitesse verticale, le niveau de la batterie et jusqu&rsquo;à dix messages de trafic. Le Go n&rsquo;envoie la position que si le récepteur fournit un point GPS et une heure valides. Dès que le récepteur signale la perte du point, le Go cesse d&rsquo;envoyer la position.</p>
-  <p>Le récepteur calcule deux points par seconde pour l&rsquo;ADS-L, que le Go utilise pour diffuser sa position aux autres aéronefs. La tablette et le journal de vol reçoivent le point mesuré au début de chaque seconde. Le Go l&rsquo;envoie sans le modifier, avec l&rsquo;heure de la mesure. Bravo, notre récepteur ADS-B, fournit lui aussi un point GPS par seconde, issu de son propre récepteur, à une application connectée directement.</p>
+  <p>Le récepteur calcule deux points par seconde pour l&rsquo;ADS&#8209;L, que le Go utilise pour diffuser sa position aux autres aéronefs. La tablette et le journal de vol reçoivent le point mesuré au début de chaque seconde. Le Go l&rsquo;envoie sans le modifier, avec l&rsquo;heure de la mesure. Bravo, notre récepteur ADS&#8209;B, fournit lui aussi un point GPS par seconde, issu de son propre récepteur, à une application connectée directement.</p>
 </section>
 
 <section>
@@ -36,8 +36,8 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Choisir la source GPS</h2>
   <h3>Vous devriez pouvoir garder le GPS de la tablette.</h3>
   <p>Le message de trafic FLARM, <code>$PFLAA</code>, situe chaque aéronef par rapport au Go. Il indique à quelle distance il se trouve vers le nord ou l&rsquo;est et à quelle hauteur au-dessus ou en dessous. Pour placer cet aéronef au bon endroit sur la carte, l&rsquo;application doit partir de la position du Go.</p>
-  <p>Le 13 novembre 2026, nous avons soumis notre <%= link_to_page "easa/ads-l/nmea", label: "proposition ADS-L NMEA" %> à l&rsquo;EASA et à l&rsquo;organisme responsable de l&rsquo;ADS-L. Dans ce format, chaque message de trafic donne la latitude, la longitude et l&rsquo;altitude de l&rsquo;autre aéronef. Une application pourrait alors afficher ce trafic tout en utilisant le GPS de la tablette pour votre avion. Le Go continuerait à fournir sa propre position aux tablettes sans GPS.</p>
-  <p>Le firmware 0.8.1 envoie la position du Go plus tôt. Il ne permet pas de choisir la source GPS. L&rsquo;organisme responsable de l&rsquo;ADS-L devrait adopter le format. SkyDemon et les autres applications devraient le lire et vous laisser choisir le GPS indépendamment du trafic. Nous suivons ce travail dans le <a href="https://github.com/fcatuhe/skyblip/issues/529">ticket GitHub n°&nbsp;529</a>.</p>
+  <p>Le 13 novembre 2026, nous avons soumis notre <%= link_to_page "easa/ads-l/nmea", label: "proposition ADS-L NMEA" %> à l&rsquo;EASA et à l&rsquo;organisme responsable de l&rsquo;ADS&#8209;L. Dans ce format, chaque message de trafic donne la latitude, la longitude et l&rsquo;altitude de l&rsquo;autre aéronef. Une application pourrait alors afficher ce trafic tout en utilisant le GPS de la tablette pour votre avion. Le Go continuerait à fournir sa propre position aux tablettes sans GPS.</p>
+  <p>Le firmware 0.8.1 envoie la position du Go plus tôt. Il ne permet pas de choisir la source GPS. L&rsquo;organisme responsable de l&rsquo;ADS&#8209;L devrait adopter le format. SkyDemon et les autres applications devraient le lire et vous laisser choisir le GPS indépendamment du trafic. Nous suivons ce travail dans le <a href="https://github.com/fcatuhe/skyblip/issues/529">ticket GitHub n°&nbsp;529</a>.</p>
 </section>
 
 <section>
@@ -59,7 +59,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Sources</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, novembre 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, novembre 2026.
       <span class="support">La question de Markus sur l&rsquo;utilisation d&rsquo;un iPad sans GPS.</span>
     </li>
     <li>
