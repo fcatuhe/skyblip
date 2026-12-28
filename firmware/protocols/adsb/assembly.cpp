@@ -252,7 +252,7 @@ void Assembly::fold_position(Aircraft& aircraft, CprFormat format, const Cpr& cp
     if (format == CprFormat::Surface && !reference.valid) return;
     CprPosition decoded;
     if (!cpr_global(format, cpr, cpr_of(other, !cpr.odd), reference.position, decoded)) return;
-    if (reference.valid && distance_m(reference.position, decoded) > kAdsbRangeCeilingM) {
+    if (reference.valid && distance_m(reference.position, decoded) > kCprRangeCeilingM) {
         implausible_++;
         aircraft.even.held = false;
         aircraft.odd.held = false;

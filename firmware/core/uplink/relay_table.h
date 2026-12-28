@@ -6,6 +6,7 @@
 
 #include "core/model/aircraft.h"
 #include "core/protocol/adsl_uplink.h"
+#include "core/traffic/limits.h"
 #include "core/uplink/not_tracked.h"
 #include "core/util/result.h"
 #include "ports/station_network.h"
@@ -20,14 +21,10 @@ struct RelayReach {
     int32_t ceiling_m;
 };
 
-constexpr int32_t kNormalRadiusM = 30000;
-constexpr int32_t kNormalCeilingM = 3000;
-constexpr int32_t kWideRadiusM = 100000;
-constexpr int32_t kWideCeilingM = 10000;
-
 constexpr RelayReach reach_of(RelayMode mode) {
-    return mode == RelayMode::Wide ? RelayReach{kWideRadiusM, kWideCeilingM}
-                                   : RelayReach{kNormalRadiusM, kNormalCeilingM};
+    return mode == RelayMode::Wide
+               ? RelayReach{traffic::kRelayWideRadiusM, traffic::kRelayWideCeilingM}
+               : RelayReach{traffic::kRelayNormalRadiusM, traffic::kRelayNormalCeilingM};
 }
 
 struct StationPosition {

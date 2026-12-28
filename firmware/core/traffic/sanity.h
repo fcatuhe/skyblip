@@ -5,14 +5,9 @@
 
 #include "core/model/aircraft.h"
 #include "core/model/ownship.h"
+#include "core/traffic/limits.h"
 
 namespace skyblip::traffic {
-
-constexpr int32_t kPlausibleRangeCeilingM = 30000;
-
-constexpr int32_t kRelayedRangeCeilingM = 2 * kPlausibleRangeCeilingM;
-
-constexpr int32_t kAdsbRangeCeilingM = 1115000;
 
 int32_t plausible_range_m(model::Source source);
 

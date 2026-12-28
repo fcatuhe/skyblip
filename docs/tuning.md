@@ -244,13 +244,10 @@ period are four different things that all read as "a delay" in conversation:
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
 | `kLevelDampingSamples` | 4 | samples | Damping |
-| `kAdvisoryAltitudeM` | 300 | metres | - |
-| `kAdvisoryDistanceM` | 3000 | metres | - |
 | `kUnknownTargetSpeedMps` | 30 | metres per second | - |
 | `kAlertMaxAgeMs` | 5000 (5 s) | milliseconds | MaxAge |
 | `kRenotifyFloorMs` | 2000 (2 s) | milliseconds | Floor |
 | `kGroundRenotifyFloorMs` | 60000 (1 min) | milliseconds | Floor |
-| `kBearinglessAltitudeM` | 610 | metres | - |
 | `kBearinglessForgetS` | 30 | seconds | Forget |
 | `kCallsignForgetS` | 600 | seconds | Forget |
 | `kRangeM` | 1000 | metres | - |
@@ -267,8 +264,15 @@ period are four different things that all read as "a delay" in conversation:
 | `kAirborneTargetForgetS` | `kTargetForgetReports * adsl::kAirborneReportPeriodS` = 6 | seconds | Forget |
 | `kGroundTargetForgetS` | `kTargetForgetReports * adsl::kGroundReportPeriodS` = 60 | seconds | Forget |
 | `kPlausibleRangeCeilingM` | 30000 | metres | Ceiling |
-| `kRelayedRangeCeilingM` | `2 * kPlausibleRangeCeilingM` = 60000 | metres | Ceiling |
-| `kAdsbRangeCeilingM` | 1115000 | metres | Ceiling |
+| `kAdsbRangeCeilingM` | `adsb::kCprRangeCeilingM` = 333360 | metres | Ceiling |
+| `kRelayedRangeCeilingM` | `kAdsbRangeCeilingM` = 333360 | metres | Ceiling |
+| `kAdvisoryAltitudeM` | 300 | metres | - |
+| `kAdvisoryDistanceM` | 3000 | metres | - |
+| `kBearinglessAltitudeM` | 610 | metres | - |
+| `kRelayNormalRadiusM` | 30000 | metres | - |
+| `kRelayNormalCeilingM` | 3000 | metres | Ceiling |
+| `kRelayWideRadiusM` | 100000 | metres | - |
+| `kRelayWideCeilingM` | 10000 | metres | Ceiling |
 | `kTurnMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
 | `kStatusForgetS` | `3 * adsl::kStatusPeriodS` = 60 | seconds | Forget |
 
@@ -276,10 +280,6 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
-| `kNormalRadiusM` | 30000 | metres | - |
-| `kNormalCeilingM` | 3000 | metres | Ceiling |
-| `kWideRadiusM` | 100000 | metres | - |
-| `kWideCeilingM` | 10000 | metres | Ceiling |
 | `kResendPeriodMs` | 2000 (2 s) | milliseconds | Period |
 | `kCallsignResendPeriodMs` | 60000 (1 min) | milliseconds | Period |
 
@@ -486,7 +486,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kAirborneJumpCeilingM` | `6 * 1852` = 11112 | metres | Ceiling |
 | `kTransitionJumpCeilingM` | `5 * 1852 / 2` = 4630 | metres | Ceiling |
 | `kSurfaceJumpCeilingM` | `3 * 1852 / 4` = 1389 | metres | Ceiling |
-| `kAdsbRangeCeilingM` | `180 * 1852` = 333360 | metres | Ceiling |
+| `kCprRangeCeilingM` | `180 * 1852` = 333360 | metres | Ceiling |
 | `kHeightDifferenceMaxAgeMs` | 10000 (10 s) | milliseconds | MaxAge |
 | `kAdsbAircraftForgetMs` | 250000 (4.16667 min) | milliseconds | Forget |
 | `kClimbStepFpm` | 64 | feet per minute | - |

@@ -6,6 +6,7 @@
 
 #include "core/model/aircraft.h"
 #include "core/model/ownship.h"
+#include "core/traffic/limits.h"
 
 namespace skyblip::traffic {
 
@@ -23,9 +24,6 @@ struct AlarmAssessment {
     bool relative_altitude_valid{false};
     bool valid{false};
 };
-
-constexpr int32_t kAdvisoryAltitudeM = 300;
-constexpr int32_t kAdvisoryDistanceM = 3000;
 
 constexpr int32_t kUnknownTargetSpeedMps = 30;
 

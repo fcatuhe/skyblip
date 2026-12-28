@@ -136,13 +136,13 @@ TEST_CASE("traffic: a mis-decode of a tracked aircraft does not move the aircraf
     CHECK(table.at(index)->alarm_level == Level::Advisory);
 }
 
-TEST_CASE("traffic: a relayed target is judged against the two hops it travelled") {
+TEST_CASE("traffic: a relayed target shares the ADS-B range ceiling") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
     table.set_own_reference(own);
     int32_t slant_m = 0;
 
-    model::AircraftObservation distant = target_at(own, 45000, 0, 0, 30, 180);
+    model::AircraftObservation distant = target_at(own, 150000, 0, 0, 30, 180);
     distant.address = 0x4D0001;
     distant.source = model::Source::AdslDirect;
     CHECK(range_check(own, distant, slant_m) == Plausibility::TooFar);
@@ -156,8 +156,10 @@ TEST_CASE("traffic: a relayed target is judged against the two hops it travelled
     CHECK(plausible_range_m(model::Source::Alptas) == kPlausibleRangeCeilingM);
     CHECK(plausible_range_m(model::Source::AdslDirect) == kPlausibleRangeCeilingM);
     CHECK(plausible_range_m(model::Source::AdslUplink) == kRelayedRangeCeilingM);
+    CHECK(kRelayedRangeCeilingM == kAdsbRangeCeilingM);
 
-    model::AircraftObservation relayed_ghost = target_at(own, 200000, 0, 0, 30, 180);
+    model::AircraftObservation relayed_ghost =
+        target_at(own, kRelayedRangeCeilingM + 1000, 0, 0, 30, 180);
     relayed_ghost.address = 0x4D0002;
     relayed_ghost.source = model::Source::AdslUplink;
     CHECK(table.update(relayed_ghost, 100) < 0);
@@ -165,18 +167,14 @@ TEST_CASE("traffic: a relayed target is judged against the two hops it travelled
     CHECK(table.implausible() == 2);
 }
 
-TEST_CASE("traffic: an ADS-B target is judged against the radio horizon between two aircraft") {
-    const double effective_radius_m = 4.0 / 3.0 * 6371000.0;
-    const double fl600_m = 60000 * 0.3048;
-    const double horizon_m = 2 * std::sqrt(2 * effective_radius_m * fl600_m);
-    CHECK(kAdsbRangeCeilingM >= horizon_m);
-    CHECK(kAdsbRangeCeilingM - horizon_m < 1000);
+TEST_CASE("traffic: an ADS-B target is judged against the CPR range ceiling") {
+    CHECK(kAdsbRangeCeilingM == adsb::kCprRangeCeilingM);
     CHECK(plausible_range_m(model::Source::Adsb) == kAdsbRangeCeilingM);
 
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
     table.set_own_reference(own);
-    model::AircraftObservation heard = target_at(own, 400000, 0, 0, 230, 180);
+    model::AircraftObservation heard = target_at(own, 200000, 0, 0, 230, 180);
     heard.address = 0x4E0001;
     heard.source = model::Source::Adsb;
     int32_t slant_m = 0;
