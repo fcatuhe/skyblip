@@ -182,7 +182,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       assert_selector ".unit-facts", text: "Restarting", wait: 30
       release "00012A", "reboot"
       assert_selector ".unit-facts", text: "Connected", wait: 10
-      # Real firmware updates its image state in memory without pushing an unsolicited update frame.
       page.execute_script("#{unit("00012A")}.image = 'confirmed'")
 
       installed = journaled("device.installed")
