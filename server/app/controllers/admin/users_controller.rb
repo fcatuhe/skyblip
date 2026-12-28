@@ -1,6 +1,7 @@
 class Admin::UsersController < Admin::ApplicationController
   before_action :set_user, only: %i[show edit update destroy]
   before_action :ensure_can_administer_user, only: :destroy
+  before_action :ensure_can_change_role, only: :update
 
   def index
     @users = User.order(created_at: :desc)
@@ -48,7 +49,20 @@ class Admin::UsersController < Admin::ApplicationController
       head :forbidden unless Current.user.can_administer?(@user)
     end
 
+    def ensure_can_change_role
+      if !Current.user.can_administer?(@user) && role_change_requested?
+        head :forbidden
+      end
+    end
+
+    def role_change_requested?
+      requested_role = params[:user][:role] if params[:user].is_a?(ActionController::Parameters)
+      requested_role.present? && requested_role.to_s != @user.role
+    end
+
     def user_params
-      params.expect(user: %i[first_name last_name email role password password_confirmation])
+      permitted = %i[first_name last_name email password password_confirmation]
+      permitted << :role if action_name == "create" || Current.user.can_administer?(@user)
+      params.expect(user: permitted)
     end
 end

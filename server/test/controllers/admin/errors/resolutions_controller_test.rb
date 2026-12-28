@@ -24,11 +24,32 @@ class Admin::Errors::ResolutionsControllerTest < ActionDispatch::IntegrationTest
   test "an admin reopens a resolved error" do
     @error.resolve(by: users(:francois))
 
-    delete admin_error_resolution_path(@error.fingerprint)
+    assert_event_reported "error.reopened", payload: { fingerprint: @error.fingerprint, by_id: users(:francois).id } do
+      delete admin_error_resolution_path(@error.fingerprint)
+    end
 
     follow_redirect!
     assert_select "button", text: "Resolve"
     assert_select ".admin-status", text: "resolved", count: 0
+  end
+
+  test "sends a visitor to sign-in and forbids a user who is not an admin" do
+    delete session_path
+    post admin_error_resolution_path(@error.fingerprint)
+    assert_redirected_to new_session_path
+
+    delete admin_error_resolution_path(@error.fingerprint)
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:amelie)
+    post admin_error_resolution_path(@error.fingerprint)
+    assert_response :forbidden
+    assert_not Event::Error.find_by(fingerprint: @error.fingerprint).resolved?
+
+    @error.resolve(by: users(:francois))
+    delete admin_error_resolution_path(@error.fingerprint)
+    assert_response :forbidden
+    assert Event::Error.find_by(fingerprint: @error.fingerprint).resolved?
   end
 
   test "an unknown error cannot be resolved" do

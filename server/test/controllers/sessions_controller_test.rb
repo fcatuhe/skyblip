@@ -16,6 +16,21 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_url
     assert cookies[:session_id]
+    cookie = Array(response.headers["Set-Cookie"]).find { it.start_with?("session_id=") }
+    assert_match(/httponly/i, cookie)
+    assert_match(/samesite=lax/i, cookie)
+  end
+
+  test "returns to the admin page that asked for sign-in once" do
+    get admin_units_path
+    assert_redirected_to new_session_path
+
+    post session_path, params: { email: "francois@skyblip.test", password: "secret-password" }
+    assert_redirected_to admin_units_url
+
+    delete session_path
+    post session_path, params: { email: "francois@skyblip.test", password: "secret-password" }
+    assert_redirected_to root_url
   end
 
   test "signing in ties the browser's visit to the user and recomputes its visits" do
@@ -47,13 +62,25 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_id]
   end
 
-  test "signs out" do
+  test "signs out and invalidates the old session cookie" do
     sign_in_as users(:francois)
+    issued_cookie = cookies[:session_id]
+    session_id = Session.last.id
 
     delete session_path
 
     assert_redirected_to root_path
     assert_empty cookies[:session_id]
+    assert_not Session.exists?(session_id)
+
+    get admin_users_path, headers: { "Cookie" => "session_id=#{issued_cookie}" }
+    assert_redirected_to new_session_path
+  end
+
+  test "signing out without a session sends the visitor to sign-in" do
+    delete session_path
+
+    assert_redirected_to new_session_path
   end
 
   test "a sign-in is an event, and a refused one says nothing of the address it tried" do
