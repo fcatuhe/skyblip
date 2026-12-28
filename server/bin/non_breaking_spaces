@@ -1,20 +1,28 @@
 #!/usr/bin/env ruby
 COMMON_PATTERN = /(?<=\d) (?:[€£$]|%(?!\{|[a-zA-Z])|(?:kr|zł)\b)|[€£$] (?=\d)/.freeze
 FRENCH_PATTERN = Regexp.union(COMMON_PATTERN, / :(?!\d\d\b)| [;?!»€£]| %(?!\{|[a-zA-Z])|« /).freeze
+HYPHEN_PATTERN = /\b(?:ADS-L|ADS-B|USB-C|T-Echo|U-space)\b/.freeze
+COMMON_HTML_PATTERN = Regexp.union(COMMON_PATTERN, HYPHEN_PATTERN).freeze
+FRENCH_HTML_PATTERN = Regexp.union(FRENCH_PATTERN, HYPHEN_PATTERN).freeze
 FRENCH_FILE = %r{(?:\A|/|\.)fr\.(?:html\.erb|erb|html|md|yml)\z}.freeze
 GLOB = "{app/views,config/locales,content}/**/*.{html.erb,erb,html,md,yml}".freeze
 EXCLUDED = %r{\A(log|storage|tmp|vendor)/}.freeze
 NBSP = "\u00A0".freeze
 HTML_NBSP = "&nbsp;".freeze
+HTML_NBHYPHEN = "&#8209;".freeze
 ERB_TOKEN = /\G(?:(<%#.*?%>)|(<%.*?%>)|(<!--.*?-->)|(<\/?[^>]+>)|([^<]+))/m.freeze
 RUBY_STRING = /"(?:\\.|#\{[^}]*\}|[^"\\])*"|'(?:\\.|[^'\\])*'/m.freeze
 HTML_TEXT_ATTR = /\b(?:alt|title|aria-label|placeholder)=(?:"([^"]*)"|'([^']*)')/m.freeze
-CODE_OPEN = /\A<(?:code|pre|script|style)\b/i.freeze
-CODE_CLOSE = /\A<\/(?:code|pre|script|style)\b/i.freeze
+CODE_OPEN = /\A<(?:code|pre|script|style|svg)\b/i.freeze
+CODE_CLOSE = /\A<\/(?:code|pre|script|style|svg)\b/i.freeze
 MARKDOWN_SKIP = /\G(?:(```.*?```)|(`[^`\n]+`)|([^`]+)|(`))/m.freeze
 
-def pattern_for(path)
-  path.match?(FRENCH_FILE) ? FRENCH_PATTERN : COMMON_PATTERN
+def pattern_for(path, html_text)
+  if path.match?(FRENCH_FILE)
+    html_text ? FRENCH_HTML_PATTERN : FRENCH_PATTERN
+  else
+    html_text ? COMMON_HTML_PATTERN : COMMON_PATTERN
+  end
 end
 
 def each_yaml_segment(yaml_text, base_offset, &block)
@@ -31,7 +39,7 @@ def each_yaml_segment(yaml_text, base_offset, &block)
     indent = body[/\A */].length
     if block_indent
       if indent > block_indent
-        yield(offset + indent, body[indent..], NBSP)
+        yield(offset + indent, body[indent..], NBSP, false)
         offset += line.length
         next
       else
@@ -49,9 +57,9 @@ def each_yaml_segment(yaml_text, base_offset, &block)
     elsif body =~ /\A(\s*(?:-\s+|[^#:\s][^:]*:\s+))(.*)\z/
       prefix_len = Regexp.last_match(1).length
       value = strip_yaml_comment(Regexp.last_match(2))
-      yield(offset + prefix_len, value, NBSP)
+      yield(offset + prefix_len, value, NBSP, false)
     elsif body =~ /\A(\s+)(.*)\z/
-      yield(offset + Regexp.last_match(1).length, strip_yaml_comment(Regexp.last_match(2)), NBSP)
+      yield(offset + Regexp.last_match(1).length, strip_yaml_comment(Regexp.last_match(2)), NBSP, false)
     end
 
     offset += line.length
@@ -80,17 +88,17 @@ def each_ruby_string_segment(ruby_code, base_offset)
       while pos < limit
         interp = token.match(/(?<!\\)#\{/, pos)
         if interp && interp.begin(0) < limit
-          yield(start + pos, token[pos...interp.begin(0)], NBSP) if interp.begin(0) > pos
+          yield(start + pos, token[pos...interp.begin(0)], NBSP, false) if interp.begin(0) > pos
           close = token.index("}", interp.end(0))
           break unless close
           pos = close + 1
         else
-          yield(start + pos, token[pos...limit], NBSP)
+          yield(start + pos, token[pos...limit], NBSP, false)
           break
         end
       end
     else
-      yield(start + 1, token[1..-2], NBSP)
+      yield(start + 1, token[1..-2], NBSP, false)
     end
   end
 end
@@ -118,10 +126,10 @@ def each_erb_segment(content, &block)
       tag.scan(HTML_TEXT_ATTR) do
         attr_match = Regexp.last_match
         group = attr_match[1] ? 1 : 2
-        yield(match.begin(4) + attr_match.begin(group), attr_match[group], HTML_NBSP)
+        yield(match.begin(4) + attr_match.begin(group), attr_match[group], HTML_NBSP, false)
       end
     elsif match[5] && code_depth.zero?
-      yield(match.begin(5), match[5], HTML_NBSP)
+      yield(match.begin(5), match[5], HTML_NBSP, true)
     end
   end
 end
@@ -138,7 +146,7 @@ def each_markdown_segment(content, &block)
     match = MARKDOWN_SKIP.match(content, pos)
     break unless match
     pos = match.end(0)
-    yield(match.begin(3), match[3], NBSP) if match[3]
+    yield(match.begin(3), match[3], NBSP, false) if match[3]
   end
 end
 
@@ -153,10 +161,9 @@ def each_segment(path, content, &block)
 end
 
 def find_offenses(path, content)
-  pattern = pattern_for(path)
   offenses = []
-  each_segment(path, content) do |offset, text, _nbsp|
-    text.scan(pattern) do
+  each_segment(path, content) do |offset, text, _nbsp, html_text|
+    text.scan(pattern_for(path, html_text)) do
       match = Regexp.last_match
       span_start = offset + match.begin(0)
       line = content[0, span_start].count("\n") + 1
@@ -169,15 +176,21 @@ def find_offenses(path, content)
 end
 
 def replace_content(path, content)
-  pattern = pattern_for(path)
   edits = []
-  each_segment(path, content) do |offset, text, nbsp|
-    text.scan(pattern) do
+  each_segment(path, content) do |offset, text, nbsp, html_text|
+    text.scan(pattern_for(path, html_text)) do
       match = Regexp.last_match
       span_start = offset + match.begin(0)
       span_end = offset + match.end(0)
       token = match[0]
-      replacement = token.end_with?(" ") ? "#{token[0...-1]}#{nbsp}" : "#{nbsp}#{token[1..]}"
+      replacement =
+        if token.include?("-")
+          token.sub("-", HTML_NBHYPHEN)
+        elsif token.end_with?(" ")
+          "#{token[0...-1]}#{nbsp}"
+        else
+          "#{nbsp}#{token[1..]}"
+        end
       edits << [ span_start, span_end, replacement ]
     end
   end
