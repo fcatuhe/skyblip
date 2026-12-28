@@ -192,8 +192,6 @@
   .tech-figure .diagram-added,
   .tech-figure .diagram-band--m { fill: var(--sky-soft); stroke: var(--ink); }
   .tech-figure .diagram-traffic { fill: var(--ink); stroke: var(--ink); }
-  .tech-figure .who-sees { inline-size: 100%; block-size: 100%; }
-  .tech-figure .who-sees-scene { min-block-size: 0; block-size: 100%; }
   .tech-figure .tablet-visual { grid-template: minmax(0, 1fr) / auto; block-size: 100%; padding: 0; background: none; }
   .tech-figure .tablet { inline-size: auto; block-size: 100%; }
   .tech-figure .tablet figcaption { display: none; }

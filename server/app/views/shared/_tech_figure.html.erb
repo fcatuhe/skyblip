@@ -3,6 +3,7 @@
 <% compact_svg = case figure_slug
   when "blog/who-sees-ads-l" then :who_sees
   when "blog/network-or-radio" then :radio_network
+  when "blog/ground-to-air" then :ground_to_air
   when "blog/adsl-only" then :adsl_only
   when "blog/altitude-references" then :altitude
   when "blog/why-ads-l" then :two_layers
@@ -48,6 +49,19 @@ end %>
         <line x1="82" y1="45" x2="92" y2="57" class="tf-dash"/>
         <line x1="108" y1="45" x2="98" y2="57" class="tf-dash"/>
         <text x="95" y="85" class="tf-mono tf-mono--muted tf-mono--small"><%= t "sheets.diagram.cell_ground" %></text>
+      </svg>
+    <% when :ground_to_air %>
+      <svg viewBox="0 0 128 96">
+        <line x1="6" y1="86" x2="122" y2="86" class="tf-muted" stroke-width="1.5"/>
+        <path d="M26 86l8-34 8 34m-13-12h10m-8-11h6" class="tf-ink" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="34" cy="49" r="3" class="tf-ink-fill"/>
+        <path d="M43 42a11 11 0 0 1 0 14M49 37a19 19 0 0 1 0 24" class="tf-sky" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="57" y1="42" x2="80" y2="30" class="tf-dash"/>
+        <polygon points="84,28 77.5,28 80,33.5" class="tf-sky-fill"/>
+        <path transform="translate(38 -23)" d="M64 38.5c.8 0 1.4 1 1.4 2.5v4.5l7.2 2.4v2l-7.2-1.1v4.4l2.8 1.5v1.5L64 55.2l-4.2 1v-1.5l2.8-1.5v-4.4l-7.2 1.1v-2l7.2-2.4V41c0-1.5.6-2.5 1.4-2.5z" class="tf-ink-fill"/>
+        <rect x="76" y="58" width="44" height="20" class="tf-box-muted"/>
+        <text x="98" y="71.5" class="tf-mono tf-mono--sky tf-mono--bold">OGN</text>
+        <line x1="74" y1="72" x2="48" y2="72" class="tf-dash"/>
       </svg>
     <% when :adsl_only %>
       <svg viewBox="0 0 128 96">
