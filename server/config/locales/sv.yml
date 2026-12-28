@@ -5,6 +5,8 @@ sv:
     devices: "Enheter"
     open: "Öppna menyn"
     close: "Stäng menyn"
+    have_one: "Har du redan en skyBlip?"
+    briefing_hint: "Installera, ställ in, uppdatera"
   cta:
     prompt: "Vill du prova nu, eller skaffa en?"
     try: "Prova online"
@@ -559,6 +561,7 @@ sv:
     open_source: "Öppen källkod, inget abonnemang, inget konto."
     choose: "Välj"
     use: "Använd"
+    understand: "Förstå"
     project: "Projektet"
     question: "En fråga? En kommentar?"
     write_html: "Skriv till oss på %{email} eller på %{github}."

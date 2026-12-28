@@ -18,6 +18,18 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <%= render "layouts/nav_links" %>
+        <div class="site-nav-owners">
+          <p class="site-nav-group-label"><%= t "nav.have_one" %></p>
+          <ul class="site-nav-links site-nav-links--owners">
+            <li><%= link_to_page "install", label_type: :nav, "aria-current": ("page" if on_page?("install")) %></li>
+            <li>
+              <%= link_to briefing_root_path do %>
+                <span><%= t "briefing.title" %></span>
+                <small><%= t "nav.briefing_hint" %></small>
+              <% end %>
+            </li>
+          </ul>
+        </div>
       </div>
     </dialog>
   </nav>

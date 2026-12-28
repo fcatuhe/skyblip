@@ -5,6 +5,8 @@ nl:
     devices: "Apparaten"
     open: "Menu openen"
     close: "Menu sluiten"
+    have_one: "Al een skyBlip?"
+    briefing_hint: "Installeren, instellen, bijwerken"
   cta:
     prompt: "Nu proberen of er een aanschaffen?"
     try: "Online proberen"
@@ -559,6 +561,7 @@ nl:
     open_source: "Open source, geen abonnement, geen account."
     choose: "Kiezen"
     use: "Gebruiken"
+    understand: "Begrijpen"
     project: "Het project"
     question: "Een vraag? Een opmerking?"
     write_html: "Schrijf ons op %{email} of via %{github}."

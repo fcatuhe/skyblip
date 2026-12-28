@@ -5,6 +5,8 @@ it:
     devices: "Dispositivi"
     open: "Apri il menu"
     close: "Chiudi il menu"
+    have_one: "Hai già uno skyBlip?"
+    briefing_hint: "Installa, configura, aggiorna"
   cta:
     prompt: "Vuoi provarlo ora o acquistarne uno?"
     try: "Provalo online"
@@ -559,6 +561,7 @@ it:
     open_source: "Open source, senza abbonamento, senza account."
     choose: "Scegli"
     use: "Usa"
+    understand: "Capire"
     project: "Il progetto"
     question: "Una domanda? Un commento?"
     write_html: "Scrivici a %{email} o su %{github}."

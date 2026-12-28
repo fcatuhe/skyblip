@@ -44,6 +44,8 @@ module PagesHelper
       "page"
     elsif slug == DEVICE_PAGES.first && DEVICE_PAGES.include?(@page&.base_slug)
       "true"
+    elsif slug == "guides" && @page&.base_slug == "install"
+      "true"
     elsif @page&.parent&.base_slug == slug
       "true"
     end
