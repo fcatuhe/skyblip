@@ -7,7 +7,7 @@
 \* The whole world is one record s, so every action is s' = F(s).
 EXTENDS Naturals, Sequences, FiniteSets
 
-CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass, CheckAddress, GuardPending
+CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass, CheckAddress, GuardPending, TrackSlot, GuardSlot
 
 Bravos == {"X", "Y"}
 None == "none"
@@ -21,6 +21,7 @@ Init == s = [
   pin |-> IF PinOne THEN "X" ELSE None, step |-> "Idle", refusal |-> "None", link |-> "Down",
   connecting |-> FALSE, up |-> FALSE, discarding |-> FALSE, leaving |-> FALSE, fwOwed |-> FALSE, fwTried |-> FALSE,
   asking |-> FALSE, pw |-> None, found |-> {}, wanted |-> None, seekDue |-> FALSE,
+  reserved |-> TrackSlot /\ PinOne,
   owed |-> FALSE, owedFor |-> 0,
   \* Go: ConfigService pairing
   cpeer |-> 0, creq |-> None, creqId |-> 0,
@@ -62,14 +63,27 @@ AnswerLink(w, v) ==
   ELSE IF GuardPending /\ w.creq /= None THEN [w EXCEPT !.owed = FALSE]
   ELSE PairingEnded([w EXCEPT !.owed = FALSE], v)
 
+ReleaseUnlessPaired(w) ==
+  IF ~TrackSlot THEN w
+  ELSE IF GuardSlot THEN
+    IF w.pin = None /\ ~w.leaving /\ ~w.seekDue /\ w.step \notin {"Scanning", "Connecting", "Waiting"}
+    THEN [w EXCEPT !.reserved = FALSE] ELSE w
+  ELSE
+    IF w.pin = None THEN [w EXCEPT !.reserved = FALSE] ELSE w
+
 EndPairing(w) ==
   LET w1 == [w EXCEPT !.asking = FALSE]
       w2 == IF w1.step = "Scanning" THEN StopScan(w1) ELSE w1
       w3 == IF w2.step \in {"Connecting", "Waiting"} THEN Disconnect(w2) ELSE w2
-      w4 == [w3 EXCEPT !.step = "Idle", !.refusal = "None", !.wanted = None, !.seekDue = FALSE]
+      w4 == IF GuardSlot
+            THEN ReleaseUnlessPaired([w3 EXCEPT !.step = "Idle", !.refusal = "None",
+                                                !.wanted = None, !.seekDue = FALSE])
+            ELSE [ReleaseUnlessPaired([w3 EXCEPT !.step = "Idle", !.refusal = "None"])
+                    EXCEPT !.wanted = None, !.seekDue = FALSE]
   IN AnswerLink(w4, "Cancelled")
 
-StartScan(w) == [w EXCEPT !.scan = TRUE, !.step = "Scanning", !.refusal = "None"]
+StartScan(w) ==
+  [w EXCEPT !.scan = TRUE, !.step = "Scanning", !.refusal = "None", !.reserved = TrackSlot]
 
 BeginPairing(w) ==
   IF w.pin /= None \/ w.asking THEN w
@@ -85,11 +99,14 @@ Unpair(w) ==
   ELSE LET farewell == Linked(w)
            w1 == DropPin(w)
        IN IF farewell THEN [w1 EXCEPT !.leaving = TRUE, !.fwOwed = TRUE]
-          ELSE IF w.connecting \/ w.up THEN Disconnect(w1) ELSE w1
+          ELSE ReleaseUnlessPaired(IF w.connecting \/ w.up THEN Disconnect(w1) ELSE w1)
 
 PairWith(w, tag, id) ==
   LET w0 == [w EXCEPT !.owed = FALSE]
   IN IF w0.pin = tag THEN AnswerLink([w0 EXCEPT !.owed = TRUE, !.owedFor = id], "Paired")
+     ELSE IF GuardSlot
+     THEN Unpair([EndPairing(w0) EXCEPT !.owed = TRUE, !.owedFor = id, !.wanted = tag,
+                                        !.seekDue = TRUE])
      ELSE [Unpair(EndPairing(w0)) EXCEPT !.owed = TRUE, !.owedFor = id, !.wanted = tag,
                                          !.seekDue = TRUE]
 
@@ -99,11 +116,13 @@ Refuse(w, r) ==
   LET w1 == IF w.step = "Scanning" THEN StopScan(w) ELSE w
       w2 == IF w1.connecting \/ w1.up THEN Disconnect(w1) ELSE w1
       w3 == AnswerLink([w2 EXCEPT !.wanted = None], r)
-  IN IF w3.asking THEN [w3 EXCEPT !.asking = FALSE, !.step = "Idle", !.refusal = "None"]
-     ELSE [w3 EXCEPT !.step = "Refused", !.refusal = r]
+  IN IF w3.asking THEN ReleaseUnlessPaired([w3 EXCEPT !.asking = FALSE, !.step = "Idle", !.refusal = "None"])
+     ELSE ReleaseUnlessPaired([w3 EXCEPT !.step = "Refused", !.refusal = r])
 
 Leave(w) ==
-  Disconnect([w EXCEPT !.leaving = FALSE, !.fwOwed = FALSE, !.fwTried = FALSE])
+  LET w1 == Disconnect([w EXCEPT !.leaving = FALSE, !.fwOwed = FALSE, !.fwTried = FALSE])
+  IN IF GuardSlot THEN ReleaseUnlessPaired(w1)
+     ELSE IF w1.step = "Idle" THEN ReleaseUnlessPaired(w1) ELSE w1
 
 Hear(w, a) ==
   IF w.step /= "Scanning" THEN w
@@ -299,6 +318,12 @@ PairedTrue ==
 VerdictToItsRequest == ~s.misAttributed
 \* the Go pins the Bravo it waited on
 PinsWhatItHeard == ~s.wrongPin
+\* the peer BLE slot stays reserved whenever paired, leaving, seeking, or pairing
+PeerSlotHeld ==
+  ~TrackSlot \/ ((s.pin /= None \/ s.step \in {"Scanning", "Connecting", "Waiting"} \/ s.leaving \/ s.seekDue) => s.reserved)
+\* the peer BLE slot is released whenever unpaired, idle or refused, and neither leaving nor seeking
+PeerSlotFreed ==
+  ~TrackSlot \/ ((s.pin = None /\ s.step \in {"Idle", "Refused"} /\ ~s.leaving /\ ~s.seekDue) => ~s.reserved)
 \* a request the Go took is answered, unless its phone went
 Answered == s.owed ~> (~s.owed \/ s.cpeer = 0)
 SeekEnds == s.wanted /= None ~> s.wanted = None

@@ -109,9 +109,9 @@ void BravoService::end_pairing() {
     if (step_ == BravoStep::Connecting || step_ == BravoStep::Waiting) central_.disconnect();
     step_ = BravoStep::Idle;
     refusal_ = BravoRefusal::None;
-    release_unless_paired();
     wanted_.reset();
     seek_due_ = false;
+    release_unless_paired();
     answer_link(link::Reason::Cancelled);
 }
 
@@ -138,12 +138,12 @@ void BravoService::pair_with(uint16_t tag, uint32_t now_ms) {
         return;
     }
     end_pairing();
-    unpair();
     link_answer_owed_ = true;
     link_pairing_noticed_ = true;
     wanted_ = tag;
     wanted_since_ms_ = now_ms;
     seek_due_ = true;
+    unpair();
 }
 
 bool BravoService::take_link_pairing_notice() {
@@ -412,7 +412,7 @@ void BravoService::leave() {
     farewell_owed_ = false;
     farewell_tried_ = false;
     if (up_ || connecting_) central_.disconnect();
-    if (step_ == BravoStep::Idle) release_unless_paired();
+    release_unless_paired();
 }
 
 void BravoService::start_scan() {
@@ -445,7 +445,10 @@ void BravoService::refuse(BravoRefusal refusal) {
 }
 
 void BravoService::release_unless_paired() {
-    if (!paired(settings_)) (void)context_.roles.link.reserve_peer_connection(false);
+    const bool active = step_ == BravoStep::Scanning || step_ == BravoStep::Connecting ||
+                        step_ == BravoStep::Waiting;
+    if (!paired(settings_) && !leaving_ && !seek_due_ && !active)
+        (void)context_.roles.link.reserve_peer_connection(false);
 }
 
 void BravoService::connect(const events::BluetoothAddress& address, uint32_t window_us,

@@ -529,3 +529,81 @@ TEST_CASE(
         CHECK(go.platform.central().writes.empty());
     }
 }
+
+TEST_CASE(
+    "bravo pairing: switching Bravos keeps the peer slot from a third phone through farewell and "
+    "seek") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    pair.go.raise_link(1);
+    pair.go.raise_link(2);
+    REQUIRE(pair.go.platform.link().links() == 2);
+    REQUIRE_FALSE(pair.go.platform.link().admits_phone());
+
+    pair.service().pair_with(0x1234, pair.now_ms);
+    bool scanned = false;
+    for (int pass = 0; pass < 100 && !scanned; pass++) {
+        pair.run_for(20);
+        if (pair.service().step() == go::BravoStep::Scanning) {
+            scanned = true;
+            break;
+        }
+        CHECK_FALSE(pair.go.platform.link().admits_phone());
+        pair.go.raise_link(3);
+        CHECK(pair.go.platform.link().links() == 2);
+    }
+    CHECK(scanned);
+    CHECK(pair.service().step() == go::BravoStep::Scanning);
+    CHECK(pair.service().refusal() == go::BravoRefusal::None);
+}
+
+TEST_CASE(
+    "bravo pairing: switching Bravos while disconnected keeps the peer slot until seek starts") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    pair.air.set_in_range(false);
+    pair.air.drop();
+    pair.run_for(500);
+    pair.go.raise_link(1);
+    pair.go.raise_link(2);
+    REQUIRE(pair.go.platform.link().links() == 2);
+
+    pair.service().pair_with(0x1234, pair.now_ms);
+    CHECK_FALSE(pair.go.platform.link().admits_phone());
+    pair.go.raise_link(3);
+    CHECK(pair.go.platform.link().links() == 2);
+
+    pair.run_for(100);
+    CHECK(pair.service().step() == go::BravoStep::Scanning);
+    CHECK(pair.service().refusal() == go::BravoRefusal::None);
+}
+
+TEST_CASE(
+    "bravo pairing: leaving the BRAVO page during farewell keeps the peer slot until the link "
+    "drops") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    pair.go.raise_link(1);
+    pair.go.raise_link(2);
+    REQUIRE(pair.go.platform.link().links() == 2);
+
+    pair.go.show(go::Page::Bravo);
+    pair.go.press();
+    REQUIRE(pair.go.product.screen().bravo_page().unpairing());
+    pair.go.platform.central().writes_to_block = 1000;
+    pair.go.press();
+    REQUIRE(pair.service().leaving());
+
+    pair.go.long_touch();
+    REQUIRE(pair.go.product.screen().page() == go::Page::Radar);
+    REQUIRE(pair.service().leaving());
+    CHECK_FALSE(pair.go.platform.link().admits_phone());
+    pair.go.raise_link(3);
+    CHECK(pair.go.platform.link().links() == 2);
+
+    pair.run_for(go::BravoService::kFarewellCeilingMs + 200);
+    CHECK_FALSE(pair.service().leaving());
+    CHECK(pair.go.platform.link().admits_phone());
+    pair.go.raise_link(3);
+    CHECK(pair.go.platform.link().links() == 3);
+}
