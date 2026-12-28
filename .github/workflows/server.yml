@@ -81,8 +81,8 @@ jobs:
         run: bin/rubocop -f github
       - name: Check for smart quotes
         run: bin/smart_quotes find
-      - name: Check French non-breaking spaces
-        run: bin/french_spacing find
+      - name: Check non-breaking spaces
+        run: bin/non_breaking_spaces find
       - name: Check for comments but notes and tool directives
         run: ruby ../scripts/check_comments.rb
       - name: Check the app eager loads without the development bundle

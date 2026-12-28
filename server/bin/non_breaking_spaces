@@ -1,6 +1,8 @@
 #!/usr/bin/env ruby
-PATTERN = / :(?!\d\d\b)| [;?!»€£]|(?<=\d) \$(?![A-Za-z])| %(?!\{|[a-zA-Z])|« /.freeze
-GLOB = "**/{,*.}fr.{html.erb,erb,html,md,yml}".freeze
+COMMON_PATTERN = /(?<=\d) (?:[€£$]|%(?!\{|[a-zA-Z])|(?:kr|zł)\b)|[€£$] (?=\d)/.freeze
+FRENCH_PATTERN = Regexp.union(COMMON_PATTERN, / :(?!\d\d\b)| [;?!»€£]| %(?!\{|[a-zA-Z])|« /).freeze
+FRENCH_FILE = %r{(?:\A|/|\.)fr\.(?:html\.erb|erb|html|md|yml)\z}.freeze
+GLOB = "{app/views,config/locales,content}/**/*.{html.erb,erb,html,md,yml}".freeze
 EXCLUDED = %r{\A(log|storage|tmp|vendor)/}.freeze
 NBSP = "\u00A0".freeze
 HTML_NBSP = "&nbsp;".freeze
@@ -10,6 +12,10 @@ HTML_TEXT_ATTR = /\b(?:alt|title|aria-label|placeholder)=(?:"([^"]*)"|'([^']*)')
 CODE_OPEN = /\A<(?:code|pre|script|style)\b/i.freeze
 CODE_CLOSE = /\A<\/(?:code|pre|script|style)\b/i.freeze
 MARKDOWN_SKIP = /\G(?:(```.*?```)|(`[^`\n]+`)|([^`]+)|(`))/m.freeze
+
+def pattern_for(path)
+  path.match?(FRENCH_FILE) ? FRENCH_PATTERN : COMMON_PATTERN
+end
 
 def each_yaml_segment(yaml_text, base_offset, &block)
   offset = base_offset
@@ -147,9 +153,10 @@ def each_segment(path, content, &block)
 end
 
 def find_offenses(path, content)
+  pattern = pattern_for(path)
   offenses = []
   each_segment(path, content) do |offset, text, _nbsp|
-    text.scan(PATTERN) do
+    text.scan(pattern) do
       match = Regexp.last_match
       span_start = offset + match.begin(0)
       line = content[0, span_start].count("\n") + 1
@@ -162,13 +169,15 @@ def find_offenses(path, content)
 end
 
 def replace_content(path, content)
+  pattern = pattern_for(path)
   edits = []
   each_segment(path, content) do |offset, text, nbsp|
-    text.scan(PATTERN) do
+    text.scan(pattern) do
       match = Regexp.last_match
       span_start = offset + match.begin(0)
       span_end = offset + match.end(0)
-      replacement = match[0].start_with?("«") ? "«#{nbsp}" : "#{nbsp}#{match[0][1..]}"
+      token = match[0]
+      replacement = token.end_with?(" ") ? "#{token[0...-1]}#{nbsp}" : "#{nbsp}#{token[1..]}"
       edits << [ span_start, span_end, replacement ]
     end
   end
@@ -179,14 +188,14 @@ def replace_content(path, content)
   updated
 end
 
-paths = Dir.glob(GLOB).reject { it.match?(EXCLUDED) }.sort
+paths = Dir.glob(GLOB).reject { it.match?(EXCLUDED) }.uniq.sort
 
 case ARGV[0]
 when "find", nil
   offenses = paths.flat_map { |path| find_offenses(path, File.read(path, encoding: "UTF-8")) }
 
   if offenses.any?
-    puts offenses, "\n#{offenses.size} French spacing offense(s). Run: bin/french_spacing replace"
+    puts offenses, "\n#{offenses.size} non-breaking space offense(s). Run: bin/non_breaking_spaces replace"
     exit 1
   else
     puts "#{paths.size} files inspected, no offenses detected"
@@ -201,6 +210,6 @@ when "replace"
     puts "Fixed #{path}"
   end
 else
-  puts "Usage: bin/french_spacing [find|replace]"
+  puts "Usage: bin/non_breaking_spaces [find|replace]"
   exit 1
 end
