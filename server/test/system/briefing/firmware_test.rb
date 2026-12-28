@@ -167,6 +167,31 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
+  test "an install confirms and records device.installed even after the pilot leaves the firmware page" do
+    in_range a_go(mtu: 498, holds: %w[upload reboot probation])
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      click_button "Install 0.1.0+1765"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
+      click_link "Back to skyBlip Go 00012A"
+      assert_current_path "/briefing/devices/go-00012a"
+
+      release "00012A", "upload"
+      assert_selector ".unit-facts", text: "Restarting", wait: 30
+      release "00012A", "reboot"
+      assert_selector ".unit-facts", text: "Connected", wait: 10
+      page.execute_script("#{unit("00012A")}.image = 'confirmed'")
+
+      installed = journaled("device.installed")
+      assert_equal [ "0.1.0+1000", "0.1.0+1765" ], installed.payload.values_at("from", "to")
+      assert_equal "go-00012a", installed.device
+      assert_no_selector ".unit-banner"
+      assert_selector ".unit-row", text: "0.1.0+1765, development · up to date"
+    end
+  end
+
   test "a Bravo that reverted names how far the new firmware got, whenever the page connects" do
     report = { check: "matched", swap: "test", request_error: 0, boots: 2, probation_boots: 1, proof: "started", reset: "watchdog" }
     in_range a_bravo(image: "reverted", from: "0.1.0+40", to: "0.1.0+44", installReport: report)
