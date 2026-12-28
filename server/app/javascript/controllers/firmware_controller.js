@@ -9,7 +9,6 @@ import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notic
 import { byCable, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
 import { say, sayNotice } from "controllers/briefing/words"
 
-const RECHECK_MS = globalThis.__skyblipTestTimings?.recheckMs ?? 5000
 const KILOBYTE = 1000
 const MS_PER_MINUTE = 60_000
 const ESTIMATE_AFTER_SHARE = 0.05
@@ -48,8 +47,6 @@ export default class extends DeviceController {
   }
 
   disconnect() {
-    clearTimeout(this.recheck)
-    clearTimeout(this.partnerRecheck)
     if (!this.preview && !location.pathname.endsWith("/firmware")) this.pairUpdate.clear()
     this.element.removeEventListener("turbo:frame-load", this.framed)
     this.element.removeEventListener("turbo:fetch-request-error", this.framed)
@@ -164,8 +161,6 @@ export default class extends DeviceController {
     this.extrasTarget.hidden = !shown || busy(state)
     this.extrasTitleTarget.hidden = !partnerSlug
     if (partnerSlug && unit) this.extrasTitleTarget.textContent = shortName(unit)
-    clearTimeout(this.recheck)
-    clearTimeout(this.partnerRecheck)
 
     if (shown) this.#renderPrimary(unit, state, partnerSlug, partner)
     this.#renderPartner(unit, partnerSlug, partner)
@@ -205,7 +200,6 @@ export default class extends DeviceController {
     this.fileTarget.disabled = !idle || Boolean(taken(unit))
     this.#progress(unit, state, { container: this.progressTarget, bar: this.barTarget, text: this.progressTextTarget })
     this.#message(unit, state, { message: this.messageTarget, report: this.reportTarget, drawnKey: "drawnMessage", includeNotes: false })
-    if (state.settling) this.recheck = setTimeout(() => unit.updater.refresh(), RECHECK_MS)
   }
 
   #renderPartner(unit, partnerSlug, partner) {
@@ -243,7 +237,6 @@ export default class extends DeviceController {
       this.partnerStatusTarget.classList.toggle("is-good", done)
       this.#progress(partner, state, { container: this.partnerProgressTarget, bar: this.partnerBarTarget, text: this.partnerProgressTextTarget })
       this.#message(partner, state, { message: this.partnerMessageTarget, report: this.partnerReportTarget, drawnKey: "partnerDrawnMessage", includeNotes: true, failure: this.partnerFailure })
-      if (state.settling) this.partnerRecheck = setTimeout(() => partner.updater.refresh(), RECHECK_MS)
     } else {
       const hasOfflineNotice = Boolean((state?.notice && inNotes(state.notice)) || this.partnerFailure)
       this.partnerStatusTarget.textContent = partner?.busy

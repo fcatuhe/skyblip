@@ -9,12 +9,14 @@ import { stayAwake } from "controllers/briefing/wake"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const UPDATING = ["asking", "confirming", "uploading", "installing", "rebooting"]
+const RECHECK_MS = globalThis.__skyblipTestTimings?.recheckMs ?? 5000
 
 export default class extends Controller {
   static targets = ["group", "groupTitle", "list", "row", "unsupported", "first", "picker", "title", "connectNew", "connectNewUsb", "setUp", "notice"]
   static values = { variant: String, current: String, devices: String, activation: String }
 
   connect() {
+    this.rechecks = new Map()
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
     this.fleet.setAutoUsb(this.currentValue !== "setup")
@@ -24,6 +26,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    for (const timer of this.rechecks.values()) clearTimeout(timer)
+    this.rechecks.clear()
     if (this.currentValue === "setup") this.fleet?.setAutoUsb(true)
     this.session.leave()
   }
@@ -114,6 +118,7 @@ export default class extends Controller {
     const units = this.fleet.units.filter(unit => unit.remembered || (unit.pending && (unit.linked || unit.attempt)))
     const known = units.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
+    this.#recheckSettling(this.fleet.units)
     this.#groups(units, bluetooth, usb)
     const settingUp = ["activate", "setup"].includes(this.currentValue)
     const protectedWork = this.fleet.hasProtectedWork
@@ -238,5 +243,23 @@ export default class extends Controller {
     const text = this.said || (arrival ? sayNotice(arrival, "arrivals", "notices") : "")
     this.noticeTarget.hidden = !text
     this.noticeTarget.textContent = text
+  }
+
+  #recheckSettling(units) {
+    const live = new Set()
+    for (const unit of units) {
+      if (!unit.linked || !unit.state?.settling) continue
+      live.add(unit)
+      if (this.rechecks.has(unit)) continue
+      this.rechecks.set(unit, setTimeout(() => {
+        this.rechecks.delete(unit)
+        if (unit.linked && unit.state?.settling) unit.updater.refresh()
+      }, RECHECK_MS))
+    }
+    for (const [unit, timer] of this.rechecks) {
+      if (live.has(unit)) continue
+      clearTimeout(timer)
+      this.rechecks.delete(unit)
+    }
   }
 }
