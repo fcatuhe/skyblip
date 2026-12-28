@@ -20,7 +20,7 @@ module ShareHelper
         "og:description" => description,
         "og:url" => canonical_url,
         "og:locale" => t("share.locale"),
-        "og:locale:alternate" => page_alternates.keys.without(I18n.locale).map { |locale| t("share.locale", locale:) },
+        "og:locale:alternate" => page_alternate_paths.keys.without(I18n.locale).map { |locale| t("share.locale", locale:) },
         "og:image" => share_image_url,
         "og:image:type" => "image/jpeg",
         "og:image:width" => ShareImages::WIDTH,

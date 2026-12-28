@@ -1,7 +1,6 @@
 import { imageEnd, readImage, versionText } from '#skyblip/image';
 import { hex } from '#skyblip/link';
 import { MeshtasticLink, boardOfModel } from '#skyblip/meshtastic';
-import { hasWebSerial } from '#skyblip/readiness';
 
 export const ESP32_S3_USB_FILTER = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 export const SKYPOST_SLOT0_OFFSET = 0x20000;
@@ -171,21 +170,6 @@ export function parseJedecFlashId(jedec) {
     ? null
     : 2 ** capacityCode;
   return { jedec: value, manufacturer, memoryType, capacityCode, flashBytes };
-}
-
-export async function requestEspPort() {
-  if (!hasWebSerial()) throw new EspFlashError('no_serial');
-  try {
-    return await navigator.serial.requestPort({ filters: [ESP32_S3_USB_FILTER] });
-  } catch (error) {
-    if (error.name === 'NotFoundError' || error.name === 'AbortError') {
-      throw new EspFlashError('cancelled', error);
-    }
-    if (error.name === 'NetworkError' || error.name === 'InvalidStateError') {
-      throw new EspFlashError('port_busy', error);
-    }
-    throw new EspFlashError('link_lost', error);
-  }
 }
 
 export function slipEncode(bytes) {

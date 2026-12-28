@@ -10,7 +10,7 @@
       <div>
         <h2><%= t "footer.choose" %></h2>
         <ul>
-          <% %w[skyblip-go features skyblip-bravo skyblip-tango compare navigation-apps buy].each do |slug| %>
+          <% %w[features skyblip-bravo skyblip-tango skyblip-go compare navigation-apps buy].each do |slug| %>
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
         </ul>
@@ -22,12 +22,21 @@
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
           <li><%= link_to t("briefing.title"), briefing_root_path %></li>
+          <li><%= link_to t("changelog.nav_title"), changelog_path_for %></li>
+        </ul>
+      </div>
+      <div>
+        <h2><%= t "footer.understand" %></h2>
+        <ul>
+          <% %w[blog see-and-avoid ads-l].each do |slug| %>
+            <li><%= link_to_page slug, label_type: :nav %></li>
+          <% end %>
         </ul>
       </div>
       <div>
         <h2><%= t "footer.project" %></h2>
         <ul>
-          <% %w[about roadmap blog see-and-avoid ads-l].each do |slug| %>
+          <% %w[about roadmap].each do |slug| %>
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
           <li><%= link_to "GitHub", Rails.configuration.x.repository_url %></li>

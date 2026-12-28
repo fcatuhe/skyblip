@@ -25,6 +25,7 @@
     <section class="firmware-changes" data-firmware-target="changes" hidden>
       <h2><%= t("briefing.firmware.changes") %></h2>
       <div class="firmware-change-list" data-firmware-target="changeList"></div>
+      <p class="note"><%= link_to t("changelog.full_history"), changelog_path_for %></p>
     </section>
 
     <% if @product.ground? %>

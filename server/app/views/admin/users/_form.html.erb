@@ -16,8 +16,10 @@
   <%= form.label :email %>
   <%= form.email_field :email, required: true, autocomplete: "off" %>
 
-  <%= form.label :role %>
-  <%= form.select :role, User.roles.keys %>
+  <% if user.new_record? || Current.user.can_administer?(user) %>
+    <%= form.label :role %>
+    <%= form.select :role, User.roles.keys %>
+  <% end %>
 
   <%= form.label :password, user.new_record? ? "Password" : "New password, blank to keep it" %>
   <%= form.password_field :password, required: user.new_record?, minlength: 12, maxlength: 72, autocomplete: "new-password" %>

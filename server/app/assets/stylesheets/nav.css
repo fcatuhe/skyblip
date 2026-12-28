@@ -137,6 +137,29 @@
 
   .site-nav-panel .site-nav-links a[aria-current] { border-inline-start-color: var(--blip); }
 
+  .site-nav-owners {
+    margin-block-start: var(--space-xs);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--card-border);
+  }
+
+  .site-nav-group-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sky-deep);
+    margin: 0 0 var(--space-xs);
+    padding-inline: var(--space-s);
+  }
+
+  .site-nav-panel .site-nav-links--owners a small {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
   html:has(.site-nav-panel:modal) { overflow: hidden; }
 
   @media (prefers-reduced-motion: no-preference) {

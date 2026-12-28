@@ -51,6 +51,25 @@ class Admin::ErrorsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "sends a visitor to sign-in and forbids a user who is not an admin" do
+    expire_challenge
+    error = Event::Error.since(1.day.ago).sole
+
+    delete session_path
+    get admin_errors_path
+    assert_redirected_to new_session_path
+
+    get admin_error_path(error.fingerprint)
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:amelie)
+    get admin_errors_path
+    assert_response :forbidden
+
+    get admin_error_path(error.fingerprint)
+    assert_response :forbidden
+  end
+
   private
     def expire_challenge = Rails.error.report(RuntimeError.new("the challenge expired"), handled: true)
 end

@@ -520,7 +520,7 @@
     <loc>https://skyblip.eu/buy</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -531,7 +531,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/compare</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -1220,7 +1220,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/installieren</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -1248,7 +1248,7 @@
     <loc>https://skyblip.eu/de/kaufen</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -1337,7 +1337,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -1376,7 +1376,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/vergleich</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -1984,7 +1984,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/comparativa</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -1999,7 +1999,7 @@
     <loc>https://skyblip.eu/es/comprar</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -2062,7 +2062,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/instalar</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -2218,7 +2218,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -2313,6 +2313,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/geplande-projecten"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/planowane-projekty"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/acheter</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/kopa"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/kopen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/kup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/ads-l</loc>
@@ -2849,7 +2862,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/comparatif</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -2973,7 +2986,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/installer</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -3050,21 +3063,8 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
-    <loc>https://skyblip.eu/fr/s-equiper</loc>
-    <lastmod>2026-12-19</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/kopa"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/kopen"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/kup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
-  </url>
-  <url>
     <loc>https://skyblip.eu/fr/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -3168,7 +3168,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/install</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -3222,7 +3222,7 @@
     <loc>https://skyblip.eu/it/acquista</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -3753,7 +3753,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/confronto</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -3818,7 +3818,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/installa</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -3961,7 +3961,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -4678,7 +4678,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/installeren</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -4719,7 +4719,7 @@
     <loc>https://skyblip.eu/nl/kopen</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -4808,7 +4808,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -4847,7 +4847,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/vergelijken</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -5532,7 +5532,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/instalacja</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -5547,7 +5547,7 @@
     <loc>https://skyblip.eu/pl/kup</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -5649,7 +5649,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/porownanie</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -5714,7 +5714,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -6373,7 +6373,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/installera</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
@@ -6399,7 +6399,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/jamfor</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
@@ -6453,7 +6453,7 @@
     <loc>https://skyblip.eu/sv/kopa</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -6633,7 +6633,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
@@ -6685,7 +6685,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/tango</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>

@@ -5,7 +5,7 @@ import { StationReadiness } from "controllers/briefing/station_readiness"
 import { sayNotice } from "controllers/briefing/words"
 
 export default class extends DeviceController {
-  static targets = ["status", "readiness", "title", "form", "fields", "advanced", "message", "save"]
+  static targets = ["status", "readiness", "title", "form", "fields", "message", "save"]
 
   connect() {
     this.stationForm = new StationForm(this.formTarget)

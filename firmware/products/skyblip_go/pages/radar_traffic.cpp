@@ -165,26 +165,16 @@ struct DashPen {
     }
 
     void stroke(int x1, int y1) {
-        int at_x = x, at_y = y;
-        const int delta_x = x1 > at_x ? x1 - at_x : at_x - x1;
-        const int delta_y = y1 > at_y ? y1 - at_y : at_y - y1;
-        const int step_x = at_x < x1 ? 1 : -1, step_y = at_y < y1 ? 1 : -1;
+        const int delta_x = x1 > x ? x1 - x : x - x1;
+        const int delta_y = y1 > y ? y1 - y : y - y1;
         const bool steep = delta_y >= delta_x;
-        int error = delta_x - delta_y;
-        if (fresh) dash(at_x, at_y, steep);
-        fresh = false;
-        while (at_x != x1 || at_y != y1) {
-            const int doubled_error = 2 * error;
-            if (doubled_error > -delta_y) {
-                error -= delta_y;
-                at_x += step_x;
-            }
-            if (doubled_error < delta_x) {
-                error += delta_x;
-                at_y += step_y;
-            }
-            dash(at_x, at_y, steep);
-        }
+        bool first = true;
+        ui::walk_line(x, y, x1, y1, [&](int at_x, int at_y) {
+            const bool skip = first && !fresh;
+            first = false;
+            fresh = false;
+            if (!skip) dash(at_x, at_y, steep);
+        });
     }
 };
 
@@ -236,23 +226,10 @@ bool in_corner(const CornerOverlay& corners, int x, int y) {
 
 void line_clipped(ui::Canvas& canvas, int x0, int y0, int x1, int y1, int ring, bool clip_ring,
                   const CornerOverlay& corners) {
-    const int delta_x = x1 > x0 ? x1 - x0 : x0 - x1, delta_y = y1 > y0 ? y1 - y0 : y0 - y1;
-    const int step_x = x0 < x1 ? 1 : -1, step_y = y0 < y1 ? 1 : -1;
-    int error = delta_x - delta_y;
-    for (;;) {
-        const bool within = !clip_ring || pixel_within(x0, y0, ring - kRingWidth);
-        if (within && !in_corner(corners, x0, y0)) canvas.set_pixel(x0, y0, true);
-        if (x0 == x1 && y0 == y1) return;
-        const int doubled_error = 2 * error;
-        if (doubled_error > -delta_y) {
-            error -= delta_y;
-            x0 += step_x;
-        }
-        if (doubled_error < delta_x) {
-            error += delta_x;
-            y0 += step_y;
-        }
-    }
+    ui::walk_line(x0, y0, x1, y1, [&](int x, int y) {
+        const bool within = !clip_ring || pixel_within(x, y, ring - kRingWidth);
+        if (within && !in_corner(corners, x, y)) canvas.set_pixel(x, y, true);
+    });
 }
 
 void draw_leader(ui::Canvas& canvas, const RadarSnapshot& snapshot, const RadarTarget& target,

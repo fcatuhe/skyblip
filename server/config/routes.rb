@@ -88,6 +88,7 @@ Rails.application.routes.draw do
   get "fr/briefing(/*path)", format: false, to: redirect { |_params, request| request.fullpath.delete_prefix("/fr") }
   get "features", to: redirect("/go")
   get "fr/fonctionnalites", to: redirect("/fr/go")
+  get "fr/s-equiper", to: redirect("/fr/acheter")
   get "simple-comme-bonjour", to: redirect("/fr/et-voila")
   get "ads-l-registry", to: redirect("/easa/ads-l/registry")
   get "ads-l-registry/nmea", to: redirect("/easa/ads-l/nmea")

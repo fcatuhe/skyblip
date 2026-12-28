@@ -3,7 +3,7 @@ title: "Installera skyBlip från webbläsaren"
 nav_title: Installera
 slug: installera
 description: "Installera skyBlip på Go eller Bravo med dator, Chrome eller Edge och en USB-C-kabel. Anslut via Bluetooth, USB-kabel eller från en Android-telefon."
-updated_on: "2026-12-25"
+updated_on: "2026-12-28"
 ---
 
 <header class="page-hero">
@@ -39,6 +39,7 @@ updated_on: "2026-12-25"
 <section id="connected" class="band">
   <h2 class="section-title">Bra att veta</h2>
   <p>En ny Go aktiveras i Briefing, utan konto. Bravo behöver ingen aktivering.</p>
+  <p>Go och Go+ körs på en <%= link_to_page "blog/lilygo-t-echo", label: "LilyGO T-Echo eller T-Echo Plus (868 MHz) med BME280" %>. Bravo körs på en <%= link_to_page "skyblip-bravo", label: "Seeed SenseCAP MeshTracker X1" %>.</p>
   <p>Har datorn Bluetooth ansluter Briefing via Bluetooth. När enheten är klar erbjuder Briefing även en kod (datorn kopplas först bort) så att du kan öppna den i Chrome på en Android-telefon och ändra inställningar på flygfältet.</p>
   <p>Saknar datorn Bluetooth? Med skyBlip 0.8.6 eller senare visar Briefing efter installationen två val: skanna koden med en Android-telefon och öppna länken i Chrome så att du kan ändra inställningar på språng (en ny Go ber om ett knapptryck), eller om du har en iPhone eller saknar Android-telefon, slutför på datorn med USB-kabeln.</p>
   <p>För en Tango installerar du båda enheterna och parar sedan ihop dem i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Utan Bluetooth på datorn kopplar du in båda enheterna samtidigt för att para ihop dem.</p>

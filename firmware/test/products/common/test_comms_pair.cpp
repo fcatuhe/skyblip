@@ -180,3 +180,70 @@ TEST_CASE("pair: a stale pairing_ended never cancels a newer untaken request") {
     REQUIRE(desk.link.sent.size() == after_new + 1);
     CHECK(link_text(desk.link.last().bytes) == config_acknowledgement(true, "paired"));
 }
+
+TEST_CASE("pair: a pairing verdict waits for a held reply to drain instead of dropping") {
+    Desk desk(common::PairingSide::Go);
+    desk.trust();
+    REQUIRE(desk.pair(kBravoTag) == config_acknowledgement(true, "pair"));
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
+
+    desk.link.hold_session(1, true);
+    const size_t before = desk.link.sent.size();
+    desk.say("{\"command\":\"get\"}");
+    REQUIRE(desk.config.replying());
+    desk.config.pairing_ended(link::Reason::Paired);
+    CHECK(desk.config.link_drops() == 0);
+
+    desk.link.hold_session(1, false);
+    desk.config.resume_replies(100);
+    desk.config.tick(100);
+    REQUIRE(desk.link.sent.size() == before + 2);
+    CHECK(link_text(desk.link.sent[before].bytes).find("\"command\":\"config\"") !=
+          std::string::npos);
+    CHECK(link_text(desk.link.sent[before + 1].bytes) == config_acknowledgement(true, "paired"));
+    CHECK(desk.config.link_drops() == 0);
+}
+
+TEST_CASE("pair: a replacement pair under backpressure delivers cancelled then pair in order") {
+    Desk desk(common::PairingSide::Go);
+    desk.trust();
+    REQUIRE(desk.pair(kBravoTag) == config_acknowledgement(true, "pair"));
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
+
+    desk.link.hold_session(1, true);
+    const size_t before = desk.link.sent.size();
+    desk.say("{\"command\":\"pair\",\"tag\":439}");
+    CHECK(desk.config.link_drops() == 0);
+    REQUIRE(desk.config.take_pair_request() == 0x01B7);
+
+    desk.link.hold_session(1, false);
+    desk.config.resume_replies(100);
+    desk.config.tick(100);
+    REQUIRE(desk.link.sent.size() == before + 2);
+    CHECK(link_text(desk.link.sent[before].bytes) == config_acknowledgement(false, "cancelled"));
+    CHECK(link_text(desk.link.sent[before + 1].bytes) == config_acknowledgement(true, "pair"));
+    CHECK(desk.config.link_drops() == 0);
+}
+
+TEST_CASE(
+    "pair: a queued verdict for a dropped peer never reaches a new peer on the same session") {
+    Desk desk(common::PairingSide::Go);
+    desk.trust();
+    REQUIRE(desk.pair(kBravoTag) == config_acknowledgement(true, "pair"));
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
+
+    desk.link.hold_session(1, true);
+    desk.say("{\"command\":\"get\"}");
+    REQUIRE(desk.config.replying());
+    desk.config.pairing_ended(link::Reason::Paired);
+
+    desk.config.on_link_down(events::LinkDown{1, kFirstConnection});
+    desk.link.drop_link(1);
+    desk.link.hold_session(1, false);
+    desk.link.raise_link(1);
+    const size_t after_reconnect = desk.link.sent.size();
+    desk.config.resume_replies(200);
+    desk.config.tick(200);
+    CHECK(desk.link.sent.size() == after_reconnect);
+    CHECK(desk.config.link_drops() == 0);
+}

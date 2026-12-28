@@ -83,12 +83,3 @@ export function installedNames(product, tag) {
 export function isSkypostName(name) {
   return typeof name === 'string' && (/^skyPost\b/.test(name) || /^activate [0-9A-F]+ skyPost$/.test(name));
 }
-
-export function stationSlugOfName(name) {
-  const slug = slugOf(name);
-  return slug?.startsWith('post-') ? slug : null;
-}
-
-export function stationSlugOf(address) {
-  return address ? assignedSlug('skypost', address) : null;
-}

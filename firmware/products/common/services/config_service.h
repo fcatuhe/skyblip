@@ -138,11 +138,12 @@ class ConfigService {
 
     void tick(uint32_t now_ms);
 
-    void resume_replies(uint32_t now_ms) { channel_.resume(now_ms); }
-    bool replying() const { return channel_.replying(); }
-    bool busy_for_push() const {
-        return channel_.replying() || refusal_owed_.has_value() || install_held_;
+    void resume_replies(uint32_t now_ms) {
+        channel_.resume(now_ms);
+        flush_pairing_acks();
     }
+    bool replying() const { return channel_.replying() || pairing_ack_count_ > 0; }
+    bool busy_for_push() const { return replying() || refusal_owed_.has_value() || install_held_; }
     int payload_bytes() const { return channel_.payload_bytes(); }
     Status broadcast_frame(const uint8_t* frame, int bytes) {
         return channel_.broadcast(frame, bytes);
@@ -340,6 +341,9 @@ class ConfigService {
     void request_capture(const cbor::Reader& frame);
     void request_pairing(const cbor::Reader& frame);
     void start_pairing(uint16_t tag);
+    void deliver_pairing_ack(const events::Peer& peer, bool accepted, link::Reason reason);
+    void flush_pairing_acks();
+    void drop_pairing_acks_for(const events::Peer& peer);
     void note_upload_finished();
     void install_received_image();
     void refuse_landing(link::Reason reason);
@@ -393,6 +397,14 @@ class ConfigService {
     std::optional<uint16_t> pair_requested_{};
     uint16_t staged_pair_tag_{0};
     std::optional<events::Peer> pairing_peer_{};
+    struct PairingAck {
+        events::Peer peer{0, 0};
+        bool accepted{false};
+        link::Reason reason{link::Reason::Cancelled};
+    };
+    static constexpr int kMaxPairingAcks = 3;
+    std::array<PairingAck, kMaxPairingAcks> pairing_acks_{};
+    int pairing_ack_count_{0};
     Pending pending_{Pending::None};
     bool refused_on_device_{false};
     bool prompt_enrolls_{false};

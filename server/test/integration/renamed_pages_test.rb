@@ -27,6 +27,14 @@ class RenamedPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/fr/go"
   end
 
+  test "the old French buy address leads permanently to /fr/acheter" do
+    get "/fr/s-equiper"
+    assert_response :moved_permanently
+    assert_redirected_to "/fr/acheter"
+    follow_redirect!
+    assert_response :success
+  end
+
   test "simple-comme-bonjour, the address shared with French pilots, leads to the French two clicks page" do
     get "/simple-comme-bonjour"
     assert_response :moved_permanently

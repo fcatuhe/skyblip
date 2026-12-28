@@ -101,7 +101,51 @@ updated_on: "2026-12-27"
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Apri il simulatore completo", class: "button button--primary" %></p>
 </section>
 
-<section id="journey" class="band">
+<section id="questions" class="band">
+  <h2 class="section-title">Le tue domande <span class="highlight">prima di equipaggiarti</span></h2>
+  <div class="faq">
+    <details>
+      <summary>Servono sia un Go sia un Bravo?</summary>
+      <p>No. Un Go da solo trasmette la tua posizione e mostra il traffico ADS&#8209;L e FLARM. Bravo aggiunge soltanto il traffico ADS&#8209;B. Non trasmette nulla: con un Bravo da solo, nessuno ti vede.</p>
+    </details>
+    <details>
+      <summary>Chi mi vede?</summary>
+      <p>Tutti i ricevitori ADS&#8209;L a portata: un altro Go, gli altri dispositivi ADS&#8209;L, i FLARM con ADS&#8209;L attivo, come il PowerFLARM Flex, e le stazioni a terra OGN, che ti inoltrano ad app come SafeSky. Il Go riceve il FLARM ma non trasmette in FLARM. Il radar del controllo del traffico aereo non mostra l&rsquo;ADS&#8209;L: mantieni il transponder richiesto dal tuo spazio aereo. <%= tech_ref_link "blog/who-sees-ads-l", label: "Chi vede l'ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Perché l&rsquo;ADS&#8209;L e non l&rsquo;ADS&#8209;B?</summary>
+      <p>L&rsquo;ADS&#8209;L trasmette a 25&nbsp;mW, quindi un dispositivo tascabile dura tutta la giornata a batteria, e non richiede alcuna certificazione. L&rsquo;ADS&#8209;B richiede un transponder certificato da 70&nbsp;W o più, e nell&rsquo;UE l&rsquo;ADS&#8209;B portatile non può trasmettere. Con Bravo vedi comunque gli aerei ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Perché l'ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Quali app mostrano il traffico?</summary>
+      <p>SDVFR Next, SkyDemon, EasyVFR e le altre app che leggono il traffico FLARM via Bluetooth. Connettiti dall&rsquo;app, senza abbinamento nelle impostazioni del telefono. Niente Wi&#8209;Fi né GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "App di navigazione compatibili" %>.</p>
+    </details>
+    <details>
+      <summary>Quanto dura la batteria?</summary>
+      <p>Sul nostro banco, al parcheggio, un Go è durato 18&nbsp;ore e un Go+ 49&nbsp;ore con una carica. Il Go funziona anche collegato al suo cavo USB&#8209;C per tutto il volo. <%= link_to_page "power", label: "Alimentazione e batteria" %>.</p>
+    </details>
+    <details>
+      <summary>Uso già SafeSky. Perché aggiungere un Go?</summary>
+      <p>SafeSky ha bisogno della copertura mobile. Il Go funziona da aeromobile ad aeromobile anche senza, e ti rende visibile a tutti i ricevitori ADS&#8209;L intorno a te. I due funzionano fianco a fianco. <%= tech_ref_link "blog/network-or-radio", label: "Rete o radio" %>.</p>
+    </details>
+    <details>
+      <summary>Serve un abbonamento?</summary>
+      <p>No. Acquisti il dispositivo. La trasmissione della posizione, il traffico, gli avvisi e gli aggiornamenti non richiedono un abbonamento.</p>
+    </details>
+    <details>
+      <summary>È certificato?</summary>
+      <p>No. skyBlip è un ausilio non certificato alla sorveglianza visiva. Continua a guardare fuori. Un aeromobile non compare se il dispositivo non riceve un segnale compatibile. Mantieni anche gli apparati richiesti per il tuo volo.</p>
+    </details>
+    <details>
+      <summary>Posso tornare al software originale?</summary>
+      <p>Sì. skyBlip lascia intatto il programma che serve a installare il software. Il software originale di ciascun dispositivo si scarica dal sito del rispettivo produttore per reinstallarlo.</p>
+    </details>
+  </div>
+  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <p class="signature">Altre risposte nelle pagine <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> e <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
+</section>
+
+<section id="journey" class="band band--tint">
   <h2 class="section-title">Dalla scatola <span class="highlight">al tuo primo volo</span></h2>
   <p class="section-intro">Aereo leggero, ultraleggero, aliante o parapendio: tre passaggi, nulla da saldare.</p>
   <div class="journey">
@@ -123,7 +167,7 @@ updated_on: "2026-12-27"
   </div>
 </section>
 
-<section id="who" class="band band--tint">
+<section id="who" class="band">
   <h2 class="section-title">Pensato per <span class="highlight">il tuo modo di volare</span></h2>
   <div class="resource-cards">
     <article>
@@ -169,65 +213,4 @@ updated_on: "2026-12-27"
     </blockquote>
   </div>
   <p class="signature"><%= link_to_page "about", label: "Leggi il nostro impegno", anchor: "pledge" %></p>
-</section>
-
-<section id="questions" class="band">
-  <h2 class="section-title">Le tue domande <span class="highlight">prima di equipaggiarti</span></h2>
-  <div class="faq">
-    <details>
-      <summary>Servono sia un Go sia un Bravo?</summary>
-      <p>No. Un Go da solo trasmette la tua posizione e mostra il traffico ADS&#8209;L e FLARM. Bravo aggiunge soltanto il traffico ADS&#8209;B. Non trasmette nulla: con un Bravo da solo, nessuno ti vede.</p>
-    </details>
-    <details>
-      <summary>Chi mi vede?</summary>
-      <p>Tutti i ricevitori ADS&#8209;L a portata: un altro Go, gli altri dispositivi ADS&#8209;L, i FLARM con ADS&#8209;L attivo, come il PowerFLARM Flex, e le stazioni a terra OGN, che ti inoltrano ad app come SafeSky. Il Go riceve il FLARM ma non trasmette in FLARM. Il radar del controllo del traffico aereo non mostra l&rsquo;ADS&#8209;L: mantieni il transponder richiesto dal tuo spazio aereo. <%= link_to_page "blog/who-sees-ads-l", label: "Chi vede l'ADS-L" %>.</p>
-    </details>
-    <details>
-      <summary>Perché l&rsquo;ADS&#8209;L e non l&rsquo;ADS&#8209;B?</summary>
-      <p>L&rsquo;ADS&#8209;L trasmette a 25&nbsp;mW, quindi un dispositivo tascabile dura tutta la giornata a batteria, e non richiede alcuna certificazione. L&rsquo;ADS&#8209;B richiede un transponder certificato da 70&nbsp;W o più, e nell&rsquo;UE l&rsquo;ADS&#8209;B portatile non può trasmettere. Con Bravo vedi comunque gli aerei ADS&#8209;B. <%= link_to_page "blog/why-ads-l", label: "Perché l'ADS-L" %>.</p>
-    </details>
-    <details>
-      <summary>Quali app mostrano il traffico?</summary>
-      <p>SDVFR Next, SkyDemon, EasyVFR e le altre app che leggono il traffico FLARM via Bluetooth. Connettiti dall&rsquo;app, senza abbinamento nelle impostazioni del telefono. Niente Wi&#8209;Fi né GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "App di navigazione compatibili" %>.</p>
-    </details>
-    <details>
-      <summary>Quanto dura la batteria?</summary>
-      <p>Sul nostro banco, al parcheggio, un Go è durato 18&nbsp;ore e un Go+ 49&nbsp;ore con una carica. Il Go funziona anche collegato al suo cavo USB&#8209;C per tutto il volo. <%= link_to_page "power", label: "Alimentazione e batteria" %>.</p>
-    </details>
-    <details>
-      <summary>Uso già SafeSky. Perché aggiungere un Go?</summary>
-      <p>SafeSky ha bisogno della copertura mobile. Il Go funziona da aeromobile ad aeromobile anche senza, e ti rende visibile a tutti i ricevitori ADS&#8209;L intorno a te. I due funzionano fianco a fianco. <%= link_to_page "blog/network-or-radio", label: "Rete o radio" %>.</p>
-    </details>
-    <details>
-      <summary>Serve un abbonamento?</summary>
-      <p>No. Acquisti il dispositivo. La trasmissione della posizione, il traffico, gli avvisi e gli aggiornamenti non richiedono un abbonamento.</p>
-    </details>
-    <details>
-      <summary>È certificato?</summary>
-      <p>No. skyBlip è un ausilio non certificato alla sorveglianza visiva. Continua a guardare fuori. Un aeromobile non compare se il dispositivo non riceve un segnale compatibile. Mantieni anche gli apparati richiesti per il tuo volo.</p>
-    </details>
-    <details>
-      <summary>Posso tornare al software originale?</summary>
-      <p>Sì. skyBlip lascia intatto il programma che serve a installare il software. Il software originale di ciascun dispositivo si scarica dal sito del rispettivo produttore per reinstallarlo.</p>
-    </details>
-  </div>
-  <p class="signature">Altre risposte nelle pagine <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> e <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
-</section>
-
-<section id="resources" class="band band--tint">
-  <h2 class="section-title">Per saperne <span class="highlight">di più</span></h2>
-  <div class="resource-cards">
-    <article>
-      <h3><%= link_to_page "guides", label: "Guide" %></h3>
-      <p>Installa il tuo dispositivo, leggi il radar e la spia, fissalo in cabina e scopri come la radio condivide ogni secondo.</p>
-    </article>
-    <article>
-      <h3><%= link_to_page "blog", label: "Blog" %></h3>
-      <p>Risposte più lunghe alle domande dei piloti sui forum: ADS&#8209;L o ADS&#8209;B, rete o radio, tascabile o installato.</p>
-    </article>
-    <article>
-      <h3><%= link_to_page "compare", label: "Confronto" %></h3>
-      <p>skyBlip accanto all&rsquo;AERO Tracker, al PowerFLARM, al Funke TM350 e a SafeSky: cosa trasmette, cosa riceve e quanto costa ciascuno.</p>
-    </article>
-  </div>
 </section>

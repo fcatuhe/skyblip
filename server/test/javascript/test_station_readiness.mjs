@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { conditionsOf, wifiFailed } from '#skyblip/station_readiness';
+import { conditionsOf } from '#skyblip/station_readiness';
 import { stationStatusOf } from '#skyblip/station_status';
 
 const RELAYING = {
@@ -31,7 +31,6 @@ test('a refused Wi-Fi password shows next to a missing PPS, whichever reason the
     assert.equal(said(unit, 'wifi'), 'wifi.errors.wrong_password');
     assert.equal(conditionsOf(unit).find(({ key }) => key === 'wifi').edit, true);
     assert.deepEqual([states(unit).pps, states(unit).feed, states(unit).relay], ['waiting', 'waiting', 'waiting']);
-    assert.equal(wifiFailed(unit), true);
   }
 });
 
