@@ -75,4 +75,20 @@ class Admin::Analytics::VisitorsControllerTest < ActionDispatch::IntegrationTest
     get admin_analytics_visitor_path("pilot")
     assert_select ".admin-visitor-users li", text: "User #{gone.id}"
   end
+
+  test "sends a visitor to sign-in and forbids a user who is not an admin" do
+    delete session_path
+    get admin_analytics_visitors_path
+    assert_redirected_to new_session_path
+
+    get admin_analytics_visitor_path("pilot-token")
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:amelie)
+    get admin_analytics_visitors_path
+    assert_response :forbidden
+
+    get admin_analytics_visitor_path("pilot-token")
+    assert_response :forbidden
+  end
 end

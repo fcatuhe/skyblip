@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 
 namespace skyblip::go {
 
@@ -74,6 +75,8 @@ void draw_body(ui::Canvas& canvas, Heading heading, bool keys, const BodyLine* l
 void draw_body_above(ui::Canvas& canvas, Heading heading, int bottom, const BodyLine* lines,
                      int count);
 void draw_foot_line(ui::Canvas& canvas, const char* text);
+void draw_tight_title(ui::Canvas& canvas, const CornerPatch marks[2], int left_x, int right_end,
+                      int title_y, const char* title, const char* short_title, const char* readout);
 
 }
 

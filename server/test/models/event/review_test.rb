@@ -184,9 +184,29 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal({ "0.8.5+3795" => 3, "0.8.4+3552" => 1, "0.8.5+4003" => 1 }, firmware[:running])
   end
 
+  test "requests count 5xx responses by action and status, alongside the slowest actions" do
+    request_completed "Releases::AssetsController", "show", status: 502, duration_ms: 420.5
+    request_completed "Releases::AssetsController", "show", status: 502, duration_ms: 410.0
+    request_completed "Briefing::ReleasesController", "show", status: 503, duration_ms: 120.0
+    request_completed "Content::PagesController", "show", status: 200, duration_ms: 15.0
+    request_completed "Content::PagesController", "show", status: 404, duration_ms: 5.0
+
+    requests = Event::Review.new.requests
+
+    assert_equal 5, requests[:count]
+    assert_equal 3, requests[:server_errors]
+    assert_equal({ "Releases::AssetsController#show 502" => 2, "Briefing::ReleasesController#show 503" => 1 }, requests[:server_errors_by_action])
+    assert_equal "Releases::AssetsController#show", requests[:slowest_p90_ms].keys.first
+    assert_equal 420.5, requests[:slowest_p90_ms]["Releases::AssetsController#show"][:p90]
+  end
+
   private
     def answered(method, tool: nil, path: "/admin/mcp")
       Event.create! name: "mcp.answered", payload: { method:, tool: }.compact, context: { path: }, occurred_at: 1.minute.ago
+    end
+
+    def request_completed(controller, action, status:, duration_ms:)
+      Event.create! name: "action_controller.request_completed", payload: { controller:, action:, status:, duration_ms: }, occurred_at: 1.minute.ago
     end
 
     def journey(browser, name, at, device: "go-00012a", **payload)

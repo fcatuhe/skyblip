@@ -102,11 +102,63 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:francois)
 
     assert_difference -> { User.count }, -1 do
-      delete admin_user_path(users(:amelie))
+      assert_event_reported "user.destroyed", payload: { person_id: users(:amelie).id, by_id: users(:francois).id } do
+        delete admin_user_path(users(:amelie))
+      end
     end
     assert_redirected_to admin_users_path
 
     delete admin_user_path(users(:francois))
     assert_response :forbidden
+  end
+
+  test "never lets the signed-in admin demote herself, and hides her role field on edit" do
+    tokens = connect(client_id: CLAUDE_CODE)
+
+    get edit_admin_user_path(users(:francois))
+    assert_response :success
+    assert_select "select[name='user[role]']", count: 0
+
+    get edit_admin_user_path(users(:amelie))
+    assert_response :success
+    assert_select "select[name='user[role]']", count: 1
+
+    patch admin_user_path(users(:francois)), params: { user: { role: "user" } }
+
+    assert_response :forbidden
+    assert users(:francois).reload.admin?
+    mcp "tools/list", token: tokens.fetch("access_token")
+    assert_response :success
+  end
+
+  test "rejects an unknown role with unprocessable content instead of raising" do
+    sign_in_as users(:francois)
+
+    post admin_users_path, params: { user: { first_name: "Jean", last_name: "Mermoz", email: "jean@aeropostale.test",
+                                             role: "owner", password: "a-long-password", password_confirmation: "a-long-password" } }
+    assert_response :unprocessable_content
+
+    patch admin_user_path(users(:amelie)), params: { user: { role: "owner" } }
+    assert_response :unprocessable_content
+    assert users(:amelie).reload.user?
+  end
+
+  test "emits user.created and user.role_changed, and demoting another admin disconnects her agents" do
+    users(:amelie).update!(role: :admin)
+    tokens = connect(as: users(:amelie), client_id: CLAUDE_CODE)
+    sign_in_as users(:francois)
+
+    assert_event_reported "user.created" do
+      post admin_users_path, params: { user: { first_name: "Jean", last_name: "Mermoz", email: "jean@aeropostale.test",
+                                               role: "user", password: "a-long-password", password_confirmation: "a-long-password" } }
+    end
+
+    assert_event_reported "user.role_changed", payload: { person_id: users(:amelie).id, was: "admin", role: "user", by_id: users(:francois).id } do
+      patch admin_user_path(users(:amelie)), params: { user: { role: "user" } }
+    end
+
+    assert_empty users(:amelie).oauth_grants.reload
+    mcp "tools/list", token: tokens.fetch("access_token")
+    assert_response :unauthorized
   end
 end

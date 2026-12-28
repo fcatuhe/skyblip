@@ -1,0 +1,6 @@
+<% content_for :subnav do %>
+  <nav class="device-tabs" aria-label="<%= t "footer.project" %>">
+    <%= link_to t("changelog.nav_title"), changelog_path_for, "aria-current": ("page" if controller_path == "content/changelogs") %>
+    <%= link_to_page "roadmap", label_type: :nav, "aria-current": ("page" if on_page?("roadmap")) %>
+  </nav>
+<% end %>

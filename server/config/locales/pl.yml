@@ -5,6 +5,8 @@ pl:
     devices: "Urządzenia"
     open: "Otwórz menu"
     close: "Zamknij menu"
+    have_one: "Masz już skyBlipa?"
+    briefing_hint: "Instalacja, ustawienia, aktualizacje"
   cta:
     prompt: "Chcesz wypróbować teraz czy kupić urządzenie?"
     try: "Wypróbuj online"
@@ -559,6 +561,7 @@ pl:
     open_source: "Open source, bez abonamentu, bez konta."
     choose: "Wybierz"
     use: "Używaj"
+    understand: "Zrozumieć"
     project: "Projekt"
     question: "Pytanie? Uwaga?"
     write_html: "Napisz do nas na %{email} lub na %{github}."
@@ -643,3 +646,79 @@ pl:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Jedno źródło granic U-space, stref UAS i dynamicznych zmian ATC."
     cisp_sub_2: "Publikowane w AIP i udostępniane wszystkim konkurującym USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+    month_names: [~, "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
+  sheets:
+    label: "Zrozumieć"
+    heading_home: "Głębiej o pytaniach technicznych"
+    count_of: "%{shown} z %{total}"
+    all_link: "Wszystkie %{count} artykuły →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 źródło"
+      few: "%{count} źródeł"
+      many: "%{count} źródeł"
+      other: "%{count} źródeł"
+    updated: "Zaktualizowano %{date}"
+    footer_note: "Rzetelne odpowiedzi ze źródłami na pytania pilotów"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "SIEĆ"
+      air_to_air: "Powietrze"
+      cell_ground: "4G / ziemia"
+      two_radios_power: "2 osobne radia · ~0,3 W łącznie"
+      band_m: "Pasmo M"
+      band_o: "Pasmo O"
+      listen_5ms: "Nasłuch 5 ms"
+      frame_464ms: "Ramka 4,64 ms"
+  qa_groups:
+    label: "Tematy"
+    count:
+      one: "1 artykuł"
+      few: "%{count} artykułów"
+      many: "%{count} artykułów"
+      other: "%{count} artykułów"
+    visibility:
+      short: "Kto kogo widzi?"
+      title: "Kto mnie widzi, a kogo widzę ja?"
+    equipment:
+      short: "Jaki sprzęt wybrać?"
+      title: "Jaki sprzęt pasuje do mojego latania?"
+    cockpit:
+      short: "Telefon i kokpit"
+      title: "Czy zadziała z moim telefonem i kokpitem?"
+    limits:
+      short: "Gdzie są granice?"
+      title: "Gdzie to przestaje działać?"
+    future:
+      short: "Dokąd zmierza ADS-L?"
+      title: "Dokąd zmierza ADS-L?"
+  changelog:
+    nav_title: "Nowości"
+    page_title: "Nowości w skyBlip"
+    heading: "Nowości"
+    subtitle: "Stabilne wydania oprogramowania dla Go i Bravo oraz widoczne ulepszenia Briefingu i strony."
+    description: "Stabilne wydania firmware skyBlip Go i Bravo oraz aktualizacje Briefingu i strony."
+    badges:
+      firmware: "Firmware Go i Bravo"
+      site: "Briefing i strona"
+    update_in_briefing: "Zaktualizuj w Briefingu"
+    github_notes: "Pliki i notatki techniczne na GitHubie"
+    full_history: "Pełna historia wydań"
+    firmware_unavailable_html: "Nie udało się teraz pobrać wydań firmware z %{github}. Możesz je przeczytać bezpośrednio tam."
+    site_entries:
+      - date: "2026-12-27"
+        title: "Prostsze menu i artykuły pogrupowane tematycznie"
+        changes:
+          - "Dział artykułów technicznych nazywa się teraz Zrozumieć i dzieli wszystkie teksty na pięć tematów."
+          - "Dodano stronę Nowości obok Wkrótce, aby śledzić stabilne wydania bez przeglądania GitHuba."
+      - date: "2026-12-25"
+        title: "Briefing: połączenie USB i wspólna aktualizacja Tango"
+        changes:
+          - "W Briefingu można teraz podłączyć urządzenie kablem USB obok Bluetooth."
+          - "Briefing prowadzi teraz przez wspólną aktualizację sparowanego Go i Bravo."

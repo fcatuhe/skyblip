@@ -125,5 +125,5 @@ updated_on: "2026-12-27"
       <p>Le Go donne des avis de trafic dans un seul anneau de 3&nbsp;km et 300&nbsp;m. Il ne donne aucun avis au sol et oublie une cible après six messages manqués. Le guide aborde aussi le vol en formation.</p>
     </article>
   </div>
-  <p class="signature">D&rsquo;autres questions&nbsp;? Retrouvez dans le <%= link_to_page "blog", label_type: :nav %> nos réponses aux pilotes des forums et notre comparaison avec d&rsquo;autres systèmes.</p>
+  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/pocket-or-installed] %>
 </section>

@@ -1,0 +1,44 @@
+<% content_for :title, t("changelog.page_title") %>
+<% content_for :description, t("changelog.description") %>
+
+<%= render "shared/project_tabs" %>
+
+<header class="page-hero">
+  <h1><%= t "changelog.heading" %></h1>
+  <p class="page-hero-subtitle"><%= t "changelog.subtitle" %></p>
+</header>
+
+<section class="band band--tint">
+  <% if @changelog.firmware_unavailable? %>
+    <div class="changelog-notice">
+      <p><%= t "changelog.firmware_unavailable_html", github: link_to("GitHub", "#{Rails.configuration.x.repository_url}/releases") %></p>
+    </div>
+  <% end %>
+
+  <div class="changelog-list">
+    <% @changelog.entries.each do |entry| %>
+      <article class="release-entry">
+        <div class="release-head">
+          <div class="release-title">
+            <h2><%= entry.title %></h2>
+            <span class="release-badge<%= " release-badge--site" if entry.kind == :site %>">
+              <%= t "changelog.badges.#{entry.kind}" %>
+            </span>
+          </div>
+          <time class="release-date" datetime="<%= entry.date.iso8601 %>"><%= l entry.date, format: :long_date %></time>
+        </div>
+        <ul>
+          <% entry.changes.each do |change| %>
+            <li><%= change %></li>
+          <% end %>
+        </ul>
+        <% if entry.kind == :firmware %>
+          <div class="release-foot">
+            <%= link_to t("changelog.update_in_briefing"), briefing_root_path %>
+            <%= link_to t("changelog.github_notes"), entry.url if entry.url %>
+          </div>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+</section>

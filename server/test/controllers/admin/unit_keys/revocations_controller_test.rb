@@ -28,4 +28,12 @@ class Admin::UnitKeys::RevocationsControllerTest < ActionDispatch::IntegrationTe
     assert_redirected_to admin_unit_path(units(:contested))
     assert unit_keys(:contested_pending).reload.pending?
   end
+
+  test "a revocation is an event, by the admin who made it" do
+    sign_in_as users(:francois)
+
+    assert_event_reported "unit_key.revoked", payload: { unit_id: units(:bound).id, device: "go-000001", by_id: users(:francois).id } do
+      post admin_unit_key_revocation_path(unit_keys(:bound_active))
+    end
+  end
 end

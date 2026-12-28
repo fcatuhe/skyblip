@@ -1,0 +1,165 @@
+<% size = local_assigns.fetch(:size, :strip) %>
+<% figure_slug = page.base_slug %>
+<% compact_svg = case figure_slug
+  when "blog/who-sees-ads-l" then :who_sees
+  when "blog/network-or-radio" then :radio_network
+  when "blog/adsl-only" then :adsl_only
+  when "blog/altitude-references" then :altitude
+  when "blog/why-ads-l" then :two_layers
+  when "blog/two-boxes-and-ble" then (size == :sheet ? :tango_sheet : :tango_thumb)
+  when "blog/868-mhz-power-and-crowding" then (size == :sheet ? :srd860_sheet : nil)
+end %>
+
+<% if compact_svg %>
+  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+    <% case compact_svg %>
+    <% when :who_sees %>
+      <svg viewBox="0 0 128 96">
+        <circle cx="64" cy="48" r="14" class="tf-band-active"/>
+        <path d="M64 38.5c.8 0 1.4 1 1.4 2.5v4.5l7.2 2.4v2l-7.2-1.1v4.4l2.8 1.5v1.5L64 55.2l-4.2 1v-1.5l2.8-1.5v-4.4l-7.2 1.1v-2l7.2-2.4V41c0-1.5.6-2.5 1.4-2.5z" class="tf-ink-fill"/>
+        <rect x="6" y="14" width="38" height="20" class="tf-box-muted"/>
+        <text x="25" y="27.5" class="tf-mono tf-mono--sky tf-mono--bold">ADS-L</text>
+        <line x1="51" y1="40" x2="42" y2="34" class="tf-ink" stroke-width="1.6"/>
+        <polygon points="40,33 45.5,33.5 43,38" class="tf-ink-fill"/>
+        <rect x="84" y="14" width="38" height="20" class="tf-box-muted"/>
+        <text x="103" y="27.5" class="tf-mono tf-mono--sky tf-mono--bold">OGN</text>
+        <line x1="77" y1="40" x2="86" y2="34" class="tf-ink" stroke-width="1.6"/>
+        <polygon points="88,33 85,38 82.5,33.5" class="tf-ink-fill"/>
+        <rect x="34" y="72" width="60" height="18" class="tf-band-quiet"/>
+        <text x="64" y="84.5" class="tf-mono tf-mono--muted"><%= t "sheets.diagram.atc_1090" %></text>
+        <line x1="64" y1="62" x2="64" y2="71" class="tf-muted" stroke-width="1.4" stroke-dasharray="2.5 2"/>
+        <path d="M60.5 64.5l7 5m0-5l-7 5" class="tf-sky" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    <% when :radio_network %>
+      <svg viewBox="0 0 128 96">
+        <rect x="4" y="6" width="58" height="84" class="tf-band"/>
+        <text x="33" y="20" class="tf-label tf-label--small"><%= t "sheets.diagram.radio" %></text>
+        <circle cx="18" cy="50" r="5" class="tf-ink-fill"/>
+        <circle cx="48" cy="50" r="5" class="tf-ink-fill"/>
+        <line x1="25" y1="50" x2="41" y2="50" class="tf-ink" stroke-width="1.8"/>
+        <polygon points="42,50 38,47.2 38,52.8" class="tf-ink-fill"/>
+        <polygon points="24,50 28,47.2 28,52.8" class="tf-ink-fill"/>
+        <text x="33" y="79" class="tf-mono tf-mono--small"><%= t "sheets.diagram.air_to_air" %></text>
+        <rect x="66" y="6" width="58" height="84" class="tf-band-quiet"/>
+        <text x="95" y="20" class="tf-label-sky"><%= t "sheets.diagram.network" %></text>
+        <circle cx="80" cy="40" r="4.5" class="tf-sky-fill"/>
+        <circle cx="110" cy="40" r="4.5" class="tf-sky-fill"/>
+        <path d="M95 57v18m-6 0h12m-4-12l2-6 2 6" class="tf-sky" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="82" y1="45" x2="92" y2="57" class="tf-dash"/>
+        <line x1="108" y1="45" x2="98" y2="57" class="tf-dash"/>
+        <text x="95" y="85" class="tf-mono tf-mono--muted tf-mono--small"><%= t "sheets.diagram.cell_ground" %></text>
+      </svg>
+    <% when :adsl_only %>
+      <svg viewBox="0 0 128 96">
+        <text x="40" y="16" class="tf-mono tf-mono--sky tf-mono--bold tf-mono--small">ADS-L+FLARM</text>
+        <line x1="40" y1="22" x2="40" y2="52" class="tf-sky" stroke-width="2"/>
+        <polygon points="40,54 36.5,48 43.5,48" class="tf-sky-fill"/>
+        <text x="95" y="16" class="tf-mono tf-mono--bold tf-mono--small">ADS-L</text>
+        <line x1="95" y1="54" x2="95" y2="24" class="tf-ink" stroke-width="2"/>
+        <polygon points="95,22 91.5,28 98.5,28" class="tf-ink-fill"/>
+        <rect x="20" y="56" width="88" height="30" class="tf-box"/>
+        <text x="64" y="75" class="tf-label">skyBlip Go</text>
+      </svg>
+    <% when :altitude %>
+      <svg viewBox="0 0 128 96">
+        <line x1="10" y1="22" x2="118" y2="22" class="tf-ink" stroke-width="1.6"/>
+        <text x="102" y="17" class="tf-mono tf-mono--bold">GPS</text>
+        <line x1="10" y1="48" x2="118" y2="48" class="tf-dash"/>
+        <text x="100" y="43" class="tf-mono tf-mono--sky tf-mono--bold">1013</text>
+        <line x1="10" y1="74" x2="118" y2="74" class="tf-muted" stroke-width="1.5"/>
+        <text x="102" y="69" class="tf-mono tf-mono--muted">QNH</text>
+        <polygon points="24,35 42,35 35,30 33,35 28,35 25,31" class="tf-ink-fill"/>
+        <line x1="33" y1="22" x2="33" y2="74" class="tf-sky" stroke-width="1.2"/>
+        <circle cx="33" cy="22" r="2.5" class="tf-ink-fill"/>
+        <circle cx="33" cy="48" r="2.5" class="tf-sky-fill"/>
+        <circle cx="33" cy="74" r="2.5" class="tf-muted-fill"/>
+      </svg>
+    <% when :two_layers %>
+      <svg viewBox="0 0 128 96">
+        <rect x="8" y="10" width="112" height="32" class="tf-band"/>
+        <text x="64" y="24" class="tf-mono tf-mono--sky tf-mono--bold">1090 MHz</text>
+        <text x="64" y="36" class="tf-note">ADS-B · 70–500 W</text>
+        <rect x="8" y="54" width="112" height="32" class="tf-band-active"/>
+        <text x="64" y="68" class="tf-mono tf-mono--bold">868 MHz</text>
+        <text x="64" y="80" class="tf-note tf-note--ink">ADS-L · 25 mW</text>
+      </svg>
+    <% when :tango_sheet %>
+      <svg viewBox="0 0 280 144">
+        <text class="tf-mono tf-mono--sky tf-mono--bold" x="56" y="16">ADS-B 1090</text>
+        <line x1="56" y1="24" x2="56" y2="58" class="tf-sky" stroke-width="2"/>
+        <polygon points="56,60 52,53 60,53" class="tf-sky-fill"/>
+        <text class="tf-mono tf-mono--sky tf-mono--bold" x="180" y="16">ADS-L/FLARM</text>
+        <line x1="180" y1="24" x2="180" y2="58" class="tf-sky" stroke-width="2"/>
+        <polygon points="180,60 176,53 184,53" class="tf-sky-fill"/>
+        <text class="tf-mono tf-mono--bold" x="246" y="16">ADS-L</text>
+        <line x1="246" y1="60" x2="246" y2="26" class="tf-ink" stroke-width="2"/>
+        <polygon points="246,24 242,31 250,31" class="tf-ink-fill"/>
+        <rect class="tf-box-muted" x="12" y="64" width="88" height="48"/>
+        <text class="tf-note" x="56" y="83">skyBlip</text>
+        <text class="tf-label" x="56" y="100">Bravo</text>
+        <line x1="103" y1="88" x2="146" y2="88" class="tf-dash-ink"/>
+        <polygon points="148,88 142,84.5 142,91.5" class="tf-ink-fill"/>
+        <text class="tf-mono" x="125" y="80">BLE</text>
+        <rect class="tf-box" x="152" y="64" width="116" height="48"/>
+        <text class="tf-note" x="210" y="83">skyBlip</text>
+        <text class="tf-label" x="210" y="100">Go</text>
+        <text class="tf-mono tf-mono--muted tf-mono--small" x="140" y="132"><%= t "sheets.diagram.two_radios_power" %></text>
+      </svg>
+    <% when :tango_thumb %>
+      <svg viewBox="0 0 128 96">
+        <text class="tf-mono tf-mono--sky tf-mono--small" x="30" y="20">1090</text>
+        <line x1="30" y1="24" x2="30" y2="42" class="tf-sky" stroke-width="1.6"/>
+        <polygon points="30,44 27,39 33,39" class="tf-sky-fill"/>
+        <text class="tf-mono tf-mono--bold tf-mono--small" x="96" y="20">868</text>
+        <line x1="96" y1="42" x2="96" y2="24" class="tf-ink" stroke-width="1.6"/>
+        <polygon points="96,22 93,27 99,27" class="tf-ink-fill"/>
+        <rect class="tf-box-muted" x="8" y="46" width="44" height="30"/>
+        <text class="tf-label tf-label--small" x="30" y="65">Bravo</text>
+        <line x1="54" y1="61" x2="72" y2="61" class="tf-dash-ink"/>
+        <polygon points="74,61 69,58 69,64" class="tf-ink-fill"/>
+        <rect class="tf-box" x="76" y="46" width="44" height="30"/>
+        <text class="tf-label tf-label--small" x="98" y="65">Go</text>
+      </svg>
+    <% when :srd860_sheet %>
+      <svg viewBox="0 0 280 140">
+        <rect class="tf-band-active" x="8" y="6" width="132" height="58"/>
+        <text class="tf-label" x="74" y="23"><%= t "sheets.diagram.band_m" %></text>
+        <text class="tf-note" x="74" y="38">25 mW · 1 %</text>
+        <rect class="tf-ink-fill" x="50" y="48" width="5" height="16"/>
+        <rect class="tf-ink-fill" x="94" y="48" width="5" height="16"/>
+        <rect class="tf-band-quiet" x="144" y="24" width="14" height="40"/>
+        <rect class="tf-band" x="162" y="6" width="110" height="58"/>
+        <text class="tf-label-sky" x="217" y="23"><%= t "sheets.diagram.band_o" %></text>
+        <text class="tf-note" x="217" y="38">500 mW · 10 %</text>
+        <line x1="217" y1="48" x2="217" y2="64" class="tf-sky" stroke-width="2.5"/>
+        <line x1="8" y1="64" x2="272" y2="64" class="tf-muted" stroke-width="1"/>
+        <text class="tf-mono tf-mono--small" x="74" y="79">868.2 &amp; 868.4 MHz</text>
+        <text class="tf-mono tf-mono--sky tf-mono--small" x="217" y="79">869.525 MHz</text>
+        <line x1="8" y1="91" x2="272" y2="91" class="tf-muted" stroke-width="0.8"/>
+        <rect class="tf-band" x="16" y="106" width="12" height="16"/>
+        <text class="tf-note tf-note--start" x="34" y="118"><%= t "sheets.diagram.listen_5ms" %></text>
+        <line x1="106" y1="114" x2="142" y2="114" class="tf-dash"/>
+        <polygon points="144,114 138,110.5 138,117.5" class="tf-sky-fill"/>
+        <rect class="tf-ink-fill" x="150" y="106" width="42" height="16"/>
+        <text class="tf-label tf-label--small tf-label--start" x="199" y="118"><%= t "sheets.diagram.frame_464ms" %></text>
+      </svg>
+    <% end %>
+  </div>
+<% elsif page.card_screen %>
+  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+    <%= content_image_tag page.card_screen, alt: "", class: (size == :card ? "tech-screen tech-screen--card" : "tech-screen") %>
+  </div>
+<% elsif page.card_photo %>
+  <% clamp_crop = page.card_photo.include?("go-plus-clamp") %>
+  <div class="tech-figure tech-figure--<%= size %> <%= clamp_crop ? "tech-figure--photo" : "tech-figure--photo-contain" %> post-card-visual" aria-hidden="true">
+    <%= content_image_tag page.card_photo, alt: "", class: (clamp_crop ? "tech-photo" : "tech-photo--contain") %>
+  </div>
+<% elsif page.card_diagram == "sdvfr_next_tablet" %>
+  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+    <%= render "shared/sdvfr_next_tablet", alt: "" %>
+  </div>
+<% elsif page.card_diagram %>
+  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+    <%= render "shared/#{page.card_diagram}", compact: true %>
+  </div>
+<% end %>

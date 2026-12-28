@@ -1,4 +1,3 @@
-const JOIN_FAILED = error => Boolean(error) && error !== 'none';
 const USES = { ogn: ['ogn'], adsbfi: ['adsbfi'], both: ['ogn', 'adsbfi'] };
 
 export function conditionsOf(unit) {
@@ -19,10 +18,6 @@ export function conditionsOf(unit) {
   ].filter(Boolean);
 }
 
-export function wifiFailed(unit) {
-  return JOIN_FAILED(unit?.state?.stationStatus?.wifiJoinError);
-}
-
 function link(unit) {
   return { key: 'link', is: 'ok', say: unit.transport === 'usb' ? 'link.usb' : 'link.bluetooth' };
 }
@@ -33,7 +28,7 @@ function network({ wifi_ssid: ssid }) {
 
 function wifi({ wifi: status, wifiJoinError: error, wifiRssiDbm: rssi }, settings) {
   if (status === 'connected') return { key: 'wifi', is: 'ok', say: typeof rssi === 'number' ? 'wifi.signal' : 'wifi.connected', rssi };
-  if (JOIN_FAILED(error)) return { key: 'wifi', is: 'problem', say: `wifi.errors.${error}`, edit: true };
+  if (error && error !== 'none') return { key: 'wifi', is: 'problem', say: `wifi.errors.${error}`, edit: true };
   if (status === null) return { key: 'wifi', is: 'unknown', say: 'wifi.unknown' };
   return { key: 'wifi', is: 'waiting', say: `wifi.${status}`, edit: Boolean(settings.wifi_ssid) && status === 'disconnected' };
 }

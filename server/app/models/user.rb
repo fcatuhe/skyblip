@@ -3,7 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :oauth_grants, class_name: "OAuth::Grant", dependent: :destroy
 
-  enum :role, { user: 0, admin: 9 }
+  enum :role, { user: 0, admin: 9 }, validate: true
 
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 12 }, allow_blank: true

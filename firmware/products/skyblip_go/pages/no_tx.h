@@ -13,7 +13,6 @@ constexpr int kNoTxMargin = 4;
 constexpr int kNoTxPad = 2;
 constexpr int kOneLineMarkEndY = kNoTxMargin + ui::kCharacterHeight + kNoTxPad;
 constexpr int kTightMarkTop = 1;
-constexpr int kTightMarkEndY = kTightMarkTop + ui::kCharacterHeight + 2 * kNoTxPad;
 constexpr int kMarkLineBytes = 24;
 
 constexpr int kRadarNoTxWidth = 58;

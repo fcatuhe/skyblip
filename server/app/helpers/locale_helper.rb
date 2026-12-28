@@ -11,12 +11,12 @@ module LocaleHelper
   end
 
   def page_alternate_paths
-    @page_alternate_paths ||= page_alternates.transform_values { |page| page_url_for(page, only_path: true) }
+    @page_alternate_paths ||= @alternate_paths || page_alternates.transform_values { |page| page_url_for(page, only_path: true) }
   end
 
   def hreflang_link_tags
-    urls = page_alternates.transform_values { |page| page_url_for(page) }
-    urls[:"x-default"] = urls[I18n.default_locale]
+    urls = page_alternate_paths.transform_values { |path| Content.canonical_url(path) }
+    urls[:"x-default"] = urls[I18n.default_locale] if urls[I18n.default_locale]
 
     safe_join(urls.compact.map { |locale, url| tag(:link, rel: "alternate", hreflang: locale, href: url) }, "\n")
   end

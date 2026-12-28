@@ -76,4 +76,23 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_match "go-00012a-1785628800.ndjson.gz", response.headers["Content-Disposition"]
     assert_equal users(:francois).id, Event.find_by!(name: "capture.downloaded").payload["by_id"]
   end
+
+  test "sends a visitor to sign-in and forbids a user who is not an admin" do
+    capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
+
+    delete session_path
+    get admin_captures_path
+    assert_redirected_to new_session_path
+
+    get admin_capture_path(capture)
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:amelie)
+    get admin_captures_path
+    assert_response :forbidden
+
+    get admin_capture_path(capture)
+    assert_response :forbidden
+    assert_not Event.exists?(name: "capture.downloaded")
+  end
 end

@@ -61,27 +61,7 @@ void draw_title(ui::Canvas& canvas, const RfCheckSnapshot& snapshot) {
     char verdict[16];
     verdict[format_verdict(verdict, snapshot)] = 0;
 
-    const int verdict_x = kRightEnd - text_cells(verdict) * kCellWidth;
-    if (snapshot.marks[0].width == 0 && snapshot.marks[1].width == 0) {
-        canvas.draw_text(kLeft, kTitleY, "RF CHECK", true, 1);
-        right_aligned(canvas, kRightEnd, kTitleY, verdict);
-        return;
-    }
-
-    const int y = kTightMarkTop + kNoTxPad;
-    const int left =
-        snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 2 : kLeft;
-    const int right = snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 2 : kRightEnd;
-    if (snapshot.marks[1].width == 0 && verdict_x >= left + 2) {
-        right_aligned(canvas, kRightEnd, y, verdict);
-        if (left + text_width("RF CHECK", 1) + 4 <= verdict_x)
-            canvas.draw_text(left, y, "RF CHECK", true, 1);
-        return;
-    }
-    const int avail = right - left;
-    const char* title = text_width("RF CHECK", 1) <= avail ? "RF CHECK" : "RF";
-    if (text_width(title, 1) <= avail)
-        canvas.draw_text(left + (avail - text_width(title, 1)) / 2, y, title, true, 1);
+    draw_tight_title(canvas, snapshot.marks, kLeft, kRightEnd, kTitleY, "RF CHECK", "RF", verdict);
 }
 
 void draw_summary_line(ui::Canvas& canvas, const RfCheckSnapshot& snapshot) {

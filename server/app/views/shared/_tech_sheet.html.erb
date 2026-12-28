@@ -1,0 +1,14 @@
+<% page = find_page(slug) %>
+<aside class="tech-sheet">
+  <div class="tech-sheet-head">
+    <span class="tech-sheet-label"><%= render "shared/tech_icon", header: true %><%= local_assigns[:label] || t("sheets.label") %></span>
+  </div>
+  <div class="tech-sheet-body tech-sheet-body--with-diagram">
+    <div>
+      <p class="tech-sheet-q"><%= link_to_page slug, label: page.display_question %></p>
+      <p class="tech-sheet-answer"><%= local_assigns[:answer] || page.description %></p>
+    </div>
+    <%= render "shared/tech_figure", page:, size: :sheet %>
+    <p class="tech-sheet-meta"><%= tech_meta(page, include_date: true) %></p>
+  </div>
+</aside>

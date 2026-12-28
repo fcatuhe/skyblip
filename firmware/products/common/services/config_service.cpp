@@ -89,6 +89,7 @@ void ConfigService::tick(uint32_t now_ms) {
         pending_set_bytes_ = 0;
         refuse_or_owe(link::Reason::Expired);
     }
+    flush_pairing_acks();
     if (refusal_owed_ && !channel_.replying()) {
         const link::Reason reason = *refusal_owed_;
         refusal_owed_.reset();
@@ -134,6 +135,7 @@ void ConfigService::forget_peer(const events::Peer& peer) {
     if (identity_ != nullptr) identity_->forget(peer);
     browsers_.forget(peer);
     if (pairing_peer_ == peer) pairing_peer_.reset();
+    drop_pairing_acks_for(peer);
 }
 
 void ConfigService::forget_holder() {

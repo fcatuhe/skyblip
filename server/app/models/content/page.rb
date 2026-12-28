@@ -203,6 +203,24 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def card_diagram = frontmatter[:card_diagram]
 
+  def question = frontmatter[:question].presence
+
+  def display_question = question || title
+
+  def reading_minutes
+    @reading_minutes ||= begin
+      words = content.gsub(/<%.*?%>/m, " ").gsub(/<[^>]+>/, " ").scan(/\p{Alnum}+/).size
+      [ (words / 220.0).ceil, 1 ].max
+    end
+  end
+
+  def sources_count
+    @sources_count ||= begin
+      section = content[/<ul[^>]*class="[^"]*\bsources\b[^"]*"[^>]*>(.*?)<\/ul>/m, 1]
+      section ? section.scan(/<li\b/).size : 0
+    end
+  end
+
   private
     def sort_for_reading(siblings)
       if order = listed_order
