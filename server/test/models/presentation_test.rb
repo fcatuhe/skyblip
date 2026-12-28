@@ -83,6 +83,76 @@ class PresentationTest < ActiveSupport::TestCase
 
     assert_not_includes sanitized, "@import"
     assert_not_includes sanitized, "<"
+    assert_includes sanitized, "\\3c "
     assert_includes sanitized, ".slide { color: red; }"
+  end
+
+  test "strips SVG animation, foreignObject, template, noscript, external use href, Stimulus/Turbo attributes and unsafe srcset" do
+    html = <<~HTML
+      <section class="slide" data-controller="journal" data-action="click->presentation#chooseLanguage" data-presentation-locale-param="en" data-presentation-target="stage" data-presentation-id-value="1" data-turbo="false" data-turbo-frame="top" data-no-nav>
+        <svg viewBox="0 0 100 40">
+          <defs><path id="arrow" d="M0 0 L10 10" /></defs>
+          <a href="#"><animate attributeName="href" to="javascript:alert(1)" /><set attributeName="href" to="javascript:alert(2)" /></a>
+          <use href="#arrow"></use>
+          <use href="https://evil.example/x.svg#arrow"></use>
+          <use xlink:href="https://evil.example/y.svg#arrow"></use>
+          <foreignObject><p>hidden</p></foreignObject>
+        </svg>
+        <template><p>tmpl</p></template>
+        <noscript><p>nojs</p></noscript>
+        <turbo-frame id="x" src="/admin/users"></turbo-frame>
+        <turbo-stream action="remove" targets=".deck-overlay"></turbo-stream>
+        <turbo-stream-source src="/stream"></turbo-stream-source>
+        <turbo-cable-stream-source channel="Test"></turbo-cable-stream-source>
+        <img srcset="javascript:alert(1) 1x" alt="bad">
+        <img srcset="/ok.png 1x, data:text/html,bad 2x" alt="mixed">
+        <img srcset="/ok.png 1x, data:image/png;base64,iVBORw0KGgo= 2x" alt="good">
+      </section>
+    HTML
+
+    sanitized = Presentation::Markup.sanitize_html(html)
+
+    assert_not_includes sanitized, "<animate"
+    assert_not_includes sanitized, "<set"
+    assert_not_includes sanitized, "<foreignobject"
+    assert_not_includes sanitized, "<template"
+    assert_not_includes sanitized, "<noscript"
+    assert_not_includes sanitized, "<turbo-frame"
+    assert_not_includes sanitized, "<turbo-stream"
+    assert_not_includes sanitized, "<turbo-stream-source"
+    assert_not_includes sanitized, "<turbo-cable-stream-source"
+    assert_not_includes sanitized, "https://evil.example/x.svg#arrow"
+    assert_not_includes sanitized, "https://evil.example/y.svg#arrow"
+    assert_not_includes sanitized, "data-controller"
+    assert_not_includes sanitized, "data-action"
+    assert_not_includes sanitized, "data-presentation-locale-param"
+    assert_not_includes sanitized, "data-presentation-target"
+    assert_not_includes sanitized, "data-presentation-id-value"
+    assert_not_includes sanitized, "data-turbo"
+    assert_not_includes sanitized, "javascript:"
+    assert_not_includes sanitized, "data:text/html"
+    assert_includes sanitized, "data-no-nav"
+    assert_includes sanitized, %(href="#arrow")
+    assert_includes sanitized, %(srcset="/ok.png 1x, data:image/png;base64,iVBORw0KGgo= 2x")
+  end
+
+  test "strips CSS @import obfuscated with escapes or comments while keeping other rules" do
+    css = <<~CSS
+      /* keep me */
+      @\\69 mport url("https://evil.example/a.css");
+      @\\69\r\nmport url("https://evil.example/e.css");
+      @\\000069mport "https://evil.example/b.css";
+      @/*x*/import url("https://evil.example/c.css");
+      @import/**/url("https://evil.example/d.css");
+      @import/*x*/"https://evil.example/f.css";
+      @media (min-width: 800px) { .slide { color: red; } }
+    CSS
+
+    sanitized = Presentation::Markup.sanitize_css(css)
+
+    assert_not_includes sanitized, "evil.example"
+    assert_includes sanitized, "/* keep me */"
+    assert_includes sanitized, "@media (min-width: 800px) { .slide { color: red; } }"
+    assert_equal Presentation::Style::DEFAULT_CSS, Presentation::Markup.sanitize_css(Presentation::Style::DEFAULT_CSS)
   end
 end
