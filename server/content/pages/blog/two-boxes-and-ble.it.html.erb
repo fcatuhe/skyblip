@@ -11,8 +11,8 @@ card_diagram: battery_budget
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 dicembre 2026</p>
-  <h1>Perché Go e Bravo sono due dispositivi, senza Wi-Fi</h1>
-  <p class="lede">Due domande tornano spesso sul Forum ULM ELA LSA, su ULforum.de e su Pilot und Flugzeug: perché servono due dispositivi (un Go e un Bravo) per avere sia ADS&#8209;L sia ADS&#8209;B, e perché skyBlip non offre il Wi-Fi per inviare dati GDL&nbsp;90? Entrambe le risposte nascono dalle stesse scelte di architettura: usare hardware di largo consumo a bassissimo consumo energetico e non sacrificare né una banda radio né l&rsquo;autonomia a batteria.</p>
+  <h1>Perché Go e Bravo sono due dispositivi, senza Wi&#8209;Fi</h1>
+  <p class="lede">Due domande tornano spesso sul Forum ULM ELA LSA, su ULforum.de e su Pilot und Flugzeug: perché servono due dispositivi (un Go e un Bravo) per avere sia ADS&#8209;L sia ADS&#8209;B, e perché skyBlip non offre il Wi&#8209;Fi per inviare dati GDL&nbsp;90? Entrambe le risposte nascono dalle stesse scelte di architettura: usare hardware di largo consumo a bassissimo consumo energetico e non sacrificare né una banda radio né l&rsquo;autonomia a batteria.</p>
 </section>
 
 <section>
@@ -36,9 +36,9 @@ card_diagram: battery_budget
 </section>
 
 <section>
-  <h2 class="kicker">Perché il Bluetooth Low Energy invece del Wi-Fi</h2>
-  <h3>Rinunciare al Wi-Fi toglie il GDL&nbsp;90, ma moltiplica l&rsquo;autonomia di un ordine di grandezza.</h3>
-  <p>Entrambe le schede scelte usano il microcontrollore Nordic nRF52840, che integra il Bluetooth Low Energy (BLE) e nessun modulo Wi-Fi. Non è una dimenticanza: un collegamento Wi-Fi consuma molta più energia di un collegamento BLE e spesso costringe il tablet a passare su una rete Wi-Fi senza accesso a internet.</p>
+  <h2 class="kicker">Perché il Bluetooth Low Energy invece del Wi&#8209;Fi</h2>
+  <h3>Rinunciare al Wi&#8209;Fi toglie il GDL&nbsp;90, ma moltiplica l&rsquo;autonomia di un ordine di grandezza.</h3>
+  <p>Entrambe le schede scelte usano il microcontrollore Nordic nRF52840, che integra il Bluetooth Low Energy (BLE) e nessun modulo Wi&#8209;Fi. Non è una dimenticanza: un collegamento Wi&#8209;Fi consuma molta più energia di un collegamento BLE e spesso costringe il tablet a passare su una rete Wi&#8209;Fi senza accesso a internet.</p>
   <p>L&rsquo;autonomia misurata al banco, e confermata dai piloti, mostra cosa permette questa sobrietà:</p>
   <ul>
     <li><strong>skyBlip Go</strong> (batteria da 850&nbsp;mAh): 19&nbsp;ore a terra collegato in BLE a un Bravo, pari a circa 18&nbsp;h&nbsp;50 stimate in volo con una trasmissione al secondo.</li>
@@ -46,7 +46,7 @@ card_diagram: battery_budget
     <li><strong>skyBlip Bravo</strong> (batteria da 1.100&nbsp;mAh): 31&nbsp;h&nbsp;52 collegato a un Go+ ricevendo il traffico ADS&#8209;B.</li>
   </ul>
   <%= render "shared/battery_budget" %>
-  <p>Insieme, un Go e un Bravo consumano circa 0,3&nbsp;W. Per confronto, il nostro <%= link_to_page "blog/sdr-or-radio", label: "confronto tra SDR e chip dedicati" %> (in inglese) stima uno Stratux bibanda intorno a 4,6&nbsp;W, circa quindici volte tanto. Il rovescio della medaglia è chiaro: senza Wi-Fi, skyBlip non trasmette in GDL&nbsp;90. Invia il traffico in NMEA FLARM via BLE, un formato letto dalla maggior parte delle app europee, ma non da ForeFlight.</p>
+  <p>Insieme, un Go e un Bravo consumano circa 0,3&nbsp;W. Per confronto, il nostro <%= link_to_page "blog/sdr-or-radio", label: "confronto tra SDR e chip dedicati" %> (in inglese) stima uno Stratux bibanda intorno a 4,6&nbsp;W, circa quindici volte tanto. Il rovescio della medaglia è chiaro: senza Wi&#8209;Fi, skyBlip non trasmette in GDL&nbsp;90. Invia il traffico in NMEA FLARM via BLE, un formato letto dalla maggior parte delle app europee, ma non da ForeFlight.</p>
 </section>
 
 <section>

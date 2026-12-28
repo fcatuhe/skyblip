@@ -61,7 +61,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <h2 class="kicker">Comment fonctionne la liaison Bluetooth</h2>
   <div class="feature">
     <div>
-      <h3>Bluetooth Low Energy plutôt que Wi-Fi, sans appairage système.</h3>
+      <h3>Bluetooth Low Energy plutôt que Wi&#8209;Fi, sans appairage système.</h3>
       <p>Go et Bravo n&rsquo;ont pas de radio Wi&#8209;Fi et n&rsquo;envoient pas de GDL&nbsp;90. Se passer du Wi&#8209;Fi garde une consommation très faible (environ 0,3&nbsp;W pour l&rsquo;ensemble d&rsquo;un Tango) et laisse libre le Wi&#8209;Fi de la tablette. Les deux boîtiers envoient un flux NMEA FLARM en Bluetooth Low Energy (BLE) sur les deux profils série Bluetooth attendus par les applications, dont le profil HM&#8209;10 utilisé par SkyDemon et PowerFLARM.</p>
       <p>Ne cherchez pas le Go ni le Bravo dans les réglages Bluetooth de votre iPhone, iPad ou téléphone Android&nbsp;: skyBlip fonctionne en BLE sans appairage système ni code PIN. Connectez-vous directement dans SkyDemon. Voir <%= link_to_page "phone", label: "Afficher le trafic sur votre téléphone" %> et <%= link_to_page "blog/supported-devices", label: "quels appareils fonctionnent en vol et au sol" %>.</p>
     </div>
@@ -86,7 +86,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 
 <section>
   <h2 class="kicker">Mode S, filtrage de votre avion et GPS</h2>
-  <h3>Transpondeurs sans position, masquage de votre appareil et GPS pour iPad Wi-Fi.</h3>
+  <h3>Transpondeurs sans position, masquage de votre appareil et GPS pour iPad Wi&#8209;Fi.</h3>
   <p><strong>Cibles Mode&nbsp;S sans relèvement.</strong> En lisant le NMEA FLARM, SkyDemon affiche aussi les avions en Mode&nbsp;S sans position ADS&#8209;B, comme avec un PowerFLARM. Un Bravo seul ou un Go en Tango envoie le transpondeur Mode&nbsp;S le plus proche en altitude dans une bande de &plusmn;2&nbsp;000&nbsp;ft (610&nbsp;m). Comme le Mode&nbsp;S ne contient ni gisement ni distance, la trame NMEA indique une distance fixe de 4&nbsp;NM (7,4&nbsp;km) par convention&nbsp;; l&rsquo;appareil peut être bien plus proche ou plus loin.</p>
   <p><strong>Filtrer votre propre transpondeur.</strong> Avant de voler avec un transpondeur, saisissez l&rsquo;adresse OACI hexadécimale à 6&nbsp;caractères de votre aéronef dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> (ou laissez Bravo proposer celle qu&rsquo;il capte au sol avec le transpondeur sur ALT). Bravo n&rsquo;exporte aucune cible Mode&nbsp;S tant que votre adresse n&rsquo;est pas renseignée, et ce réglage évite de voir votre propre transpondeur apparaître comme trafic.</p>
   <p><strong>GPS pour les tablettes sans GPS.</strong> Go et Bravo envoient aussi leur propre position GPS une fois par seconde sur la même liaison Bluetooth, fournissant position et trafic à un iPad Wi&#8209;Fi.</p>

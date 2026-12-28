@@ -21,7 +21,7 @@ card_diagram: skypost_dual_mast
   <ul>
     <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> odbiera ruch IFR i transpondery z czystego szczytu masztu (360&nbsp;stopni) i zasila uplink skyPost.</li>
     <li><strong>868&nbsp;MHz ADS&#8209;L i FLARM</strong> obsługuje lotnictwo ogólne, szybowce oraz SERA.6005(c). Sekcja&nbsp;G.5 ADS&#8209;L Issue&nbsp;2 rezerwuje przyszły most dla dronów, ale nie znosi Remote ID.</li>
-    <li><strong>2,4&nbsp;GHz Remote ID</strong> odbiera europejski Direct Remote ID (EN&nbsp;4709-002 Wi-Fi i BLE) oraz francuskie <em>signalement électronique</em> na kanale Wi-Fi&nbsp;6. Opinia EASA&nbsp;06/2026 proponuje obniżenie progu Remote ID w kategorii otwartej do 100&nbsp;g.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> odbiera europejski Direct Remote ID (EN&nbsp;4709-002 Wi&#8209;Fi i BLE) oraz francuskie <em>signalement électronique</em> na kanale Wi&#8209;Fi&nbsp;6. Opinia EASA&nbsp;06/2026 proponuje obniżenie progu Remote ID w kategorii otwartej do 100&nbsp;g.</li>
   </ul>
 </section>
 
@@ -30,7 +30,7 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 oraz Seeed Wio-LR2021 połączone przez UART 3,3&nbsp;V.</h3>
   <p>Połączenie <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> z <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (bez nakładki Media HAT) eliminuje lutowanie RF i utrzymuje czystość pasm:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> realizuje odbiór 868&nbsp;MHz ADS&#8209;L/FLARM, nadawanie uplinku 869,525&nbsp;MHz do +27&nbsp;dBm ERP (skalibrowane pod zysk anteny i straty kabla), opcjonalny backhaul Wi-Fi oraz moduł <strong>GNSS L76K</strong> (UTC i 1PPS) pod pokrywą z poliwęglanu.</li>
+    <li><strong>Heltec V4-R2</strong> realizuje odbiór 868&nbsp;MHz ADS&#8209;L/FLARM, nadawanie uplinku 869,525&nbsp;MHz do +27&nbsp;dBm ERP (skalibrowane pod zysk anteny i straty kabla), opcjonalny backhaul Wi&#8209;Fi oraz moduł <strong>GNSS L76K</strong> (UTC i 1PPS) pod pokrywą z poliwęglanu.</li>
     <li><strong>Seeed Wio-LR2021 Dev Kit</strong> działa wyłącznie jako odbiornik. Port SMA <code>SUB-1G</code> przyjmuje pasywny filtr SAW 1090&nbsp;MHz i przewód z masztu, nieużywany port <code>LoRa-2.4G</code> zamyka obciążenie 50&nbsp;omów 1&nbsp;W, a dedykowany ESP32-S3 pasywnie skanuje Remote ID 2,4&nbsp;GHz.</li>
   </ul>
   <p><strong>Dlaczego nie SenseCAP MeshTracker X1 obok Helteca?</strong> Wewnętrzna antena X1 jest strojona na 868/915&nbsp;MHz i brakuje złącza SMA na filtr SAW 1090&nbsp;MHz. Poniżej 30&nbsp;cm impuls +27&nbsp;dBm wprowadza +9 do +14&nbsp;dBm na wejście LR2021, przekraczając limit uszkodzenia +10&nbsp;dBm.</p>
@@ -52,7 +52,7 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, bezpieczeństwo na stole i zasilanie</h2>
   <h3>Krótki pigtail 2,4&nbsp;GHz, limit +10&nbsp;dBm i pobór 1,0 do 1,5&nbsp;W.</h3>
   <ul>
-    <li><strong>Zasięg Remote ID 2,4&nbsp;GHz:</strong> antena dookólna 3-5&nbsp;dBi u dołu obudowy IP65 (pigtail U.FL 15&nbsp;cm, 30+&nbsp;cm pod 868&nbsp;MHz) daje ok. 100-350&nbsp;m w BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km w Wi-Fi kanał&nbsp;6 i 1-2&nbsp;km w BLE&nbsp;5 Coded PHY. Ustaw skanowanie Wi-Fi na kanale&nbsp;6 i wyłącz wszelkie nadawanie na Seeed.</li>
+    <li><strong>Zasięg Remote ID 2,4&nbsp;GHz:</strong> antena dookólna 3-5&nbsp;dBi u dołu obudowy IP65 (pigtail U.FL 15&nbsp;cm, 30+&nbsp;cm pod 868&nbsp;MHz) daje ok. 100-350&nbsp;m w BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km w Wi&#8209;Fi kanał&nbsp;6 i 1-2&nbsp;km w BLE&nbsp;5 Coded PHY. Ustaw skanowanie Wi&#8209;Fi na kanale&nbsp;6 i wyłącz wszelkie nadawanie na Seeed.</li>
     <li><strong>Bezpieczeństwo przy testach:</strong> SX1262 (T&#8209;Echo / skyBlip Go) i LR2021 mają limit +10&nbsp;dBm. Pod masztem 3-5+&nbsp;m piloci są bezpieczni (-22&nbsp;dBm z 10&nbsp;m), lecz na biurku zachowaj min. 20-30&nbsp;cm od T-Beama +22&nbsp;dBm (zmierzono -6&nbsp;dBm z 10&nbsp;cm przez <code>RssiSync</code>) oraz 1-2&nbsp;m (lub tłumik 20-30&nbsp;dB) od Helteca +27&nbsp;dBm.</li>
     <li><strong>Zasilanie:</strong> dwie płytki ESP32-S3 pobierają 180-300&nbsp;mA przy 5&nbsp;V (1,0-1,5&nbsp;W, 24-36&nbsp;Wh/dobę). W hangarze wystarczy zasilacz 5&nbsp;V 2&nbsp;A+ lub splitter PoE 802.3af, a poza siecią panel 12&nbsp;V 20-30&nbsp;W, MPPT, akumulator LiFePO4 10-20&nbsp;Ah i niskoszumowa przetwornica 12&nbsp;V na 5&nbsp;V.</li>
   </ul>

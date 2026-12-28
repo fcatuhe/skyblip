@@ -11,8 +11,8 @@ card_diagram: battery_budget
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 décembre 2026</p>
-  <h1>Pourquoi Go et Bravo sont deux boîtiers, sans Wi-Fi</h1>
-  <p class="lede">Deux questions reviennent régulièrement sur le Forum ULM ELA LSA, ULforum.de et Pilot und Flugzeug&nbsp;: pourquoi faut-il deux boîtiers (un Go et un Bravo) pour avoir à la fois l&rsquo;ADS&#8209;L et l&rsquo;ADS&#8209;B, et pourquoi skyBlip ne propose-t-il pas de Wi-Fi pour envoyer du GDL&nbsp;90&nbsp;? Les deux réponses tiennent aux mêmes choix d&rsquo;architecture&nbsp;: utiliser du matériel grand public à très basse consommation, et ne pas sacrifier une bande radio ni l&rsquo;autonomie sur batterie.</p>
+  <h1>Pourquoi Go et Bravo sont deux boîtiers, sans Wi&#8209;Fi</h1>
+  <p class="lede">Deux questions reviennent régulièrement sur le Forum ULM ELA LSA, ULforum.de et Pilot und Flugzeug&nbsp;: pourquoi faut-il deux boîtiers (un Go et un Bravo) pour avoir à la fois l&rsquo;ADS&#8209;L et l&rsquo;ADS&#8209;B, et pourquoi skyBlip ne propose-t-il pas de Wi&#8209;Fi pour envoyer du GDL&nbsp;90&nbsp;? Les deux réponses tiennent aux mêmes choix d&rsquo;architecture&nbsp;: utiliser du matériel grand public à très basse consommation, et ne pas sacrifier une bande radio ni l&rsquo;autonomie sur batterie.</p>
 </section>
 
 <section>
@@ -36,9 +36,9 @@ card_diagram: battery_budget
 </section>
 
 <section>
-  <h2 class="kicker">Pourquoi le Bluetooth Low Energy plutôt que le Wi-Fi</h2>
-  <h3>Renoncer au Wi-Fi prive du GDL&nbsp;90, mais multiplie l&rsquo;autonomie par un ordre de grandeur.</h3>
-  <p>Les deux cartes retenues reposent sur le microcontrôleur Nordic nRF52840, qui intègre le Bluetooth Low Energy (BLE) et aucun module Wi-Fi. Ce choix n&rsquo;est pas un oubli&nbsp;: une liaison Wi-Fi consomme beaucoup plus d&rsquo;énergie qu&rsquo;une liaison BLE, et oblige souvent la tablette à basculer sur un réseau Wi-Fi sans accès Internet.</p>
+  <h2 class="kicker">Pourquoi le Bluetooth Low Energy plutôt que le Wi&#8209;Fi</h2>
+  <h3>Renoncer au Wi&#8209;Fi prive du GDL&nbsp;90, mais multiplie l&rsquo;autonomie par un ordre de grandeur.</h3>
+  <p>Les deux cartes retenues reposent sur le microcontrôleur Nordic nRF52840, qui intègre le Bluetooth Low Energy (BLE) et aucun module Wi&#8209;Fi. Ce choix n&rsquo;est pas un oubli&nbsp;: une liaison Wi&#8209;Fi consomme beaucoup plus d&rsquo;énergie qu&rsquo;une liaison BLE, et oblige souvent la tablette à basculer sur un réseau Wi&#8209;Fi sans accès Internet.</p>
   <p>L&rsquo;autonomie mesurée au banc, et confirmée par les pilotes, montre ce que permet cette sobriété&nbsp;:</p>
   <ul>
     <li><strong>skyBlip Go</strong> (batterie 850&nbsp;mAh)&nbsp;: 19&nbsp;heures au sol relié en BLE à un Bravo, soit environ 18&nbsp;h&nbsp;50 projetées en vol avec une émission par seconde.</li>
@@ -46,7 +46,7 @@ card_diagram: battery_budget
     <li><strong>skyBlip Bravo</strong> (batterie 1&nbsp;100&nbsp;mAh)&nbsp;: 31&nbsp;h&nbsp;52 relié à un Go+ tout en recevant le trafic ADS&#8209;B.</li>
   </ul>
   <%= render "shared/battery_budget" %>
-  <p>Ensemble, un Go et un Bravo consomment environ 0,3&nbsp;W. À titre de comparaison, notre <%= link_to_page "blog/sdr-or-radio", label: "comparaison entre SDR et puces dédiées" %> (en anglais) chiffre un Stratux bi-bande à environ 4,6&nbsp;W, soit une quinzaine de fois plus. Le revers de la médaille est clair&nbsp;: sans Wi-Fi, skyBlip n&rsquo;émet pas en GDL&nbsp;90. Il envoie le trafic en NMEA FLARM sur BLE, un format lu par la plupart des applications européennes, mais pas par ForeFlight.</p>
+  <p>Ensemble, un Go et un Bravo consomment environ 0,3&nbsp;W. À titre de comparaison, notre <%= link_to_page "blog/sdr-or-radio", label: "comparaison entre SDR et puces dédiées" %> (en anglais) chiffre un Stratux bi-bande à environ 4,6&nbsp;W, soit une quinzaine de fois plus. Le revers de la médaille est clair&nbsp;: sans Wi&#8209;Fi, skyBlip n&rsquo;émet pas en GDL&nbsp;90. Il envoie le trafic en NMEA FLARM sur BLE, un format lu par la plupart des applications européennes, mais pas par ForeFlight.</p>
 </section>
 
 <section>

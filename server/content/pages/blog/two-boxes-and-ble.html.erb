@@ -10,8 +10,8 @@ card_diagram: battery_budget
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 December 2026</p>
-  <h1>Why Go and Bravo are two boxes, without Wi-Fi</h1>
-  <p class="lede">Two questions come up regularly on Forum ULM ELA LSA, ULforum.de and Pilot und Flugzeug: why does it take two boxes (a Go and a Bravo) to get both ADS&#8209;L and ADS&#8209;B, and why does skyBlip leave out Wi-Fi and GDL&nbsp;90? Both answers come from the same design choices: use mass-market low-power hardware, and never give up a radio band or battery life.</p>
+  <h1>Why Go and Bravo are two boxes, without Wi&#8209;Fi</h1>
+  <p class="lede">Two questions come up regularly on Forum ULM ELA LSA, ULforum.de and Pilot und Flugzeug: why does it take two boxes (a Go and a Bravo) to get both ADS&#8209;L and ADS&#8209;B, and why does skyBlip leave out Wi&#8209;Fi and GDL&nbsp;90? Both answers come from the same design choices: use mass-market low-power hardware, and never give up a radio band or battery life.</p>
 </section>
 
 <section>
@@ -35,9 +35,9 @@ card_diagram: battery_budget
 </section>
 
 <section>
-  <h2 class="kicker">Why Bluetooth Low Energy instead of Wi-Fi</h2>
-  <h3>Leaving out Wi-Fi gives up GDL&nbsp;90, but multiplies battery life by an order of magnitude.</h3>
-  <p>Both boards use the Nordic nRF52840 microcontroller, which includes Bluetooth Low Energy (BLE) and no Wi-Fi radio. That is not an oversight: a Wi-Fi link draws far more power than BLE, and often forces the tablet onto a Wi-Fi network with no internet access.</p>
+  <h2 class="kicker">Why Bluetooth Low Energy instead of Wi&#8209;Fi</h2>
+  <h3>Leaving out Wi&#8209;Fi gives up GDL&nbsp;90, but multiplies battery life by an order of magnitude.</h3>
+  <p>Both boards use the Nordic nRF52840 microcontroller, which includes Bluetooth Low Energy (BLE) and no Wi&#8209;Fi radio. That is not an oversight: a Wi&#8209;Fi link draws far more power than BLE, and often forces the tablet onto a Wi&#8209;Fi network with no internet access.</p>
   <p>Bench runtimes, confirmed by pilots, show what that low draw buys:</p>
   <ul>
     <li><strong>skyBlip Go</strong> (850&nbsp;mAh battery): 19&nbsp;hours on the ground linked over BLE to a Bravo, projecting to about 18&nbsp;h 50&nbsp;min in flight with one transmission per second.</li>
@@ -45,7 +45,7 @@ card_diagram: battery_budget
     <li><strong>skyBlip Bravo</strong> (1,100&nbsp;mAh battery): 31&nbsp;h 52&nbsp;min linked to a Go+ while receiving ADS&#8209;B traffic.</li>
   </ul>
   <%= render "shared/battery_budget" %>
-  <p>Together, a Go and a Bravo draw about 0.3&nbsp;W. By comparison, our <%= link_to_page "blog/sdr-or-radio", label: "comparison between SDRs and dedicated chips" %> puts a dual-band Stratux at about 4.6&nbsp;W, roughly fifteen times more. The trade-off is clear: without Wi-Fi, skyBlip does not send GDL&nbsp;90. It sends traffic in FLARM NMEA over BLE, which most European apps read, though ForeFlight does not.</p>
+  <p>Together, a Go and a Bravo draw about 0.3&nbsp;W. By comparison, our <%= link_to_page "blog/sdr-or-radio", label: "comparison between SDRs and dedicated chips" %> puts a dual-band Stratux at about 4.6&nbsp;W, roughly fifteen times more. The trade-off is clear: without Wi&#8209;Fi, skyBlip does not send GDL&nbsp;90. It sends traffic in FLARM NMEA over BLE, which most European apps read, though ForeFlight does not.</p>
 </section>
 
 <section>

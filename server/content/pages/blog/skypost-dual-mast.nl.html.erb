@@ -21,7 +21,7 @@ card_diagram: skypost_dual_mast
   <ul>
     <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> vangt IFR- en transponderverkeer vanaf een vrije 360-graden masttop op en voedt de skyPost-uplink.</li>
     <li><strong>868&nbsp;MHz ADS&#8209;L en FLARM</strong> dekt kleine luchtvaart, zweefvliegtuigen en SERA.6005(c). ADS&#8209;L Issue&nbsp;2 sectie&nbsp;G.5 reserveert een toekomstige drone-brug, geen vervanging van Remote ID.</li>
-    <li><strong>2,4&nbsp;GHz Remote ID</strong> ontvangt EU Direct Remote ID (EN&nbsp;4709-002 Wi-Fi en BLE) en het Franse <em>signalement électronique</em> op Wi-Fi-kanaal&nbsp;6. EASA Opinion&nbsp;06/2026 stelt ook Remote ID vanaf 100&nbsp;g in de Open Category voor.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> ontvangt EU Direct Remote ID (EN&nbsp;4709-002 wifi en BLE) en het Franse <em>signalement électronique</em> op wifi-kanaal&nbsp;6. EASA Opinion&nbsp;06/2026 stelt ook Remote ID vanaf 100&nbsp;g in de Open Category voor.</li>
   </ul>
 </section>
 
@@ -30,7 +30,7 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 en Seeed Wio-LR2021 via 3,3&nbsp;V UART.</h3>
   <p>Een <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> naast een <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (zonder Media HAT) voorkomt RF-soldeerwerk en houdt elke radio schoon:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> doet 868&nbsp;MHz ADS&#8209;L/FLARM-ontvangst, 869,525&nbsp;MHz O-band-uplink tot +27&nbsp;dBm ERP (gekalibreerd op antennewinst en kabelverlies), optionele Wi-Fi-backhaul en de insteekbare <strong>L76K GNSS</strong> (UTC en 1PPS) onder het polycarbonaat deksel.</li>
+    <li><strong>Heltec V4-R2</strong> doet 868&nbsp;MHz ADS&#8209;L/FLARM-ontvangst, 869,525&nbsp;MHz O-band-uplink tot +27&nbsp;dBm ERP (gekalibreerd op antennewinst en kabelverlies), optionele wifi-backhaul en de insteekbare <strong>L76K GNSS</strong> (UTC en 1PPS) onder het polycarbonaat deksel.</li>
     <li><strong>Seeed Wio-LR2021 Dev Kit</strong> blijft strikt ontvangend. De <code>SUB-1G</code> SMA-poort krijgt een passief 1090&nbsp;MHz SAW-filter en mastcoax, de ongebruikte <code>LoRa-2.4G</code> SMA-poort krijgt een 50-ohm 1&nbsp;W afsluitweerstand, en de eigen ESP32-S3 scant Remote ID passief op 2,4&nbsp;GHz.</li>
   </ul>
   <p><strong>Waarom geen SenseCAP MeshTracker X1 naast Heltec?</strong> De interne X1-antenne is afgestemd op 868/915&nbsp;MHz en mist een SMA-poort voor een 1090&nbsp;MHz SAW-filter. Binnen 30&nbsp;cm koppelt een +27&nbsp;dBm burst +9 tot +14&nbsp;dBm de LR2021 in, boven de schadegrens van +10&nbsp;dBm.</p>
@@ -52,7 +52,7 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, werkbankveiligheid en voeding</h2>
   <h3>Korte 2,4&nbsp;GHz pigtail, +10&nbsp;dBm limiet en 1,0 tot 1,5&nbsp;W verbruik.</h3>
   <ul>
-    <li><strong>2,4&nbsp;GHz Remote ID bereik:</strong> een 3-5&nbsp;dBi omni onderop de IP65-kast (15&nbsp;cm U.FL pigtail, 30+&nbsp;cm onder 868&nbsp;MHz) haalt grofweg 100-350&nbsp;m op BLE&nbsp;4, 500&nbsp;m tot 1,2&nbsp;km op Wi-Fi-kanaal&nbsp;6 en 1 tot 2&nbsp;km op BLE&nbsp;5 Coded PHY. Parkeer Wi-Fi RX op kanaal&nbsp;6 en laat alle TX op de Seeed uit.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID bereik:</strong> een 3-5&nbsp;dBi omni onderop de IP65-kast (15&nbsp;cm U.FL pigtail, 30+&nbsp;cm onder 868&nbsp;MHz) haalt grofweg 100-350&nbsp;m op BLE&nbsp;4, 500&nbsp;m tot 1,2&nbsp;km op wifi-kanaal&nbsp;6 en 1 tot 2&nbsp;km op BLE&nbsp;5 Coded PHY. Parkeer wifi RX op kanaal&nbsp;6 en laat alle TX op de Seeed uit.</li>
     <li><strong>Veiligheid op de werkbank:</strong> zowel SX1262 (T&#8209;Echo / skyBlip Go) als LR2021 hebben een +10&nbsp;dBm grens. Onder een 3-5+&nbsp;m mast is er geen risico (-22&nbsp;dBm op 10&nbsp;m), maar houd op tafel minstens 20-30&nbsp;cm afstand tot een +22&nbsp;dBm T-Beam (gemeten: -6&nbsp;dBm op 10&nbsp;cm met <code>RssiSync</code>) en 1-2&nbsp;m (of 20-30&nbsp;dB verzwakker) tot een +27&nbsp;dBm Heltec.</li>
     <li><strong>Voeding:</strong> beide ESP32-S3 borden trekken 180 tot 300&nbsp;mA bij 5&nbsp;V (1,0 tot 1,5&nbsp;W, 24 tot 36&nbsp;Wh/dag). In een hangar via 5&nbsp;V 2&nbsp;A+ voeding of 802.3af PoE-splitter, en autonoom met 12&nbsp;V 20-30&nbsp;W zonnepaneel, MPPT, 10-20&nbsp;Ah LiFePO4 en stille 12&nbsp;V-naar-5&nbsp;V buck-converter.</li>
   </ul>

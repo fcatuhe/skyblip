@@ -21,7 +21,7 @@ card_diagram: skypost_dual_mast
   <ul>
     <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> fångar IFR- och transpondertrafik från en fri 360-graders masttopp och matar skyPost-upplänken.</li>
     <li><strong>868&nbsp;MHz ADS&#8209;L och FLARM</strong> täcker allmänflyg, segelflyg och SERA.6005(c). ADS&#8209;L Issue&nbsp;2 avsnitt&nbsp;G.5 reserverar en framtida drönarbrygga men ersätter inte Remote ID.</li>
-    <li><strong>2,4&nbsp;GHz Remote ID</strong> tar emot EU Direct Remote ID (EN&nbsp;4709-002 Wi-Fi och BLE) samt fransk <em>signalement électronique</em> på Wi-Fi kanal&nbsp;6. EASA Opinion&nbsp;06/2026 föreslår även Remote ID från 100&nbsp;g i öppen kategori.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> tar emot EU Direct Remote ID (EN&nbsp;4709-002 Wi&#8209;Fi och BLE) samt fransk <em>signalement électronique</em> på Wi&#8209;Fi kanal&nbsp;6. EASA Opinion&nbsp;06/2026 föreslår även Remote ID från 100&nbsp;g i öppen kategori.</li>
   </ul>
 </section>
 
@@ -30,7 +30,7 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 och Seeed Wio-LR2021 över 3,3&nbsp;V UART.</h3>
   <p>En <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> tillsammans med ett <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (utan Media HAT) kräver ingen RF-lödning och håller varje radio ren:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> hanterar 868&nbsp;MHz ADS&#8209;L/FLARM-mottagning, 869,525&nbsp;MHz O-band-upplänk upp till +27&nbsp;dBm ERP (kalibrerad för antennvinst och kabelförlust), valfri Wi-Fi-backhaul och insticksmodulen <strong>L76K GNSS</strong> (UTC och 1PPS) under polykarbonatlocket.</li>
+    <li><strong>Heltec V4-R2</strong> hanterar 868&nbsp;MHz ADS&#8209;L/FLARM-mottagning, 869,525&nbsp;MHz O-band-upplänk upp till +27&nbsp;dBm ERP (kalibrerad för antennvinst och kabelförlust), valfri Wi&#8209;Fi-backhaul och insticksmodulen <strong>L76K GNSS</strong> (UTC och 1PPS) under polykarbonatlocket.</li>
     <li><strong>Seeed Wio-LR2021 Dev Kit</strong> är strikt mottagande. SMA-porten <code>SUB-1G</code> tar ett passivt 1090&nbsp;MHz SAW-filter och mastkoax, den oanvända <code>LoRa-2.4G</code> SMA-porten får en 50-ohms 1&nbsp;W terminering, och den egna ESP32-S3 skannar 2,4&nbsp;GHz Remote ID passivt.</li>
   </ul>
   <p><strong>Varför inte en SenseCAP MeshTracker X1 bredvid Heltec?</strong> X1 har en intern antenn avstämd för 868/915&nbsp;MHz utan SMA-port för ett 1090&nbsp;MHz SAW-filter. Under 30&nbsp;cm kopplar en +27&nbsp;dBm puls +9 till +14&nbsp;dBm in i LR2021 och passerar skadegränsen på +10&nbsp;dBm.</p>
@@ -52,7 +52,7 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, bänksäkerhet och ström</h2>
   <h3>Kort 2,4&nbsp;GHz pigtail, +10&nbsp;dBm-gräns och 1,0 till 1,5&nbsp;W effektbudget.</h3>
   <ul>
-    <li><strong>2,4&nbsp;GHz Remote ID-räckvidd:</strong> en 3-5&nbsp;dBi rundstrålare under IP65-lådan (15&nbsp;cm U.FL pigtail, 30+&nbsp;cm under 868&nbsp;MHz) når cirka 100-350&nbsp;m med BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km på Wi-Fi kanal&nbsp;6 och 1-2&nbsp;km med BLE&nbsp;5 Coded PHY. Lås Wi-Fi RX på kanal&nbsp;6 och håll all TX av på Seeed.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID-räckvidd:</strong> en 3-5&nbsp;dBi rundstrålare under IP65-lådan (15&nbsp;cm U.FL pigtail, 30+&nbsp;cm under 868&nbsp;MHz) når cirka 100-350&nbsp;m med BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km på Wi&#8209;Fi kanal&nbsp;6 och 1-2&nbsp;km med BLE&nbsp;5 Coded PHY. Lås Wi&#8209;Fi RX på kanal&nbsp;6 och håll all TX av på Seeed.</li>
     <li><strong>Säkerhet på arbetsbänken:</strong> både SX1262 (T&#8209;Echo / skyBlip Go) och LR2021 har +10&nbsp;dBm som absolut max. Under en 3-5+&nbsp;m mast är piloter helt säkra (-22&nbsp;dBm vid 10&nbsp;m), men håll minst 20-30&nbsp;cm från en +22&nbsp;dBm T-Beam på skrivbordet (uppmätt -6&nbsp;dBm vid 10&nbsp;cm med <code>RssiSync</code>) och 1-2&nbsp;m (eller 20-30&nbsp;dB dämpare) från en +27&nbsp;dBm Heltec.</li>
     <li><strong>Strömförsörjning:</strong> båda ESP32-S3-korten drar 180-300&nbsp;mA vid 5&nbsp;V (1,0-1,5&nbsp;W, 24-36&nbsp;Wh/dygn). Använd 5&nbsp;V 2&nbsp;A+ nätaggregat eller 802.3af PoE-splitter i hangar, eller 12&nbsp;V 20-30&nbsp;W solpanel, MPPT, 10-20&nbsp;Ah LiFePO4 och lågbrusig 12&nbsp;V-till-5&nbsp;V omvandlare off-grid.</li>
   </ul>

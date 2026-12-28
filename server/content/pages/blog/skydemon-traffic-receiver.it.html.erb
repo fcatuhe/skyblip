@@ -61,7 +61,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <h2 class="kicker">Come funziona il collegamento Bluetooth</h2>
   <div class="feature">
     <div>
-      <h3>Bluetooth Low Energy invece del Wi-Fi, senza abbinamento di sistema.</h3>
+      <h3>Bluetooth Low Energy invece del Wi&#8209;Fi, senza abbinamento di sistema.</h3>
       <p>Go e Bravo non hanno radio Wi&#8209;Fi e non inviano GDL&nbsp;90. Rinunciare al Wi&#8209;Fi riduce drasticamente il consumo (circa 0,3&nbsp;W combinati per un Tango) e lascia libero il Wi&#8209;Fi del tablet. Entrambi inviano un flusso NMEA FLARM via Bluetooth Low Energy (BLE) sui due profili seriali Bluetooth cercati dalle app, compreso il profilo HM&#8209;10 usato da SkyDemon e PowerFLARM.</p>
       <p>Non cercare Go o Bravo nelle impostazioni Bluetooth di iPhone, iPad o Android: skyBlip usa BLE senza abbinamento di sistema né PIN. Collegati direttamente dentro SkyDemon. Vedi <%= link_to_page "phone", label: "Mostrare il traffico sul telefono" %> e <%= link_to_page "blog/supported-devices", label: "quali dispositivi funzionano in volo e a terra" %>.</p>
     </div>
@@ -86,7 +86,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 
 <section>
   <h2 class="kicker">Modo S, filtro proprio e GPS</h2>
-  <h3>Transponder senza posizione, esclusione del proprio velivolo e GPS su iPad Wi-Fi.</h3>
+  <h3>Transponder senza posizione, esclusione del proprio velivolo e GPS su iPad Wi&#8209;Fi.</h3>
   <p><strong>Bersagli Modo&nbsp;S senza rilevamento.</strong> Leggendo NMEA FLARM, SkyDemon visualizza anche i velivoli in Modo&nbsp;S privi di posizione ADS&#8209;B, come fa con un PowerFLARM. Un Bravo da solo o un Go in un Tango invia il singolo transponder Modo&nbsp;S più vicino alla tua quota entro &plusmn;2.000&nbsp;ft (610&nbsp;m). Poiché il Modo&nbsp;S non trasmette direzione né distanza, la frase NMEA riporta un valore fisso segnaposto di 4&nbsp;NM (7,4&nbsp;km); il velivolo può essere molto più vicino o più lontano.</p>
   <p><strong>Filtra il tuo transponder.</strong> Prima di volare con un transponder, inserisci l&rsquo;indirizzo ICAO esadecimale a 6&nbsp;caratteri del tuo aeromobile in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> (oppure lascia che Bravo proponga quello che ascolta a terra con il transponder su ALT). Bravo non esporta alcun bersaglio Modo&nbsp;S finché l&rsquo;indirizzo proprio non è impostato, e configurarlo impedisce che il tuo transponder appaia come traffico.</p>
   <p><strong>GPS per tablet senza GPS.</strong> Go e Bravo inviano anche la propria posizione GPS una volta al secondo sullo stesso collegamento Bluetooth, fornendo posizione e traffico a un iPad solo Wi&#8209;Fi.</p>

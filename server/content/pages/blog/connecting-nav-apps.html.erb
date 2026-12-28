@@ -31,15 +31,15 @@ card_diagram: app_links
 </section>
 
 <section>
-  <h2 class="kicker">FLARM NMEA over BLE or GDL&nbsp;90 over Wi-Fi</h2>
+  <h2 class="kicker">FLARM NMEA over BLE or GDL&nbsp;90 over Wi&#8209;Fi</h2>
   <h3>Two link families, and why not every app reads both.</h3>
   <p>In the cockpit, two ways of feeding traffic to a tablet dominate:</p>
   <ul>
-    <li><strong>GDL&nbsp;90 over Wi-Fi (UDP).</strong> This is the link used by Stratux, Sentry, SkyEcho and newer network bridges such as Bridge90 (presented on ULforum.de). ForeFlight, SkyDemon, SDVFR Next and EasyVFR read it, but it requires a power-hungry Wi-Fi radio and often ties up the tablet&rsquo;s Wi-Fi connection.</li>
-    <li><strong>FLARM NMEA over Bluetooth Low Energy.</strong> This is the link used by low-power devices without Wi-Fi, including skyBlip Go and Bravo. Every second it sends own position (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>, <span class="mono">$GPGSA</span>), pressure altitude (<span class="mono">$PGRMZ</span>), battery and variometer (<span class="mono">$LK8EX1</span>), then up to ten targets (<span class="mono">$PFLAU</span>, <span class="mono">$PFLAA</span>) and at most one bearingless Mode&nbsp;S target.</li>
+    <li><strong>GDL&nbsp;90 over Wi&#8209;Fi (UDP).</strong> This is the link used by Stratux, Sentry, SkyEcho and newer network bridges such as Bridge90 (presented on ULforum.de). ForeFlight, SkyDemon, SDVFR Next and EasyVFR read it, but it requires a power-hungry Wi&#8209;Fi radio and often ties up the tablet&rsquo;s Wi&#8209;Fi connection.</li>
+    <li><strong>FLARM NMEA over Bluetooth Low Energy.</strong> This is the link used by low-power devices without Wi&#8209;Fi, including skyBlip Go and Bravo. Every second it sends own position (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>, <span class="mono">$GPGSA</span>), pressure altitude (<span class="mono">$PGRMZ</span>), battery and variometer (<span class="mono">$LK8EX1</span>), then up to ten targets (<span class="mono">$PFLAU</span>, <span class="mono">$PFLAA</span>) and at most one bearingless Mode&nbsp;S target.</li>
   </ul>
   <%= render "shared/app_links" %>
-  <p>The <%= link_to_page "navigation-apps", label: "compatible navigation apps table" %> sums up what works today: SkyDemon, EasyVFR&nbsp;4, SDVFR Next, VFRnav, XCSoar and LK8000 read the BLE stream, while ForeFlight, Air Navigation Pro, Airmate and Helios Horizon accept Wi-Fi only. One note for pilots who previously installed SoftRF on a MeshTracker&nbsp;X1 before switching to skyBlip Bravo: SoftRF&rsquo;s older bootloader can block the flash, leaving the unit under its old Bluetooth name until Seeed&rsquo;s stock bootloader is restored.</p>
+  <p>The <%= link_to_page "navigation-apps", label: "compatible navigation apps table" %> sums up what works today: SkyDemon, EasyVFR&nbsp;4, SDVFR Next, VFRnav, XCSoar and LK8000 read the BLE stream, while ForeFlight, Air Navigation Pro, Airmate and Helios Horizon accept Wi&#8209;Fi only. One note for pilots who previously installed SoftRF on a MeshTracker&nbsp;X1 before switching to skyBlip Bravo: SoftRF&rsquo;s older bootloader can block the flash, leaving the unit under its old Bluetooth name until Seeed&rsquo;s stock bootloader is restored.</p>
 </section>
 
 <section>

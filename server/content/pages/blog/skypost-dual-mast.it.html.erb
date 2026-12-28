@@ -21,7 +21,7 @@ card_diagram: skypost_dual_mast
   <ul>
     <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> riceve traffico IFR e transponder dalla sommità libera del palo (360&nbsp;gradi) e alimenta l'uplink di skyPost.</li>
     <li><strong>868&nbsp;MHz ADS&#8209;L e FLARM</strong> serve aviazione generale, alianti e SERA.6005(c). La sezione&nbsp;G.5 di ADS&#8209;L Issue&nbsp;2 riserva un ponte futuro per droni, non la fine del Remote ID.</li>
-    <li><strong>2,4&nbsp;GHz Remote ID</strong> riceve il Direct Remote ID europeo (EN&nbsp;4709-002 Wi-Fi e BLE) e il <em>signalement électronique</em> francese sul canale Wi-Fi&nbsp;6. L'Opinion EASA&nbsp;06/2026 propone inoltre il Remote ID Open Category da 100&nbsp;g.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> riceve il Direct Remote ID europeo (EN&nbsp;4709-002 Wi&#8209;Fi e BLE) e il <em>signalement électronique</em> francese sul canale Wi&#8209;Fi&nbsp;6. L'Opinion EASA&nbsp;06/2026 propone inoltre il Remote ID Open Category da 100&nbsp;g.</li>
   </ul>
 </section>
 
@@ -30,7 +30,7 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 e Seeed Wio-LR2021 collegati via UART a 3,3&nbsp;V.</h3>
   <p>Abbinare una <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> a un <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (senza Media HAT) evita saldature RF e mantiene pulita ogni banda:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> gestisce ricezione 868&nbsp;MHz ADS&#8209;L/FLARM, uplink banda&nbsp;O a 869,525&nbsp;MHz fino a +27&nbsp;dBm ERP (calibrato per guadagno antenna e perdite cavo), backhaul Wi-Fi opzionale e modulo <strong>GNSS L76K</strong> (UTC e 1PPS) sotto il coperchio in policarbonato.</li>
+    <li><strong>Heltec V4-R2</strong> gestisce ricezione 868&nbsp;MHz ADS&#8209;L/FLARM, uplink banda&nbsp;O a 869,525&nbsp;MHz fino a +27&nbsp;dBm ERP (calibrato per guadagno antenna e perdite cavo), backhaul Wi&#8209;Fi opzionale e modulo <strong>GNSS L76K</strong> (UTC e 1PPS) sotto il coperchio in policarbonato.</li>
     <li><strong>Seeed Wio-LR2021 Dev Kit</strong> lavora solo in ricezione. La porta SMA <code>SUB-1G</code> ospita un filtro SAW passivo 1090&nbsp;MHz e il coassiale del palo, la porta inutilizzata <code>LoRa-2.4G</code> monta un carico da 50&nbsp;ohm 1&nbsp;W, e il suo ESP32-S3 dedicato riceve il Remote ID 2,4&nbsp;GHz in modo passivo.</li>
   </ul>
   <p><strong>Perché non un SenseCAP MeshTracker X1 vicino a Heltec:</strong> l'antenna interna dell'X1 è accordata su 868/915&nbsp;MHz senza porta SMA per un filtro SAW 1090&nbsp;MHz. Sotto 30&nbsp;cm una raffica da +27&nbsp;dBm accoppia +9..+14&nbsp;dBm nell'LR2021, superando il limite di danno di +10&nbsp;dBm.</p>
@@ -52,7 +52,7 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, sicurezza sul banco e alimentazione</h2>
   <h3>Pigtail 2,4&nbsp;GHz corto, limite di +10&nbsp;dBm e consumo da 1,0 a 1,5&nbsp;W.</h3>
   <ul>
-    <li><strong>Portata Remote ID 2,4&nbsp;GHz:</strong> una omni da 3-5&nbsp;dBi sotto la scatola IP65 (pigtail U.FL da 15&nbsp;cm, 30+&nbsp;cm sotto 868&nbsp;MHz) raggiunge circa 100-350&nbsp;m in BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km in Wi-Fi canale&nbsp;6 e 1-2&nbsp;km in BLE&nbsp;5 Coded PHY. Bloccare la scansione Wi-Fi sul canale&nbsp;6 e tenere spento ogni TX su Seeed.</li>
+    <li><strong>Portata Remote ID 2,4&nbsp;GHz:</strong> una omni da 3-5&nbsp;dBi sotto la scatola IP65 (pigtail U.FL da 15&nbsp;cm, 30+&nbsp;cm sotto 868&nbsp;MHz) raggiunge circa 100-350&nbsp;m in BLE&nbsp;4, 500&nbsp;m-1,2&nbsp;km in Wi&#8209;Fi canale&nbsp;6 e 1-2&nbsp;km in BLE&nbsp;5 Coded PHY. Bloccare la scansione Wi&#8209;Fi sul canale&nbsp;6 e tenere spento ogni TX su Seeed.</li>
     <li><strong>Sicurezza sul tavolo di prova:</strong> SX1262 (T&#8209;Echo / skyBlip Go) e LR2021 condividono il limite di +10&nbsp;dBm. Sotto un palo da 3-5+&nbsp;m i piloti sono al sicuro (-22&nbsp;dBm a 10&nbsp;m), ma al banco tenere almeno 20-30&nbsp;cm da un T-Beam +22&nbsp;dBm (misurati -6&nbsp;dBm a 10&nbsp;cm con <code>RssiSync</code>) e 1-2&nbsp;m (o attenuatore 20-30&nbsp;dB) da una Heltec +27&nbsp;dBm.</li>
     <li><strong>Alimentazione:</strong> le due schede ESP32-S3 assorbono 180-300&nbsp;mA a 5&nbsp;V (1,0-1,5&nbsp;W, 24-36&nbsp;Wh/giorno). In hangar basta un alimentatore 5&nbsp;V 2&nbsp;A+ o uno splitter PoE 802.3af, in sito isolato un pannello 12&nbsp;V 20-30&nbsp;W, MPPT, LiFePO4 10-20&nbsp;Ah e convertitore buck 12&nbsp;V-5&nbsp;V a basso rumore.</li>
   </ul>

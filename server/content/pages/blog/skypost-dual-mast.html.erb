@@ -20,7 +20,7 @@ card_diagram: skypost_dual_mast
   <ul>
     <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> captures manned IFR and transponder traffic from a clear 360-degree mast tip and feeds nearby aircraft into the skyPost uplink.</li>
     <li><strong>868&nbsp;MHz ADS&#8209;L and FLARM</strong> serves general aviation, gliders and SERA.6005(c) conspicuity. ADS&#8209;L Issue&nbsp;2 section&nbsp;G.5 reserves a future drone bridge, not a Remote ID replacement.</li>
-    <li><strong>2.4&nbsp;GHz Remote ID</strong> covers EU Direct Remote ID (EN&nbsp;4709-002 Wi-Fi and BLE) and France's national <em>signalement électronique</em> on Wi-Fi channel&nbsp;6 (800&nbsp;g and above outside exempted Article&nbsp;16 AIP club sites). EASA Opinion&nbsp;06/2026 also proposes lowering Open Category Remote ID to 100&nbsp;g.</li>
+    <li><strong>2.4&nbsp;GHz Remote ID</strong> covers EU Direct Remote ID (EN&nbsp;4709-002 Wi&#8209;Fi and BLE) and France's national <em>signalement électronique</em> on Wi&#8209;Fi channel&nbsp;6 (800&nbsp;g and above outside exempted Article&nbsp;16 AIP club sites). EASA Opinion&nbsp;06/2026 also proposes lowering Open Category Remote ID to 100&nbsp;g.</li>
   </ul>
 </section>
 
@@ -29,8 +29,8 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 plus Seeed Wio-LR2021 over 3.3&nbsp;V UART.</h3>
   <p>Pairing a <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> with a <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (Media HAT removed) avoids RF soldering and keeps each radio clean:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> runs 868&nbsp;MHz ADS&#8209;L/FLARM reception, 869.525&nbsp;MHz O-band uplink up to +27&nbsp;dBm ERP (calibrated for antenna gain and cable loss), optional Wi-Fi backhaul and the plug-in <strong>L76K GNSS</strong> (UTC and 1PPS) mounted under the polycarbonate lid.</li>
-    <li><strong>Seeed Wio-LR2021 Dev Kit</strong> stays strictly receive-only. Its <code>SUB-1G</code> SMA port takes a passive 1090&nbsp;MHz SAW filter and mast coax, its unused <code>LoRa-2.4G</code> SMA port is capped with a 50-ohm 1&nbsp;W terminator, and its dedicated ESP32-S3 runs passive 2.4&nbsp;GHz Remote ID reception without competing with Heltec Wi-Fi backhaul.</li>
+    <li><strong>Heltec V4-R2</strong> runs 868&nbsp;MHz ADS&#8209;L/FLARM reception, 869.525&nbsp;MHz O-band uplink up to +27&nbsp;dBm ERP (calibrated for antenna gain and cable loss), optional Wi&#8209;Fi backhaul and the plug-in <strong>L76K GNSS</strong> (UTC and 1PPS) mounted under the polycarbonate lid.</li>
+    <li><strong>Seeed Wio-LR2021 Dev Kit</strong> stays strictly receive-only. Its <code>SUB-1G</code> SMA port takes a passive 1090&nbsp;MHz SAW filter and mast coax, its unused <code>LoRa-2.4G</code> SMA port is capped with a 50-ohm 1&nbsp;W terminator, and its dedicated ESP32-S3 runs passive 2.4&nbsp;GHz Remote ID reception without competing with Heltec Wi&#8209;Fi backhaul.</li>
   </ul>
   <p><strong>Why not a SenseCAP MeshTracker X1 beside a Heltec?</strong> The X1's internal antenna is tuned for 868/915&nbsp;MHz with no SMA port for a 1090&nbsp;MHz SAW filter. Side by side under 30&nbsp;cm, a +27&nbsp;dBm O-band burst couples +9 to +14&nbsp;dBm into the LR2021, crossing its +10&nbsp;dBm damage limit. A bare Wio-LR2021 module over SPI can halve power later if you build a custom SAW-plus-SMA breakout, at the cost of sharing Heltec's 2.4&nbsp;GHz radio.</p>
   <%= render "shared/skypost_dual_mast" %>
@@ -51,7 +51,7 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, bench safety and power</h2>
   <h3>Short 2.4&nbsp;GHz pigtail, +10&nbsp;dBm bench discipline and 1.0 to 1.5&nbsp;W power sizing.</h3>
   <ul>
-    <li><strong>2.4&nbsp;GHz Remote ID range:</strong> Mounting a 3 to 5&nbsp;dBi omni directly on the bottom of the IP65 box (15&nbsp;cm U.FL pigtail, 30+ cm below 868&nbsp;MHz) yields roughly 100 to 350&nbsp;m on BLE&nbsp;4, 500&nbsp;m to 1.2&nbsp;km on Wi-Fi channel&nbsp;6 (EN&nbsp;4709-002 and French eID) and 1 to 2&nbsp;km on BLE&nbsp;5 Coded PHY. Park Wi-Fi RX on channel&nbsp;6 and keep Seeed Wi-Fi/BLE TX off.</li>
+    <li><strong>2.4&nbsp;GHz Remote ID range:</strong> Mounting a 3 to 5&nbsp;dBi omni directly on the bottom of the IP65 box (15&nbsp;cm U.FL pigtail, 30+ cm below 868&nbsp;MHz) yields roughly 100 to 350&nbsp;m on BLE&nbsp;4, 500&nbsp;m to 1.2&nbsp;km on Wi&#8209;Fi channel&nbsp;6 (EN&nbsp;4709-002 and French eID) and 1 to 2&nbsp;km on BLE&nbsp;5 Coded PHY. Park Wi&#8209;Fi RX on channel&nbsp;6 and keep Seeed Wi&#8209;Fi/BLE TX off.</li>
     <li><strong>Near-field bench safety:</strong> Both SX1262 (T&#8209;Echo / skyBlip Go) and LR2021 have a +10&nbsp;dBm pin limit. Pilots under a 3 to 5+&nbsp;m airfield mast are safe (-22&nbsp;dBm at 10&nbsp;m), but on a desk keep a T&#8209;Echo at least 20 to 30&nbsp;cm from a +22&nbsp;dBm T-Beam skyPost (we measured -6&nbsp;dBm at 10&nbsp;cm with <code>RssiSync</code>) and 1 to 2&nbsp;m (or a 20 to 30&nbsp;dB attenuator) from a +27&nbsp;dBm Heltec.</li>
     <li><strong>Power budget:</strong> Both ESP32-S3 boards draw 180 to 300&nbsp;mA at 5&nbsp;V (1.0 to 1.5&nbsp;W, 24 to 36&nbsp;Wh/day). Feed them from a 5&nbsp;V 2&nbsp;A+ PSU or 802.3af PoE-to-5&nbsp;V splitter in a hangar, or a 12&nbsp;V 20 to 30&nbsp;W solar panel, MPPT controller, 10 to 20&nbsp;Ah LiFePO4 battery and low-noise 12&nbsp;V-to-5&nbsp;V buck off-grid.</li>
   </ul>

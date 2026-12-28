@@ -11,8 +11,8 @@ card_diagram: battery_budget
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 grudnia 2026</p>
-  <h1>Dlaczego Go i Bravo to dwa pudełka, bez Wi-Fi</h1>
-  <p class="lede">Na Forum ULM ELA LSA, ULforum.de i Pilot und Flugzeug regularnie wracają dwa pytania: dlaczego potrzeba dwóch pudełek (Go i Bravo), aby mieć jednocześnie ADS&#8209;L i ADS&#8209;B, oraz dlaczego skyBlip rezygnuje z Wi-Fi i GDL&nbsp;90? Obie odpowiedzi wynikają z tych samych założeń projektowych: użyć masowego, energooszczędnego sprzętu i nigdy nie poświęcać ani pasma radiowego, ani czasu pracy na baterii.</p>
+  <h1>Dlaczego Go i Bravo to dwa pudełka, bez Wi&#8209;Fi</h1>
+  <p class="lede">Na Forum ULM ELA LSA, ULforum.de i Pilot und Flugzeug regularnie wracają dwa pytania: dlaczego potrzeba dwóch pudełek (Go i Bravo), aby mieć jednocześnie ADS&#8209;L i ADS&#8209;B, oraz dlaczego skyBlip rezygnuje z Wi&#8209;Fi i GDL&nbsp;90? Obie odpowiedzi wynikają z tych samych założeń projektowych: użyć masowego, energooszczędnego sprzętu i nigdy nie poświęcać ani pasma radiowego, ani czasu pracy na baterii.</p>
 </section>
 
 <section>
@@ -36,9 +36,9 @@ card_diagram: battery_budget
 </section>
 
 <section>
-  <h2 class="kicker">Dlaczego Bluetooth Low Energy zamiast Wi-Fi</h2>
-  <h3>Rezygnacja z Wi-Fi odbiera GDL&nbsp;90, ale wydłuża czas pracy na baterii o rząd wielkości.</h3>
-  <p>Obie płytki wykorzystują mikrokontroler Nordic nRF52840, który ma wbudowany Bluetooth Low Energy (BLE) bez radia Wi-Fi. To nie przeoczenie: łącze Wi-Fi pobiera znacznie więcej energii niż BLE i często zmusza tablet do połączenia z siecią Wi-Fi bez dostępu do internetu.</p>
+  <h2 class="kicker">Dlaczego Bluetooth Low Energy zamiast Wi&#8209;Fi</h2>
+  <h3>Rezygnacja z Wi&#8209;Fi odbiera GDL&nbsp;90, ale wydłuża czas pracy na baterii o rząd wielkości.</h3>
+  <p>Obie płytki wykorzystują mikrokontroler Nordic nRF52840, który ma wbudowany Bluetooth Low Energy (BLE) bez radia Wi&#8209;Fi. To nie przeoczenie: łącze Wi&#8209;Fi pobiera znacznie więcej energii niż BLE i często zmusza tablet do połączenia z siecią Wi&#8209;Fi bez dostępu do internetu.</p>
   <p>Czasy pracy zmierzone na stole i potwierdzone przez pilotów pokazują, co daje ten niski pobór:</p>
   <ul>
     <li><strong>skyBlip Go</strong> (bateria 850&nbsp;mAh): 19&nbsp;godzin na ziemi w połączeniu BLE z Bravo, co odpowiada około 18&nbsp;h 50&nbsp;min w locie przy jednej transmisji na sekundę.</li>
@@ -46,7 +46,7 @@ card_diagram: battery_budget
     <li><strong>skyBlip Bravo</strong> (bateria 1100&nbsp;mAh): 31&nbsp;h 52&nbsp;min w połączeniu z Go+ przy odbiorze ruchu ADS&#8209;B.</li>
   </ul>
   <%= render "shared/battery_budget" %>
-  <p>Razem Go i Bravo pobierają około 0,3&nbsp;W. Dla porównania nasze <%= link_to_page "blog/sdr-or-radio", label: "porównanie SDR i dedykowanych układów" %> szacuje dwupasmowego Stratuxa na około 4,6&nbsp;W, czyli mniej więcej piętnaście razy więcej. Kompromis jest jasny: bez Wi-Fi skyBlip nie wysyła GDL&nbsp;90. Wysyła ruch w formacie FLARM NMEA przez BLE, który czyta większość europejskich aplikacji, choć ForeFlight go nie obsługuje.</p>
+  <p>Razem Go i Bravo pobierają około 0,3&nbsp;W. Dla porównania nasze <%= link_to_page "blog/sdr-or-radio", label: "porównanie SDR i dedykowanych układów" %> szacuje dwupasmowego Stratuxa na około 4,6&nbsp;W, czyli mniej więcej piętnaście razy więcej. Kompromis jest jasny: bez Wi&#8209;Fi skyBlip nie wysyła GDL&nbsp;90. Wysyła ruch w formacie FLARM NMEA przez BLE, który czyta większość europejskich aplikacji, choć ForeFlight go nie obsługuje.</p>
 </section>
 
 <section>
