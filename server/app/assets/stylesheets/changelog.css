@@ -23,6 +23,12 @@
     margin-block-end: var(--space-m);
   }
 
+  @media (max-width: 36rem) {
+    .release-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .release-title {
     display: flex;
     flex-wrap: wrap;
