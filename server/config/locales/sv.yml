@@ -676,3 +676,25 @@ sv:
       band_o: "Band O"
       listen_5ms: "Lyssna 5 ms"
       frame_464ms: "4,64 ms ram"
+  qa_groups:
+    label: "Ämnen"
+    count:
+      one: "1 artikel"
+      few: "%{count} artiklar"
+      many: "%{count} artiklar"
+      other: "%{count} artiklar"
+    visibility:
+      short: "Vem ser vem?"
+      title: "Vem ser mig och vem ser jag?"
+    equipment:
+      short: "Vilken utrustning?"
+      title: "Vilken utrustning passar mig?"
+    cockpit:
+      short: "Telefon & cockpit"
+      title: "Fungerar det med min telefon och cockpit?"
+    limits:
+      short: "Var går gränsen?"
+      title: "Var slutar det fungera?"
+    future:
+      short: "Vart är ADS-L på väg?"
+      title: "Vart är ADS-L på väg?"

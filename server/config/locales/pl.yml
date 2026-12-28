@@ -676,3 +676,25 @@ pl:
       band_o: "Pasmo O"
       listen_5ms: "Nasłuch 5 ms"
       frame_464ms: "Ramka 4,64 ms"
+  qa_groups:
+    label: "Tematy"
+    count:
+      one: "1 artykuł"
+      few: "%{count} artykułów"
+      many: "%{count} artykułów"
+      other: "%{count} artykułów"
+    visibility:
+      short: "Kto kogo widzi?"
+      title: "Kto mnie widzi, a kogo widzę ja?"
+    equipment:
+      short: "Jaki sprzęt wybrać?"
+      title: "Jaki sprzęt pasuje do mojego latania?"
+    cockpit:
+      short: "Telefon i kokpit"
+      title: "Czy zadziała z moim telefonem i kokpitem?"
+    limits:
+      short: "Gdzie są granice?"
+      title: "Gdzie to przestaje działać?"
+    future:
+      short: "Dokąd zmierza ADS-L?"
+      title: "Dokąd zmierza ADS-L?"

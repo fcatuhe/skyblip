@@ -1,0 +1,37 @@
+<% groups = [
+  { id: "visibility", slugs: %w[blog/who-sees-ads-l blog/adsl-only blog/adsl-bands blog/adsb-sil-and-layers blog/mode-s-without-gps blog/own-aircraft blog/altitude-references] },
+  { id: "equipment", slugs: %w[blog/why-ads-l blog/pocket-or-installed blog/powerflarm-flex-or-adsl blog/club-fleet blog/two-boxes-and-ble blog/skyblip-softrf-stratux blog/lilygo-t-echo blog/skydemon-traffic-receiver blog/sdr-or-radio] },
+  { id: "cockpit", slugs: %w[blog/supported-devices blog/connecting-nav-apps blog/gps-to-tablet blog/cable-mode] },
+  { id: "limits", slugs: %w[blog/network-or-radio blog/868-mhz-power-and-crowding blog/ground-to-air blog/skypost-dual-mast blog/failure-modes-air-and-ground blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] },
+  { id: "future", slugs: %w[blog/what-is-u-space blog/adsl-status-2026-12 blog/non-certified-e-conspicuity blog/adsl-interoperability blog/one-protocol-one-database blog/mit-license] }
+].map do |group|
+  pages = group[:slugs].filter_map { |slug| Content::Page.find_by(base_slug: slug, locale: I18n.locale) }
+  group.merge(pages:)
+end.select { |group| group[:pages].any? } %>
+
+<nav class="jump-bar" aria-label="<%= t "qa_groups.label" %>">
+  <% groups.each do |group| %>
+    <a class="jump-link" href="#<%= group[:id] %>"><%= t "qa_groups.#{group[:id]}.short" %> <span><%= group[:pages].size %></span></a>
+  <% end %>
+</nav>
+
+<% groups.each_with_index do |group, index| %>
+  <div id="<%= group[:id] %>" class="qa-group">
+    <div class="qa-group-head">
+      <h2><%= index + 1 %>. <%= t "qa_groups.#{group[:id]}.title" %></h2>
+      <span><%= t "qa_groups.count", count: group[:pages].size %></span>
+    </div>
+    <div class="qa-grid post-cards">
+      <% group[:pages].each do |page| %>
+        <article class="qa-card">
+          <h3><%= link_to_page page.base_slug, label: page.display_question %></h3>
+          <div class="qa-card-body">
+            <%= render "shared/tech_figure", page:, size: :card %>
+            <p><%= page.description %></p>
+          </div>
+          <div class="qa-card-meta"><%= tech_meta(page, include_date: true) %></div>
+        </article>
+      <% end %>
+    </div>
+  </div>
+<% end %>

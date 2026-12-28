@@ -676,3 +676,25 @@ nl:
       band_o: "Band O"
       listen_5ms: "Luister 5 ms"
       frame_464ms: "Frame 4,64 ms"
+  qa_groups:
+    label: "Onderwerpen"
+    count:
+      one: "1 artikel"
+      few: "%{count} artikelen"
+      many: "%{count} artikelen"
+      other: "%{count} artikelen"
+    visibility:
+      short: "Wie ziet wie?"
+      title: "Wie ziet mij en wie zie ik?"
+    equipment:
+      short: "Welke apparatuur?"
+      title: "Welke apparatuur past bij mij?"
+    cockpit:
+      short: "Telefoon & cockpit"
+      title: "Werkt het met mijn telefoon en cockpit?"
+    limits:
+      short: "Waar zijn grenzen?"
+      title: "Waar stopt het met werken?"
+    future:
+      short: "Waar gaat ADS-L heen?"
+      title: "Waar gaat ADS-L naartoe?"

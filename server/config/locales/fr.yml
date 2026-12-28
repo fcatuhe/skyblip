@@ -676,3 +676,25 @@ fr:
       band_o: "Bande O"
       listen_5ms: "Écoute 5 ms"
       frame_464ms: "Trame 4,64 ms"
+  qa_groups:
+    label: "Thèmes"
+    count:
+      one: "1 fiche"
+      few: "%{count} fiches"
+      many: "%{count} fiches"
+      other: "%{count} fiches"
+    visibility:
+      short: "Qui me voit, qui je vois ?"
+      title: "Qui me voit, qui je vois ?"
+    equipment:
+      short: "Quel équipement choisir ?"
+      title: "Quel équipement pour ma façon de voler ?"
+    cockpit:
+      short: "Téléphone & cockpit"
+      title: "Mon téléphone et mon cockpit"
+    limits:
+      short: "Où sont les limites ?"
+      title: "Où sont les limites ?"
+    future:
+      short: "Où va l’ADS-L ?"
+      title: "Où va l’ADS-L ?"

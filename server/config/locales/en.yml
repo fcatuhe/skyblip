@@ -676,3 +676,25 @@ en:
       band_o: "Band O"
       listen_5ms: "Listen 5 ms"
       frame_464ms: "4.64 ms frame"
+  qa_groups:
+    label: "Topics"
+    count:
+      one: "1 article"
+      few: "%{count} articles"
+      many: "%{count} articles"
+      other: "%{count} articles"
+    visibility:
+      short: "Who sees me?"
+      title: "Who sees me, whom do I see?"
+    equipment:
+      short: "Choosing equipment"
+      title: "Which equipment suits me?"
+    cockpit:
+      short: "Phone & cockpit"
+      title: "Will it work with my phone and cockpit?"
+    limits:
+      short: "Where it stops"
+      title: "Where does it stop working?"
+    future:
+      short: "Where ADS-L heads"
+      title: "Where is ADS-L heading?"

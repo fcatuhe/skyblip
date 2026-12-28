@@ -676,3 +676,25 @@ es:
       band_o: "Banda O"
       listen_5ms: "Escucha 5 ms"
       frame_464ms: "Trama 4,64 ms"
+  qa_groups:
+    label: "Temas"
+    count:
+      one: "1 artículo"
+      few: "%{count} artículos"
+      many: "%{count} artículos"
+      other: "%{count} artículos"
+    visibility:
+      short: "¿Quién ve a quién?"
+      title: "¿Quién me ve y a quién veo?"
+    equipment:
+      short: "Qué equipo elegir"
+      title: "¿Qué equipo encaja con mi vuelo?"
+    cockpit:
+      short: "Móvil y cabina"
+      title: "Mi teléfono y mi cabina"
+    limits:
+      short: "Dónde están los límites"
+      title: "¿Dónde deja de funcionar?"
+    future:
+      short: "Hacia dónde va el ADS-L"
+      title: "¿Hacia dónde va el ADS-L?"
