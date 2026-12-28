@@ -18,7 +18,9 @@ card_screen: pages/skyblip-go/status.png
   <h3>Comment fonctionne l&rsquo;ADS-L en vol</h3>
   <p>L&rsquo;ADS-L (Automatic Dependent Surveillance &ndash; Light) diffuse chaque seconde votre position GPS, votre altitude, votre route et votre vitesse sur la bande libre 868&nbsp;MHz SRD-860, jusqu&rsquo;à 25&nbsp;mW. Grâce à cette faible puissance, un boîtier autonome tient la journée sur batterie et ne demande ni certification ni antenne installée.</p>
   <p>L&rsquo;EASA a publié l&rsquo;ADS-L 4 SRD-860 Issue&nbsp;2 en décembre 2025 et reconnaît l&rsquo;ADS-L dans l&rsquo;AMC1 SERA.6005(c) comme moyen accepté de visibilité électronique dans les espaces U-space. L&rsquo;Issue&nbsp;3 est attendue en 2027 pour renforcer l&rsquo;interopérabilité entre bandes radio et ajouter un champ d&rsquo;indicatif standard.</p>
-  <p><%= link_to_page "blog/non-certified-e-conspicuity" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/non-certified-e-conspicuity" %></li>
+  </ul>
 </section>
 
 <section id="qui-vous-voit">
@@ -26,7 +28,10 @@ card_screen: pages/skyblip-go/status.png
   <h3>Qui vous voit, et quel trafic vous voyez</h3>
   <p>Tout récepteur ADS-L à portée reçoit votre position directement air-air&nbsp;: autres boîtiers ADS-L, certains FLARM compatibles et stations sol Open Glider Network, qui relaient le trafic vers des applications comme SafeSky. Le radar du contrôle aérien et les transpondeurs ADS-B In sur 1090&nbsp;MHz ne reçoivent pas l&rsquo;ADS-L&nbsp;: il ne remplace jamais un transpondeur exigé par votre espace aérien.</p>
   <%= render "shared/who_sees_you" %>
-  <p><%= link_to_page "blog/who-sees-ads-l", label: "Qui voit l'ADS-L, récepteur par récepteur" %> &middot; <%= link_to_page "blog/adsl-bands", label: "L'ADS-L en clair : qui entend qui" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/who-sees-ads-l", label: "Qui voit l'ADS-L, récepteur par récepteur" %></li>
+    <li><%= tech_ref_link "blog/adsl-bands", label: "L'ADS-L en clair : qui entend qui" %></li>
+  </ul>
 </section>
 
 <section id="comparaison">
@@ -37,7 +42,11 @@ card_screen: pages/skyblip-go/status.png
     <li><strong>FLARM (868&nbsp;MHz, propriétaire)&nbsp;:</strong> très répandu en vol à voile. Un skyBlip Go reçoit directement le trafic FLARM sur 868&nbsp;MHz et émet en ADS-L.</li>
     <li><strong>ADS-B (1090&nbsp;MHz, certifié)&nbsp;:</strong> utilisé par les avions de ligne et les appareils équipés d&rsquo;un transpondeur ADS-B. L&rsquo;émission ADS-B portable est interdite en Europe&nbsp;; un skyBlip Bravo écoute le 1090&nbsp;MHz et s&rsquo;associe au Go pour former un <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
   </ul>
-  <p><%= link_to_page "blog/why-ads-l", label: "Pourquoi l'ADS-L plutôt que l'ADS-B ou l'UAT" %> &middot; <%= link_to_page "compare", label: "Comparer les équipements FLARM, ADS-L, Stratux et SafeSky" %> &middot; <%= link_to_page "blog/powerflarm-flex-or-adsl" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/why-ads-l", label: "Pourquoi l'ADS-L plutôt que l'ADS-B ou l'UAT" %></li>
+    <li><%= tech_ref_link "compare", label: "Comparer les équipements FLARM, ADS-L, Stratux et SafeSky" %></li>
+    <li><%= tech_ref_link "blog/powerflarm-flex-or-adsl" %></li>
+  </ul>
 </section>
 
 <section id="boitiers">
@@ -50,14 +59,8 @@ card_screen: pages/skyblip-go/status.png
 <section id="aller-plus-loin">
   <h2 class="kicker">À lire ensuite</h2>
   <h3>Aller plus loin sur l&rsquo;ADS-L</h3>
-  <ul>
-    <li><strong><%= link_to_page "blog/adsl-status-2026-12" %></strong><br>Où en sont les régulateurs, les fabricants, FLARM, SafeSky, PilotAware et l&rsquo;Issue&nbsp;3.</li>
-    <li><strong><%= link_to_page "blog/adsl-interoperability" %></strong><br>Ce que l&rsquo;Issue&nbsp;3 doit apporter pour que toute l&rsquo;aviation légère s&rsquo;entende.</li>
-    <li><strong><%= link_to_page "blog/pocket-or-installed" %></strong><br>Boîtier ADS-L de poche sur batterie ou balise installée sous CS-STAN.</li>
-    <li><strong><%= link_to_page "blog/adsl-only" %></strong><br>Pourquoi le Go reçoit le trafic FLARM tout en émettant uniquement en ADS-L.</li>
-    <li><strong><%= link_to_page "blog/ground-to-air" %></strong><br>Comment OGN et les stations sol d&rsquo;aérodrome relaient le trafic ADS-L.</li>
-    <li><strong><%= link_to_page "easa/ads-l", label: "Nos échanges avec l'EASA et le registre ADS-L" %></strong><br>Attribution de notre plage d&rsquo;adresses, questions ouvertes sur l&rsquo;Issue&nbsp;2, déclaration de conformité et proposition NMEA (en anglais).</li>
-  </ul>
+  <%= render "shared/qa_cards", slugs: %w[blog/adsl-status-2026-12 blog/adsl-interoperability blog/pocket-or-installed blog/adsl-only blog/ground-to-air blog/non-certified-e-conspicuity] %>
+  <p>Attribution de notre plage d&rsquo;adresses, questions ouvertes sur l&rsquo;Issue&nbsp;2, déclaration de conformité et proposition NMEA (en anglais). <%= tech_ref_link "easa/ads-l", label: "Nos échanges avec l'EASA et le registre ADS-L" %></p>
 </section>
 
 <section id="questions">
@@ -70,7 +73,7 @@ card_screen: pages/skyblip-go/status.png
     </details>
     <details>
       <summary>Les planeurs équipés FLARM voient-ils un émetteur ADS-L&nbsp;?</summary>
-      <p>Certains FLARM récents ou mis à jour reçoivent l&rsquo;ADS-L, mais beaucoup d&rsquo;appareils FLARM mono-radio plus anciens donnent priorité au FLARM et le reçoivent mal ou pas du tout. Un skyBlip Go reçoit directement les planeurs FLARM sur 868&nbsp;MHz. <%= link_to_page "blog/adsl-only", label: "Pourquoi le Go reçoit le FLARM mais émet en ADS-L" %>.</p>
+      <p>Certains FLARM récents ou mis à jour reçoivent l&rsquo;ADS-L, mais beaucoup d&rsquo;appareils FLARM mono-radio plus anciens donnent priorité au FLARM et le reçoivent mal ou pas du tout. Un skyBlip Go reçoit directement les planeurs FLARM sur 868&nbsp;MHz. <%= tech_ref_link "blog/adsl-only", label: "Pourquoi le Go reçoit le FLARM mais émet en ADS-L" %></p>
     </details>
     <details>
       <summary>L&rsquo;ADS-L demande-t-il du réseau mobile ou un abonnement&nbsp;?</summary>

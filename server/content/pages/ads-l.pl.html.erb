@@ -18,7 +18,9 @@ card_screen: pages/skyblip-go/status.png
   <h3>Jak ADS-L działa w powietrzu</h3>
   <p>ADS-L (Automatic Dependent Surveillance &ndash; Light) nadaje co sekundę Twoją pozycję GPS, wysokość, kąt drogi i prędkość w nielicencjonowanym paśmie 868&nbsp;MHz SRD-860 z mocą do 25&nbsp;mW. Dzięki niskiej mocy nadawania kieszonkowe urządzenie pracuje cały dzień na akumulatorze i nie wymaga certyfikacji lotniczej ani zabudowanej anteny.</p>
   <p>EASA opublikowała specyfikację ADS-L 4 SRD-860 Issue&nbsp;2 w grudniu 2025 roku i uznaje ADS-L na mocy AMC1 SERA.6005(c) jako akceptowany sposób zapewnienia widzialności elektronicznej w przestrzeni U-space. Wydanie Issue&nbsp;3 planowane na 2027 rok ma poprawić interoperacyjność między pasmami radiowymi i wprowadzić standardowe pole znaku wywoławczego.</p>
-  <p><%= link_to_page "blog/non-certified-e-conspicuity" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/non-certified-e-conspicuity" %></li>
+  </ul>
 </section>
 
 <section id="visibility">
@@ -26,7 +28,10 @@ card_screen: pages/skyblip-go/status.png
   <h3>Kto Cię widzi i jaki ruch widzisz Ty</h3>
   <p>Każdy odbiornik ADS-L w zasięgu odbiera Twoją pozycję bezpośrednio w relacji powietrze-powietrze: inne urządzenia ADS-L, kompatybilne urządzenia FLARM oraz stacje naziemne Open Glider Network, które przekazują ruch do aplikacji takich jak SafeSky. Radar kontroli ruchu lotniczego i transpondery ADS-B In na 1090&nbsp;MHz nie odbierają ADS-L, więc ADS-L nigdy nie zastępuje wymaganego transpondera.</p>
   <%= render "shared/who_sees_you" %>
-  <p><%= link_to_page "blog/who-sees-ads-l", label: "Kto widzi ADS-L, odbiornik po odbiorniku" %> &middot; <%= link_to_page "blog/adsl-bands", label: "ADS-L prosto wyjaśnione: kto kogo słyszy" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/who-sees-ads-l", label: "Kto widzi ADS-L, odbiornik po odbiorniku" %></li>
+    <li><%= tech_ref_link "blog/adsl-bands", label: "ADS-L prosto wyjaśnione: kto kogo słyszy" %></li>
+  </ul>
 </section>
 
 <section id="compare">
@@ -37,7 +42,11 @@ card_screen: pages/skyblip-go/status.png
     <li><strong>FLARM (868&nbsp;MHz, standard własnościowy):</strong> powszechnie stosowany w szybownictwie. skyBlip Go odbiera ruch FLARM bezpośrednio na 868&nbsp;MHz i nadaje ADS-L.</li>
     <li><strong>ADS-B (1090&nbsp;MHz, certyfikowany):</strong> używany przez samoloty komunikacyjne i statki powietrzne z transponderem. Przenośne nadajniki ADS-B nie są dopuszczone w Europie, dlatego skyBlip Bravo nasłuchuje na 1090&nbsp;MHz i w parze z Go tworzy <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
   </ul>
-  <p><%= link_to_page "blog/why-ads-l", label: "Po co ADS-L, skoro istnieją już ADS-B i UAT" %> &middot; <%= link_to_page "compare", label: "Porównaj urządzenia FLARM, ADS-L, Stratux i SafeSky" %> &middot; <%= link_to_page "blog/powerflarm-flex-or-adsl" %></p>
+  <ul class="tech-refs">
+    <li><%= tech_ref_link "blog/why-ads-l", label: "Po co ADS-L, skoro istnieją już ADS-B i UAT" %></li>
+    <li><%= tech_ref_link "compare", label: "Porównaj urządzenia FLARM, ADS-L, Stratux i SafeSky" %></li>
+    <li><%= tech_ref_link "blog/powerflarm-flex-or-adsl" %></li>
+  </ul>
 </section>
 
 <section id="devices">
@@ -50,14 +59,8 @@ card_screen: pages/skyblip-go/status.png
 <section id="read-further">
   <h2 class="kicker">Czytaj dalej</h2>
   <h3>Dowiedz się więcej o ADS-L</h3>
-  <ul>
-    <li><strong><%= link_to_page "blog/adsl-status-2026-12" %></strong><br>Na jakim etapie są dziś regulatorzy, producenci, FLARM, SafeSky, PilotAware i Issue&nbsp;3.</li>
-    <li><strong><%= link_to_page "blog/adsl-interoperability" %></strong><br>Co ma zmienić Issue&nbsp;3, aby każdy lekki statek powietrzny słyszał wszystkie pozostałe.</li>
-    <li><strong><%= link_to_page "blog/pocket-or-installed" %></strong><br>Kieszonkowe urządzenie bateryjne ADS-L a stała zabudowa zgodnie z CS-STAN.</li>
-    <li><strong><%= link_to_page "blog/adsl-only" %></strong><br>Dlaczego Go odbiera ruch FLARM bezpośrednio, ale nadaje wyłącznie w ADS-L.</li>
-    <li><strong><%= link_to_page "blog/ground-to-air" %></strong><br>Jak stacje naziemne OGN i lotniskowe przekazują ruch ADS-L między powietrzem a aplikacjami.</li>
-    <li><strong><%= link_to_page "easa/ads-l", label: "Dokumentacja EASA i prace nad zgodnością skyBlip" %></strong><br>Nasz przydział adresów w rejestrze ADS-L, pytania otwarte do EASA w sprawie Issue&nbsp;2, projekt deklaracji zgodności i propozycja NMEA (po angielsku).</li>
-  </ul>
+  <%= render "shared/qa_cards", slugs: %w[blog/adsl-status-2026-12 blog/adsl-interoperability blog/pocket-or-installed blog/adsl-only blog/ground-to-air blog/non-certified-e-conspicuity] %>
+  <p>Nasz przydział adresów w rejestrze ADS-L, pytania otwarte do EASA w sprawie Issue&nbsp;2, projekt deklaracji zgodności i propozycja NMEA (po angielsku). <%= tech_ref_link "easa/ads-l", label: "Dokumentacja EASA i prace nad zgodnością skyBlip" %></p>
 </section>
 
 <section id="questions">
@@ -70,7 +73,7 @@ card_screen: pages/skyblip-go/status.png
     </details>
     <details>
       <summary>Czy szybowce z FLARM widzą nadajnik ADS-L?</summary>
-      <p>Część urządzeń FLARM odbiera ADS-L, zwłaszcza nowsze modele dwuradiowe lub jednostki zaktualizowane pod kątem ADS-L, natomiast wiele starszych jednoradiowych urządzeń FLARM daje priorytet FLARM i odbiera ADS-L słabo albo wcale. skyBlip Go odbiera szybowce z FLARM bezpośrednio na 868&nbsp;MHz. <%= link_to_page "blog/adsl-only", label: "Dlaczego Go słyszy FLARM i nadaje ADS-L" %>.</p>
+      <p>Część urządzeń FLARM odbiera ADS-L, zwłaszcza nowsze modele dwuradiowe lub jednostki zaktualizowane pod kątem ADS-L, natomiast wiele starszych jednoradiowych urządzeń FLARM daje priorytet FLARM i odbiera ADS-L słabo albo wcale. skyBlip Go odbiera szybowce z FLARM bezpośrednio na 868&nbsp;MHz. <%= tech_ref_link "blog/adsl-only", label: "Dlaczego Go słyszy FLARM i nadaje ADS-L" %></p>
     </details>
     <details>
       <summary>Czy ADS-L wymaga sieci komórkowej lub abonamentu?</summary>

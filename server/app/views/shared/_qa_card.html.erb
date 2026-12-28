@@ -1,0 +1,8 @@
+<article class="qa-card">
+  <h3><%= link_to_page page.base_slug, label: page.display_question %></h3>
+  <div class="qa-card-body">
+    <%= render "shared/tech_figure", page:, size: :card %>
+    <p><%= page.description %></p>
+  </div>
+  <div class="qa-card-meta"><%= tech_meta(page, include_date: true) %></div>
+</article>

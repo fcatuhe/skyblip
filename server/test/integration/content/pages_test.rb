@@ -104,6 +104,15 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the ADS-L guide lists further articles as index cards and single references on their own line" do
+    Content::Page.all.select { it.base_slug == "ads-l" }.each do |page|
+      get page.url_path
+
+      assert_select ".qa-grid .qa-card .tech-figure--card", 6, page.url_path
+      assert_select ".tech-refs li > a.tech-ref:only-child", 6, page.url_path
+    end
+  end
+
   test "every blog index links to devices and the simulator from its hero" do
     Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
       get blog.url_path

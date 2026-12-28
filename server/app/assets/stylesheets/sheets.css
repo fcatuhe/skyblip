@@ -25,6 +25,15 @@
     text-underline-offset: 0.18em;
   }
 
+  .tech-refs {
+    list-style: none;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    margin-block: var(--space-m) 0;
+    padding: 0;
+  }
+
   .tech-ref:hover {
     color: var(--ink);
     text-decoration-color: var(--sky-deep);
@@ -412,6 +421,8 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+
+  .qa-grid:not(:last-child) { margin-block-end: var(--space-l); }
 
   .qa-card {
     background: var(--card-bg);
