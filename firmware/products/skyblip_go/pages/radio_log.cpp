@@ -91,28 +91,7 @@ void draw_title(ui::Canvas& canvas, const RadioLogSnapshot& snapshot) {
     written += format_unsigned(text + written, snapshot.rx_noise);
     text[written] = 0;
 
-    const int counters_x = kRightEnd - text_cells(text) * kCellWidth;
-    if (snapshot.marks[0].width == 0 && snapshot.marks[1].width == 0) {
-        if (counters_x >= kLeft + text_width("RADIO LOG", 1) + 4)
-            canvas.draw_text(kLeft, kTitleY, "RADIO LOG", true, 1);
-        right_aligned(canvas, kRightEnd, kTitleY, text);
-        return;
-    }
-
-    const int y = kTightMarkTop + kNoTxPad;
-    const int left =
-        snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 2 : kLeft;
-    const int right = snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 2 : kRightEnd;
-    if (snapshot.marks[1].width == 0 && counters_x >= left + 2) {
-        right_aligned(canvas, kRightEnd, y, text);
-        if (left + text_width("RADIO LOG", 1) + 4 <= counters_x)
-            canvas.draw_text(left, y, "RADIO LOG", true, 1);
-        return;
-    }
-    const int avail = right - left;
-    const char* title = text_width("RADIO LOG", 1) <= avail ? "RADIO LOG" : "RADIO";
-    if (text_width(title, 1) <= avail)
-        canvas.draw_text(left + (avail - text_width(title, 1)) / 2, y, title, true, 1);
+    draw_tight_title(canvas, snapshot.marks, kLeft, kRightEnd, kTitleY, "RADIO LOG", "RADIO", text);
 }
 
 int format_pps(char* out, const GnssReception& gnss) {

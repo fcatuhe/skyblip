@@ -10,6 +10,28 @@ constexpr int kCharacterWidth = 5;
 constexpr int kCharacterHeight = 7;
 constexpr int kCellWidth = 6;
 
+template <typename Visit>
+void walk_line(int x0, int y0, int x1, int y1, Visit&& visit) {
+    const int delta_x = x1 > x0 ? x1 - x0 : x0 - x1;
+    const int delta_y = y1 > y0 ? y1 - y0 : y0 - y1;
+    const int step_x = x0 < x1 ? 1 : -1;
+    const int step_y = y0 < y1 ? 1 : -1;
+    int error = delta_x - delta_y;
+    for (;;) {
+        visit(x0, y0);
+        if (x0 == x1 && y0 == y1) return;
+        const int doubled_error = 2 * error;
+        if (doubled_error > -delta_y) {
+            error -= delta_y;
+            x0 += step_x;
+        }
+        if (doubled_error < delta_x) {
+            error += delta_x;
+            y0 += step_y;
+        }
+    }
+}
+
 class Canvas {
    public:
     Canvas(uint8_t* data, int width, int height)
