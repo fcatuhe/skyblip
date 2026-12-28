@@ -49,6 +49,7 @@ struct UtcInstant {
 };
 
 struct GnssState {
+    bool heard{false};
     bool fix_valid{false};
     uint8_t fix_mode{0};
     uint8_t satellites{0};

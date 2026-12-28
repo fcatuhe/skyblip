@@ -321,7 +321,7 @@ TEST_CASE(
             sizeof(legacy_blob));
 
     TBeamRig trial;
-    trial.dfu.image_confirmed = false;
+    trial.mark_ota_trial();
     trial.pps = false;
     trial.wifi.accepted_passphrase = "rollbacksafe9";
     REQUIRE(is_ok(trial.key_value.write(skypost::LinkService::kLegacySettingsKey, legacy_blob,
@@ -360,10 +360,10 @@ TEST_CASE(
     REQUIRE(is_ok(trial.key_value.write(skypost::LinkService::kLegacySettingsKey, edited_blob,
                                         sizeof(edited_blob))));
     TBeamRig reupgraded;
-    reupgraded.dfu.image_confirmed = false;
+    reupgraded.key_value = trial.key_value;
+    reupgraded.mark_ota_trial();
     reupgraded.pps = false;
     reupgraded.wifi.accepted_passphrase = "freshpass42";
-    reupgraded.key_value = trial.key_value;
     reupgraded.bring_up();
     CHECK(std::string(reupgraded.product.settings().wifi_ssid) == "EditedOnOld");
     CHECK(std::string(reupgraded.product.settings().wifi_passphrase) == "freshpass42");

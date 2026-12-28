@@ -1078,7 +1078,7 @@ TEST_CASE(
 TEST_CASE("skypost update: a new image confirms on a quiet night, with no aircraft to relay" *
           doctest::test_suite("main")) {
     TBeamRig rig;
-    rig.dfu.image_confirmed = false;
+    rig.mark_ota_trial();
     rig.offer(kNewer);
     rig.bring_up();
     CHECK(rig.dfu.confirms == 1);
@@ -1086,6 +1086,10 @@ TEST_CASE("skypost update: a new image confirms on a quiet night, with no aircra
     CHECK(rig.snapshot().relay.packets_sent == 0);
     CHECK(rig.on_air.empty());
     CHECK(rig.product.may_feed_watchdog());
+    uint8_t marker = 0;
+    size_t bytes = 0;
+    CHECK(rig.key_value.read(skypost::UpdateService::kOtaTrialKey, &marker, sizeof(marker),
+                             bytes) == Status::NotFound);
 }
 
 TEST_CASE("skypost update: a new image that proves nothing in 10 minutes is rolled back" *
@@ -1100,7 +1104,7 @@ TEST_CASE("skypost update: a new image that proves nothing in 10 minutes is roll
     for (const auto& row : rows) {
         CAPTURE(row.missing);
         TBeamRig rig;
-        rig.dfu.image_confirmed = false;
+        rig.mark_ota_trial();
         rig.offer(kNewer);
         row.fail(rig);
         rig.bring_up();
@@ -1112,6 +1116,76 @@ TEST_CASE("skypost update: a new image that proves nothing in 10 minutes is roll
         CHECK_FALSE(rig.product.may_feed_watchdog());
         CHECK(rig.snapshot().update.stage == UpdateStage::RollingBack);
     }
+}
+
+TEST_CASE(
+    "skypost update: a local install confirms indoors without Wi-Fi, feed or PPS once GNSS speaks" *
+    doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.dfu.image_confirmed = false;
+    rig.wifi.in_range = false;
+    rig.link_answers = false;
+    rig.pps = false;
+    rig.fix = false;
+    rig.bring_up();
+    CHECK(rig.dfu.confirms == 1);
+    CHECK(rig.snapshot().update.confirmed);
+    CHECK(rig.snapshot().update.stage == UpdateStage::UpToDate);
+    CHECK(rig.product.may_feed_watchdog());
+}
+
+TEST_CASE(
+    "skypost update: a local install stays on probation without watchdog rollback when GNSS or "
+    "radio fails" *
+    doctest::test_suite("main")) {
+    const struct {
+        const char* missing;
+        void (*fail)(TBeamRig&);
+    } rows[] = {{"GNSS", [](TBeamRig& rig) { rig.gnss_present = false; }},
+                {"radio", [](TBeamRig& rig) { rig.chip.busy_stuck = true; }}};
+    for (const auto& row : rows) {
+        CAPTURE(row.missing);
+        TBeamRig rig;
+        rig.dfu.image_confirmed = false;
+        rig.wifi.in_range = false;
+        rig.link_answers = false;
+        rig.pps = false;
+        rig.fix = false;
+        row.fail(rig);
+        rig.bring_up();
+        rig.rest(skypost::UpdateService::kConfirmCeilingMs + 10000);
+        CHECK(rig.dfu.confirms == 0);
+        CHECK_FALSE(rig.snapshot().update.confirmed);
+        CHECK(rig.snapshot().update.stage == UpdateStage::OnTrial);
+        CHECK(rig.product.may_feed_watchdog());
+    }
+}
+
+TEST_CASE(
+    "skypost update: Wi-Fi OTA records update.ota and indoor GNSS without PPS records GnssHeard" *
+    doctest::test_suite("main")) {
+    TBeamRig ota;
+    ota.offer(kNewer);
+    ota.bring_up();
+    ota.rest(kQuarterHourMs + 60000);
+    REQUIRE(ota.dfu.triggered == 1);
+    uint8_t marker = 0;
+    size_t bytes = 0;
+    REQUIRE(is_ok(
+        ota.key_value.read(skypost::UpdateService::kOtaTrialKey, &marker, sizeof(marker), bytes)));
+    CHECK(bytes == 1);
+    CHECK(marker == 1);
+
+    TBeamRig indoor_ota;
+    indoor_ota.key_value = ota.key_value;
+    indoor_ota.dfu.running_image_version = kNewer;
+    indoor_ota.dfu.image_confirmed = false;
+    indoor_ota.pps = false;
+    indoor_ota.fix = false;
+    indoor_ota.bring_up();
+    CHECK_FALSE(indoor_ota.snapshot().update.confirmed);
+    REQUIRE(indoor_ota.product.update().install_report().has_value());
+    CHECK(indoor_ota.product.update().install_report()->proof == dfu::Proof::GnssHeard);
 }
 
 TEST_CASE("skypost settings: the defaults are valid and a broken field is not") {

@@ -375,6 +375,10 @@ TEST_CASE("skypost link: USB DFU opens upload window immediately and installs st
     CHECK(rig.dfu.triggered == 0);
     CHECK(rig.key_value.writes_of("update") == 1);
     CHECK(rig.key_value.writes_of("install.report") == 1);
+    uint8_t marker = 0;
+    size_t marker_bytes = 0;
+    CHECK(rig.key_value.read(skypost::UpdateService::kOtaTrialKey, &marker, sizeof(marker),
+                             marker_bytes) == Status::NotFound);
 
     rig.rest(skypost::Station::kRebootSettleMs + 100);
     CHECK(rig.dfu.triggered == 1);
@@ -500,7 +504,7 @@ TEST_CASE("skypost link: the cable gets busy too, and an image on trial keeps it
     CHECK_FALSE(rig.dfu.upload_allowed_published);
 
     TBeamRig trial;
-    trial.dfu.image_confirmed = false;
+    trial.mark_ota_trial();
     trial.pps = false;
     trial.bring_up();
     trial.link.raise_usb_link();

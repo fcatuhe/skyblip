@@ -32,6 +32,7 @@ class ScreenService {
     ScreenLight light() const { return light_; }
     pages::Page page() const { return page_; }
     PromptKind drawn_prompt() const { return drawn_prompt_; }
+    bool presented() const { return display_ == nullptr || presented_; }
 
    private:
     void turn(ScreenLight light);
@@ -44,6 +45,7 @@ class ScreenService {
     PromptKind drawn_prompt_{PromptKind::None};
     uint32_t pressed_ms_{0};
     std::optional<uint32_t> drawn_ms_{};
+    bool presented_{false};
     bool down_{false};
 };
 
