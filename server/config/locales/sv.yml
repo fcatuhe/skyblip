@@ -646,3 +646,33 @@ sv:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Gemensam källa för U-space-gränser, UAS-zoner och dynamiska ATC-ändringar."
     cisp_sub_2: "Publicerad i AIP och delad mellan alla konkurrerande USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+    month_names: [~, "januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
+  sheets:
+    label: "Förstå allt"
+    heading_home: "Djupare svar på tekniska frågor"
+    count_of: "%{shown} av %{total}"
+    all_link: "Läs alla %{count} artiklar →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 källa"
+      few: "%{count} källor"
+      many: "%{count} källor"
+      other: "%{count} källor"
+    updated: "Uppdaterad %{date}"
+    footer_note: "Källbelagda svar på piloters frågor"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "NÄTVERK"
+      air_to_air: "Luft-luft"
+      cell_ground: "4G / mark"
+      two_radios_power: "2 separata radio · ~0,3 W totalt"
+      band_m: "Band M"
+      band_o: "Band O"
+      listen_5ms: "Lyssna 5 ms"
+      frame_464ms: "4,64 ms ram"

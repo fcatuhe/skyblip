@@ -125,5 +125,5 @@ updated_on: "2026-12-27"
       <p>El Go da avisos de tráfico en un solo anillo de 3&nbsp;km y 300&nbsp;m. No da avisos en tierra y deja de mostrar un objetivo tras seis mensajes perdidos. La guía también trata el vuelo en formación.</p>
     </article>
   </div>
-  <p class="signature">¿Más preguntas? En <%= link_to_page "blog", label_type: :nav %> encontrarás nuestras respuestas a los pilotos de los foros y nuestra comparación con otros sistemas.</p>
+  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/pocket-or-installed] %>
 </section>

@@ -125,5 +125,5 @@ updated_on: "2026-12-27"
       <p>Go gibt Verkehrshinweise innerhalb eines einzigen Hinweisbereichs von 3&nbsp;km und 300&nbsp;m. Am Boden gibt er keine Verkehrshinweise. Nach sechs ausgebliebenen Meldungen entfernt er ein Ziel. Die Anleitung behandelt auch den Formationsflug.</p>
     </article>
   </div>
-  <p class="signature">Noch Fragen? Unter <%= link_to_page "blog", label_type: :nav %> finden Sie unsere Antworten auf Pilotenfragen aus Foren und den Vergleich von skyBlip mit anderen Systemen.</p>
+  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/pocket-or-installed] %>
 </section>

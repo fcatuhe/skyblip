@@ -646,3 +646,33 @@ nl:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Eén bron voor U-space-grenzen, UAS-zones en dynamische ATC-wijzigingen."
     cisp_sub_2: "Gepubliceerd in de AIP en gedeeld met alle concurrerende USSP's."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "jan.", "feb.", "mrt.", "apr.", "mei", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."]
+    month_names: [~, "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+  sheets:
+    label: "Alles begrijpen"
+    heading_home: "Dieper in op technische vragen"
+    count_of: "%{shown} van %{total}"
+    all_link: "Alle %{count} artikelen lezen →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 bron"
+      few: "%{count} bronnen"
+      many: "%{count} bronnen"
+      other: "%{count} bronnen"
+    updated: "Bijgewerkt op %{date}"
+    footer_note: "Onderbouwde antwoorden op vragen van piloten"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "NETWERK"
+      air_to_air: "Lucht-lucht"
+      cell_ground: "4G / grond"
+      two_radios_power: "2 eigen radio’s · ~0,3 W totaal"
+      band_m: "Band M"
+      band_o: "Band O"
+      listen_5ms: "Luister 5 ms"
+      frame_464ms: "Frame 4,64 ms"

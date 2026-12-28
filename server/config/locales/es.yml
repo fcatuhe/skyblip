@@ -646,3 +646,33 @@ es:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Fuente única para límites U-space, zonas UAS y cambios dinámicos de ATC."
     cisp_sub_2: "Publicada en la AIP y compartida entre todos los USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d de %B de %Y"
+    abbr_month_names: [~, "ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."]
+    month_names: [~, "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+  sheets:
+    label: "Entenderlo todo"
+    heading_home: "A fondo con las preguntas técnicas"
+    count_of: "%{shown} de %{total}"
+    all_link: "Leer los %{count} artículos →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 fuente"
+      few: "%{count} fuentes"
+      many: "%{count} fuentes"
+      other: "%{count} fuentes"
+    updated: "Actualizado el %{date}"
+    footer_note: "Respuestas con fuentes a preguntas de pilotos"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "RED"
+      air_to_air: "Aire-aire"
+      cell_ground: "4G / tierra"
+      two_radios_power: "2 radios dedicadas · ~0,3 W total"
+      band_m: "Banda M"
+      band_o: "Banda O"
+      listen_5ms: "Escucha 5 ms"
+      frame_464ms: "Trama 4,64 ms"

@@ -25,6 +25,27 @@ module PagesHelper
     link_to label, page_url_for(page, only_path: true, anchor:), { lang: }.merge(html_options)
   end
 
+  def tech_ref_link(slug, label: nil)
+    page = find_page(slug)
+    text = label || page.display_question
+    lang = page.locale unless page.locale == I18n.locale
+
+    link_to page_url_for(page, only_path: true), class: "tech-ref", lang: do
+      safe_join [ render("shared/tech_icon"), text ]
+    end
+  end
+
+  def tech_meta(page, include_date: false)
+    parts = [ t("sheets.minutes", count: page.reading_minutes) ]
+    parts << t("sheets.sources", count: page.sources_count) if page.sources_count.positive?
+    parts << t("sheets.updated", date: l(page.updated_on, format: :short_date)) if include_date
+    parts.join(" · ")
+  end
+
+  def locale_article_count
+    Content::Page.all.count { it.locale == I18n.locale && it.article? }
+  end
+
   def device_tab_link(slug)
     page = find_page(slug)
     short = page.nav_label.delete_prefix("skyBlip ")

@@ -646,3 +646,33 @@ en:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Single source of truth for U-space boundaries, UAS zones and dynamic ATC changes."
     cisp_sub_2: "Published in the AIP and shared across every competing USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    month_names: [~, "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  sheets:
+    label: "Explained"
+    heading_home: "Go deeper into the technical questions"
+    count_of: "%{shown} of %{total}"
+    all_link: "Read all %{count} articles →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 source"
+      few: "%{count} sources"
+      many: "%{count} sources"
+      other: "%{count} sources"
+    updated: "Updated %{date}"
+    footer_note: "Sourced answers to pilots’ questions"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "NETWORK"
+      air_to_air: "Air-to-air"
+      cell_ground: "4G / ground"
+      two_radios_power: "2 dedicated radios · ~0.3 W total"
+      band_m: "Band M"
+      band_o: "Band O"
+      listen_5ms: "Listen 5 ms"
+      frame_464ms: "4.64 ms frame"
