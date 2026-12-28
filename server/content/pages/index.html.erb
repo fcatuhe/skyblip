@@ -115,11 +115,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Who can see me?</summary>
-      <p>Every ADS&#8209;L receiver in range: another Go, other ADS&#8209;L devices, FLARM units with ADS&#8209;L enabled such as the PowerFLARM Flex, and OGN ground stations, which relay you to apps like SafeSky. Go receives FLARM but does not transmit FLARM. Air traffic control radar does not show ADS&#8209;L: carry the transponder your airspace requires. <%= tech_ref_link "blog/who-sees-ads-l", label: "Who sees ADS-L" %>.</p>
+      <p>Every ADS&#8209;L receiver in range: another Go, other ADS&#8209;L devices, FLARM units with ADS&#8209;L enabled such as the PowerFLARM Flex, and OGN ground stations, which relay you to apps like SafeSky. Go receives FLARM but does not transmit FLARM. Air traffic control radar does not show ADS&#8209;L: carry the transponder your airspace requires. <%= tech_ref_link "articles/who-sees-ads-l", label: "Who sees ADS-L" %>.</p>
     </details>
     <details>
       <summary>Why ADS&#8209;L and not ADS&#8209;B?</summary>
-      <p>ADS&#8209;L transmits at 25&nbsp;mW, so a pocket device runs a day on its battery, and it needs no certification. ADS&#8209;B needs a certified transponder of 70&nbsp;W or more, and portable ADS&#8209;B may not transmit in the EU. Bravo still lets you see ADS&#8209;B aircraft. <%= tech_ref_link "blog/why-ads-l", label: "Why ADS-L" %>.</p>
+      <p>ADS&#8209;L transmits at 25&nbsp;mW, so a pocket device runs a day on its battery, and it needs no certification. ADS&#8209;B needs a certified transponder of 70&nbsp;W or more, and portable ADS&#8209;B may not transmit in the EU. Bravo still lets you see ADS&#8209;B aircraft. <%= tech_ref_link "articles/why-ads-l", label: "Why ADS-L" %>.</p>
     </details>
     <details>
       <summary>Which apps show the traffic?</summary>
@@ -131,7 +131,7 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>I already use SafeSky. Why add a Go?</summary>
-      <p>SafeSky needs mobile coverage. Go works from aircraft to aircraft without it, and makes you visible to every ADS&#8209;L receiver around you. The two work side by side. <%= tech_ref_link "blog/network-or-radio", label: "Network or radio" %>.</p>
+      <p>SafeSky needs mobile coverage. Go works from aircraft to aircraft without it, and makes you visible to every ADS&#8209;L receiver around you. The two work side by side. <%= tech_ref_link "articles/network-or-radio", label: "Network or radio" %>.</p>
     </details>
     <details>
       <summary>Do I need a subscription?</summary>
@@ -146,7 +146,7 @@ updated_on: "2026-12-27"
       <p>Yes. skyBlip leaves the program that installs the software in place. You can download the original software for each device from its maker&rsquo;s website to reinstall it.</p>
     </details>
   </div>
-  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <%= render "shared/tech_strip", slugs: %w[articles/who-sees-ads-l articles/network-or-radio articles/club-fleet], heading: t("sheets.heading_home") %>
   <p class="signature">More answers on the <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> and <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %> pages.</p>
 </section>
 
@@ -178,7 +178,7 @@ updated_on: "2026-12-27"
     <article>
       <h3>A club with a fleet</h3>
       <p>Fifteen aircraft, none equipped, and an installed unit costs hundreds of euros each before the engineer. A few Go on the key shelf cover every aircraft in the air. Each lasts the day on one charge.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "How a club shares them" %></p>
+      <p><%= link_to_page "articles/club-fleet", label: "How a club shares them" %></p>
     </article>
     <article>
       <h3>A pilot who flies other people&rsquo;s aircraft</h3>
@@ -198,12 +198,12 @@ updated_on: "2026-12-27"
     <article>
       <h3>An aircraft with a transponder</h3>
       <p>Air traffic control sees your transponder, but a microlight with only ADS&#8209;L or FLARM does not. Go adds ADS&#8209;L under your aircraft&rsquo;s own address, and shows you the FLARM traffic too.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Who sees what" %></p>
+      <p><%= link_to_page "articles/who-sees-ads-l", label: "Who sees what" %></p>
     </article>
     <article>
       <h3>A SafeSky user far from the network</h3>
       <p>SafeSky goes blind where mobile coverage ends, which is where light aircraft fly. Go works from aircraft to aircraft with no network, beside the app you already use.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Network or radio" %></p>
+      <p><%= link_to_page "articles/network-or-radio", label: "Network or radio" %></p>
     </article>
   </div>
   <p class="signature"><%= link_to_page "compare", label: "Compare with installed and other devices" %></p>

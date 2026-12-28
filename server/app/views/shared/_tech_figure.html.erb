@@ -1,18 +1,18 @@
 <% size = local_assigns.fetch(:size, :strip) %>
 <% figure_slug = page.base_slug %>
 <% compact_svg = case figure_slug
-  when "blog/who-sees-ads-l" then :who_sees
-  when "blog/network-or-radio" then :radio_network
-  when "blog/ground-to-air" then :ground_to_air
-  when "blog/adsl-only" then :adsl_only
-  when "blog/altitude-references" then :altitude
-  when "blog/why-ads-l" then :two_layers
-  when "blog/two-boxes-and-ble" then (size == :sheet ? :tango_sheet : :tango_thumb)
-  when "blog/868-mhz-power-and-crowding" then (size == :sheet ? :srd860_sheet : nil)
+  when "articles/who-sees-ads-l" then :who_sees
+  when "articles/network-or-radio" then :radio_network
+  when "articles/ground-to-air" then :ground_to_air
+  when "articles/adsl-only" then :adsl_only
+  when "articles/altitude-references" then :altitude
+  when "articles/why-ads-l" then :two_layers
+  when "articles/two-boxes-and-ble" then (size == :sheet ? :tango_sheet : :tango_thumb)
+  when "articles/868-mhz-power-and-crowding" then (size == :sheet ? :srd860_sheet : nil)
 end %>
 
 <% if compact_svg %>
-  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+  <div class="tech-figure tech-figure--<%= size %> article-card-visual" aria-hidden="true">
     <% case compact_svg %>
     <% when :who_sees %>
       <svg viewBox="0 0 128 96">
@@ -160,19 +160,19 @@ end %>
     <% end %>
   </div>
 <% elsif page.card_screen %>
-  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+  <div class="tech-figure tech-figure--<%= size %> article-card-visual" aria-hidden="true">
     <%= content_image_tag page.card_screen, alt: "", class: (size == :card ? "tech-screen tech-screen--card" : "tech-screen") %>
   </div>
 <% elsif page.card_photo %>
-  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+  <div class="tech-figure tech-figure--<%= size %> article-card-visual" aria-hidden="true">
     <%= content_image_tag page.card_photo, alt: "", class: "tech-photo" %>
   </div>
 <% elsif page.card_diagram == "sdvfr_next_tablet" %>
-  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+  <div class="tech-figure tech-figure--<%= size %> article-card-visual" aria-hidden="true">
     <%= render "shared/sdvfr_next_tablet", alt: "" %>
   </div>
 <% elsif page.card_diagram %>
-  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+  <div class="tech-figure tech-figure--<%= size %> article-card-visual" aria-hidden="true">
     <%= render "shared/#{page.card_diagram}", compact: true %>
   </div>
 <% end %>

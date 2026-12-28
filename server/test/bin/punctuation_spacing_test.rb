@@ -78,7 +78,7 @@ class PunctuationSpacingTest < ActiveSupport::TestCase
         ---
         <%# commentaire ERB : ignoré ? %>
         <!-- commentaire HTML : ignoré ? -->
-        <%= link_to_page "blog", label_type: :nav, items: %w[one two] %>
+        <%= link_to_page "articles", label_type: :nav, items: %w[one two] %>
         <%= flag ? "oui" : "non" %>
         <%= "Valeur \#{flag ? 'a' : 'b'}" %>
         <p>À :05, :20 et :40, la phrase $PDSL arrive. <a href="https://example.com/?a=1">How does it work?</a></p>

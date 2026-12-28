@@ -3,7 +3,7 @@ require "application_system_test_case"
 class NavTest < ApplicationSystemTestCase
   test "on a phone the site menu slides in from a button, and closes on its button, on Escape or on the page behind it" do
     page.current_window.resize_to(390, 800)
-    visit "/blog"
+    visit "/articles"
 
     assert_no_selector ".site-nav > .site-nav-links a"
     open_menu
@@ -29,7 +29,7 @@ class NavTest < ApplicationSystemTestCase
   end
 
   test "on a wide screen the links sit in the bar and the menu button is hidden" do
-    visit "/blog"
+    visit "/articles"
 
     within(".site-nav > .site-nav-links") { assert_link "Guides" }
     assert_no_selector :button, "Open the menu", enable_aria_label: true

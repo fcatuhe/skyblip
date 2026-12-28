@@ -7,7 +7,7 @@
 ## <%== t "nav.devices" %>
 
 <%= render partial: "page", collection: @pages.values_at("index", "features", "skyblip-bravo", "skyblip-tango", "compare", "navigation-apps", "buy", "install", "skyblip-go") %>
-<% %w[guides easa/ads-l blog].each do |section| %>
+<% %w[guides easa/ads-l articles].each do |section| %>
 ## <%== @pages[section].nav_label %>
 
 <%= render partial: "page", collection: [ @pages[section], *@pages.values.select { it.parent&.base_slug == section } ] %>

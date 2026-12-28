@@ -293,7 +293,7 @@
   .resource-cards h3 { font-size: var(--text-l); }
   .resource-cards p { color: var(--card-ink); font-size: var(--text-s); margin-block: var(--space-xs) var(--space-s); }
 
-  .guide-cards:not(:where(.post-cards)) img {
+  .guide-cards:not(:where(.article-cards)) img {
     display: block;
     inline-size: 200px;
     max-inline-size: 100%;
@@ -343,59 +343,59 @@
     image-rendering: auto;
   }
 
-  .post-cards {
-    --post-card-media-height: clamp(11rem, 55vw, 14rem);
-    --post-card-media-padding: var(--space-s);
-    --post-card-media-inner: calc(var(--post-card-media-height) - 2 * var(--post-card-media-padding));
+  .article-cards {
+    --article-card-media-height: clamp(11rem, 55vw, 14rem);
+    --article-card-media-padding: var(--space-s);
+    --article-card-media-inner: calc(var(--article-card-media-height) - 2 * var(--article-card-media-padding));
   }
 
-  .post-cards > article {
+  .article-cards > article {
     display: grid;
     grid-template-rows: auto auto 1fr;
     align-items: start;
     row-gap: var(--space-xs);
   }
 
-  .post-cards > article > :is(h3, p) { margin: 0; }
-  .post-card-visual { margin-block-end: var(--space-xs); }
+  .article-cards > article > :is(h3, p) { margin: 0; }
+  .article-card-visual { margin-block-end: var(--space-xs); }
 
-  .post-cards :is(.post-card-media, .tablet-visual) {
+  .article-cards :is(.article-card-media, .tablet-visual) {
     display: grid;
     place-items: center;
-    block-size: var(--post-card-media-height);
-    padding: var(--post-card-media-padding);
+    block-size: var(--article-card-media-height);
+    padding: var(--article-card-media-padding);
     border-radius: var(--space-inline-xs);
     background: var(--paper);
     isolation: isolate;
   }
 
-  .post-card-screen {
-    inline-size: min(200px, 100%, var(--post-card-media-inner));
+  .article-card-screen {
+    inline-size: min(200px, 100%, var(--article-card-media-inner));
     block-size: auto;
     background: var(--glass);
     image-rendering: pixelated;
     box-shadow: 0 0 0 var(--space-2xs) var(--glass-bezel), 0 0 0 calc(var(--space-2xs) + 1px) var(--card-border);
   }
 
-  .post-card-photo {
+  .article-card-photo {
     inline-size: 100%;
-    block-size: var(--post-card-media-inner);
+    block-size: var(--article-card-media-inner);
     object-fit: contain;
     mix-blend-mode: multiply;
   }
 
-  .post-cards :is(.radio-network, .who-sees, .tablet, .diagram) { margin: 0; }
-  .post-cards .diagram svg { inline-size: 100%; }
-  .post-cards .radio-network { inline-size: min(100%, calc(var(--post-card-media-inner) * 880 / 872 + var(--space-xs))); }
-  .post-cards .radio-network-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
-  .post-cards .who-sees { inline-size: min(100%, calc(var(--post-card-media-inner) * 798 / 1100)); }
-  .post-cards :is(.radio-network-panel, .who-sees-scene) { display: block; inline-size: 100%; block-size: auto; }
-  .post-cards .tablet { inline-size: 100%; }
-  .post-cards .tablet-frame { inline-size: min(100%, calc((var(--post-card-media-inner) - 2 * var(--space-xs)) * 3 / 4 + 2 * var(--space-xs))); }
+  .article-cards :is(.radio-network, .who-sees, .tablet, .diagram) { margin: 0; }
+  .article-cards .diagram svg { inline-size: 100%; }
+  .article-cards .radio-network { inline-size: min(100%, calc(var(--article-card-media-inner) * 880 / 872 + var(--space-xs))); }
+  .article-cards .radio-network-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+  .article-cards .who-sees { inline-size: min(100%, calc(var(--article-card-media-inner) * 798 / 1100)); }
+  .article-cards :is(.radio-network-panel, .who-sees-scene) { display: block; inline-size: 100%; block-size: auto; }
+  .article-cards .tablet { inline-size: 100%; }
+  .article-cards .tablet-frame { inline-size: min(100%, calc((var(--article-card-media-inner) - 2 * var(--space-xs)) * 3 / 4 + 2 * var(--space-xs))); }
 
   @supports (grid-template-rows: subgrid) {
     @media (min-width: 52rem) {
-      .post-cards > article {
+      .article-cards > article {
         grid-row: span 3;
         grid-template-rows: subgrid;
       }

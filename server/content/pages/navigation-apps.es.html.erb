@@ -43,7 +43,7 @@ card_diagram: sdvfr_next_tablet
 <section id="why" class="band">
   <h2 class="section-title">Qué necesita una aplicación para mostrar el tráfico</h2>
   <p>El Go y el Bravo tienen Bluetooth y no wifi, porque el wifi consume mucha más corriente. Envían el tráfico como lo hace un FLARM, en formato FLARM NMEA. Lo ofrecen por los dos perfiles serie Bluetooth que buscan las aplicaciones, el de los dispositivos FLARM y Nordic UART.</p>
-  <p>Una aplicación muestra el tráfico de skyBlip cuando lee tráfico FLARM por Bluetooth. Una aplicación que solo recibe tráfico por wifi, en GDL&nbsp;90 o en FLARM NMEA por una conexión de red, no puede conectarse a un Go ni a un Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Por qué el Go no tiene wifi" %>.</p>
+  <p>Una aplicación muestra el tráfico de skyBlip cuando lee tráfico FLARM por Bluetooth. Una aplicación que solo recibe tráfico por wifi, en GDL&nbsp;90 o en FLARM NMEA por una conexión de red, no puede conectarse a un Go ni a un Bravo. <%= link_to_page "articles/skyblip-softrf-stratux", label: "Por qué el Go no tiene wifi" %>.</p>
   <p>El Go y el Bravo también envían su propia posición GPS cada segundo, que una aplicación puede usar en una tableta sin GPS. Un Go acepta tres aplicaciones a la vez. <%= link_to_page "phone", label: "Conectar tu aplicación" %>.</p>
   <p>Un Go en un Tango y un Bravo solo también envían la aeronave en Mode&nbsp;S más cercana a tu altitud que no tiene posición ADS&#8209;B, como un FLARM envía un blanco sin rumbo. La aplicación sabe que la aeronave está ahí, pero no dónde. Cada aplicación la dibuja a su manera, y algunas solo con un ajuste activado.</p>
 </section>
@@ -58,7 +58,7 @@ card_diagram: sdvfr_next_tablet
 
     <article id="skydemon" class="system">
       <h3>SkyDemon</h3>
-      <p>En Connectivity, añade un dispositivo Bluetooth, elige el Go o el <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> y selecciona &laquo;NMEA (FLARM or GPS)&raquo;. FLARM da los mismos pasos para su PowerFLARM. En diciembre de 2026, un piloto nos dijo que SkyDemon muestra el tráfico ADS&#8209;L, FLARM y ADS&#8209;B de skyBlip. Aún no lo hemos probado nosotros. SkyDemon muestra las aeronaves en Mode&nbsp;S sin posición cuando lee el formato FLARM, como con un PowerFLARM. <%= link_to_page "blog/skydemon-traffic-receiver" %>.</p>
+      <p>En Connectivity, añade un dispositivo Bluetooth, elige el Go o el <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> y selecciona &laquo;NMEA (FLARM or GPS)&raquo;. FLARM da los mismos pasos para su PowerFLARM. En diciembre de 2026, un piloto nos dijo que SkyDemon muestra el tráfico ADS&#8209;L, FLARM y ADS&#8209;B de skyBlip. Aún no lo hemos probado nosotros. SkyDemon muestra las aeronaves en Mode&nbsp;S sin posición cuando lee el formato FLARM, como con un PowerFLARM. <%= link_to_page "articles/skydemon-traffic-receiver" %>.</p>
     </article>
 
     <article id="easyvfr" class="system">

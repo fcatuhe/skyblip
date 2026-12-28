@@ -105,6 +105,9 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     assert_equal Content::Page.read_in(:fr).size, updated.size
     assert_equal updated.sort.reverse, updated
     assert_equal "https://skyblip.eu/fr/a-propos.md", feed.at_xpath("//entry[id='https://skyblip.eu/fr/a-propos']/link[@type='text/markdown']/@href").text
+    assert_equal "https://skyblip.eu/fr/articles/flotte-de-club", feed.at_xpath("//entry[id='https://skyblip.eu/fr/blog/flotte-de-club']/link[@type='text/html']/@href").text
+    assert_equal "https://skyblip.eu/fr/articles/flotte-de-club.md", feed.at_xpath("//entry[id='https://skyblip.eu/fr/blog/flotte-de-club']/link[@type='text/markdown']/@href").text
+    assert_equal "https://skyblip.eu/fr/articles", feed.at_xpath("//entry[id='https://skyblip.eu/fr/blog']/link[@type='text/html']/@href").text
 
     get "/fr/a-propos"
     assert_select "link[rel=alternate][type='application/atom+xml'][href=?]", "https://skyblip.eu/fr/feed.atom"

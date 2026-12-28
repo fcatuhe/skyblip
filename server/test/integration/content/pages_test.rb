@@ -78,25 +78,52 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_equal "text/markdown", response.media_type
   end
 
-  test "a blog post offers its call to action before the next post and its sources" do
-    get "/fr/blog/flotte-de-club"
+  test "an article offers its call to action before the next article and its sources" do
+    get "/fr/articles/flotte-de-club"
 
     assert_select ".pager-place", text: "Tout comprendre · 5 sur 33"
-    assert_select ".pager-link--previous[href='/fr/blog/reseau-ou-radio']", text: /Précédent/
-    assert_select ".pager-link--next[href='/fr/blog/poche-ou-installe']", text: /Suivant/
+    assert_select ".pager-link--previous[href='/fr/articles/reseau-ou-radio']", text: /Précédent/
+    assert_select ".pager-link--next[href='/fr/articles/poche-ou-installe']", text: /Suivant/
     assert_equal %w[div nav], css_select(".cta-pair, nav.pager").map(&:name)
 
-    get "/blog/who-sees-ads-l"
+    get "/articles/who-sees-ads-l"
 
     assert_equal %w[div nav ul], css_select(".cta-pair, nav.pager, ul.sources").map(&:name)
+  end
+
+  test "old blog URLs redirect permanently to articles in every language and format" do
+    I18n.available_locales.each do |locale|
+      index = Content::Page.find_by(base_slug: "articles", locale:)
+      article = Content::Page.find_by(base_slug: "articles/club-fleet", locale:)
+
+      [ index.url_path, index.markdown_path, article.url_path, article.markdown_path ].each do |new_path|
+        old_path = new_path.sub(%r{\A(/[^/]+)?/articles(?=/|\.md\z|\z)}, '\1/blog')
+        get old_path
+
+        assert_response :moved_permanently, old_path
+        assert_redirected_to "http://www.example.com#{new_path}"
+      end
+    end
+
+    {
+      "/blog/who-sees-ads-l?utm_source=forum" => "/articles/who-sees-ads-l?utm_source=forum",
+      "/blog/hello%20world" => "/articles/hello%20world",
+      "/blog/caf%C3%A9" => "/articles/caf%C3%A9",
+      "/blog/one%23two?ref=a" => "/articles/one%23two?ref=a"
+    }.each do |old_path, new_path|
+      get old_path
+
+      assert_response :moved_permanently, old_path
+      assert_redirected_to "http://www.example.com#{new_path}"
+    end
   end
 
   test "the ADS-L and see-and-avoid pages follow the article layout in every language" do
     Content::Page.all.select { it.base_slug.in?(%w[ads-l see-and-avoid]) }.each do |page|
       get page.url_path
 
-      blog_path = Content::Page.find_by(base_slug: "blog", locale: page.locale).url_path
-      assert_select "main > section:first-child > .kicker a[href=?]", blog_path, 1, page.url_path
+      articles_path = Content::Page.find_by(base_slug: "articles", locale: page.locale).url_path
+      assert_select "main > section:first-child > .kicker a[href=?]", articles_path, 1, page.url_path
       assert_select "main > section:first-child > .lede", 1, page.url_path
       assert_select ".page-hero, .section-title", 0, page.url_path
       assert_select ".band--tint .cta-pair", 1, page.url_path
@@ -113,34 +140,34 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "every blog index links to devices and the simulator from its hero" do
-    Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
-      get blog.url_path
+  test "every articles index links to devices and the simulator from its hero" do
+    Content::Page.all.select { it.base_slug == "articles" }.each do |articles|
+      get articles.url_path
 
-      buy_path = Content::Page.find_by(base_slug: "buy", locale: blog.locale).url_path
-      try_path = Content::Page.find_by(base_slug: "skyblip-go", locale: blog.locale).url_path
-      assert_select ".page-hero .signature a.button--primary[href=?]", buy_path, 1, blog.url_path
-      assert_select ".page-hero .signature a[href=?]", try_path, 1, blog.url_path
+      buy_path = Content::Page.find_by(base_slug: "buy", locale: articles.locale).url_path
+      try_path = Content::Page.find_by(base_slug: "skyblip-go", locale: articles.locale).url_path
+      assert_select ".page-hero .signature a.button--primary[href=?]", buy_path, 1, articles.url_path
+      assert_select ".page-hero .signature a[href=?]", try_path, 1, articles.url_path
     end
   end
 
-  test "every card on the blog shows a screen, a photo or a diagram from its page, in every language" do
-    Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
-      get blog.url_path
+  test "every card on the articles index shows a screen, a photo or a diagram from its page, in every language" do
+    Content::Page.all.select { it.base_slug == "articles" }.each do |articles|
+      get articles.url_path
 
-      cards = css_select(".post-cards article")
-      assert_operator cards.size, :>=, 18, blog.url_path
+      cards = css_select(".article-cards article")
+      assert_operator cards.size, :>=, 18, articles.url_path
       cards.each do |card|
-        assert card.at_css(".post-card-visual img, .post-card-visual svg"), "#{blog.url_path}: #{card.at_css("h3").text.squish}"
+        assert card.at_css(".article-card-visual img, .article-card-visual svg"), "#{articles.url_path}: #{card.at_css("h3").text.squish}"
       end
     end
 
-    get "/blog"
-    assert_select ".post-cards .post-card-visual .tablet img[src*='sdvfr-next-traffic']"
+    get "/articles"
+    assert_select ".article-cards .article-card-visual .tablet img[src*='sdvfr-next-traffic']"
   end
 
   test "a translated page's diagrams carry their English ids" do
-    get "/fr/blog/sol-air"
+    get "/fr/articles/sol-air"
 
     assert_select "figure#who-sees"
     assert_select "figure#radio-or-network"
@@ -180,13 +207,13 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       compare
       features
       skyblip-go
-      blog/who-sees-ads-l
-      blog/why-ads-l
-      blog/adsl-interoperability
-      blog/adsl-bands
-      blog/adsl-only
-      blog/adsl-status-2026-12
-      blog/ground-to-air
+      articles/who-sees-ads-l
+      articles/why-ads-l
+      articles/adsl-interoperability
+      articles/adsl-bands
+      articles/adsl-only
+      articles/adsl-status-2026-12
+      articles/ground-to-air
     ].each do |base_slug|
       Content::Page.all.select { it.base_slug == base_slug }.each do |page|
         get page.url_path
@@ -222,7 +249,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       Content::Page.all.select { it.base_slug == base_slug }.each do |page|
         get page.url_path
 
-        article_path = Content::Page.find_by(base_slug: "blog/skydemon-traffic-receiver", locale: page.locale).url_path
+        article_path = Content::Page.find_by(base_slug: "articles/skydemon-traffic-receiver", locale: page.locale).url_path
         assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
       end
     end
@@ -232,7 +259,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     Content::Page.all.select { it.base_slug == "ads-l" }.each do |page|
       get page.url_path
 
-      %w[blog/non-certified-e-conspicuity blog/powerflarm-flex-or-adsl].each do |target_slug|
+      %w[articles/non-certified-e-conspicuity articles/powerflarm-flex-or-adsl].each do |target_slug|
         target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
         assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
       end

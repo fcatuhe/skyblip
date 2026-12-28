@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class SettledClicksTest < ApplicationSystemTestCase
   test "a click lands on its button after the page moves the button away under the mouse" do
-    visit "/blog"
+    visit "/articles"
     page.execute_script(<<~JS)
       document.body.innerHTML = "<button>Install</button>"
       const button = document.querySelector("button")
@@ -20,7 +20,7 @@ class SettledClicksTest < ApplicationSystemTestCase
   end
 
   test "a click that opens a page returns once the page replaced its preview" do
-    visit "/blog"
+    visit "/articles"
     click_link "Guides", match: :first
     click_link "Explained", match: :first
     page.execute_script(<<~JS)

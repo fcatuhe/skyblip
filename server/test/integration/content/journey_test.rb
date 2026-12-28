@@ -2,8 +2,8 @@ require "test_helper"
 
 class Content::JourneyTest < ActionDispatch::IntegrationTest
   test "the site menu and footer lead to the same stages in both languages" do
-    { "/fr" => [ %w[/fr/go /fr/essayer /fr/blog /fr/acheter /fr/guides], [ "Appareils", "Essayer", "Tout comprendre", "Acheter", "Guides" ], "/fr/installer" ],
-      "/" => [ %w[/go /try /blog /buy /guides], [ "Devices", "Try it", "Explained", "Buy", "Guides" ], "/install" ] }.each do |path, (stages, labels, install_path)|
+    { "/fr" => [ %w[/fr/go /fr/essayer /fr/articles /fr/acheter /fr/guides], [ "Appareils", "Essayer", "Tout comprendre", "Acheter", "Guides" ], "/fr/installer" ],
+      "/" => [ %w[/go /try /articles /buy /guides], [ "Devices", "Try it", "Explained", "Buy", "Guides" ], "/install" ] }.each do |path, (stages, labels, install_path)|
       get path
 
       links = css_select(".site-nav > .site-nav-links a")
@@ -22,8 +22,8 @@ class Content::JourneyTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a guide, install, and a blog post keep their index selected in the site menu" do
-    { "/fr/radar" => "/fr/guides", "/radar" => "/guides", "/fr/installer" => "/fr/guides", "/install" => "/guides", "/fr/blog/poche-ou-installe" => "/fr/blog", "/blog/pocket-or-installed" => "/blog" }.each do |path, index|
+  test "a guide, install, and an article keep their index selected in the site menu" do
+    { "/fr/radar" => "/fr/guides", "/radar" => "/guides", "/fr/installer" => "/fr/guides", "/install" => "/guides", "/fr/articles/poche-ou-installe" => "/fr/articles", "/articles/pocket-or-installed" => "/articles" }.each do |path, index|
       get path
 
       assert_select ".site-nav > .site-nav-links a[aria-current]", count: 1

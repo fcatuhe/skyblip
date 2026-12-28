@@ -110,11 +110,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Kto mnie widzi?</summary>
-      <p>Wszystkie odbiorniki ADS&#8209;L w zasięgu: inne Go, inne urządzenia ADS&#8209;L, urządzenia FLARM z włączonym ADS&#8209;L takie jak PowerFLARM Flex oraz stacje naziemne OGN, które przekazują Twoją pozycję do aplikacji takich jak SafeSky. Go odbiera FLARM, ale nie nadaje w FLARM. Radar kontroli ruchu lotniczego nie pokazuje ADS&#8209;L: zachowaj transponder wymagany w Twojej przestrzeni. <%= tech_ref_link "blog/who-sees-ads-l", label: "Kto widzi ADS-L" %>.</p>
+      <p>Wszystkie odbiorniki ADS&#8209;L w zasięgu: inne Go, inne urządzenia ADS&#8209;L, urządzenia FLARM z włączonym ADS&#8209;L takie jak PowerFLARM Flex oraz stacje naziemne OGN, które przekazują Twoją pozycję do aplikacji takich jak SafeSky. Go odbiera FLARM, ale nie nadaje w FLARM. Radar kontroli ruchu lotniczego nie pokazuje ADS&#8209;L: zachowaj transponder wymagany w Twojej przestrzeni. <%= tech_ref_link "articles/who-sees-ads-l", label: "Kto widzi ADS-L" %>.</p>
     </details>
     <details>
       <summary>Dlaczego ADS&#8209;L, a nie ADS&#8209;B?</summary>
-      <p>ADS&#8209;L nadaje z mocą 25&nbsp;mW, więc kieszonkowe urządzenie pracuje cały dzień na akumulatorze i nie wymaga certyfikacji. ADS&#8209;B wymaga certyfikowanego transpondera o mocy co najmniej 70&nbsp;W, a przenośne nadajniki ADS&#8209;B nie mogą nadawać w UE. Bravo pozwala mimo to widzieć samoloty z ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Dlaczego ADS-L" %>.</p>
+      <p>ADS&#8209;L nadaje z mocą 25&nbsp;mW, więc kieszonkowe urządzenie pracuje cały dzień na akumulatorze i nie wymaga certyfikacji. ADS&#8209;B wymaga certyfikowanego transpondera o mocy co najmniej 70&nbsp;W, a przenośne nadajniki ADS&#8209;B nie mogą nadawać w UE. Bravo pozwala mimo to widzieć samoloty z ADS&#8209;B. <%= tech_ref_link "articles/why-ads-l", label: "Dlaczego ADS-L" %>.</p>
     </details>
     <details>
       <summary>Które aplikacje pokazują ruch?</summary>
@@ -126,7 +126,7 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Używam już SafeSky. Po co dodawać Go?</summary>
-      <p>SafeSky wymaga zasięgu komórkowego. Go działa bezpośrednio powietrze-powietrze bez sieci i czyni Cię widocznym dla każdego odbiornika ADS&#8209;L w pobliżu. Oba rozwiązania działają obok siebie. <%= tech_ref_link "blog/network-or-radio", label: "Sieć czy radio" %>.</p>
+      <p>SafeSky wymaga zasięgu komórkowego. Go działa bezpośrednio powietrze-powietrze bez sieci i czyni Cię widocznym dla każdego odbiornika ADS&#8209;L w pobliżu. Oba rozwiązania działają obok siebie. <%= tech_ref_link "articles/network-or-radio", label: "Sieć czy radio" %>.</p>
     </details>
     <details>
       <summary>Czy potrzebuję abonamentu?</summary>
@@ -141,7 +141,7 @@ updated_on: "2026-12-27"
       <p>Tak. skyBlip pozostawia nienaruszony program służący do wgrywania oprogramowania. Oryginalne oprogramowanie każdego urządzenia można pobrać ze strony jego producenta i zainstalować ponownie.</p>
     </details>
   </div>
-  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <%= render "shared/tech_strip", slugs: %w[articles/who-sees-ads-l articles/network-or-radio articles/club-fleet], heading: t("sheets.heading_home") %>
   <p class="signature">Więcej odpowiedzi na stronach <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> oraz <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
@@ -173,7 +173,7 @@ updated_on: "2026-12-27"
     <article>
       <h3>Aeroklub z flotą maszyn</h3>
       <p>Piętnaście maszyn, żadna niewyposażona, a sprzęt zabudowany kosztuje setki euro na samolot jeszcze przed usługą mechanika. Kilka Go na półce z kluczami pokrywa wszystkie maszyny w powietrzu. Każde działa cały dzień na jednym ładowaniu.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Jak aeroklub dzieli urządzenia" %></p>
+      <p><%= link_to_page "articles/club-fleet", label: "Jak aeroklub dzieli urządzenia" %></p>
     </article>
     <article>
       <h3>Pilot latający cudzymi samolotami</h3>
@@ -193,12 +193,12 @@ updated_on: "2026-12-27"
     <article>
       <h3>Samolot z transponderem</h3>
       <p>Kontrola ruchu lotniczego widzi Twój transponder, ale ultralekki tylko z ADS&#8209;L lub FLARM już nie. Go dodaje ADS&#8209;L pod własnym adresem Twojego samolotu i pokazuje także ruch FLARM.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Kto kogo widzi" %></p>
+      <p><%= link_to_page "articles/who-sees-ads-l", label: "Kto kogo widzi" %></p>
     </article>
     <article>
       <h3>Użytkownik SafeSky poza zasięgiem sieci</h3>
       <p>SafeSky traci obraz tam, gdzie kończy się zasięg komórkowy, czyli tam, gdzie lata lekkie lotnictwo. Go działa bezpośrednio powietrze-powietrze bez sieci, obok aplikacji, której już używasz.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %></p>
+      <p><%= link_to_page "articles/network-or-radio", label: "Sieć czy radio" %></p>
     </article>
   </div>
   <p class="signature"><%= link_to_page "compare", label: "Porównaj ze sprzętem zabudowanym i innymi urządzeniami" %></p>

@@ -28,7 +28,7 @@
       <div>
         <h2><%= t "footer.understand" %></h2>
         <ul>
-          <% %w[blog see-and-avoid ads-l].each do |slug| %>
+          <% %w[articles see-and-avoid ads-l].each do |slug| %>
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
         </ul>

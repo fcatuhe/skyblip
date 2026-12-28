@@ -102,11 +102,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Wer sieht mich?</summary>
-      <p>Jeder ADS&#8209;L-Empfänger in Reichweite: ein anderer Go, andere ADS&#8209;L-Geräte, FLARM-Geräte mit aktiviertem ADS&#8209;L wie der PowerFLARM Flex und OGN-Bodenstationen, die Sie an Apps wie SafeSky weiterleiten. Go empfängt FLARM, sendet aber kein FLARM. Das Radar der Flugsicherung zeigt kein ADS&#8209;L an: Behalten Sie den Transponder, den Ihr Luftraum vorschreibt. <%= tech_ref_link "blog/who-sees-ads-l", label: "Wer ADS-L sieht" %>.</p>
+      <p>Jeder ADS&#8209;L-Empfänger in Reichweite: ein anderer Go, andere ADS&#8209;L-Geräte, FLARM-Geräte mit aktiviertem ADS&#8209;L wie der PowerFLARM Flex und OGN-Bodenstationen, die Sie an Apps wie SafeSky weiterleiten. Go empfängt FLARM, sendet aber kein FLARM. Das Radar der Flugsicherung zeigt kein ADS&#8209;L an: Behalten Sie den Transponder, den Ihr Luftraum vorschreibt. <%= tech_ref_link "articles/who-sees-ads-l", label: "Wer ADS-L sieht" %>.</p>
     </details>
     <details>
       <summary>Warum ADS&#8209;L und nicht ADS&#8209;B?</summary>
-      <p>ADS&#8209;L sendet mit 25&nbsp;mW. Deshalb hält ein Taschengerät mit seinem Akku einen Tag durch, und es braucht keine Zulassung. ADS&#8209;B braucht einen zugelassenen Transponder mit 70&nbsp;W oder mehr, und tragbares ADS&#8209;B darf in der EU nicht senden. Mit Bravo sehen Sie trotzdem Luftfahrzeuge mit ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Warum ADS-L" %>.</p>
+      <p>ADS&#8209;L sendet mit 25&nbsp;mW. Deshalb hält ein Taschengerät mit seinem Akku einen Tag durch, und es braucht keine Zulassung. ADS&#8209;B braucht einen zugelassenen Transponder mit 70&nbsp;W oder mehr, und tragbares ADS&#8209;B darf in der EU nicht senden. Mit Bravo sehen Sie trotzdem Luftfahrzeuge mit ADS&#8209;B. <%= tech_ref_link "articles/why-ads-l", label: "Warum ADS-L" %>.</p>
     </details>
     <details>
       <summary>Welche Apps zeigen den Verkehr an?</summary>
@@ -118,7 +118,7 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Ich nutze schon SafeSky. Warum noch ein Go?</summary>
-      <p>SafeSky braucht Mobilfunk. Go arbeitet ohne ihn von Luftfahrzeug zu Luftfahrzeug und macht Sie für jeden ADS&#8209;L-Empfänger in Ihrer Nähe sichtbar. Beide arbeiten nebeneinander. <%= tech_ref_link "blog/network-or-radio", label: "Netz oder Funk" %>.</p>
+      <p>SafeSky braucht Mobilfunk. Go arbeitet ohne ihn von Luftfahrzeug zu Luftfahrzeug und macht Sie für jeden ADS&#8209;L-Empfänger in Ihrer Nähe sichtbar. Beide arbeiten nebeneinander. <%= tech_ref_link "articles/network-or-radio", label: "Netz oder Funk" %>.</p>
     </details>
     <details>
       <summary>Brauche ich ein Abo?</summary>
@@ -133,7 +133,7 @@ updated_on: "2026-12-27"
       <p>Ja. skyBlip lässt das Programm zur Softwareinstallation unverändert. Die Originalsoftware jedes Geräts laden Sie auf der Website des jeweiligen Herstellers herunter, um sie neu zu installieren.</p>
     </details>
   </div>
-  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <%= render "shared/tech_strip", slugs: %w[articles/who-sees-ads-l articles/network-or-radio articles/club-fleet], heading: t("sheets.heading_home") %>
   <p class="signature">Weitere Antworten auf den Seiten zu <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> und <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
@@ -165,7 +165,7 @@ updated_on: "2026-12-27"
     <article>
       <h3>Ein Verein mit seiner Flotte</h3>
       <p>Fünfzehn Flugzeuge, keines ausgerüstet, und ein eingebautes Gerät kostet pro Flugzeug mehrere hundert Euro, noch ohne Einbau durch die Werkstatt. Ein paar Go am Schlüsselbrett decken jedes Flugzeug in der Luft ab. Jeder hält mit einer Ladung den ganzen Tag.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Wie ein Verein sie teilt" %></p>
+      <p><%= link_to_page "articles/club-fleet", label: "Wie ein Verein sie teilt" %></p>
     </article>
     <article>
       <h3>Ein Pilot, der fremde Flugzeuge fliegt</h3>
@@ -185,12 +185,12 @@ updated_on: "2026-12-27"
     <article>
       <h3>Ein Flugzeug mit Transponder</h3>
       <p>Die Flugsicherung sieht Ihren Transponder, ein Ultraleicht mit nur ADS&#8209;L oder FLARM aber nicht. Go ergänzt ADS&#8209;L unter der Adresse Ihres Flugzeugs und zeigt Ihnen auch den FLARM-Verkehr.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Wer sieht was" %></p>
+      <p><%= link_to_page "articles/who-sees-ads-l", label: "Wer sieht was" %></p>
     </article>
     <article>
       <h3>Ein SafeSky-Nutzer ohne Netz</h3>
       <p>SafeSky wird blind, wo der Mobilfunk endet, und genau dort fliegt die Leichtfliegerei. Go arbeitet ohne Netz von Luftfahrzeug zu Luftfahrzeug, neben der App, die Sie schon nutzen.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %></p>
+      <p><%= link_to_page "articles/network-or-radio", label: "Netz oder Funk" %></p>
     </article>
   </div>
   <p class="signature"><%= link_to_page "compare", label: "Mit eingebauten und anderen Geräten vergleichen" %></p>
