@@ -10,7 +10,7 @@ nl:
     try: "Online proberen"
     try_note: "de software in je browser"
     get: "Aanschaffen"
-    get_note: "een Go vanaf € 68, zonder abonnement"
+    get_note: "een Go vanaf € 68, zonder abonnement"
   pager:
     label: "Vorige en volgende"
     previous: "Vorige"
@@ -470,9 +470,9 @@ nl:
     warns: "kan waarschuwen bij uitval"
   parallel_paths:
     title: "Links in serie en paden parallel"
-    description: "Illustratie waarin elke link 80 % van de tijd werkt en onafhankelijk uitvalt. Eén directe radiolink levert 80 %. Twee mobiele links in serie, één per toestel, leveren 80 % van 80 %, dus 64 %. De directe link en de twee mobiele links parallel leveren 93 %, omdat verkeer pas wegvalt als beide paden tegelijk falen."
-    assumption: "Als elke link 80 % van de tijd werkt"
-    assumption_short: "als elke link 80 % werkt"
+    description: "Illustratie waarin elke link 80 % van de tijd werkt en onafhankelijk uitvalt. Eén directe radiolink levert 80 %. Twee mobiele links in serie, één per toestel, leveren 80 % van 80 %, dus 64 %. De directe link en de twee mobiele links parallel leveren 93 %, omdat verkeer pas wegvalt als beide paden tegelijk falen."
+    assumption: "Als elke link 80 % van de tijd werkt"
+    assumption_short: "als elke link 80 % werkt"
     one_link: "Directe radio: één link"
     one_link_short: "1 link"
     one_link_value: "80%"
