@@ -5,6 +5,8 @@ fr:
     devices: "Appareils"
     open: "Ouvrir le menu"
     close: "Fermer le menu"
+    have_one: "Vous avez déjà un skyBlip ?"
+    briefing_hint: "Installer, régler, mettre à jour"
   cta:
     prompt: "Envie d'essayer maintenant ou de vous équiper ?"
     try: "Essayer en ligne"
@@ -559,6 +561,7 @@ fr:
     open_source: "Open source, sans abonnement, sans compte."
     choose: "Choisir"
     use: "Utiliser"
+    understand: "Comprendre"
     project: "Le projet"
     question: "Une question ? Une remarque ?"
     write_html: "Écrivez-nous à %{email} ou sur %{github}."
@@ -643,3 +646,79 @@ fr:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Source unique pour les limites U-space, les zones UAS et les changements dynamiques ATC."
     cisp_sub_2: "Publiée dans l'AIP et partagée entre tous les USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+    month_names: [~, "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+  sheets:
+    label: "Tout comprendre"
+    heading_home: "Aller au fond des questions techniques"
+    count_of: "%{shown} sur %{total}"
+    all_link: "Tout comprendre (%{count} fiches) →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 source"
+      few: "%{count} sources"
+      many: "%{count} sources"
+      other: "%{count} sources"
+    updated: "Mis à jour le %{date}"
+    footer_note: "Questions des pilotes sur les terrains et forums"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "RÉSEAU"
+      air_to_air: "Air-air"
+      cell_ground: "4G / sol"
+      two_radios_power: "2 radios dédiées · ~0,3 W au total"
+      band_m: "Bande M"
+      band_o: "Bande O"
+      listen_5ms: "Écoute 5 ms"
+      frame_464ms: "Trame 4,64 ms"
+  qa_groups:
+    label: "Thèmes"
+    count:
+      one: "1 fiche"
+      few: "%{count} fiches"
+      many: "%{count} fiches"
+      other: "%{count} fiches"
+    visibility:
+      short: "Qui me voit, qui je vois ?"
+      title: "Qui me voit, qui je vois ?"
+    equipment:
+      short: "Quel équipement choisir ?"
+      title: "Quel équipement pour ma façon de voler ?"
+    cockpit:
+      short: "Téléphone & cockpit"
+      title: "Mon téléphone et mon cockpit"
+    limits:
+      short: "Où sont les limites ?"
+      title: "Où sont les limites ?"
+    future:
+      short: "Où va l'ADS-L ?"
+      title: "Où va l'ADS-L ?"
+  changelog:
+    nav_title: "Nouveautés"
+    page_title: "Nouveautés skyBlip : firmware et Briefing"
+    heading: "Nouveautés"
+    subtitle: "Les versions stables du logiciel embarqué sur Go et Bravo, et les améliorations visibles du Briefing et du site."
+    description: "Versions stables du firmware skyBlip Go et Bravo, et évolutions du Briefing et du site."
+    badges:
+      firmware: "Firmware Go & Bravo"
+      site: "Briefing & site"
+    update_in_briefing: "Mettre à jour dans le Briefing"
+    github_notes: "Fichiers et notes techniques sur GitHub"
+    full_history: "Tout l'historique des versions"
+    firmware_unavailable_html: "Les versions du firmware n'ont pas pu être chargées depuis %{github} pour le moment. Vous pouvez les consulter directement là-bas."
+    site_entries:
+      - date: "2026-12-27"
+        title: "Menu simplifié et fiches « Tout comprendre » par thème"
+        changes:
+          - "La rubrique d'articles techniques devient Tout comprendre et regroupe toutes les fiches en cinq thèmes."
+          - "Ajout de cette page Nouveautés aux côtés d'À venir pour suivre les versions stables sans passer par GitHub."
+      - date: "2026-12-25"
+        title: "Briefing : connexion USB et mise à jour d'une paire Tango"
+        changes:
+          - "Possibilité de connecter un boîtier par câble USB dans le Briefing en complément du Bluetooth."
+          - "Le Briefing guide désormais la mise à jour conjointe d'un Go et d'un Bravo associés."

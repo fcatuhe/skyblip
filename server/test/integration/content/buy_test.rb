@@ -21,7 +21,7 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
       assert_select "#where .country-tabs input[checked]", count: 1
       assert_select "#where .country-tabs input[checked][value=de]"
 
-      get "/fr/s-equiper", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      get "/fr/acheter", headers: { "REMOTE_ADDR" => "203.0.113.8" }
       assert_select "#where .country-tabs input[checked][value=de]"
     end
 

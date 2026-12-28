@@ -520,7 +520,7 @@
     <loc>https://skyblip.eu/buy</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -1248,7 +1248,7 @@
     <loc>https://skyblip.eu/de/kaufen</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -1999,7 +1999,7 @@
     <loc>https://skyblip.eu/es/comprar</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -2313,6 +2313,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/geplande-projecten"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/planowane-projekty"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/acheter</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/kopa"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/kopen"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/kup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/ads-l</loc>
@@ -3050,19 +3063,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
-    <loc>https://skyblip.eu/fr/s-equiper</loc>
-    <lastmod>2026-12-19</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
-    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
-    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/kopa"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/kopen"/>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/kup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
-  </url>
-  <url>
     <loc>https://skyblip.eu/fr/tango</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
@@ -3222,7 +3222,7 @@
     <loc>https://skyblip.eu/it/acquista</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -4719,7 +4719,7 @@
     <loc>https://skyblip.eu/nl/kopen</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -5547,7 +5547,7 @@
     <loc>https://skyblip.eu/pl/kup</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
@@ -6453,7 +6453,7 @@
     <loc>https://skyblip.eu/sv/kopa</loc>
     <lastmod>2026-12-19</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/acheter"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>

@@ -5,6 +5,8 @@ sv:
     devices: "Enheter"
     open: "Öppna menyn"
     close: "Stäng menyn"
+    have_one: "Har du redan en skyBlip?"
+    briefing_hint: "Installera, ställ in, uppdatera"
   cta:
     prompt: "Vill du prova nu, eller skaffa en?"
     try: "Prova online"
@@ -559,6 +561,7 @@ sv:
     open_source: "Öppen källkod, inget abonnemang, inget konto."
     choose: "Välj"
     use: "Använd"
+    understand: "Förstå"
     project: "Projektet"
     question: "En fråga? En kommentar?"
     write_html: "Skriv till oss på %{email} eller på %{github}."
@@ -643,3 +646,79 @@ sv:
     cisp_title: "CISP · Common Information Service"
     cisp_sub_1: "Gemensam källa för U-space-gränser, UAS-zoner och dynamiska ATC-ändringar."
     cisp_sub_2: "Publicerad i AIP och delad mellan alla konkurrerande USSP."
+  date:
+    formats:
+      short_date: "%-d %b %Y"
+      long_date: "%-d %B %Y"
+    abbr_month_names: [~, "jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+    month_names: [~, "januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
+  sheets:
+    label: "Förstå allt"
+    heading_home: "Djupare svar på tekniska frågor"
+    count_of: "%{shown} av %{total}"
+    all_link: "Läs alla %{count} artiklar →"
+    minutes: "%{count} min"
+    sources:
+      one: "1 källa"
+      few: "%{count} källor"
+      many: "%{count} källor"
+      other: "%{count} källor"
+    updated: "Uppdaterad %{date}"
+    footer_note: "Källbelagda svar på piloters frågor"
+    diagram:
+      atc_1090: "ATC · 1090"
+      radio: "RADIO"
+      network: "NÄTVERK"
+      air_to_air: "Luft-luft"
+      cell_ground: "4G / mark"
+      two_radios_power: "2 separata radio · ~0,3 W totalt"
+      band_m: "Band M"
+      band_o: "Band O"
+      listen_5ms: "Lyssna 5 ms"
+      frame_464ms: "4,64 ms ram"
+  qa_groups:
+    label: "Ämnen"
+    count:
+      one: "1 artikel"
+      few: "%{count} artiklar"
+      many: "%{count} artiklar"
+      other: "%{count} artiklar"
+    visibility:
+      short: "Vem ser vem?"
+      title: "Vem ser mig och vem ser jag?"
+    equipment:
+      short: "Vilken utrustning?"
+      title: "Vilken utrustning passar mig?"
+    cockpit:
+      short: "Telefon & cockpit"
+      title: "Fungerar det med min telefon och cockpit?"
+    limits:
+      short: "Var går gränsen?"
+      title: "Var slutar det fungera?"
+    future:
+      short: "Vart är ADS-L på väg?"
+      title: "Vart är ADS-L på väg?"
+  changelog:
+    nav_title: "Nyheter"
+    page_title: "Nyheter på skyBlip"
+    heading: "Nyheter"
+    subtitle: "Stabila firmware-versioner för Go och Bravo, samt synliga förbättringar av Briefing och webbplatsen."
+    description: "Stabila firmware-versioner för skyBlip Go och Bravo samt uppdateringar av Briefing och webbplatsen."
+    badges:
+      firmware: "Firmware Go & Bravo"
+      site: "Briefing & webbplats"
+    update_in_briefing: "Uppdatera i Briefing"
+    github_notes: "Filer och tekniska anteckningar på GitHub"
+    full_history: "Fullständig versionshistorik"
+    firmware_unavailable_html: "Firmware-versioner kunde inte laddas från %{github} just nu. Du kan fortfarande läsa dem direkt där."
+    site_entries:
+      - date: "2026-12-27"
+        title: "Enklare meny och artiklar grupperade efter ämne"
+        changes:
+          - "Artikeldelen heter nu Förstå allt och delar upp alla artiklar i fem teman för piloter."
+          - "Nyheter ligger nu bredvid På gång så att du kan följa stabila versioner utan GitHub."
+      - date: "2026-12-25"
+        title: "Briefing: USB-anslutning och uppdatering av parat Tango"
+        changes:
+          - "Du kan nu ansluta en enhet via USB-kabel i Briefing utöver Bluetooth."
+          - "Briefing vägleder nu gemensam uppdatering av en parad Go och Bravo."

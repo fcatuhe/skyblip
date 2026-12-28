@@ -2,21 +2,28 @@ require "test_helper"
 
 class Content::JourneyTest < ActionDispatch::IntegrationTest
   test "the site menu and footer lead to the same stages in both languages" do
-    { "/fr" => [ %w[/fr/essayer /fr/go /fr/s-equiper /fr/installer /fr/guides /fr/blog], [ "Essayer", "Appareils", "S'équiper", "Installer", "Guides", "Blog" ] ],
-      "/" => [ %w[/try /go /buy /install /guides /blog], [ "Try it", "Devices", "Buy", "Install", "Guides", "Blog" ] ] }.each do |path, (stages, labels)|
+    { "/fr" => [ %w[/fr/go /fr/essayer /fr/blog /fr/acheter /fr/guides], [ "Appareils", "Essayer", "Tout comprendre", "Acheter", "Guides" ], "/fr/installer" ],
+      "/" => [ %w[/go /try /blog /buy /guides], [ "Devices", "Try it", "Explained", "Buy", "Guides" ], "/install" ] }.each do |path, (stages, labels, install_path)|
       get path
 
-      [ ".site-nav > .site-nav-links a", ".site-nav-panel .site-nav-links a" ].each do |selector|
-        links = css_select(selector)
-        assert_equal stages, links.map { |link| link["href"] }
-        assert_equal labels, links.map(&:text)
-      end
-      assert_equal stages, css_select(".site-footer-columns a").map { |link| link["href"] }.intersection(stages)
+      links = css_select(".site-nav > .site-nav-links a")
+      assert_equal stages, links.map { |link| link["href"] }
+      assert_equal labels, links.map(&:text)
+
+      drawer_primary = css_select(".site-nav-panel .site-nav-links:not(.site-nav-links--owners) a")
+      assert_equal stages, drawer_primary.map { |link| link["href"] }
+      assert_equal labels, drawer_primary.map(&:text)
+
+      assert_select ".site-nav-panel .site-nav-links--owners a[href=?]", install_path
+      assert_select ".site-nav-panel .site-nav-links--owners a[href=?]", briefing_root_path
+
+      footer_hrefs = css_select(".site-footer-columns a").map { |link| link["href"] }
+      assert_empty stages - footer_hrefs
     end
   end
 
-  test "a guide and a blog post keep their index selected in the site menu" do
-    { "/fr/radar" => "/fr/guides", "/radar" => "/guides", "/fr/blog/poche-ou-installe" => "/fr/blog", "/blog/pocket-or-installed" => "/blog" }.each do |path, index|
+  test "a guide, install, and a blog post keep their index selected in the site menu" do
+    { "/fr/radar" => "/fr/guides", "/radar" => "/guides", "/fr/installer" => "/fr/guides", "/install" => "/guides", "/fr/blog/poche-ou-installe" => "/fr/blog", "/blog/pocket-or-installed" => "/blog" }.each do |path, index|
       get path
 
       assert_select ".site-nav > .site-nav-links a[aria-current]", count: 1
@@ -36,7 +43,7 @@ class Content::JourneyTest < ActionDispatch::IntegrationTest
         assert_select ".site-header > .site-nav + .device-tabs"
         assert_select ".site-nav > .site-nav-links a[aria-current]", count: 1
         assert_select ".site-nav > .site-nav-links a[aria-current][href=?]", paths.first
-        buy_href = "#{prefix.empty? ? '/buy' : '/fr/s-equiper'}#where"
+        buy_href = "#{prefix.empty? ? '/buy' : '/fr/acheter'}#where"
         try_href = prefix.empty? ? "/try" : "/fr/essayer"
         assert_select ".page-hero .signature a.button--primary[href=?]", buy_href, count: 1
         assert_select ".page-hero .signature a[href=?]", try_href, count: 1
@@ -75,7 +82,7 @@ class Content::JourneyTest < ActionDispatch::IntegrationTest
 
   test "old product and purchase links still land at their sections" do
     [ "", "/fr" ].each do |prefix|
-      get "#{prefix}/#{prefix.empty? ? 'buy' : 's-equiper'}"
+      get "#{prefix}/#{prefix.empty? ? 'buy' : 'acheter'}"
       assert_select "#where, #compare, #install, #install-bravo, #type", count: 5
       assert_select "#install a[href=?]", prefix.empty? ? "/install" : "/fr/installer"
 

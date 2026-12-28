@@ -1,0 +1,26 @@
+<% total = locale_article_count %>
+<aside class="tech-strip">
+  <div class="tech-sheet-head">
+    <span class="tech-sheet-label"><%= render "shared/tech_icon", header: true %><%= local_assigns[:heading] || t("sheets.label") %></span>
+    <% if total.positive? %>
+      <span class="tech-sheet-count"><%= t "sheets.count_of", shown: slugs.size, total: %></span>
+    <% end %>
+  </div>
+  <ul class="tech-strip-list">
+    <% slugs.each do |slug| %>
+      <% page = find_page(slug) %>
+      <li class="tech-strip-item">
+        <%= render "shared/tech_figure", page:, size: :strip %>
+        <div class="tech-strip-content">
+          <h3><%= link_to_page slug, label: page.display_question %></h3>
+          <p><%= page.description %></p>
+          <span class="tech-strip-meta"><%= tech_meta(page) %></span>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <div class="tech-strip-foot">
+    <span><%= local_assigns[:footer_note] || t("sheets.footer_note") %></span>
+    <%= link_to_page "blog", label: t("sheets.all_link", count: total) %>
+  </div>
+</aside>
