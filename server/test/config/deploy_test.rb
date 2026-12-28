@@ -12,7 +12,7 @@ class DeployTest < ActiveSupport::TestCase
   test "the application runs as debian, and the remote builder on the crooz ssh host" do
     config = deployment
 
-    assert_equal [ ENV.fetch("SKYBLIP_SERVER_IP", "crooz") ], config.fetch("servers").fetch("web")
+    assert_equal [ ENV.fetch("DEPLOY_HOST", "crooz") ], config.fetch("servers").fetch("web")
     assert_equal "debian", config.fetch("ssh").fetch("user")
     assert_equal "localhost:5555", config.fetch("registry").fetch("server")
     if RUBY_PLATFORM.match?(/aarch64|arm64/)
