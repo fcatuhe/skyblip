@@ -47,6 +47,7 @@ void ScreenService::show_off(uint32_t now_ms, const StationSnapshot& snapshot) {
 
 void ScreenService::draw(uint32_t now_ms, const StationSnapshot& snapshot) {
     drawn_ms_ = now_ms;
+    presented_ = true;
     drawn_prompt_ = snapshot.prompt;
     pages::render(canvas_, page_, snapshot);
     if (display_ != nullptr) display_->present(canvas_, ports::Refresh::Partial, now_ms);

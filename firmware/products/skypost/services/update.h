@@ -23,10 +23,15 @@ namespace skyblip::skypost {
 struct StationHealth {
     bool wifi_connected{false};
     bool feed_connected{false};
+    bool gnss_heard{false};
     bool pps_locked{false};
     bool radio_healthy{false};
+    bool display_presented{true};
 
-    bool proven() const { return wifi_connected && feed_connected && pps_locked && radio_healthy; }
+    bool hardware_proven() const { return gnss_heard && radio_healthy && display_presented; }
+    bool proven() const {
+        return hardware_proven() && wifi_connected && feed_connected && pps_locked;
+    }
 };
 
 struct InstallTerms {
@@ -41,6 +46,7 @@ class UpdateService {
     static constexpr uint32_t kIdleBeforeInstallMs = 900000;
     static constexpr uint32_t kConfirmCeilingMs = 600000;
     static constexpr int kMaxConfirmAttempts = 3;
+    static constexpr const char* kOtaTrialKey = "update.ota";
 
     UpdateService(ports::OtaTransport& server, ports::Dfu& dfu, ports::FlashRegion& staging,
                   ports::KeyValueStore& key_value)
@@ -51,7 +57,7 @@ class UpdateService {
     void tick(uint32_t now_ms, const StationHealth& health, const InstallTerms& terms);
     [[nodiscard]] bool reserve_staging();
     void release_staging() { staging_reserved_ = false; }
-    bool install_staged(const ports::ImageVersion& version);
+    bool install_staged(const ports::ImageVersion& version, bool from_ota = false);
 
     const UpdateState& state() const { return state_; }
     const ports::ImageVersion& running() const { return running_; }
@@ -107,6 +113,7 @@ class UpdateService {
     uint32_t hashed_bytes_{0};
     Sha256 hash_{};
     bool staging_reserved_{false};
+    bool ota_trial_{false};
 };
 
 }

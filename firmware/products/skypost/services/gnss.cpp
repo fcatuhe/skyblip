@@ -27,6 +27,7 @@ void GnssService::take_pps(const PpsReading& pps, uint64_t now_us) {
 
 void GnssService::apply(const gnss::GnssSolution& solution, uint32_t now_ms) {
     solved_ms_ = now_ms;
+    state_.heard = true;
     clock_.utc_valid = solution.utc_valid;
     state_.fix_valid = solution.fix_valid;
     state_.fix_mode = solution.fix_mode;

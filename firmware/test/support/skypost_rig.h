@@ -145,6 +145,7 @@ struct SkypostRig {
 
     uint32_t now_ms{kBootMs};
     uint32_t utc_shift_s{0};
+    bool gnss_present{true};
     bool pps{true};
     bool fix{true};
     uint8_t fix_mode{3};
@@ -166,6 +167,12 @@ struct SkypostRig {
         server.not_tracked = signed_not_tracked_list(utc_s(), {});
         link.deliver_to(bus);
         (void)panel.begin();
+    }
+
+    void mark_ota_trial() {
+        dfu.image_confirmed = false;
+        const uint8_t marker = 1;
+        (void)key_value.write(skypost::UpdateService::kOtaTrialKey, &marker, sizeof(marker));
     }
 
     void boot() {
@@ -196,16 +203,18 @@ struct SkypostRig {
     }
 
     void push_second() {
-        gnss::GnssSolution solution = timed_fix({.utc_offset_s = utc_s() - kBaseUtcS,
-                                                 .sentences = ++sentences,
-                                                 .altitude_msl_mm = altitude_msl_mm});
-        solution.fix_valid = fix;
-        solution.utc_valid = fix;
-        solution.altitude_msl_valid = fix && altitude_msl_valid;
-        solution.altitude_hae_valid = fix && altitude_msl_valid;
-        solution.fix_mode = fix ? fix_mode : 0;
-        if (solution.fix_mode < 3) solution.vdop_e2 = 0;
-        bus.gnss.push(solution);
+        if (gnss_present) {
+            gnss::GnssSolution solution = timed_fix({.utc_offset_s = utc_s() - kBaseUtcS,
+                                                     .sentences = ++sentences,
+                                                     .altitude_msl_mm = altitude_msl_mm});
+            solution.fix_valid = fix;
+            solution.utc_valid = fix;
+            solution.altitude_msl_valid = fix && altitude_msl_valid;
+            solution.altitude_hae_valid = fix && altitude_msl_valid;
+            solution.fix_mode = fix ? fix_mode : 0;
+            if (solution.fix_mode < 3) solution.vdop_e2 = 0;
+            bus.gnss.push(solution);
+        }
         if (box_temperature_dc)
             bus.barometer.push(
                 events::BarometerSample{pressure_mpa, now_ms, *box_temperature_dc, true});

@@ -80,8 +80,9 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     feed_.tick(now_ms, gnss_.state(), utc);
     baro_.tick(now_ms, gnss_.state(), feed_.state().wifi_connected(), utc);
     if (!reboot_requested_ms_) uplink_.tick(now_ms, now_us, gnss_, feed_.list(utc).fresh);
-    const StationHealth health{feed_.state().wifi_connected(), feed_.state().connected(),
-                               gnss_.state().pps_locked, uplink_.state().radio_healthy};
+    const StationHealth health{
+        feed_.state().wifi_connected(), feed_.state().connected(),     gnss_.state().heard,
+        gnss_.state().pps_locked,       uplink_.state().radio_healthy, screen_.presented()};
     update_.tick(now_ms, health, {uplink_.state().idle_ms, power_.may_update()});
     link_.tick(now_ms);
     publish(now_ms, utc);

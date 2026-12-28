@@ -14,6 +14,17 @@ void UpdateService::begin(uint32_t now_ms, power::ResetReason reset_reason,
     (void)installs_.load_boot(&key_value_, &dfu_, reset_reason);
     state_.confirmed = installs_.confirmed();
     state_.stage = state_.confirmed ? UpdateStage::UpToDate : UpdateStage::OnTrial;
+    ota_trial_ = false;
+    if (key_value_.ready()) {
+        if (state_.confirmed) {
+            (void)key_value_.erase(kOtaTrialKey);
+        } else {
+            uint8_t marker = 0;
+            size_t bytes = 0;
+            ota_trial_ = is_ok(key_value_.read(kOtaTrialKey, &marker, sizeof(marker), bytes)) &&
+                         bytes == sizeof(marker) && marker == 1;
+        }
+    }
     refused_version_ = rolled_back;
     if (!refused_version_ && installs_.record() &&
         (installs_.image_state() == dfu::ImageState::Reverted ||
@@ -56,13 +67,16 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
 void UpdateService::prove(uint32_t now_ms, const StationHealth& health) {
     if (rollback_requested()) return;
     (void)installs_.note_proof(&key_value_, dfu::Proof::Started);
-    if (health.pps_locked) (void)installs_.note_proof(&key_value_, dfu::Proof::GnssHeard);
-    if (health.proven() && confirm_attempts_ < kMaxConfirmAttempts) {
+    if (health.gnss_heard) (void)installs_.note_proof(&key_value_, dfu::Proof::GnssHeard);
+    const bool ready = ota_trial_ ? health.proven() : health.hardware_proven();
+    if (ready && confirm_attempts_ < kMaxConfirmAttempts) {
         confirm_attempts_++;
         state_.confirmed = dfu_.confirm();
         if (state_.confirmed) {
             state_.stage = UpdateStage::UpToDate;
+            ota_trial_ = false;
             installs_.mark_confirmed(&key_value_);
+            if (key_value_.ready()) (void)key_value_.erase(kOtaTrialKey);
             return;
         }
         (void)installs_.note_proof(&key_value_, dfu::Proof::ConfirmFailed);
@@ -185,16 +199,27 @@ bool UpdateService::reserve_staging() {
     return true;
 }
 
-bool UpdateService::install_staged(const ports::ImageVersion& version) {
+bool UpdateService::install_staged(const ports::ImageVersion& version, bool from_ota) {
+    if (from_ota) {
+        const uint8_t marker = 1;
+        if (!key_value_.ready() || !is_ok(key_value_.write(kOtaTrialKey, &marker, sizeof(marker))))
+            return false;
+    } else if (key_value_.ready()) {
+        (void)key_value_.erase(kOtaTrialKey);
+    }
     const ports::SwapRequest request = dfu_.request_swap();
     (void)installs_.record_swap(&key_value_, dfu_, request, version, true);
-    if (request.error != 0 || request.swap != ports::SwapType::Test) return false;
+    if (request.error != 0 || request.swap != ports::SwapType::Test) {
+        if (from_ota && key_value_.ready()) (void)key_value_.erase(kOtaTrialKey);
+        return false;
+    }
     state_.stage = UpdateStage::Rebooting;
     return true;
 }
 
 void UpdateService::request_install(uint32_t now_ms) {
-    if (!install_staged(manifest_.version)) rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
+    if (!install_staged(manifest_.version, true))
+        rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
 }
 
 void UpdateService::rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms) {
