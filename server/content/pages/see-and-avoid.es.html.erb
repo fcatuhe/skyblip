@@ -4,12 +4,12 @@ slug: ver-y-evitar
 nav_title: "Ver y evitar"
 description: "Campo visual, exploración y tiempo de reacción en VFR. Qué limita la técnica de ver y evitar y cómo ADS-L orienta la búsqueda. Con fuentes de seguridad."
 published_on: "2026-09-23"
-updated_on: "2026-11-13"
+updated_on: "2026-12-28"
 card_screen: pages/skyblip-go/alarm.png
 ---
 
 <section>
-  <p class="kicker">Ver y evitar</p>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; Ver y evitar</p>
   <h1>Lo que puede ver un piloto.</h1>
   <p class="lede">
     En vuelo VFR, el piloto tiene la responsabilidad de evitar una colisión: <em>«Ninguna disposición del presente Reglamento eximirá al piloto al mando de una aeronave de la responsabilidad de adoptar las medidas […] más eficaces para evitar una colisión»</em>. En el espacio aéreo francés, no se separan entre sí los vuelos VFR. El control de tránsito aéreo ve las aeronaves que llevan transpondedor, obligatorio en el espacio aéreo de clase A a D, y da información de tránsito. Esto no proporciona separación. Bajo un servicio de información de vuelo, el SIV en Francia, donde vuela la mayor parte de la aviación ligera, el transpondedor es opcional.
@@ -202,6 +202,10 @@ card_screen: pages/skyblip-go/alarm.png
   </p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <h2 class="kicker">Fuentes</h2>
   <ul class="sources">
@@ -263,8 +267,4 @@ card_screen: pages/skyblip-go/alarm.png
       <span class="support">El estándar, su condición de medio de cumplimiento y la frecuencia de transmisión de al menos 1&nbsp;Hz.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

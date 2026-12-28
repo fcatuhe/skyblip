@@ -91,6 +91,19 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_equal %w[div nav ul], css_select(".cta-pair, nav.pager, ul.sources").map(&:name)
   end
 
+  test "the ADS-L and see-and-avoid pages follow the article layout in every language" do
+    Content::Page.all.select { it.base_slug.in?(%w[ads-l see-and-avoid]) }.each do |page|
+      get page.url_path
+
+      blog_path = Content::Page.find_by(base_slug: "blog", locale: page.locale).url_path
+      assert_select "main > section:first-child > .kicker a[href=?]", blog_path, 1, page.url_path
+      assert_select "main > section:first-child > .lede", 1, page.url_path
+      assert_select ".page-hero, .section-title", 0, page.url_path
+      assert_select ".band--tint .cta-pair", 1, page.url_path
+      assert_select "ul.sources ~ .band, section:has(.sources) ~ section", 0, page.url_path
+    end
+  end
+
   test "every blog index links to devices and the simulator from its hero" do
     Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
       get blog.url_path

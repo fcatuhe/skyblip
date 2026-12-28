@@ -4,12 +4,12 @@ nav_title: Widzieć i unikać
 slug: widziec-i-unikac
 description: "Pole widzenia, skanowanie i czas reakcji w VFR. Ograniczenia zasady widzieć i unikać oraz jak ADS-L pomaga skierować wzrok. Ze źródłami."
 published_on: "2026-09-23"
-updated_on: "2026-11-13"
+updated_on: "2026-12-28"
 card_screen: pages/skyblip-go/alarm.png
 ---
 
 <section>
-  <p class="kicker">Widzieć i unikać</p>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; Widzieć i unikać</p>
   <h1>Co może zobaczyć pilot.</h1>
   <p class="lede">
     W locie VFR to pilot odpowiada za uniknięcie kolizji: <em>&bdquo;żaden przepis niniejszego rozporządzenia nie zwalnia dowódcy statku powietrznego z odpowiedzialności za podjęcie takiego działania &hellip;, które najlepiej pozwoli uniknąć kolizji&rdquo;</em>. W przestrzeni powietrznej loty VFR nie są względem siebie separowane. Kontrola ruchu lotniczego widzi statki powietrzne z transponderem, obowiązkowym w przestrzeniach klas A do D, i przekazuje informacje o ruchu, co nie stanowi separacji. W służbie informacji powietrznej &mdash; na przykład francuskim SIV, gdzie odbywa się większość lotów lotnictwa ogólnego &mdash; posiadanie transpondera bywa opcjonalne.
@@ -196,6 +196,10 @@ card_screen: pages/skyblip-go/alarm.png
   </p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <h2 class="kicker">Źródła</h2>
   <ul class="sources">
@@ -257,8 +261,4 @@ card_screen: pages/skyblip-go/alarm.png
       <span class="support">Standard, jego status jako akceptowalnego sposobu spełnienia wymagań oraz częstotliwość nadawania co najmniej 1&nbsp;Hz.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>
