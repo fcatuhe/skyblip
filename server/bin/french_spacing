@@ -1,0 +1,206 @@
+#!/usr/bin/env ruby
+PATTERN = / :(?!\d\d\b)| [;?!»€£]|(?<=\d) \$(?![A-Za-z])| %(?!\{|[a-zA-Z])|« /.freeze
+GLOB = "**/{,*.}fr.{html.erb,erb,html,md,yml}".freeze
+EXCLUDED = %r{\A(log|storage|tmp|vendor)/}.freeze
+NBSP = "\u00A0".freeze
+HTML_NBSP = "&nbsp;".freeze
+ERB_TOKEN = /\G(?:(<%#.*?%>)|(<%.*?%>)|(<!--.*?-->)|(<\/?[^>]+>)|([^<]+))/m.freeze
+RUBY_STRING = /"(?:\\.|#\{[^}]*\}|[^"\\])*"|'(?:\\.|[^'\\])*'/m.freeze
+HTML_TEXT_ATTR = /\b(?:alt|title|aria-label|placeholder)=(?:"([^"]*)"|'([^']*)')/m.freeze
+CODE_OPEN = /\A<(?:code|pre|script|style)\b/i.freeze
+CODE_CLOSE = /\A<\/(?:code|pre|script|style)\b/i.freeze
+MARKDOWN_SKIP = /\G(?:(```.*?```)|(`[^`\n]+`)|([^`]+)|(`))/m.freeze
+
+def each_yaml_segment(yaml_text, base_offset, &block)
+  offset = base_offset
+  block_indent = nil
+
+  yaml_text.each_line do |line|
+    body = line.chomp
+    if body.match?(/\A\s*\z/)
+      offset += line.length
+      next
+    end
+
+    indent = body[/\A */].length
+    if block_indent
+      if indent > block_indent
+        yield(offset + indent, body[indent..], NBSP)
+        offset += line.length
+        next
+      else
+        block_indent = nil
+      end
+    end
+
+    if body.match?(/\A\s*#/)
+      offset += line.length
+      next
+    end
+
+    if body.match?(/\A\s*(?:-\s+|[^#:\s][^:]*:\s*)[|>][-+\d]*\s*(?:#.*)?\z/)
+      block_indent = indent
+    elsif body =~ /\A(\s*(?:-\s+|[^#:\s][^:]*:\s+))(.*)\z/
+      prefix_len = Regexp.last_match(1).length
+      value = strip_yaml_comment(Regexp.last_match(2))
+      yield(offset + prefix_len, value, NBSP)
+    elsif body =~ /\A(\s+)(.*)\z/
+      yield(offset + Regexp.last_match(1).length, strip_yaml_comment(Regexp.last_match(2)), NBSP)
+    end
+
+    offset += line.length
+  end
+end
+
+def strip_yaml_comment(value)
+  if value.start_with?('"') && value =~ /\A("(?:\\.|[^"\\])*")/
+    Regexp.last_match(1)
+  elsif value.start_with?("'") && value =~ /\A('(?:''|[^'])*')/
+    Regexp.last_match(1)
+  else
+    value.sub(/\s+#.*\z/, "")
+  end
+end
+
+def each_ruby_string_segment(ruby_code, base_offset)
+  ruby_code.scan(RUBY_STRING) do
+    match = Regexp.last_match
+    token = match[0]
+    start = base_offset + match.begin(0)
+
+    if token.start_with?('"')
+      pos = 1
+      limit = token.length - 1
+      while pos < limit
+        interp = token.match(/(?<!\\)#\{/, pos)
+        if interp && interp.begin(0) < limit
+          yield(start + pos, token[pos...interp.begin(0)], NBSP) if interp.begin(0) > pos
+          close = token.index("}", interp.end(0))
+          break unless close
+          pos = close + 1
+        else
+          yield(start + pos, token[pos...limit], NBSP)
+          break
+        end
+      end
+    else
+      yield(start + 1, token[1..-2], NBSP)
+    end
+  end
+end
+
+def each_erb_segment(content, &block)
+  body_offset = 0
+  if content =~ /\A(---\n)(.*?\n)(---\n)/m
+    each_yaml_segment(Regexp.last_match(2), Regexp.last_match(1).length, &block)
+    body_offset = Regexp.last_match(0).length
+  end
+
+  pos = body_offset
+  code_depth = 0
+  while pos < content.length
+    match = ERB_TOKEN.match(content, pos)
+    break unless match
+    pos = match.end(0)
+
+    if match[2]
+      each_ruby_string_segment(match[2], match.begin(2), &block)
+    elsif match[4]
+      tag = match[4]
+      code_depth += 1 if tag.match?(CODE_OPEN) && !tag.end_with?("/>")
+      code_depth = [ code_depth - 1, 0 ].max if tag.match?(CODE_CLOSE)
+      tag.scan(HTML_TEXT_ATTR) do
+        attr_match = Regexp.last_match
+        group = attr_match[1] ? 1 : 2
+        yield(match.begin(4) + attr_match.begin(group), attr_match[group], HTML_NBSP)
+      end
+    elsif match[5] && code_depth.zero?
+      yield(match.begin(5), match[5], HTML_NBSP)
+    end
+  end
+end
+
+def each_markdown_segment(content, &block)
+  body_offset = 0
+  if content =~ /\A(---\n)(.*?\n)(---\n)/m
+    each_yaml_segment(Regexp.last_match(2), Regexp.last_match(1).length, &block)
+    body_offset = Regexp.last_match(0).length
+  end
+
+  pos = body_offset
+  while pos < content.length
+    match = MARKDOWN_SKIP.match(content, pos)
+    break unless match
+    pos = match.end(0)
+    yield(match.begin(3), match[3], NBSP) if match[3]
+  end
+end
+
+def each_segment(path, content, &block)
+  if path.end_with?(".yml")
+    each_yaml_segment(content, 0, &block)
+  elsif path.end_with?(".md")
+    each_markdown_segment(content, &block)
+  else
+    each_erb_segment(content, &block)
+  end
+end
+
+def find_offenses(path, content)
+  offenses = []
+  each_segment(path, content) do |offset, text, _nbsp|
+    text.scan(PATTERN) do
+      match = Regexp.last_match
+      span_start = offset + match.begin(0)
+      line = content[0, span_start].count("\n") + 1
+      last_newline = content.rindex("\n", span_start)
+      column = last_newline ? span_start - last_newline : span_start + 1
+      offenses << "#{path}:#{line}:#{column}: #{match[0].inspect}"
+    end
+  end
+  offenses
+end
+
+def replace_content(path, content)
+  edits = []
+  each_segment(path, content) do |offset, text, nbsp|
+    text.scan(PATTERN) do
+      match = Regexp.last_match
+      span_start = offset + match.begin(0)
+      span_end = offset + match.end(0)
+      replacement = match[0].start_with?("«") ? "«#{nbsp}" : "#{nbsp}#{match[0][1..]}"
+      edits << [ span_start, span_end, replacement ]
+    end
+  end
+  return nil if edits.empty?
+
+  updated = content.dup
+  edits.reverse_each { |span_start, span_end, replacement| updated[span_start...span_end] = replacement }
+  updated
+end
+
+paths = Dir.glob(GLOB).reject { it.match?(EXCLUDED) }.sort
+
+case ARGV[0]
+when "find", nil
+  offenses = paths.flat_map { |path| find_offenses(path, File.read(path, encoding: "UTF-8")) }
+
+  if offenses.any?
+    puts offenses, "\n#{offenses.size} French spacing offense(s). Run: bin/french_spacing replace"
+    exit 1
+  else
+    puts "#{paths.size} files inspected, no offenses detected"
+  end
+when "replace"
+  paths.each do |path|
+    content = File.read(path, encoding: "UTF-8")
+    updated = replace_content(path, content)
+    next unless updated
+
+    File.write(path, updated, encoding: "UTF-8")
+    puts "Fixed #{path}"
+  end
+else
+  puts "Usage: bin/french_spacing [find|replace]"
+  exit 1
+end
