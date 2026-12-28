@@ -140,6 +140,31 @@ void draw_foot_line(ui::Canvas& canvas, const char* text) {
     canvas.draw_text(centred_x(text, kFrameScale), kFootLineY, text, true, kFrameScale);
 }
 
+void draw_tight_title(ui::Canvas& canvas, const CornerPatch marks[2], int left_x, int right_end,
+                      int title_y, const char* title, const char* short_title,
+                      const char* readout) {
+    const int readout_x = right_end - text_cells(readout) * ui::kCellWidth;
+    if (marks[0].width == 0 && marks[1].width == 0) {
+        if (readout_x >= left_x + text_width(title, 1) + 4)
+            canvas.draw_text(left_x, title_y, title, true, 1);
+        right_aligned(canvas, right_end, title_y, readout);
+        return;
+    }
+
+    const int y = kTightMarkTop + kNoTxPad;
+    const int left = marks[0].width > 0 ? marks[0].x + marks[0].width + 2 : left_x;
+    const int right = marks[1].width > 0 ? marks[1].x - 2 : right_end;
+    if (marks[1].width == 0 && readout_x >= left + 2) {
+        right_aligned(canvas, right_end, y, readout);
+        if (left + text_width(title, 1) + 4 <= readout_x) canvas.draw_text(left, y, title, true, 1);
+        return;
+    }
+    const int avail = right - left;
+    const char* shown = text_width(title, 1) <= avail ? title : short_title;
+    if (text_width(shown, 1) <= avail)
+        canvas.draw_text(left + (avail - text_width(shown, 1)) / 2, y, shown, true, 1);
+}
+
 int take_line(const char* text, int from, char* out, int columns) {
     const int length = static_cast<int>(std::strlen(text));
     if (from >= length) {
