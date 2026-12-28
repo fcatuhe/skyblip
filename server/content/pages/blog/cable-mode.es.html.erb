@@ -17,8 +17,8 @@ card_screen: pages/skyblip-go/cable-off.png
 
 <section>
   <h2 class="kicker">La petición en Pilot und Flugzeug</h2>
-  <h3>Que el transmisor ADS-L se quede en la aeronave.</h3>
-  <p>Sebastian G. quería un transmisor ADS-L pequeño y barato que se quedara conectado por USB en cada aeronave, volara quien volara. Norbert Rading preguntó si se podía quitar la batería del T-Echo, el equipo en el que se basa el Go. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,00,5814566">François explicó las dos opciones</a>. Elegimos dejar la batería puesta.</p>
+  <h3>Que el transmisor ADS&#8209;L se quede en la aeronave.</h3>
+  <p>Sebastian G. quería un transmisor ADS&#8209;L pequeño y barato que se quedara conectado por USB en cada aeronave, volara quien volara. Norbert Rading preguntó si se podía quitar la batería del T&#8209;Echo, el equipo en el que se basa el Go. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,00,5814566">François explicó las dos opciones</a>. Elegimos dejar la batería puesta.</p>
   <p><a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,09,0254359">Markus S. pidió que el interruptor general encendiera el Go</a>, sin añadir otro punto a la lista de comprobación. Propuso que se apagara al cabo de unos tres minutos, para dar margen a varios intentos de arranque. Elegimos cinco.</p>
 </section>
 
@@ -27,8 +27,8 @@ card_screen: pages/skyblip-go/cable-off.png
   <h3>Usa una toma USB que se apague con el interruptor general.</h3>
   <ol>
     <li><strong>Actualiza a la versión 0.8.1.</strong> Conecta el Go por Bluetooth en <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> desde Chrome o Edge. Confirma la actualización en el Go. Si el equipo es nuevo, sigue la <%= link_to_page "install", label: "guía de instalación" %>. Si actualizas desde la 0.8.0, el Go conserva tus ajustes y arranca en <span class="mono">BUTTON</span>.</li>
-    <li><strong>Configura el tipo de aeronave y el indicativo.</strong> Hazlo en Briefing o en el <%= link_to_page "go-first-steps", label: "menú del Go", anchor: "type" %>. Si la aeronave transmite en modo S o ADS-B, introduce una vez en Briefing la dirección OACI de su transpondedor. El Go debe usar la misma dirección en ADS-L para que los receptores identifiquen ambas señales como procedentes de la misma aeronave. Dedica un Go a cada aeronave así equipada.</li>
-    <li><strong>Coloca el Go con la antena hacia arriba.</strong> Busca un sitio con vista despejada al cielo. La <%= link_to_page "mount", label: "guía de montaje" %> muestra dónde colocarlo. Deja la batería puesta y conecta el cable USB-C. Si la toma sigue teniendo corriente con el interruptor general apagado, el Go se queda encendido.</li>
+    <li><strong>Configura el tipo de aeronave y el indicativo.</strong> Hazlo en Briefing o en el <%= link_to_page "go-first-steps", label: "menú del Go", anchor: "type" %>. Si la aeronave transmite en modo S o ADS&#8209;B, introduce una vez en Briefing la dirección OACI de su transpondedor. El Go debe usar la misma dirección en ADS&#8209;L para que los receptores identifiquen ambas señales como procedentes de la misma aeronave. Dedica un Go a cada aeronave así equipada.</li>
+    <li><strong>Coloca el Go con la antena hacia arriba.</strong> Busca un sitio con vista despejada al cielo. La <%= link_to_page "mount", label: "guía de montaje" %> muestra dónde colocarlo. Deja la batería puesta y conecta el cable USB&#8209;C. Si la toma sigue teniendo corriente con el interruptor general apagado, el Go se queda encendido.</li>
     <li><strong>Pon <span class="mono">POWER</span> en <span class="mono">CABLE</span> en el Go.</strong> Desde el radar, pulsa el botón lateral para abrir <span class="mono">SETTINGS</span>. Toca la superficie táctil de arriba hasta llegar a la última fila, <span class="mono">SETUP</span>, y pulsa el botón. Baja hasta su última fila, <span class="mono">POWER</span>. Pulsa el botón una vez para pasar de <span class="mono">BUTTON</span> a <span class="mono">CABLE</span>. El Go guarda el ajuste. También se cambia en Briefing, en Configuración.</li>
   </ol>
   <figure class="shot">
@@ -69,7 +69,7 @@ card_screen: pages/skyblip-go/cable-off.png
   <h2 class="kicker">Fuentes</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
       <span class="support">Las peticiones de alimentación por USB, encendido automático y un testigo de funcionamiento.</span>
     </li>
     <li>

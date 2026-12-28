@@ -11,17 +11,17 @@ card_diagram: skypost_dual_mast
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 de diciembre de 2026</p>
-  <h1>Un solo mástil de aeródromo para ADS-L, ADS-B y Remote ID</h1>
-  <p class="lede">ADS-L no sustituye a Remote ID en U-space. EASA conecta mandatos distintos que usan radios distintas, así que una estación terrestre completa necesita ADS-B en 1090&nbsp;MHz, ADS-L/FLARM en 868&nbsp;MHz y Remote ID en 2,4&nbsp;GHz en un mismo mástil, y reenvía el tráfico local en la banda&nbsp;O (869,525&nbsp;MHz). Este es el resumen técnico. Para el esquema detallado, la lista de materiales y la puesta en marcha, <a href="https://skyblip.eu/presentations/skypost-dual-board-mast-architecture?key=wZ8SUUxTvwVaFP5T7fG8n998">abre la presentación de 10 diapositivas del mástil skyPost</a> (EN/FR).</p>
+  <h1>Un solo mástil de aeródromo para ADS&#8209;L, ADS&#8209;B y Remote ID</h1>
+  <p class="lede">ADS&#8209;L no sustituye a Remote ID en U&#8209;space. EASA conecta mandatos distintos que usan radios distintas, así que una estación terrestre completa necesita ADS&#8209;B en 1090&nbsp;MHz, ADS&#8209;L/FLARM en 868&nbsp;MHz y Remote ID en 2,4&nbsp;GHz en un mismo mástil, y reenvía el tráfico local en la banda&nbsp;O (869,525&nbsp;MHz). Este es el resumen técnico. Para el esquema detallado, la lista de materiales y la puesta en marcha, <a href="https://skyblip.eu/presentations/skypost-dual-board-mast-architecture?key=wZ8SUUxTvwVaFP5T7fG8n998">abre la presentación de 10 diapositivas del mástil skyPost</a> (EN/FR).</p>
 </section>
 
 <section>
   <h2 class="kicker">Por qué tres bandas en un mástil</h2>
   <h3>Normas separadas implican receptores separados.</h3>
   <ul>
-    <li><strong>1090&nbsp;MHz ADS-B</strong> capta el tráfico IFR y con transpondedor desde la punta despejada del mástil (360&nbsp;grados) y alimenta el enlace ascendente de skyPost.</li>
-    <li><strong>868&nbsp;MHz ADS-L y FLARM</strong> cubre aviación general, planeadores y SERA.6005(c). La sección&nbsp;G.5 de ADS-L Issue&nbsp;2 reserva un puente futuro para drones, no la retirada de Remote ID.</li>
-    <li><strong>2,4&nbsp;GHz Remote ID</strong> recibe el Direct Remote ID europeo (EN&nbsp;4709-002 Wi-Fi y BLE) y el <em>signalement électronique</em> francés en el canal Wi-Fi&nbsp;6. La Opinión EASA&nbsp;06/2026 propone bajar Remote ID en Open Category a 100&nbsp;g.</li>
+    <li><strong>1090&nbsp;MHz ADS&#8209;B</strong> capta el tráfico IFR y con transpondedor desde la punta despejada del mástil (360&nbsp;grados) y alimenta el enlace ascendente de skyPost.</li>
+    <li><strong>868&nbsp;MHz ADS&#8209;L y FLARM</strong> cubre aviación general, planeadores y SERA.6005(c). La sección&nbsp;G.5 de ADS&#8209;L Issue&nbsp;2 reserva un puente futuro para drones, no la retirada de Remote ID.</li>
+    <li><strong>2,4&nbsp;GHz Remote ID</strong> recibe el Direct Remote ID europeo (EN&nbsp;4709-002 wifi y BLE) y el <em>signalement électronique</em> francés en el canal wifi&nbsp;6. La Opinión EASA&nbsp;06/2026 propone bajar Remote ID en Open Category a 100&nbsp;g.</li>
   </ul>
 </section>
 
@@ -30,7 +30,7 @@ card_diagram: skypost_dual_mast
   <h3>Heltec V4-R2 y Seeed Wio-LR2021 conectados por UART de 3,3&nbsp;V.</h3>
   <p>Combinar una <strong>Heltec WiFi LoRa 32 V4-R2 (EU868)</strong> con un <strong>Seeed Studio Wio-LR2021 Dev Kit</strong> (sin Media HAT) evita soldadura RF y mantiene limpia cada banda:</p>
   <ul>
-    <li><strong>Heltec V4-R2</strong> gestiona la recepción 868&nbsp;MHz ADS-L/FLARM, el uplink banda&nbsp;O de 869,525&nbsp;MHz hasta +27&nbsp;dBm ERP (calibrado por ganancia y pérdidas), el backhaul Wi-Fi opcional y el módulo <strong>GNSS L76K</strong> (UTC y 1PPS) bajo la tapa de policarbonato.</li>
+    <li><strong>Heltec V4-R2</strong> gestiona la recepción 868&nbsp;MHz ADS&#8209;L/FLARM, el uplink banda&nbsp;O de 869,525&nbsp;MHz hasta +27&nbsp;dBm ERP (calibrado por ganancia y pérdidas), el backhaul wifi opcional y el módulo <strong>GNSS L76K</strong> (UTC y 1PPS) bajo la tapa de policarbonato.</li>
     <li><strong>Seeed Wio-LR2021 Dev Kit</strong> funciona solo en recepción. Su puerto SMA <code>SUB-1G</code> acepta un filtro SAW pasivo de 1090&nbsp;MHz y el coaxial del mástil, el puerto <code>LoRa-2.4G</code> sin uso lleva una carga de 50&nbsp;ohmios 1&nbsp;W, y su ESP32-S3 dedicado escanea Remote ID en 2,4&nbsp;GHz de forma pasiva.</li>
   </ul>
   <p><strong>Por qué no un SenseCAP MeshTracker X1 junto a una Heltec:</strong> la antena interna del X1 está sintonizada a 868/915&nbsp;MHz sin puerto SMA para un filtro SAW de 1090&nbsp;MHz. A menos de 30&nbsp;cm, una ráfaga de +27&nbsp;dBm acopla de +9 a +14&nbsp;dBm en el LR2021 y supera su límite destructivo de +10&nbsp;dBm.</p>
@@ -52,8 +52,8 @@ card_diagram: skypost_dual_mast
   <h2 class="kicker">Remote ID, seguridad en banco y energía</h2>
   <h3>Pigtail corto de 2,4&nbsp;GHz, disciplina de +10&nbsp;dBm y presupuesto de 1,0 a 1,5&nbsp;W.</h3>
   <ul>
-    <li><strong>Alcance Remote ID 2,4&nbsp;GHz:</strong> una omni de 3-5&nbsp;dBi en la base de la caja IP65 (pigtail U.FL de 15&nbsp;cm, 30+&nbsp;cm bajo 868&nbsp;MHz) alcanza unos 100-350&nbsp;m en BLE&nbsp;4, 500&nbsp;m a 1,2&nbsp;km en Wi-Fi canal&nbsp;6 y 1 a 2&nbsp;km en BLE&nbsp;5 Coded PHY. Fija el escaneo Wi-Fi en el canal&nbsp;6 y deja apagado todo TX en el Seeed.</li>
-    <li><strong>Seguridad en mesa de pruebas:</strong> tanto el SX1262 (T-Echo / skyBlip Go) como el LR2021 tienen un límite de +10&nbsp;dBm. Bajo un mástil de 3-5+&nbsp;m no hay riesgo (-22&nbsp;dBm a 10&nbsp;m), pero en banco mantén al menos 20-30&nbsp;cm con un T-Beam de +22&nbsp;dBm (-6&nbsp;dBm medidos a 10&nbsp;cm con <code>RssiSync</code>) y 1-2&nbsp;m (o atenuador de 20-30&nbsp;dB) con una Heltec de +27&nbsp;dBm.</li>
+    <li><strong>Alcance Remote ID 2,4&nbsp;GHz:</strong> una omni de 3-5&nbsp;dBi en la base de la caja IP65 (pigtail U.FL de 15&nbsp;cm, 30+&nbsp;cm bajo 868&nbsp;MHz) alcanza unos 100-350&nbsp;m en BLE&nbsp;4, 500&nbsp;m a 1,2&nbsp;km en wifi canal&nbsp;6 y 1 a 2&nbsp;km en BLE&nbsp;5 Coded PHY. Fija el escaneo wifi en el canal&nbsp;6 y deja apagado todo TX en el Seeed.</li>
+    <li><strong>Seguridad en mesa de pruebas:</strong> tanto el SX1262 (T&#8209;Echo / skyBlip Go) como el LR2021 tienen un límite de +10&nbsp;dBm. Bajo un mástil de 3-5+&nbsp;m no hay riesgo (-22&nbsp;dBm a 10&nbsp;m), pero en banco mantén al menos 20-30&nbsp;cm con un T-Beam de +22&nbsp;dBm (-6&nbsp;dBm medidos a 10&nbsp;cm con <code>RssiSync</code>) y 1-2&nbsp;m (o atenuador de 20-30&nbsp;dB) con una Heltec de +27&nbsp;dBm.</li>
     <li><strong>Alimentación:</strong> ambas placas ESP32-S3 consumen 180 a 300&nbsp;mA a 5&nbsp;V (1,0 a 1,5&nbsp;W, 24 a 36&nbsp;Wh/día). Usa fuente de 5&nbsp;V 2&nbsp;A+ o splitter PoE 802.3af en hangar, o panel solar de 12&nbsp;V 20-30&nbsp;W, MPPT, LiFePO4 10-20&nbsp;Ah y reductor 12&nbsp;V a 5&nbsp;V de bajo ruido en emplazamiento aislado.</li>
   </ul>
   <p><strong>Todos los detalles de montaje:</strong> <a href="https://skyblip.eu/presentations/skypost-dual-board-mast-architecture?key=wZ8SUUxTvwVaFP5T7fG8n998">Ver la presentación de 10 diapositivas del mástil skyPost</a> (inglés y francés) con el diagrama de cableado completo, la lista de materiales y la lista de comprobación.</p>
@@ -75,7 +75,7 @@ card_diagram: skypost_dual_mast
       <span class="support">Alzado del mástil, cableado IP65, balance de protección RF, alcance Remote ID, lista de materiales y puesta en marcha.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a>, Reglamento (UE) 2019/945 y Reglamento (UE) 2021/664.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a>, Reglamento (UE) 2019/945 y Reglamento (UE) 2021/664.
       <span class="support">Visibilidad SERA.6005(c), carga Remote ID reservada en sección&nbsp;G.5 y marco de clubes del artículo&nbsp;16.</span>
     </li>
     <li>

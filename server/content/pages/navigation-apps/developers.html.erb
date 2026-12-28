@@ -22,13 +22,13 @@ updated_on: "2026-12-08"
         <tr><th>Device</th><th>Hardware</th><th>Traffic it sends</th><th>Barometer</th></tr>
       </thead>
       <tbody>
-        <tr><th>Go and Go+</th><td>LilyGO T-Echo and T-Echo Plus</td><td>ADS-L and FLARM</td><td>Bosch BME280</td></tr>
-        <tr><th>Bravo</th><td>Seeed SenseCAP MeshTracker X1</td><td>ADS-B, and one Mode S aircraft with no position</td><td>SPA06</td></tr>
-        <tr><th>Tango</th><td>A Go or Go+ paired with a Bravo. The app connects to the Go</td><td>ADS-L, FLARM, ADS-B, and one Mode S aircraft with no position</td><td>The Go&rsquo;s BME280</td></tr>
+        <tr><th>Go and Go+</th><td>LilyGO T&#8209;Echo and T&#8209;Echo Plus</td><td>ADS&#8209;L and FLARM</td><td>Bosch BME280</td></tr>
+        <tr><th>Bravo</th><td>Seeed SenseCAP MeshTracker X1</td><td>ADS&#8209;B, and one Mode S aircraft with no position</td><td>SPA06</td></tr>
+        <tr><th>Tango</th><td>A Go or Go+ paired with a Bravo. The app connects to the Go</td><td>ADS&#8209;L, FLARM, ADS&#8209;B, and one Mode S aircraft with no position</td><td>The Go&rsquo;s BME280</td></tr>
       </tbody>
     </table>
   </div>
-  <p>A Go broadcasts its own position in ADS-L. A Bravo transmits nothing. Neither device has Wi-Fi, so neither sends GDL&nbsp;90.</p>
+  <p>A Go broadcasts its own position in ADS&#8209;L. A Bravo transmits nothing. Neither device has Wi&#8209;Fi, so neither sends GDL&nbsp;90.</p>
 </section>
 
 <section>
@@ -59,7 +59,7 @@ updated_on: "2026-12-08"
 <section>
   <h2 class="kicker">Timing</h2>
   <h3>The device sends one pass of sentences a second.</h3>
-  <p>While its GNSS receiver delivers solutions, a pass starts shortly after each new one. When the receiver goes quiet, the passes go on once a second without <code>$GPRMC</code>, <code>$GPGGA</code> and <code>$GPGSA</code>. A pass waits up to 100&nbsp;ms while the Go&rsquo;s radio transmits, and two passes are at least 500&nbsp;ms apart. Each pass sends the sentences in this order. This example is a Go in a Tango, in flight, with an ADS-L aircraft, an ADS-B airliner and a Mode&nbsp;S aircraft around it. A host test, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/test/core/test_nmea_examples.cpp"><code>test_nmea_examples.cpp</code></a>, checks that the firmware&rsquo;s formatters write these exact lines.</p>
+  <p>While its GNSS receiver delivers solutions, a pass starts shortly after each new one. When the receiver goes quiet, the passes go on once a second without <code>$GPRMC</code>, <code>$GPGGA</code> and <code>$GPGSA</code>. A pass waits up to 100&nbsp;ms while the Go&rsquo;s radio transmits, and two passes are at least 500&nbsp;ms apart. Each pass sends the sentences in this order. This example is a Go in a Tango, in flight, with an ADS&#8209;L aircraft, an ADS&#8209;B airliner and a Mode&nbsp;S aircraft around it. A host test, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/test/core/test_nmea_examples.cpp"><code>test_nmea_examples.cpp</code></a>, checks that the firmware&rsquo;s formatters write these exact lines.</p>
   <div class="table-scroll">
     <table>
       <thead>
@@ -72,8 +72,8 @@ updated_on: "2026-12-08"
         <tr><th>Own fix type and precision</th><td><code>$GPGSA,A,3,,,,,,,,,,,,,1.50,0.90,1.20*0C</code></td></tr>
         <tr><th>Own pressure altitude</th><td><code>$PGRMZ,4856,F,2*05</code></td></tr>
         <tr><th>Barometer, vertical speed and battery</th><td><code>$LK8EX1,84560,1480,120,4,1072*0E</code></td></tr>
-        <tr><th>An ADS-L aircraft</th><td><code>$PFLAA,0,1113,737,500,2,00012A!F-JXYZ,90,,41,0.5,8*46</code></td></tr>
-        <tr><th>An ADS-B aircraft</th><td><code>$PFLAA,0,-2950,1835,-150,1,3C6586!DLH4AB,180,,120,-5.0,9,0,1,-87*53</code></td></tr>
+        <tr><th>An ADS&#8209;L aircraft</th><td><code>$PFLAA,0,1113,737,500,2,00012A!F-JXYZ,90,,41,0.5,8*46</code></td></tr>
+        <tr><th>An ADS&#8209;B aircraft</th><td><code>$PFLAA,0,-2950,1835,-150,1,3C6586!DLH4AB,180,,120,-5.0,9,0,1,-87*53</code></td></tr>
         <tr><th>A Mode S aircraft with no position</th><td><code>$PFLAA,0,7408,,152,1,3A0001,,,,,0,0,6,*23</code></td></tr>
       </tbody>
     </table>
@@ -95,13 +95,13 @@ updated_on: "2026-12-08"
         <tr><th>Sentence</th><th>What the device puts in it</th></tr>
       </thead>
       <tbody>
-        <tr><th><code>$PFLAU</code></th><td>RX counts the aircraft with a position. TX is 1 while a Go broadcasts ADS-L, and always 0 on a Bravo. GPS is 0 without a fix, 1 on the ground and 2 otherwise. Power is always 1. The rest describes the aircraft with the highest alarm level, then the nearest: bearing relative to own track from -180 to 180, alarm type 2 with an alarm and 0 without, relative vertical and distance in metres, and its address. With no aircraft, those fields are empty and the alarm type is 0.</td></tr>
+        <tr><th><code>$PFLAU</code></th><td>RX counts the aircraft with a position. TX is 1 while a Go broadcasts ADS&#8209;L, and always 0 on a Bravo. GPS is 0 without a fix, 1 on the ground and 2 otherwise. Power is always 1. The rest describes the aircraft with the highest alarm level, then the nearest: bearing relative to own track from -180 to 180, alarm type 2 with an alarm and 0 without, relative vertical and distance in metres, and its address. With no aircraft, those fields are empty and the alarm type is 0.</td></tr>
         <tr><th><code>$GPRMC</code></th><td>Talker <code>GP</code>. Time with hundredths when the solution is not on a whole second. Latitude and longitude in degrees and minutes to 4 decimals. Ground speed in knots to 1 decimal, true track in whole degrees, no magnetic variation, mode <code>A</code>, or <code>N</code> without a fix.</td></tr>
         <tr><th><code>$GPGGA</code></th><td>Talker <code>GP</code>. Quality 1 with a fix and 0 without, the satellites in use, HDOP to 2 decimals, altitude above mean sea level and geoid separation in whole metres.</td></tr>
         <tr><th><code>$GPGSA</code></th><td>Talker <code>GP</code>, mode <code>A</code>. Fix type 1 without a fix, 2 without a GNSS height and 3 with one. The satellite fields are empty. PDOP and VDOP to 2 decimals with a 3D fix, HDOP with any fix.</td></tr>
         <tr><th><code>$PGRMZ</code></th><td>Pressure altitude on 1013.25&nbsp;hPa in whole feet, from the device&rsquo;s barometer. The third field is always 2, Garmin&rsquo;s code for a user altitude as opposed to a GPS altitude, as a FLARM unit sends it. Not sent while the barometer is silent.</td></tr>
         <tr><th><code>$LK8EX1</code></th><td>Pressure in pascals, pressure altitude in metres, vertical speed in cm/s, temperature in &deg;C, and battery as 1000 plus the percentage. An unknown value is sent as 999999, 99999, 9999, 99 or 999, in that order.</td></tr>
-        <tr><th><code>$PFLAA</code> with a position</th><td>Alarm level 0 or 1. Relative north, east and vertical in metres. ID type 1 for an ICAO address, 2 for any other address, such as a FLARM ID or a self-assigned ADS-L address. The address in 6 hex digits, followed by <code>!</code> and the callsign when the device knows it. Track in whole degrees, empty on the ground. Turn rate empty. Ground speed in whole m/s. Climb rate in m/s to 1 decimal, 0 when unknown. Aircraft type in hex, from the category the aircraft broadcasts. ADS-B aircraft add no-track 0, source 1 and RSSI in dBm, empty when unknown. In a Tango, the Bravo does not pass the RSSI on, so it is always empty. ADS-L and FLARM aircraft end after the aircraft type. For an aircraft that asks not to be tracked, the callsign is left out and the climb rate is 0 unless it raises an alarm.</td></tr>
+        <tr><th><code>$PFLAA</code> with a position</th><td>Alarm level 0 or 1. Relative north, east and vertical in metres. ID type 1 for an ICAO address, 2 for any other address, such as a FLARM ID or a self-assigned ADS&#8209;L address. The address in 6 hex digits, followed by <code>!</code> and the callsign when the device knows it. Track in whole degrees, empty on the ground. Turn rate empty. Ground speed in whole m/s. Climb rate in m/s to 1 decimal, 0 when unknown. Aircraft type in hex, from the category the aircraft broadcasts. ADS&#8209;B aircraft add no-track 0, source 1 and RSSI in dBm, empty when unknown. In a Tango, the Bravo does not pass the RSSI on, so it is always empty. ADS&#8209;L and FLARM aircraft end after the aircraft type. For an aircraft that asks not to be tracked, the callsign is left out and the climb rate is 0 unless it raises an alarm.</td></tr>
         <tr><th><code>$PFLAA</code> with no position</th><td>A Mode S aircraft, sent as a PowerFLARM sends a non-directional target. Alarm level 0. Relative north is always 7408&nbsp;m, 4&nbsp;NM, and relative east is empty: the real distance is unknown and can be much shorter. Relative vertical from the two pressure altitudes. ID type 1 and the ICAO address. Aircraft type 0, no-track 0, source 6. Only the aircraft nearest your altitude within 610&nbsp;m, 2,000&nbsp;ft, at most one per pass.</td></tr>
       </tbody>
     </table>
@@ -111,7 +111,7 @@ updated_on: "2026-12-08"
 <section>
   <h2 class="kicker">Altitude and alarms</h2>
   <h3>The device compares GNSS heights first, then pressure altitudes.</h3>
-  <p>The relative vertical of an aircraft is the difference of the two GNSS heights when the device knows both. Otherwise it is the difference of the two pressure altitudes. Most ADS-B and Mode S aircraft report only pressure altitude, so every device carries a barometer. An aircraft with no relative vertical is not sent.</p>
+  <p>The relative vertical of an aircraft is the difference of the two GNSS heights when the device knows both. Otherwise it is the difference of the two pressure altitudes. Most ADS&#8209;B and Mode S aircraft report only pressure altitude, so every device carries a barometer. An aircraft with no relative vertical is not sent.</p>
   <p>The device raises alarm level 1 when an aircraft is within 3&nbsp;km and within 300&nbsp;m vertically, or within 3&nbsp;km with no relative vertical. It never sends level 2 or 3. Your app can apply its own collision logic to the positions instead.</p>
 </section>
 
@@ -121,7 +121,7 @@ updated_on: "2026-12-08"
   <ul>
     <li><code>$GPGSV</code>, the satellites in view.</li>
     <li><code>$PFLAE</code>, <code>$PFLAV</code> and <code>$PFLAO</code>, FLARM&rsquo;s self-test, version and alert zone sentences.</li>
-    <li>GDL&nbsp;90 and any output over Wi-Fi.</li>
+    <li>GDL&nbsp;90 and any output over Wi&#8209;Fi.</li>
   </ul>
 </section>
 

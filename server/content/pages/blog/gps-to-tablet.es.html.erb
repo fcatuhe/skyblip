@@ -18,9 +18,9 @@ card_diagram: sdvfr_next_tablet
 <section>
   <h2 class="kicker">Posición y tráfico por Bluetooth</h2>
   <h3>La aplicación recibe ambos datos del Go.</h3>
-  <p>Markus vuela con SkyDemon en un iPad sin GPS. En Pilot und Flugzeug preguntó si el Go podía darle su posición además del tráfico. Ha pedido un LilyGO T-Echo Plus para probarlo en un avión a motor la próxima temporada. Un iPad solo con Wi-Fi no tiene receptor GPS. Un modelo con conexión móvil sí tiene uno, pero la aplicación toma la posición y el tráfico de una sola fuente. Si vuelas con el Go como fuente, la aplicación sitúa tu aeronave en la posición del Go aunque el iPad tenga GPS.</p>
+  <p>Markus vuela con SkyDemon en un iPad sin GPS. En Pilot und Flugzeug preguntó si el Go podía darle su posición además del tráfico. Ha pedido un LilyGO T&#8209;Echo Plus para probarlo en un avión a motor la próxima temporada. Un iPad solo con wifi no tiene receptor GPS. Un modelo con conexión móvil sí tiene uno, pero la aplicación toma la posición y el tráfico de una sola fuente. Si vuelas con el Go como fuente, la aplicación sitúa tu aeronave en la posición del Go aunque el iPad tenga GPS.</p>
   <p>El Go envía mensajes en formato FLARM NMEA. En cada envío van primero las alertas y el estado del dispositivo. Después van la posición GPS, la altitud de presión referida a 1013,25&nbsp;hPa, la velocidad vertical, el nivel de batería y hasta diez mensajes de tráfico. El Go solo envía la posición si el receptor tiene una posición y una hora válidas. En cuanto el receptor avisa de que ha perdido la posición, el Go deja de incluirla en los nuevos envíos.</p>
-  <p>El receptor calcula dos posiciones por segundo para ADS-L, que el Go usa para transmitir su posición a otras aeronaves. La tableta y el registro de vuelo reciben la posición medida al inicio de cada segundo. El Go la envía sin modificar, con la hora de la medición. Bravo, nuestro receptor ADS-B, también envía una posición por segundo desde su propio receptor GPS a una aplicación conectada directamente.</p>
+  <p>El receptor calcula dos posiciones por segundo para ADS&#8209;L, que el Go usa para transmitir su posición a otras aeronaves. La tableta y el registro de vuelo reciben la posición medida al inicio de cada segundo. El Go la envía sin modificar, con la hora de la medición. Bravo, nuestro receptor ADS&#8209;B, también envía una posición por segundo desde su propio receptor GPS a una aplicación conectada directamente.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Elegir la fuente de GPS</h2>
   <h3>Deberías poder seguir usando el GPS de la tableta.</h3>
   <p>El mensaje de tráfico FLARM, <code>$PFLAA</code>, sitúa cada aeronave respecto al Go. Indica cuánto se desplaza hacia el norte y hacia el este y a qué altura está por encima o por debajo. Para colocar esa aeronave en el punto correcto del mapa, la aplicación necesita la posición del Go como referencia.</p>
-  <p>El 13 de noviembre de 2026 presentamos nuestra <%= link_to_page "easa/ads-l/nmea", label: "propuesta ADS-L NMEA" %> a EASA y al organismo responsable de ADS-L. Con ese formato, cada mensaje de tráfico lleva la latitud, la longitud y la altitud de la otra aeronave. Una aplicación podría mostrar ese tráfico y usar el GPS de la tableta para situar tu aeronave. El Go seguiría enviando su propia posición a las tabletas sin GPS.</p>
+  <p>El 13 de noviembre de 2026 presentamos nuestra <%= link_to_page "easa/ads-l/nmea", label: "propuesta ADS-L NMEA" %> a EASA y al organismo responsable de ADS&#8209;L. Con ese formato, cada mensaje de tráfico lleva la latitud, la longitud y la altitud de la otra aeronave. Una aplicación podría mostrar ese tráfico y usar el GPS de la tableta para situar tu aeronave. El Go seguiría enviando su propia posición a las tabletas sin GPS.</p>
   <p>El firmware 0.8.1 envía antes la posición del Go. No permite elegir la fuente de GPS. El organismo responsable tendría que adoptar el formato. SkyDemon y otras aplicaciones tendrían que leerlo y dejarte elegir la fuente de GPS por separado. Seguimos este trabajo en la <a href="https://github.com/fcatuhe/skyblip/issues/529">tarea #529 de GitHub</a>.</p>
 </section>
 
@@ -59,7 +59,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Fuentes</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
       <span class="support">La pregunta de Markus sobre el uso de un iPad sin GPS.</span>
     </li>
     <li>

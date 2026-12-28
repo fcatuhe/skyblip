@@ -78,8 +78,8 @@ updated_on: "2026-12-07"
   </p>
 
   <h3 id="mode-s">Mode&nbsp;S alone, <span class="highlight">in the corner</span>.</h3>
-  <p class="lede">A paired Bravo also hears transponders that send no position, only their altitude: Mode&nbsp;S without ADS-B. The Go cannot place them on the radar, so it shows up to two of them in the top-right corner, beside a framed <span class="mono">S</span>, each with the shape it would have on the radar: above, level or below you. Only aircraft within 610&nbsp;m (2,000&nbsp;ft) of your altitude show, the nearest in height first, with a count such as <span class="mono">+2</span> beneath for the others. One leaves the corner 30&nbsp;s after Bravo last heard it, or as soon as its ADS-B places it on the radar.</p>
-  <p class="lede">Go sends the aircraft nearest your altitude to a compatible navigation app over Bluetooth, without a position. These aircraft never trigger an alarm. They appear only after you set your aircraft&rsquo;s ADS-B address, so your own transponder stays hidden. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
+  <p class="lede">A paired Bravo also hears transponders that send no position, only their altitude: Mode&nbsp;S without ADS&#8209;B. The Go cannot place them on the radar, so it shows up to two of them in the top-right corner, beside a framed <span class="mono">S</span>, each with the shape it would have on the radar: above, level or below you. Only aircraft within 610&nbsp;m (2,000&nbsp;ft) of your altitude show, the nearest in height first, with a count such as <span class="mono">+2</span> beneath for the others. One leaves the corner 30&nbsp;s after Bravo last heard it, or as soon as its ADS&#8209;B places it on the radar.</p>
+  <p class="lede">Go sends the aircraft nearest your altitude to a compatible navigation app over Bluetooth, without a position. These aircraft never trigger an alarm. They appear only after you set your aircraft&rsquo;s ADS&#8209;B address, so your own transponder stays hidden. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
 
   <div class="feature">
     <div>
@@ -167,7 +167,7 @@ updated_on: "2026-12-07"
       <p>
         Above the list, one row shows the Go&rsquo;s status and another shows a paired Bravo&rsquo;s. Each row gives the battery status, the number of satellites used to calculate its position and the number of aircraft received. When a unit has no position or does not work, a message replaces the satellite and traffic counts: <span class="mono">GPS OFF</span>,
         <span class="mono">NO SIGNAL</span>, <span class="mono">NO FIX</span>,
-        <span class="mono">NO LINK</span> or <span class="mono">RX DOWN</span>. A Bravo that relays ADS-B keeps its counts without a position of its own, because its traffic is placed on the Go&rsquo;s position. The radar&rsquo;s top-right corner says the same word as the Bravo row.
+        <span class="mono">NO LINK</span> or <span class="mono">RX DOWN</span>. A Bravo that relays ADS&#8209;B keeps its counts without a position of its own, because its traffic is placed on the Go&rsquo;s position. The radar&rsquo;s top-right corner says the same word as the Bravo row.
       </p>
       <p>
         Aircraft triggering an alarm come first, followed by those within 300&nbsp;m
@@ -175,10 +175,10 @@ updated_on: "2026-12-07"
       </p>
       <p>
         The letter at the start of the row tells you where the information came from.
-        <span class="mono">L</span> for an ADS-L message received directly,
+        <span class="mono">L</span> for an ADS&#8209;L message received directly,
         <span class="mono">F</span> for FLARM-compatible traffic,
         <span class="mono">U</span> for an aircraft relayed by a ground station,
-        <span class="mono">B</span> for ADS-B received by a paired Bravo, <span class="mono">S</span> for a Mode&nbsp;S transponder heard by a paired Bravo, with no position. Up to two <span class="mono">S</span> rows sit at the top of the list, with two dashes in place of the distance, above a dotted rule.
+        <span class="mono">B</span> for ADS&#8209;B received by a paired Bravo, <span class="mono">S</span> for a Mode&nbsp;S transponder heard by a paired Bravo, with no position. Up to two <span class="mono">S</span> rows sit at the top of the list, with two dashes in place of the distance, above a dotted rule.
       </p>
     </div>
     <figure class="shot">
@@ -193,7 +193,7 @@ updated_on: "2026-12-07"
         When Go stops transmitting your position, it keeps receiving traffic and warning you. It also keeps feeding your navigation app and recording your flight. After 10&nbsp;s without meeting a transmission requirement, the top-left corner shows <span class="mono">NO TX</span>, white on black. On the radar <span class="mono">NO TX</span> appears at double height. On the six-dial, G meter and diagnostic pages <span class="mono">NO TX</span> and the Bravo <span class="mono">B</span> badge each sit on one line so titles and readings stay clear, and on Nearby <span class="mono">NO TX</span> appears inside the <span class="mono">GO</span> row. While Go has no GPS fix, pages that already show its GPS stage (<span class="mono">GPS OFF</span>, <span class="mono">NO SIGNAL</span> or <span class="mono">NO FIX</span>) show that stage instead of duplicating <span class="mono">NO TX</span>. Pages without a GPS stage, such as the G meter and six-dial page, show <span class="mono">NO TX</span>.
       </p>
       <p>
-        Transmission stops as soon as a requirement fails and resumes on its own when all requirements hold again. When Go has to hold positions for more than 5&nbsp;s because none can go out as ADS-L requires, it keeps trying and the status message still goes out. The mark stays until all requirements have been met for 10&nbsp;s. It can therefore remain briefly after transmission resumes. It does not appear over menus or prompts. In flight, Go vibrates once when the mark appears, or on takeoff if it is already shown. Before Go obtains its first GPS position, the radar shows the receiver&rsquo;s progress instead. Radio faults are checked from start-up. To see why transmission stopped, check the status page (whose traffic row shows <span class="mono">TX OFF</span> and the cause: <span class="mono">RADIO</span>, <span class="mono">GNSS</span>, <span class="mono">FIX</span>, <span class="mono">UTC</span>, <span class="mono">PPS</span> or <span class="mono">HELD</span>, without waiting 10&nbsp;s), the self test page (which marks the part preventing transmission with <span class="mono">NO TX</span>), or <%= link_to "Briefing", briefing_root_path %> while connected.
+        Transmission stops as soon as a requirement fails and resumes on its own when all requirements hold again. When Go has to hold positions for more than 5&nbsp;s because none can go out as ADS&#8209;L requires, it keeps trying and the status message still goes out. The mark stays until all requirements have been met for 10&nbsp;s. It can therefore remain briefly after transmission resumes. It does not appear over menus or prompts. In flight, Go vibrates once when the mark appears, or on takeoff if it is already shown. Before Go obtains its first GPS position, the radar shows the receiver&rsquo;s progress instead. Radio faults are checked from start-up. To see why transmission stopped, check the status page (whose traffic row shows <span class="mono">TX OFF</span> and the cause: <span class="mono">RADIO</span>, <span class="mono">GNSS</span>, <span class="mono">FIX</span>, <span class="mono">UTC</span>, <span class="mono">PPS</span> or <span class="mono">HELD</span>, without waiting 10&nbsp;s), the self test page (which marks the part preventing transmission with <span class="mono">NO TX</span>), or <%= link_to "Briefing", briefing_root_path %> while connected.
       </p>
     </div>
     <figure class="shot">

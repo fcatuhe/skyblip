@@ -18,9 +18,9 @@ card_diagram: sdvfr_next_tablet
 <section>
   <h2 class="kicker">Position och trafik över Bluetooth</h2>
   <h3>Appen får båda delarna från Go.</h3>
-  <p>Markus flyger med SkyDemon på en iPad utan GPS. På Pilot und Flugzeug frågade han om Go kunde leverera hans position lika väl som trafik. Han hade beställt en LilyGO T-Echo Plus för att testa i sitt motorflygplan nästa säsong. En iPad med enbart Wi-Fi har ingen GPS-mottagare. En iPad med mobilnät har en, men appen hämtar position och trafik från en och samma källa. När du flyger med Go som den källan ritar appen ditt flygplan på Gos position även om iPaden har egen GPS.</p>
+  <p>Markus flyger med SkyDemon på en iPad utan GPS. På Pilot und Flugzeug frågade han om Go kunde leverera hans position lika väl som trafik. Han hade beställt en LilyGO T&#8209;Echo Plus för att testa i sitt motorflygplan nästa säsong. En iPad med enbart Wi&#8209;Fi har ingen GPS-mottagare. En iPad med mobilnät har en, men appen hämtar position och trafik från en och samma källa. När du flyger med Go som den källan ritar appen ditt flygplan på Gos position även om iPaden har egen GPS.</p>
   <p>Go skickar en uppsättning meddelanden i ett format som heter FLARM NMEA. Varje uppdatering inleds med larm och status. Därefter kommer GPS-position, tryckhöjd vid 1013,25&nbsp;hPa, stig- eller sjunkhastighet, batterinivå och upp till tio trafikrapporter. Go skickar bara en position när mottagaren har en giltig fix och giltig tid. Så fort mottagaren rapporterar att fixen förlorats utelämnas positionen i nya uppdateringar.</p>
-  <p>Mottagaren mäter två positioner per sekund för ADS-L, som Go använder för att sända ut sin position till andra luftfartyg. Surfplattan och flygloggen får fixen som mäts vid starten av varje sekund. Go skickar den som den mättes, med dess ursprungliga tidsstämpel. Bravo, vår ADS-B-mottagare, ger också en app som är direkt ansluten till den en position per sekund från sin egen GPS-mottagare.</p>
+  <p>Mottagaren mäter två positioner per sekund för ADS&#8209;L, som Go använder för att sända ut sin position till andra luftfartyg. Surfplattan och flygloggen får fixen som mäts vid starten av varje sekund. Go skickar den som den mättes, med dess ursprungliga tidsstämpel. Bravo, vår ADS&#8209;B-mottagare, ger också en app som är direkt ansluten till den en position per sekund från sin egen GPS-mottagare.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Välja GPS-källa</h2>
   <h3>Du bör kunna behålla surfplattans GPS.</h3>
   <p>FLARMs trafikmeddelande, <code>$PFLAA</code>, rapporterar hur långt norrut, österut och över eller under Go ett annat luftfartyg befinner sig. Appen behöver Gos position för att placera det luftfartyget på rätt ställe på kartan.</p>
-  <p>Den 13 november 2026 lämnade vi in vårt <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-förslag" %> till EASA och ADS-L:s styrgrupp. Enligt förslaget bär varje trafikrapport det andra luftfartygets latitud, longitud och höjd. En app skulle då kunna visa den trafiken samtidigt som den använder surfplattans GPS för ditt eget flygplan. Go skulle fortfarande skicka sin egen position för surfplattor utan GPS.</p>
+  <p>Den 13 november 2026 lämnade vi in vårt <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-förslag" %> till EASA och ADS&#8209;L:s styrgrupp. Enligt förslaget bär varje trafikrapport det andra luftfartygets latitud, longitud och höjd. En app skulle då kunna visa den trafiken samtidigt som den använder surfplattans GPS för ditt eget flygplan. Go skulle fortfarande skicka sin egen position för surfplattor utan GPS.</p>
   <p>Firmware 0.8.1 skickar Gos position snabbare. Den ger dig inte möjlighet att välja GPS-källa. Styrgruppen behöver anta formatet. SkyDemon och andra appar behöver läsa det och låta piloter välja GPS-källa separat. Vi följer det arbetet i <a href="https://github.com/fcatuhe/skyblip/issues/529">ärende #529</a>.</p>
 </section>
 
@@ -59,7 +59,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Källor</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, november 2026.
       <span class="support">Markus fråga om att använda en iPad utan GPS.</span>
     </li>
     <li>

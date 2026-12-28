@@ -8,14 +8,14 @@ product:
   low_price: "52.15"
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
-description: "skyBlip Bravo ist ein kompakter Bluetooth ADS-B- und Mode-S-Empfänger für SkyDemon, EasyVFR, SDVFR oder skyBlip Go. Ab 52,15 €, ohne Abo."
+description: "skyBlip Bravo ist ein kompakter Bluetooth ADS-B- und Mode-S-Empfänger für SkyDemon, EasyVFR, SDVFR oder skyBlip Go. Ab 52,15 €, ohne Abo."
 updated_on: "2026-12-27"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
-  <h1>Bluetooth ADS-B-Empfänger für SkyDemon und Navigations-Apps</h1>
+  <h1>Bluetooth ADS&#8209;B-Empfänger für SkyDemon und Navigations-Apps</h1>
   <p class="page-hero-subtitle">Empfängt ADS&#8209;B und Mode&nbsp;S und sendet sie per Bluetooth an Ihre App oder einen Go. Ohne Display gibt er bei einer Warnung einen Ton ab und vibriert.</p>
   <p class="signature"><%= link_to_page "buy", label: "Kaufen ab 52 €", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Radar ausprobieren" %></p>
   <figure class="hero-figure">
@@ -26,14 +26,14 @@ updated_on: "2026-12-27"
 
 <section id="status" class="band band--tint">
   <h2 class="section-title">Sehen Sie die Luftfahrzeuge, mit denen Sie <span class="highlight">den Luftraum teilen</span></h2>
-  <p>Bravo erkennt neuere Luftfahrzeuge mit ADS-B und ältere, die mit einem Glascockpit samt ADS-B-Sender oder einem neuen ADS-B-Transponder nachgerüstet wurden. In der Nähe eines Flugplatzes oder Flughafens sehen Sie auch Verkehrsflugzeuge, Geschäftsreiseflugzeuge und Hubschrauber, die ADS-B senden.</p>
-  <p>Bravo erkennt auch Mode-S-Transponder ohne ADS-B. Sie liefern die Höhe, aber keine Position. Ein gekoppelter Go zeigt diese Höhe in der Ecke seines Radars an. Ohne Go sendet Bravo die Höhe eines solchen Luftfahrzeugs per Bluetooth an eine kompatible Navigations-App. Bravo empfängt diese Signale direkt an Bord auf 1090 MHz, ohne Bodenstation. Es empfängt weder ADS-L noch FLARM und sendet Ihre Position nicht.</p>
+  <p>Bravo erkennt neuere Luftfahrzeuge mit ADS&#8209;B und ältere, die mit einem Glascockpit samt ADS&#8209;B-Sender oder einem neuen ADS&#8209;B-Transponder nachgerüstet wurden. In der Nähe eines Flugplatzes oder Flughafens sehen Sie auch Verkehrsflugzeuge, Geschäftsreiseflugzeuge und Hubschrauber, die ADS&#8209;B senden.</p>
+  <p>Bravo erkennt auch Mode-S-Transponder ohne ADS&#8209;B. Sie liefern die Höhe, aber keine Position. Ein gekoppelter Go zeigt diese Höhe in der Ecke seines Radars an. Ohne Go sendet Bravo die Höhe eines solchen Luftfahrzeugs per Bluetooth an eine kompatible Navigations-App. Bravo empfängt diese Signale direkt an Bord auf 1090 MHz, ohne Bodenstation. Es empfängt weder ADS&#8209;L noch FLARM und sendet Ihre Position nicht.</p>
   <p>Bravo ist eine nicht zugelassene Hilfe für die Luftraumbeobachtung.</p>
 </section>
 
 <section id="with-go" class="band">
   <h2 class="section-title">Zeigen Sie diesen Verkehr auch <span class="highlight">auf dem Radar des Go an</span></h2>
-  <p>Sie haben schon einen Go? Koppeln Sie ihn mit Bravo und machen Sie daraus einen Tango. Go zeigt ADS-B neben ADS-L und FLARM auf dem Radar an, dazu die Höhe von Luftfahrzeugen nur mit Mode&nbsp;S. Ihre Position sendet er weiterhin per ADS-L.</p>
+  <p>Sie haben schon einen Go? Koppeln Sie ihn mit Bravo und machen Sie daraus einen Tango. Go zeigt ADS&#8209;B neben ADS&#8209;L und FLARM auf dem Radar an, dazu die Höhe von Luftfahrzeugen nur mit Mode&nbsp;S. Ihre Position sendet er weiterhin per ADS&#8209;L.</p>
 </section>
 
 <section id="questions" class="band band--tint">
@@ -41,23 +41,23 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>Sendet Bravo meine Position?</summary>
-      <p>Nein. Bravo hört nur auf 1090&nbsp;MHz. Um per ADS-L gesehen zu werden, ergänzen Sie einen Go. Um von der Flugsicherung gesehen zu werden, brauchen Sie einen Transponder. <%= link_to_page "blog/who-sees-ads-l", label: "Wer Ihre Position empfängt und welchen Verkehr Sie sehen" %>.</p>
+      <p>Nein. Bravo hört nur auf 1090&nbsp;MHz. Um per ADS&#8209;L gesehen zu werden, ergänzen Sie einen Go. Um von der Flugsicherung gesehen zu werden, brauchen Sie einen Transponder. <%= link_to_page "blog/who-sees-ads-l", label: "Wer Ihre Position empfängt und welchen Verkehr Sie sehen" %>.</p>
     </details>
     <details>
-      <summary>Wie weit sieht Bravo Luftfahrzeuge mit ADS-B?</summary>
-      <p>Mehrere Dutzend Seemeilen, manchmal fast hundert. ADS-B-Transponder senden mit Dutzenden oder Hunderten Watt, deshalb reicht ihr Signal weit.</p>
+      <summary>Wie weit sieht Bravo Luftfahrzeuge mit ADS&#8209;B?</summary>
+      <p>Mehrere Dutzend Seemeilen, manchmal fast hundert. ADS&#8209;B-Transponder senden mit Dutzenden oder Hunderten Watt, deshalb reicht ihr Signal weit.</p>
     </details>
     <details>
-      <summary>Und Luftfahrzeuge mit Mode S, aber ohne ADS-B?</summary>
-      <p>Eine Mode-S-Antwort enthält die Höhe, aber keine Position. Bravo allein oder ein gekoppelter Go meldet jeweils ein Luftfahrzeug an eine kompatible Navigations-App: das mit dem kleinsten Höhenunterschied zu Ihnen, höchstens 2.000&nbsp;ft. Hinterlegen Sie zuerst die ADS-B-Adresse Ihres Luftfahrzeugs, damit Bravo Ihren eigenen Transponder ausfiltert. Die Meldung enthält den Höhenunterschied im FLARM-Format, ohne Richtungsangabe. Die gemeldete Entfernung beträgt immer 4&nbsp;NM (7,4&nbsp;km). Bravo misst sie nicht, und das Luftfahrzeug kann deutlich näher sein. Ein gekoppelter Go zeigt bis zu zwei oben rechts auf dem Radar und mit dem Buchstaben S oben in der Nearby-Liste an. Sie lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
+      <summary>Und Luftfahrzeuge mit Mode S, aber ohne ADS&#8209;B?</summary>
+      <p>Eine Mode-S-Antwort enthält die Höhe, aber keine Position. Bravo allein oder ein gekoppelter Go meldet jeweils ein Luftfahrzeug an eine kompatible Navigations-App: das mit dem kleinsten Höhenunterschied zu Ihnen, höchstens 2.000&nbsp;ft. Hinterlegen Sie zuerst die ADS&#8209;B-Adresse Ihres Luftfahrzeugs, damit Bravo Ihren eigenen Transponder ausfiltert. Die Meldung enthält den Höhenunterschied im FLARM-Format, ohne Richtungsangabe. Die gemeldete Entfernung beträgt immer 4&nbsp;NM (7,4&nbsp;km). Bravo misst sie nicht, und das Luftfahrzeug kann deutlich näher sein. Ein gekoppelter Go zeigt bis zu zwei oben rechts auf dem Radar und mit dem Buchstaben S oben in der Nearby-Liste an. Sie lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
     </details>
     <details>
-      <summary>Kann ein einziges Gerät ohne Display auch ADS-L und FLARM?</summary>
-      <p>Derzeit nicht. Der X1 hat nur ein Funkmodul, und Bravo hält es auf 1090&nbsp;MHz. Wir könnten eine Version schreiben, die auf dem X1 ADS-L sendet und ADS-L und FLARM empfängt. Sie könnte aber nicht gleichzeitig ADS-B empfangen. Ein Go mit Display ist kaum größer als der X1: Befestigen Sie ihn mit der Antenne nach oben und nutzen Sie sein Display nur für die Einstellungen.</p>
+      <summary>Kann ein einziges Gerät ohne Display auch ADS&#8209;L und FLARM?</summary>
+      <p>Derzeit nicht. Der X1 hat nur ein Funkmodul, und Bravo hält es auf 1090&nbsp;MHz. Wir könnten eine Version schreiben, die auf dem X1 ADS&#8209;L sendet und ADS&#8209;L und FLARM empfängt. Sie könnte aber nicht gleichzeitig ADS&#8209;B empfangen. Ein Go mit Display ist kaum größer als der X1: Befestigen Sie ihn mit der Antenne nach oben und nutzen Sie sein Display nur für die Einstellungen.</p>
     </details>
     <details>
       <summary>Empfängt Bravo UAT auf 978&nbsp;MHz?</summary>
-      <p>Nein. UAT ist das ADS-B der Leichtfliegerei in den USA und in Europa nicht zugelassen. Bravo empfängt ADS-B auf 1090&nbsp;MHz, das weltweit genutzt wird. <%= link_to_page "blog/why-ads-l", label: "Warum ADS-L statt ADS-B" %>.</p>
+      <p>Nein. UAT ist das ADS&#8209;B der Leichtfliegerei in den USA und in Europa nicht zugelassen. Bravo empfängt ADS&#8209;B auf 1090&nbsp;MHz, das weltweit genutzt wird. <%= link_to_page "blog/why-ads-l", label: "Warum ADS-L statt ADS-B" %>.</p>
     </details>
     <details>
       <summary>Welche Apps zeigen seinen Verkehr an?</summary>
@@ -76,6 +76,6 @@ updated_on: "2026-12-27"
 
 <section id="buy" class="band">
   <h2 class="section-title">Suchen Sie <span class="highlight">einen MeshTracker X1?</span></h2>
-  <p>Kaufen Sie das Gerät und installieren Sie die Software von skyBlip Bravo. Die mitgelieferte Software des X1 empfängt kein ADS-B.</p>
+  <p>Kaufen Sie das Gerät und installieren Sie die Software von skyBlip Bravo. Die mitgelieferte Software des X1 empfängt kein ADS&#8209;B.</p>
   <p id="install" class="signature"><%= link_to_page "buy", label: "Bezugsquellen für den MeshTracker X1 ansehen", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "skyBlip Bravo installieren" %> · <%= link_to_page "compare", label: "Mit anderen Systemen vergleichen" %></p>
 </section>

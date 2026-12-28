@@ -13,13 +13,13 @@ card_screen: pages/skyblip-go/radar-mode-s.png
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 december 2026</p>
   <h1>Mode&nbsp;S zonder gps: wat een ontvanger je wel en niet kan vertellen</h1>
-  <p class="lede">De meeste lichte vliegtuigen in Europa vliegen met een Mode&nbsp;S-transponder zonder ADS-B Out. Sinds versie 0.8.3 detecteert skyBlip Bravo ze en toont de Go de dichtstbijzijnde in hoogte. Op Forum ULM ELA LSA en Pilot und Flugzeug vragen vliegers wat die weergave waard is: waarom is er geen richting of gemeten afstand, en hoe voorkom je spookdoelen? Dit zit er werkelijk in een Mode&nbsp;S-signaal, samen met de waarborgen in de firmware.</p>
+  <p class="lede">De meeste lichte vliegtuigen in Europa vliegen met een Mode&nbsp;S-transponder zonder ADS&#8209;B Out. Sinds versie 0.8.3 detecteert skyBlip Bravo ze en toont de Go de dichtstbijzijnde in hoogte. Op Forum ULM ELA LSA en Pilot und Flugzeug vragen vliegers wat die weergave waard is: waarom is er geen richting of gemeten afstand, en hoe voorkom je spookdoelen? Dit zit er werkelijk in een Mode&nbsp;S-signaal, samen met de waarborgen in de firmware.</p>
 </section>
 
 <section>
   <h2 class="kicker">Wat een Mode&nbsp;S-frame bevat</h2>
   <h3>Een ICAO-adres en een drukhoogte, nooit gps-coördinaten.</h3>
-  <p>Een Mode&nbsp;S-transponder zonder ADS-B kent de positie van het vliegtuig niet. Hij zendt spontaan zijn 24-bits ICAO-adres uit in een korte acquisitiesquitter (DF11) en beantwoordt ondervragingen van secundaire radar met zijn drukhoogte (1013,25&nbsp;hPa, in stappen van 25&nbsp;ft of 100&nbsp;ft, in DF4 en DF20). Niets in die frames vertelt of het toestel voor je, achter je, op 1&nbsp;NM of op 12&nbsp;NM vliegt.</p>
+  <p>Een Mode&nbsp;S-transponder zonder ADS&#8209;B kent de positie van het vliegtuig niet. Hij zendt spontaan zijn 24-bits ICAO-adres uit in een korte acquisitiesquitter (DF11) en beantwoordt ondervragingen van secundaire radar met zijn drukhoogte (1013,25&nbsp;hPa, in stappen van 25&nbsp;ft of 100&nbsp;ft, in DF4 en DF20). Niets in die frames vertelt of het toestel voor je, achter je, op 1&nbsp;NM of op 12&nbsp;NM vliegt.</p>
   <p>De enige bruikbare informatie voor verkeersbewustzijn is daarom het hoogteverschil ten opzichte van je eigen drukhoogte, gemeten door de barometer van de Go of de Bravo, zoals uitgelegd in ons <%= link_to_page "blog/altitude-references", label: "artikel over hoogtes en barometers" %>.</p>
 </section>
 
@@ -27,7 +27,7 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   <h2 class="kicker">Waarom skyBlip geen afstand gokt</h2>
   <h3>De ontvangen signaalsterkte verschilt per toestel te sterk voor een betrouwbaar getal.</h3>
   <p>Sommige draagbare ontvangers proberen ontvangen radiovermogen (RSSI) om te rekenen naar een geschatte afstand. Wij kozen ervoor geen gegokte afstand te tonen. Een Mode&nbsp;S-transponder in de kleine luchtvaart zendt rond de 70 tot 250&nbsp;W, die van een verkeersvliegtuig tot 500&nbsp;W. De antenne zit onder de buik van het toestel, vaak afgeschermd door de romp, motor of een vleugel in een bocht, en de ontvangst hangt ook af van waar de ontvanger in jouw cockpit ligt.</p>
-  <p>Een sterk signaal kan afkomstig zijn van een krachtig verkeersvliegtuig op 15&nbsp;NM afstand, terwijl een zwak signaal in de schaduw van een motorkap van een licht vliegtuig op 1&nbsp;NM kan komen. Op basis daarvan &ldquo;4&nbsp;NM&rdquo; of &ldquo;1&nbsp;NM&rdquo; melden geeft het risico op schijnzekerheid. In diagnosestand logt Bravo de ontvangen signaalsterkte naast bekende ADS-B-afstanden zodat we dat verband in de praktijk kunnen onderzoeken, maar in de lucht doet de Go nooit alsof hij de afstand van een Mode&nbsp;S-doel kent.</p>
+  <p>Een sterk signaal kan afkomstig zijn van een krachtig verkeersvliegtuig op 15&nbsp;NM afstand, terwijl een zwak signaal in de schaduw van een motorkap van een licht vliegtuig op 1&nbsp;NM kan komen. Op basis daarvan &ldquo;4&nbsp;NM&rdquo; of &ldquo;1&nbsp;NM&rdquo; melden geeft het risico op schijnzekerheid. In diagnosestand logt Bravo de ontvangen signaalsterkte naast bekende ADS&#8209;B-afstanden zodat we dat verband in de praktijk kunnen onderzoeken, maar in de lucht doet de Go nooit alsof hij de afstand van een Mode&nbsp;S-doel kent.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   <p>Passief Mode&nbsp;S decoderen kent bekende valkuilen. Bravo past vier filters toe voordat een doel naar de Go of een navigatie-app gaat:</p>
   <ul>
     <li><strong>Adres eerst ongecodeerd geverifieerd vóór elk hoogteantwoord.</strong> In DF4- en DF20-antwoorden is het ICAO-adres met XOR in de 24-bits CRC-controlesom verwerkt. Eén enkele bitfout in een ruisend signaal lijkt dan op een willekeurig nieuw ICAO-adres. Bravo laat een transponder pas toe nadat hij het adres ongecodeerd heeft gehoord in een geverifieerde squitter (DF11 met interrogatorcode nul, of een geldige DF17). Antwoorden van onbekende adressen worden weggegooid.</li>
-    <li><strong>Een wachttijd van 5 seconden.</strong> Een ADS-B-vliegtuig beantwoordt radar ook in Mode&nbsp;S. Bravo wacht na het toelaten van een transponder 5&nbsp;seconden voordat hij hem als alleen Mode&nbsp;S meldt, zodat zijn ADS-B-frames tijd krijgen om hem op de radar te zetten. Zodra een toestel een positie heeft (via ADS-B, ADS-L of FLARM onder hetzelfde ICAO-adres), verdwijnt het uit de Mode&nbsp;S-lijst.</li>
+    <li><strong>Een wachttijd van 5 seconden.</strong> Een ADS&#8209;B-vliegtuig beantwoordt radar ook in Mode&nbsp;S. Bravo wacht na het toelaten van een transponder 5&nbsp;seconden voordat hij hem als alleen Mode&nbsp;S meldt, zodat zijn ADS&#8209;B-frames tijd krijgen om hem op de radar te zetten. Zodra een toestel een positie heeft (via ADS&#8209;B, ADS&#8209;L of FLARM onder hetzelfde ICAO-adres), verdwijnt het uit de Mode&nbsp;S-lijst.</li>
     <li><strong>Het adres van je eigen toestel is verplicht.</strong> Zolang het ICAO-adres van je eigen vliegtuig niet is ingesteld, exporteert Bravo helemaal geen Mode&nbsp;S-doelen. Zonder die beveiliging zou je eigen transponder voortdurend op precies jouw hoogte verschijnen. Zie <%= link_to_page "blog/own-aircraft", label: "hoe je je eigen vliegtuig verbergt" %>.</li>
     <li><strong>Een band van &plusmn;2.000&nbsp;ft en een vervaltijd van 30 seconden.</strong> De Go volgt tot 16 Mode&nbsp;S-transponders gedurende 30&nbsp;seconden na hun laatste hoogteantwoord en behoudt alleen de toestellen binnen 610&nbsp;m (2.000&nbsp;ft) van jouw drukhoogte, gesorteerd van verticaal dichtstbij naar verst weg.</li>
   </ul>
@@ -88,7 +88,7 @@ card_screen: pages/skyblip-go/radar-mode-s.png
       <span class="support">Toelating op geverifieerd adres, de wachttijd van 5&nbsp;s, de vereiste voor het eigen adres en de bewaartijd van 30&nbsp;s.</span>
     </li>
     <li>
-      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> en <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2026.
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a> en <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2026.
       <span class="support">Ervaringen van vliegers met het tonen van richtingloze Mode&nbsp;S-transponders.</span>
     </li>
   </ul>

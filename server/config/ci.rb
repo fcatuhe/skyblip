@@ -3,6 +3,8 @@ CI.run do
 
   step "Style: Ruby", "bin/rubocop"
   step "Style: No smart quotes", "bin/smart_quotes find"
+  step "Style: Punctuation spacing", "bin/punctuation_spacing find"
+  step "Style: Non-breaking terms", "bin/non_breaking_terms find"
 
   step "Boot: Eager loads without the development bundle", "bin/eager_load_check"
 

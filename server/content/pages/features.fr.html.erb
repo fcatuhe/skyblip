@@ -15,7 +15,7 @@ updated_on: "2026-12-23"
 
 <header class="page-hero">
   <h1>Un radar de poche pour voir et être vu</h1>
-  <p class="page-hero-subtitle">skyBlip Go émet votre position en ADS-L et affiche le trafic ADS-L et FLARM.</p>
+  <p class="page-hero-subtitle">skyBlip Go émet votre position en ADS&#8209;L et affiche le trafic ADS&#8209;L et FLARM.</p>
   <p class="signature"><%= link_to_page "buy", label: "S'équiper dès 68 €", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Essayer le radar" %></p>
   <figure class="hero-figure">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, boîtier blanc avec son antenne, le radar du trafic à l'écran." %>
@@ -28,10 +28,10 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="radar">Votre route en haut, le trafic autour de vous</h3>
       <p>Un symbole en haut à droite vous dit de chercher devant vous, sur votre droite. La pointe indique si l&rsquo;aéronef est au-dessus ou en dessous. Un losange indique qu&rsquo;il est à peu près à votre niveau. Le trait montre où il sera dans une minute s&rsquo;il garde sa trajectoire. Choisissez un cercle de 1, 2, 4 ou 8 milles nautiques (NM).</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire le radar", anchor: "heading-up" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire le radar", anchor: "heading-up" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "radar.png", alt: "La page radar : trois aéronefs, un au-dessus, un en dessous, un à votre niveau en montée, chacun avec un trait indiquant sa position dans une minute, et votre route en pointillés." %>
+      <%= screen_image_tag "radar.png", alt: "La page radar : trois aéronefs, un au-dessus, un en dessous, un à votre niveau en montée, chacun avec un trait indiquant sa position dans une minute, et votre route en pointillés." %>
     </figure>
   </div>
   <div class="blip-legend">
@@ -52,17 +52,17 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="every-aircraft">Le trafic reste visible au-delà du cercle</h3>
       <p>En mode PLOT ALL, le réglage d&rsquo;origine, le bord du cercle ne coupe pas le trafic. Le Go place les aéronefs reçus au-delà du cercle sur une bande extérieure, dans leur direction. Vous voyez par où ils arrivent sans changer d&rsquo;échelle. Préférez-vous que leur position soit toujours dessinée à l&rsquo;échelle ? Choisissez PLOT TO SCALE.</p>
-      <p class="feature-guide"><%= link_to_page "displays", label: "Comparer les deux modes du radar", anchor: "both-ways" %> <small>(Extrait du guide « Tous les écrans »)</small></p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Comparer les deux modes du radar", anchor: "both-ways" %> <small>(Extrait du guide «&nbsp;Tous les écrans&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "far-all.png", alt: "La page radar en PLOT ALL : deux aéronefs dans le cercle, et sur la bande autour un aéronef devant, un groupe de trois en haut à droite et un aéronef à gauche." %>
+      <%= screen_image_tag "far-all.png", alt: "La page radar en PLOT ALL : deux aéronefs dans le cercle, et sur la bande autour un aéronef devant, un groupe de trois en haut à droite et un aéronef à gauche." %>
     </figure>
   </div>
   <div class="feature">
     <div>
       <h3 id="alarm">L&rsquo;alerte vous dit où regarder</h3>
       <p>Lorsqu&rsquo;un trafic déclenche une alerte, le Go revient au radar. Un quart de l&rsquo;écran clignote du côté du trafic. Regardez dans cette direction. Le Go ne vous dit ni de monter ni de descendre.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire une alerte", anchor: "alarm" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire une alerte", anchor: "alarm" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
       <%= render "shared/alarm_screen" %>
@@ -72,10 +72,10 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="nearby">Nearby : qui est là, et à quelle distance ?</h3>
       <p>La liste place les alertes en premier, puis les aéronefs proches de votre altitude. Chaque ligne indique la source, l&rsquo;indicatif s&rsquo;il est reçu, la distance horizontale et l&rsquo;écart d&rsquo;altitude s&rsquo;il est connu.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lire la liste Nearby", anchor: "nearby" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire la liste Nearby", anchor: "nearby" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "La page Nearby : cinq aéronefs, à votre hauteur d'abord, avec leur source, leur indicatif, leur distance et leur écart d'altitude avec vous." %>
+      <%= screen_image_tag "nearby.png", alt: "La page Nearby : cinq aéronefs, à votre hauteur d'abord, avec leur source, leur indicatif, leur distance et leur écart d'altitude avec vous." %>
     </figure>
   </div>
 </section>
@@ -84,18 +84,18 @@ updated_on: "2026-12-23"
   <h2 class="section-title">Votre position, chaque seconde en vol</h2>
   <div class="feature">
     <div>
-      <p>En vol, le Go émet votre position en ADS-L chaque seconde. Il émet aussi votre indicatif, si vous l&rsquo;avez saisi, dans un message séparé. Les pilotes équipés pour recevoir ces données peuvent vous repérer et vous identifier sur leur écran.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Où passe la seconde", anchor: "second" %> <small>(Extrait du guide « La seconde radio »)</small> &middot; <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %></p>
+      <p>En vol, le Go émet votre position en ADS&#8209;L chaque seconde. Il émet aussi votre indicatif, si vous l&rsquo;avez saisi, dans un message séparé. Les pilotes équipés pour recevoir ces données peuvent vous repérer et vous identifier sur leur écran.</p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Où passe la seconde", anchor: "second" %> <small>(Extrait du guide «&nbsp;La seconde radio&nbsp;»)</small> &middot; <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "radio-log.png", alt: "Le journal radio : une ligne par trame reçue ou émise, avec son heure, son canal, son adresse et son niveau." %>
+      <%= screen_image_tag "radio-log.png", alt: "Le journal radio : une ligne par trame reçue ou émise, avec son heure, son canal, son adresse et son niveau." %>
     </figure>
   </div>
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Gardez vos aéronefs sur le Go, changez en quelques pressions</h3>
-      <p id="asked">Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS-B et son ID FLARM. Choisissez celui que vous pilotez dans le menu du Go, ou ajoutez-les et modifiez-les en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
+      <p id="asked">Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS&#8209;B et son ID FLARM. Choisissez celui que vous pilotez dans le menu du Go, ou ajoutez-les et modifiez-les en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide «&nbsp;Commandes et menus&nbsp;»)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs montre D-EFLY, F-JXYZ et D-KABC. Une étoile marque F-JXYZ, l'aéronef en service. Le bouton affiche USE sur D-EFLY." %>
@@ -107,7 +107,7 @@ updated_on: "2026-12-23"
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Le même trafic dans vos applications</h2>
   <p>Choisissez votre Go dans SDVFR Next, SkyDemon, EasyVFR ou une autre <%= link_to_page "navigation-apps", label: "application compatible" %>. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
-  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide «&nbsp;Téléphone et firmware&nbsp;»)</small></p>
   <%= render "shared/to_your_app" %>
 </section>
 
@@ -117,20 +117,20 @@ updated_on: "2026-12-23"
     <div>
       <h3 id="six-pack">Les mesures du GPS et du baromètre</h3>
       <p>Les six cadrans affichent la vitesse sol, l&rsquo;horizon, l&rsquo;altitude, le virage, la route et le vario. Ces affichages sont indicatifs. Ils ne remplacent pas vos instruments de vol.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire les six cadrans", anchor: "six-pack" %> <small>(Extrait du guide « Instruments »)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire les six cadrans", anchor: "six-pack" %> <small>(Extrait du guide «&nbsp;Instruments&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "La page des six cadrans : vitesse sol, horizon, altimètre, bille, route et vario." %>
+      <%= screen_image_tag "sixpack.png", alt: "La page des six cadrans : vitesse sol, horizon, altimètre, bille, route et vario." %>
     </figure>
   </div>
   <div class="feature feature--reverse">
     <div>
       <h3 id="g-meter">Le g-mètre du Go+ garde les valeurs extrêmes du vol</h3>
       <p>Le g-mètre affiche les charges mesurées par l&rsquo;accéléromètre du Go+. Vous pouvez lire la charge instantanée et retrouver les valeurs extrêmes de votre vol. Le Go+ ajoute aussi le son et la vibration à l&rsquo;alerte à l&rsquo;écran.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire le g-mètre", anchor: "g-meter" %> <small>(Extrait du guide « Instruments »)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lire le g-mètre", anchor: "g-meter" %> <small>(Extrait du guide «&nbsp;Instruments&nbsp;»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "gmeter.png", alt: "La page G-mètre : un repère indique les charges normale et latérale, un cadre montre les extrêmes du vol et une bande affiche la charge avant-arrière." %>
+      <%= screen_image_tag "gmeter.png", alt: "La page G-mètre : un repère indique les charges normale et latérale, un cadre montre les extrêmes du vol et une bande affiche la charge avant-arrière." %>
     </figure>
   </div>
 </section>
@@ -140,11 +140,11 @@ updated_on: "2026-12-23"
   <div class="faq">
     <details>
       <summary>Le Go émet-il en FLARM ?</summary>
-      <p>Non. Le Go reçoit le FLARM, donc les planeurs et les remorqueurs apparaissent sur son radar, mais il n&rsquo;émet qu&rsquo;en ADS-L. Émettre en FLARM demande une licence de FLARM. FLARM vend l&rsquo;émission ADS-L pour ses PowerFLARM et l&rsquo;inclut dans le PowerFLARM Flex : un pilote FLARM qui l&rsquo;active vous voit.</p>
+      <p>Non. Le Go reçoit le FLARM, donc les planeurs et les remorqueurs apparaissent sur son radar, mais il n&rsquo;émet qu&rsquo;en ADS&#8209;L. Émettre en FLARM demande une licence de FLARM. FLARM vend l&rsquo;émission ADS&#8209;L pour ses PowerFLARM et l&rsquo;inclut dans le PowerFLARM Flex : un pilote FLARM qui l&rsquo;active vous voit.</p>
     </details>
     <details>
       <summary>Qui voit mon Go ? Le contrôle aérien le voit-il ?</summary>
-      <p>Tout récepteur ADS-L à portée vous voit : un autre Go, les autres boîtiers ADS-L, certains FLARM et les stations sol OGN, qui vous transmettent à des applications comme SafeSky. Le radar du contrôle aérien ne vous voit pas, pas plus qu&rsquo;un transpondeur ADS-B In comme le GTX 345. Gardez le transpondeur qu&rsquo;exige votre espace aérien. <%= link_to_page "blog/who-sees-ads-l", label: "Qui voit l'ADS-L, récepteur par récepteur" %>.</p>
+      <p>Tout récepteur ADS&#8209;L à portée vous voit : un autre Go, les autres boîtiers ADS&#8209;L, certains FLARM et les stations sol OGN, qui vous transmettent à des applications comme SafeSky. Le radar du contrôle aérien ne vous voit pas, pas plus qu&rsquo;un transpondeur ADS&#8209;B In comme le GTX 345. Gardez le transpondeur qu&rsquo;exige votre espace aérien. <%= link_to_page "blog/who-sees-ads-l", label: "Qui voit l'ADS-L, récepteur par récepteur" %>.</p>
     </details>
     <details>
       <summary>Combien de temps tient la batterie ?</summary>
@@ -152,7 +152,7 @@ updated_on: "2026-12-23"
     </details>
     <details>
       <summary>Puis-je le laisser branché pendant le vol ?</summary>
-      <p>Oui. Le Go fonctionne câble USB-C branché. Il ne s&rsquo;allume pas quand le courant arrive : appuyez sur son bouton. Ainsi, un chargeur dans un sac de vol ne le fait jamais émettre.</p>
+      <p>Oui. Le Go fonctionne câble USB&#8209;C branché. Il ne s&rsquo;allume pas quand le courant arrive : appuyez sur son bouton. Ainsi, un chargeur dans un sac de vol ne le fait jamais émettre.</p>
     </details>
     <details>
       <summary>Puis-je l&rsquo;installer à demeure dans mon avion ?</summary>
@@ -172,7 +172,7 @@ updated_on: "2026-12-23"
     </details>
     <details>
       <summary>Envoie-t-il du GDL&nbsp;90 ?</summary>
-      <p>Non. Le T-Echo a le Bluetooth mais pas le Wi-Fi, qui consomme bien plus, et le GDL&nbsp;90 passe par le Wi-Fi. Le Go envoie du NMEA en Bluetooth, que lisent SDVFR Next, SkyDemon et EasyVFR. <%= link_to_page "navigation-apps", label: "Les applications de navigation compatibles" %>.</p>
+      <p>Non. Le T&#8209;Echo a le Bluetooth mais pas le Wi&#8209;Fi, qui consomme bien plus, et le GDL&nbsp;90 passe par le Wi&#8209;Fi. Le Go envoie du NMEA en Bluetooth, que lisent SDVFR Next, SkyDemon et EasyVFR. <%= link_to_page "navigation-apps", label: "Les applications de navigation compatibles" %>.</p>
     </details>
     <details>
       <summary>Le Go fournit-il la position GPS à ma tablette ?</summary>
@@ -180,7 +180,7 @@ updated_on: "2026-12-23"
     </details>
     <details>
       <summary>Que se passe-t-il si FLARM change son protocole ?</summary>
-      <p>Le Go pourrait cesser d&rsquo;afficher le trafic FLARM jusqu&rsquo;à ce que nous mettions à jour son logiciel, que vous installez depuis votre navigateur avec le Briefing. L&rsquo;ADS-L, la norme que publie l&rsquo;EASA, ne changerait pas : les autres vous verraient toujours.</p>
+      <p>Le Go pourrait cesser d&rsquo;afficher le trafic FLARM jusqu&rsquo;à ce que nous mettions à jour son logiciel, que vous installez depuis votre navigateur avec le Briefing. L&rsquo;ADS&#8209;L, la norme que publie l&rsquo;EASA, ne changerait pas : les autres vous verraient toujours.</p>
     </details>
     <details>
       <summary>skyBlip est-il un fork de SoftRF ?</summary>
@@ -191,7 +191,7 @@ updated_on: "2026-12-23"
 
 <section id="try" class="band">
   <h2 class="section-title">Essayez le radar, puis choisissez votre boîtier</h2>
-  <p>Go et Go+ partagent le même radar. Associez l&rsquo;un ou l&rsquo;autre à un Bravo pour y voir aussi les aéronefs qui émettent leur position en ADS-B.</p>
+  <p>Go et Go+ partagent le même radar. Associez l&rsquo;un ou l&rsquo;autre à un Bravo pour y voir aussi les aéronefs qui émettent leur position en ADS&#8209;B.</p>
   <p>Le Go est une aide non certifiée à la veille visuelle. Il ne remplace pas un transpondeur exigé pour votre vol.</p>
   <p><%= link_to_page "controls", label: "Les commandes du Go", anchor: "two-contacts", id: "controls" %> · <%= link_to_page "power", label: "Alimentation et batterie", id: "power" %></p>
   <p class="signature"><%= link_to_page "skyblip-go", label: "Essayer le radar", class: "button button--primary" %> · <%= link_to_page "buy", label: "Comparer Go et Go+", anchor: "compare" %> · <%= link_to_page "compare", label: "Comparer avec d'autres systèmes" %></p>

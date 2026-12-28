@@ -10,7 +10,7 @@ updated_on: "2026-12-28"
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
-  <h1>Añade el tráfico ADS-B al radar de tu Go</h1>
+  <h1>Añade el tráfico ADS&#8209;B al radar de tu Go</h1>
   <p class="page-hero-subtitle">Un Go y un Bravo emparejados por Bluetooth. El Go muestra ADS&#8209;L, FLARM y ADS&#8209;B en su radar y transmite en ADS&#8209;L.</p>
   <p class="signature"><%= link_to_page "buy", label: "Comprar desde 120 €", class: "button button--primary", anchor: "where" %> · <%= link_to_page "skyblip-go", label: "Probar el radar" %></p>
   <figure class="pair">
@@ -23,16 +23,16 @@ updated_on: "2026-12-28"
 
 <section id="traffic" class="band band--tint">
   <h2 class="section-title">Tres tipos de tráfico <span class="highlight">en un solo radar</span></h2>
-  <p>En la misma pantalla ves el planeador equipado con FLARM, el ultraligero que transmite en ADS-L y el avión que transmite en ADS-B. Puede ser un avión reciente o uno más antiguo con una cabina digital conectada a un emisor ADS-B o con un transpondedor ADS-B nuevo. Cerca de un aeródromo también ves aviones de línea y reactores ejecutivos que transmiten en ADS-B.</p>
+  <p>En la misma pantalla ves el planeador equipado con FLARM, el ultraligero que transmite en ADS&#8209;L y el avión que transmite en ADS&#8209;B. Puede ser un avión reciente o uno más antiguo con una cabina digital conectada a un emisor ADS&#8209;B o con un transpondedor ADS&#8209;B nuevo. Cerca de un aeródromo también ves aviones de línea y reactores ejecutivos que transmiten en ADS&#8209;B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>La mayoría de las avionetas lleva un transpondedor Mode&nbsp;S sin ADS-B. Envía la altitud, pero no la posición. El Go muestra hasta dos de ellas en la esquina superior derecha del radar si la diferencia con tu altitud no supera los 2000&nbsp;ft. Aproximadamente una vez por segundo, el Go envía la altitud de la que vuela más cerca de tu nivel a una <%= link_to_page "navigation-apps", label: "aplicación de navegación compatible" %> por Bluetooth. La aplicación no recibe ninguna dirección ni distancia medida. El Go indica siempre 4&nbsp;NM (7,4&nbsp;km), aunque la aeronave puede estar mucho más cerca. Estas aeronaves no activan ninguna alerta. <span class="mono">MODE S</span>, en el menú <span class="mono">SETUP</span>, las oculta solo en la pantalla del Go.</p>
+  <p>La mayoría de las avionetas lleva un transpondedor Mode&nbsp;S sin ADS&#8209;B. Envía la altitud, pero no la posición. El Go muestra hasta dos de ellas en la esquina superior derecha del radar si la diferencia con tu altitud no supera los 2000&nbsp;ft. Aproximadamente una vez por segundo, el Go envía la altitud de la que vuela más cerca de tu nivel a una <%= link_to_page "navigation-apps", label: "aplicación de navegación compatible" %> por Bluetooth. La aplicación no recibe ninguna dirección ni distancia medida. El Go indica siempre 4&nbsp;NM (7,4&nbsp;km), aunque la aeronave puede estar mucho más cerca. Estas aeronaves no activan ninguna alerta. <span class="mono">MODE S</span>, en el menú <span class="mono">SETUP</span>, las oculta solo en la pantalla del Go.</p>
   <%= render "shared/tango" %>
-  <p>El Go sigue transmitiendo tu posición solo en ADS-L. Conecta tu aplicación de navegación al Go para ver todo el tráfico. Bravo ocupa una conexión Bluetooth del Go. Te quedan dos para tus dispositivos.</p>
+  <p>El Go sigue transmitiendo tu posición solo en ADS&#8209;L. Conecta tu aplicación de navegación al Go para ver todo el tráfico. Bravo ocupa una conexión Bluetooth del Go. Te quedan dos para tus dispositivos.</p>
 </section>
 
 <section id="alarm" class="band">
   <h2 class="section-title">La pantalla te indica <span class="highlight">dónde mirar</span></h2>
-  <p>Cuando se activa una alerta, un sector de la pantalla del Go parpadea del lado del tráfico. Si el Go pierde la conexión con Bravo, muestra <strong>B NO LINK</strong> en la parte superior derecha de la pantalla. El Go sigue mostrando tráfico ADS-L y FLARM. Bravo sigue recibiendo tráfico ADS-B y avisando por su cuenta. Para silenciar una alerta, usa el dispositivo que la está dando.</p>
+  <p>Cuando se activa una alerta, un sector de la pantalla del Go parpadea del lado del tráfico. Si el Go pierde la conexión con Bravo, muestra <strong>B NO LINK</strong> en la parte superior derecha de la pantalla. El Go sigue mostrando tráfico ADS&#8209;L y FLARM. Bravo sigue recibiendo tráfico ADS&#8209;B y avisando por su cuenta. Para silenciar una alerta, usa el dispositivo que la está dando.</p>
   <p>Si el Go pierde su propia posición GPS mientras Bravo tiene una, el radar y la lista Nearby siguen mostrando el tráfico alrededor de la posición de Bravo, y el radar muestra <strong>NO FIX / BRAVO GPS</strong>. El Go no da alertas ni transmite nada hasta que vuelve su propia posición.</p>
   <p>Tango es una ayuda no certificada para la vigilancia visual. Sigue mirando al exterior aunque no aparezca nada en la pantalla.</p>
 </section>
@@ -50,20 +50,20 @@ updated_on: "2026-12-28"
   <h2 class="section-title">Lo que preguntan los pilotos <span class="highlight">sobre Tango</span></h2>
   <div class="faq">
     <details>
-      <summary>¿Entonces un dispositivo para ADS-B y otro para ADS-L y FLARM?</summary>
-      <p>Sí. Bravo recibe ADS-B. El Go transmite ADS-L, recibe ADS-L y FLARM y muestra los tres en un solo radar. Cada dispositivo funciona con su propia batería y se comunican por Bluetooth.</p>
+      <summary>¿Entonces un dispositivo para ADS&#8209;B y otro para ADS&#8209;L y FLARM?</summary>
+      <p>Sí. Bravo recibe ADS&#8209;B. El Go transmite ADS&#8209;L, recibe ADS&#8209;L y FLARM y muestra los tres en un solo radar. Cada dispositivo funciona con su propia batería y se comunican por Bluetooth.</p>
     </details>
     <details>
       <summary>¿Qué bandas cubre un Tango?</summary>
-      <p>1090&nbsp;MHz ADS-B y Mode&nbsp;S con Bravo. 868&nbsp;MHz con el Go: ADS-L en recepción y transmisión, y FLARM en recepción. El Go también escucha los enlaces ascendentes ADS-L de las estaciones terrestres en 869,525&nbsp;MHz. Ninguno de los dos recibe UAT en 978&nbsp;MHz, que no está abierto en Europa. <%= link_to_page "blog/who-sees-ads-l", label: "Cada banda y quién la usa" %>.</p>
+      <p>1090&nbsp;MHz ADS&#8209;B y Mode&nbsp;S con Bravo. 868&nbsp;MHz con el Go: ADS&#8209;L en recepción y transmisión, y FLARM en recepción. El Go también escucha los enlaces ascendentes ADS&#8209;L de las estaciones terrestres en 869,525&nbsp;MHz. Ninguno de los dos recibe UAT en 978&nbsp;MHz, que no está abierto en Europa. <%= link_to_page "blog/who-sees-ads-l", label: "Cada banda y quién la usa" %>.</p>
     </details>
     <details>
       <summary>¿Me verá una aeronave con un GTX&nbsp;345?</summary>
-      <p>No. Tú la ves, porque su ADS-B llega a Bravo. Ella no te ve, porque solo escucha en 1090&nbsp;MHz y el Go transmite ADS-L. Es el límite de una radio que no necesita certificación. <%= link_to_page "blog/why-ads-l", label: "Por qué ADS-L, si existe ADS-B" %>.</p>
+      <p>No. Tú la ves, porque su ADS&#8209;B llega a Bravo. Ella no te ve, porque solo escucha en 1090&nbsp;MHz y el Go transmite ADS&#8209;L. Es el límite de una radio que no necesita certificación. <%= link_to_page "blog/why-ads-l", label: "Por qué ADS-L, si existe ADS-B" %>.</p>
     </details>
     <details>
       <summary>¿Puedo llevar un Tango de un avión a otro?</summary>
-      <p>Sí, los dos dispositivos caben en una bolsa de vuelo. Bravo no necesita satélites propios ahí: mientras el Go tiene la hora GPS, Bravo toma la hora del Go y le sigue enviando el tráfico ADS-B. Si el avión tiene transpondedor, su dirección OACI debe estar configurada antes de volar, para que tu ADS-L y su ADS-B identifiquen a la misma aeronave. El Go guarda hasta 8 aeronaves con sus direcciones. En tierra, con el transpondedor en ALT, el Go reconoce la aeronave que oye Bravo y te ofrece usarla, o añadirla la primera vez. <%= link_to_page "controls", label: "Cambia de aeronave en el Go", anchor: "aircraft" %>.</p>
+      <p>Sí, los dos dispositivos caben en una bolsa de vuelo. Bravo no necesita satélites propios ahí: mientras el Go tiene la hora GPS, Bravo toma la hora del Go y le sigue enviando el tráfico ADS&#8209;B. Si el avión tiene transpondedor, su dirección OACI debe estar configurada antes de volar, para que tu ADS&#8209;L y su ADS&#8209;B identifiquen a la misma aeronave. El Go guarda hasta 8 aeronaves con sus direcciones. En tierra, con el transpondedor en ALT, el Go reconoce la aeronave que oye Bravo y te ofrece usarla, o añadirla la primera vez. <%= link_to_page "controls", label: "Cambia de aeronave en el Go", anchor: "aircraft" %>.</p>
     </details>
     <details>
       <summary>¿Sigo necesitando un móvil?</summary>

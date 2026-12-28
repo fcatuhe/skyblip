@@ -48,20 +48,20 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Alcance entre protocolos</th>
           <td>Solo protocolos que decodifica el receptor de cabina</td>
-          <td>Fusiona decenas de fuentes (ADS-B, FLARM vía tierra, ADS-L, FANET, apps)</td>
-          <td>Fusiona radio local y fuentes en línea (ADS-B, OGN, Remote ID)</td>
+          <td>Fusiona decenas de fuentes (ADS&#8209;B, FLARM vía tierra, ADS&#8209;L, FANET, apps)</td>
+          <td>Fusiona radio local y fuentes en línea (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Fallo dominante y alcance</th>
           <td>Sombra de antena, cresta o silo de protocolo (local o por flota)</td>
           <td>Sin 4G, OS/calor móvil, pico de servidor en fin de semana o fuente caída (local a global)</td>
-          <td>Mástil único caído, sombra de relieve, fallo Wi-Fi/BD (la RF local sigue) o ranura llena (burbuja local)</td>
+          <td>Mástil único caído, sombra de relieve, fallo wifi/BD (la RF local sigue) o ranura llena (burbuja local)</td>
         </tr>
         <tr>
           <th scope="row">Qué aporta en complemento</th>
           <td>Tráfico local bajo el segundo sin depender de tierra</td>
           <td>Salva silos de protocolos, crestas y largas distancias con cobertura</td>
-          <td>Lleva ADS-B, OGN y Remote ID al aeródromo sin teléfono en cabina</td>
+          <td>Lleva ADS&#8209;B, OGN y Remote ID al aeródromo sin teléfono en cabina</td>
         </tr>
       </tbody>
     </table>
@@ -130,7 +130,7 @@ card_diagram: failure_chain
         </tr>
         <tr>
           <th scope="row">Energía, enlaces y piloto</th>
-          <td>Batería agotada, corte BLE/Wi-Fi, reflejos, pantalla congelada, confiar en pantalla vacía</td>
+          <td>Batería agotada, corte BLE/wifi, reflejos, pantalla congelada, confiar en pantalla vacía</td>
           <td>Habitual a ocasional</td>
           <td>Pantalla apagada visible; congelada o exceso de confianza silencioso</td>
           <td>Una aeronave</td>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Edad máxima ADS-L al emitir (G.1.16) <strong>[C]</strong></td>
+          <td>Edad máxima ADS&#8209;L al emitir (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1.029&nbsp;m</td>
-          <td>Edad máxima en enlace ascendente ADS-L antes del descarte (G.3) <strong>[C]</strong></td>
+          <td>Edad máxima en enlace ascendente ADS&#8209;L antes del descarte (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Desfase de referencia de altitud</th>
           <td>Comparar altura geométrica con geométrica y presión con presión</td>
-          <td>Compara primero HAE con HAE (ADS-L, FLARM, ADS-B con delta geométrico) y recurre a 1013&nbsp;hPa frente a su barómetro interno, sin mezclar nunca ambas referencias.</td>
+          <td>Compara primero HAE con HAE (ADS&#8209;L, FLARM, ADS&#8209;B con delta geométrico) y recurre a 1013&nbsp;hPa frente a su barómetro interno, sin mezclar nunca ambas referencias.</td>
         </tr>
         <tr>
           <th scope="row">Dirección errónea o fantasma propio</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Silos de protocolos y bandas</th>
           <td>Recepción multiprotocolo y doble banda sobre estándares comunes</td>
-          <td>Go emite ADS-L y recibe ADS-L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) suma ADS-B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</td>
+          <td>Go emite ADS&#8209;L y recibe ADS&#8209;L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) suma ADS&#8209;B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</td>
         </tr>
         <tr>
           <th scope="row">Colisiones en 868&nbsp;MHz y tiempo de emisión</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Zonas sin cobertura, caídas de servidores y latencia</th>
           <td>Radio directa aire-aire sin dependencia del suelo; relé local solo como respaldo</td>
-          <td>Radio directa bajo 1&nbsp;s sin red móvil, servidor ni suscripción. Si se escucha una estación en tierra (como skyPost en 869,525&nbsp;MHz), Go prioriza siempre recepción directa, luego ADS-B y por último el relé (<%= link_to_page "traffic", label: "guía de tráfico" %>).</td>
+          <td>Radio directa bajo 1&nbsp;s sin red móvil, servidor ni suscripción. Si se escucha una estación en tierra (como skyPost en 869,525&nbsp;MHz), Go prioriza siempre recepción directa, luego ADS&#8209;B y por último el relé (<%= link_to_page "traffic", label: "guía de tráfico" %>).</td>
         </tr>
         <tr>
           <th scope="row">Posiciones antiguas y objetivos mudos</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Límites de la vigilancia visual sin alerta y ventaja de añadir capas de aviso de tráfico.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), C.5, G.1.16, G.3 y guía de receptores en tierra.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), C.5, G.1.16, G.3 y guía de receptores en tierra.
       <span class="support">Máx. 500&nbsp;ms al emitir, límite de 10&nbsp;s en relé, ranura ascendente 200-450&nbsp;ms y alcance óptimo &ge;10&nbsp;km.</span>
     </li>
     <li>

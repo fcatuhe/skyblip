@@ -12,7 +12,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 de noviembre de 2026</p>
   <h1>Cuando el Go oye su propia aeronave</h1>
-  <p class="lede">Una pulsación en tierra basta para que skyBlip deje de mostrar tu propio transpondedor como tráfico. Funciona con un Tango: un Go, el equipo de bolsillo con pantalla que transmite ADS-L y recibe ADS-L y FLARM, emparejado con un Bravo, el receptor ADS-B sin pantalla. En Pilot und Flugzeug, Frank preguntó si también podía ignorar un FLARM instalado a bordo y guardar perfiles para distintas aeronaves del club. Para el transpondedor no hacen falta perfiles. Para FLARM y ADS-L, depende de la dirección que transmitan.</p>
+  <p class="lede">Una pulsación en tierra basta para que skyBlip deje de mostrar tu propio transpondedor como tráfico. Funciona con un Tango: un Go, el equipo de bolsillo con pantalla que transmite ADS&#8209;L y recibe ADS&#8209;L y FLARM, emparejado con un Bravo, el receptor ADS&#8209;B sin pantalla. En Pilot und Flugzeug, Frank preguntó si también podía ignorar un FLARM instalado a bordo y guardar perfiles para distintas aeronaves del club. Para el transpondedor no hacen falta perfiles. Para FLARM y ADS&#8209;L, depende de la dirección que transmitan.</p>
 </section>
 
 <section>
@@ -26,7 +26,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <div class="feature">
     <div>
       <h3>Bravo identifica el transpondedor de tu aeronave.</h3>
-      <p>Pon el transpondedor en <span class="mono">ALT</span> antes de rodar. En <span class="mono">STBY</span> no transmite. Bravo identifica el transpondedor cuya señal se mantiene mucho más fuerte que las demás. Obtiene su dirección y, si recibe la identificación ADS-B, la matrícula y el tipo de aeronave. También identifica un transpondedor modo&nbsp;S sin ADS-B Out, aunque solo obtiene su dirección.</p>
+      <p>Pon el transpondedor en <span class="mono">ALT</span> antes de rodar. En <span class="mono">STBY</span> no transmite. Bravo identifica el transpondedor cuya señal se mantiene mucho más fuerte que las demás. Obtiene su dirección y, si recibe la identificación ADS&#8209;B, la matrícula y el tipo de aeronave. También identifica un transpondedor modo&nbsp;S sin ADS&#8209;B Out, aunque solo obtiene su dirección.</p>
       <p>Desde el radar, pulsa el botón para abrir los ajustes, entra en <span class="mono">AIRCRAFT</span> y pulsa <span class="mono">EDIT</span> sobre la aeronave en uso, marcada con una estrella. Arriba aparece lo que recibe Bravo. Debajo, lo que tiene guardado el Go. La matrícula aparece a triple altura para que puedas comprobarla. Pulsa el botón de <span class="mono">ADD</span> para guardar el tipo, el indicativo y la dirección a la vez como una nueva aeronave, y usarla.</p>
     </div>
     <figure class="shot">
@@ -40,10 +40,10 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <h2 class="kicker">Lo que cambia una pulsación</h2>
   <h3>El Go deja de tratar esa dirección como tráfico.</h3>
   <ul>
-    <li><strong>Tu aeronave desaparece del radar, de las alertas y de la lista de aeronaves cercanas.</strong> Mientras el Go tenga guardada esa dirección, la descarta venga de Bravo, de una estación de tierra o de un equipo FLARM o ADS-L que la transmita.</li>
-    <li><strong>El Go transmite ADS-L con la misma dirección OACI.</strong> Es lo que exige F.2.3 de la especificación ADS-L a una aeronave con transpondedor. Un receptor que reciba tanto tu ADS-B como tu ADS-L muestra una sola aeronave.</li>
+    <li><strong>Tu aeronave desaparece del radar, de las alertas y de la lista de aeronaves cercanas.</strong> Mientras el Go tenga guardada esa dirección, la descarta venga de Bravo, de una estación de tierra o de un equipo FLARM o ADS&#8209;L que la transmita.</li>
+    <li><strong>El Go transmite ADS&#8209;L con la misma dirección OACI.</strong> Es lo que exige F.2.3 de la especificación ADS&#8209;L a una aeronave con transpondedor. Un receptor que reciba tanto tu ADS&#8209;B como tu ADS&#8209;L muestra una sola aeronave.</li>
     <li><strong>Bravo también guarda la dirección.</strong> Sigue filtrando tu transpondedor aunque pierda el enlace con el Go.</li>
-    <li><strong>El Go impide guardar una dirección que contradiga a Bravo.</strong> Mientras Bravo identifique tu transpondedor, rechaza cualquier otra dirección que escribas en la fila <span class="mono">ADS-B</span>, como exige F.2.3. Para borrarla necesitas una segunda pulsación, tras el aviso <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
+    <li><strong>El Go impide guardar una dirección que contradiga a Bravo.</strong> Mientras Bravo identifique tu transpondedor, rechaza cualquier otra dirección que escribas en la fila <span class="mono">ADS&#8209;B</span>, como exige F.2.3. Para borrarla necesitas una segunda pulsación, tras el aviso <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
   </ul>
 </section>
 
@@ -54,7 +54,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
       <h3>Comprueba la nueva matrícula y pulsa el botón.</h3>
       <p>Con un Tango no necesitas perfiles para cada aeronave con transpondedor. Si Bravo identifica un transpondedor distinto del guardado, el Go muestra un aviso sobre cualquier página, una vez por encendido. En esta pantalla, el Go tiene guardada D-EABC, pero ahora está en D-EFLY.</p>
       <p>Pulsa <span class="mono">ADD</span> para guardar D-EFLY como nueva aeronave y volar con ella. Si el Go ya guarda D-EFLY, el aviso ofrece <span class="mono">USE</span> en su lugar. Si tocas el panel táctil, pasan los 30&nbsp;segundos de la cuenta atrás o Bravo deja de identificar el transpondedor, incluido al despegar, el aviso se cierra sin guardar nada.</p>
-      <p>Sin Bravo, escribe la dirección en la fila <span class="mono">ADS-B</span> del mismo menú. Es la dirección OACI de 24&nbsp;bits de la aeronave: seis dígitos hexadecimales asignados por su Estado de matrícula.</p>
+      <p>Sin Bravo, escribe la dirección en la fila <span class="mono">ADS&#8209;B</span> del mismo menú. Es la dirección OACI de 24&nbsp;bits de la aeronave: seis dígitos hexadecimales asignados por su Estado de matrícula.</p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "aircraft-notice.png", alt: "El aviso BRAVO HEARS: LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, una cuenta atrás CANCELS IN 25 S y las teclas ADD y CLOSE" %>
@@ -101,16 +101,16 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
 </section>
 
 <section>
-  <h2 class="kicker">FLARM y ADS-L a bordo, hoy</h2>
+  <h2 class="kicker">FLARM y ADS&#8209;L a bordo, hoy</h2>
   <h3>Si transmiten la dirección OACI guardada, ya quedan ocultos.</h3>
-  <p>El filtro usa la dirección, no el tipo de radio. Un FLARM configurado con la dirección OACI de la aeronave queda oculto en cuanto el Go guarda esa dirección. Lo mismo ocurre con un equipo ADS-L que la transmita. Así, un Tango puede ocultar tanto el transpondedor como el FLARM de la aeronave del club. Un Go sin Bravo también los oculta si escribes la dirección.</p>
+  <p>El filtro usa la dirección, no el tipo de radio. Un FLARM configurado con la dirección OACI de la aeronave queda oculto en cuanto el Go guarda esa dirección. Lo mismo ocurre con un equipo ADS&#8209;L que la transmita. Así, un Tango puede ocultar tanto el transpondedor como el FLARM de la aeronave del club. Un Go sin Bravo también los oculta si escribes la dirección.</p>
   <p>Un FLARM que transmite su propio identificador FLARM todavía no tiene ese filtro por dirección. En tierra no provoca alertas, porque el Go no evalúa el tráfico hasta que vuelas. Al despegar juntos, se incorpora como miembro de la formación: sin aviso y representado en el cuadrado. Si enciendes el Go en vuelo, puede alertarte de ese FLARM hasta que mantenga su posición relativa durante 6&nbsp;segundos.</p>
 </section>
 
 <section>
   <h2 class="kicker">Lo que viene</h2>
-  <h3>Proponer también el FLARM o ADS-L que llevas a bordo.</h3>
-  <p>La sugerencia de Frank es buena: ofrecer para un equipo FLARM o ADS-L a bordo una propuesta que puedas aceptar con una pulsación, como hace Bravo con el transpondedor. Todavía no lo hemos implementado y no hay una fecha prevista. Gracias, Frank, por plantearlo.</p>
+  <h3>Proponer también el FLARM o ADS&#8209;L que llevas a bordo.</h3>
+  <p>La sugerencia de Frank es buena: ofrecer para un equipo FLARM o ADS&#8209;L a bordo una propuesta que puedas aceptar con una pulsación, como hace Bravo con el transpondedor. Todavía no lo hemos implementado y no hay una fecha prevista. Gracias, Frank, por plantearlo.</p>
 </section>
 
 <section class="band band--tint">
@@ -126,11 +126,11 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <ul class="sources">
     <li>
       <strong>EASA</strong> &middot;
-      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2, F.2.3.
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2, F.2.3.
       <span class="support">La dirección OACI que emite una aeronave con transpondedor, y los ajustes incoherentes que un equipo debe rechazar.</span>
     </li>
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, noviembre de 2026.
       <span class="support">La pregunta de Frank a la que responde este artículo.</span>
     </li>
   </ul>

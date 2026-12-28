@@ -25,10 +25,10 @@ class Content::MarkdownTest < ActiveSupport::TestCase
     assert_equal "Order with code `5GO3A5DD` today.\n", markdown
   end
 
-  test "a question opens its answer, and a no-break space stays a character" do
-    markdown = to_markdown("<details><summary>Is it certified?</summary><p>No, 3&nbsp;km.</p></details>")
+  test "a question opens its answer, a no-break space stays a character, and a non-breaking hyphen becomes ASCII" do
+    markdown = to_markdown("<details><summary>Is ADS&#8209;L certified?</summary><p>No, 3&nbsp;km on ADS&#8209;L.</p></details>")
 
-    assert_equal "**Is it certified?**\n\nNo, 3\u00A0km.\n", markdown
+    assert_equal "**Is ADS-L certified?**\n\nNo, 3\u00A0km on ADS-L.\n", markdown
   end
 
   test "a group a radio shows is named after the radio" do

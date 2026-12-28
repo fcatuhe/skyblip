@@ -11,24 +11,24 @@ card_diagram: cycle
 
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 30 de noviembre de 2026</p>
-  <h1>ADS-L sencillo</h1>
+  <h1>ADS&#8209;L sencillo</h1>
   <p class="lede">Tu Go puede mostrar un planeador FLARM aunque el planeador no pueda verte. Dos gráficos explican por qué: uno muestra quién transmite y quién recibe cada señal, el otro muestra cómo la radio cambia de frecuencia. Después hacemos una petición que permitiría que todos se recibieran entre sí.</p>
 </section>
 
 <section>
-  <h2 class="kicker">Qué hace ADS-L</h2>
+  <h2 class="kicker">Qué hace ADS&#8209;L</h2>
   <h3>Cada aeronave dice dónde está, una vez por segundo.</h3>
-  <p>Un equipo ADS-L lee su posición del GPS y la transmite por radio, normalmente una vez por segundo en vuelo. Cualquier equipo cercano que la reciba puede mostrar la aeronave en su pantalla. El tráfico va directamente de aeronave a aeronave, sin internet. EASA publica el formato, así que cualquiera puede fabricar un equipo que lo use. Para ver los equipos compatibles y la comparación con FLARM y ADS-B, lee <%= link_to_page "ads-l", label: "Qué es el ADS-L" %>.</p>
+  <p>Un equipo ADS&#8209;L lee su posición del GPS y la transmite por radio, normalmente una vez por segundo en vuelo. Cualquier equipo cercano que la reciba puede mostrar la aeronave en su pantalla. El tráfico va directamente de aeronave a aeronave, sin internet. EASA publica el formato, así que cualquiera puede fabricar un equipo que lo use. Para ver los equipos compatibles y la comparación con FLARM y ADS&#8209;B, lee <%= link_to_page "ads-l", label: "Qué es el ADS-L" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Dónde transmite</h2>
   <h3>Dos bandas, tres frecuencias.</h3>
   <ul>
-    <li><strong>La banda M</strong> tiene dos frecuencias, 868,2 y 868,4&nbsp;MHz. FLARM ya transmite ahí, y ADS-L también.</li>
-    <li><strong>La banda O</strong> tiene una frecuencia, 869,525&nbsp;MHz, que se usa a dos velocidades. PilotAware transmite ADS-L ahí a la velocidad lenta. Las estaciones terrestres transmiten ahí un enlace ascendente a la velocidad rápida, con el tráfico que reciben.</li>
+    <li><strong>La banda M</strong> tiene dos frecuencias, 868,2 y 868,4&nbsp;MHz. FLARM ya transmite ahí, y ADS&#8209;L también.</li>
+    <li><strong>La banda O</strong> tiene una frecuencia, 869,525&nbsp;MHz, que se usa a dos velocidades. PilotAware transmite ADS&#8209;L ahí a la velocidad lenta. Las estaciones terrestres transmiten ahí un enlace ascendente a la velocidad rápida, con el tráfico que reciben.</li>
   </ul>
-  <p>La mayoría de los equipos tienen una sola radio, que escucha en una frecuencia y a una velocidad cada vez. Para recibir un mensaje, también tiene que entender su formato, FLARM o ADS-L.</p>
+  <p>La mayoría de los equipos tienen una sola radio, que escucha en una frecuencia y a una velocidad cada vez. Para recibir un mensaje, también tiene que entender su formato, FLARM o ADS&#8209;L.</p>
 </section>
 
 <section>
@@ -56,8 +56,8 @@ card_diagram: cycle
             o: { sends: [ "enlace rápido" ], hears: [ "ADS-L lento" ] } }
         ] %>
   <ul>
-    <li><strong>Un Go y un planeador FLARM no se reciben por igual.</strong> El Go recibe FLARM. La mayoría de los equipos FLARM reciben el ADS-L poco o nada, así que puede que el planeador no vea el Go.</li>
-    <li><strong>PilotAware y la banda M no se cruzan.</strong> Los dos pueden hablar ADS-L, pero PilotAware transmite en la banda O, y FLARM y el Go en la banda M.</li>
+    <li><strong>Un Go y un planeador FLARM no se reciben por igual.</strong> El Go recibe FLARM. La mayoría de los equipos FLARM reciben el ADS&#8209;L poco o nada, así que puede que el planeador no vea el Go.</li>
+    <li><strong>PilotAware y la banda M no se cruzan.</strong> Los dos pueden hablar ADS&#8209;L, pero PilotAware transmite en la banda O, y FLARM y el Go en la banda M.</li>
     <li><strong>Una estación de enlace ascendente puede cubrir el hueco.</strong> Donde la hay, recibe las dos bandas y retransmite el tráfico a la velocidad rápida, que el Go recibe.</li>
   </ul>
 </section>
@@ -66,7 +66,7 @@ card_diagram: cycle
   <h2 class="kicker">Dos frecuencias, una radio</h2>
   <h3>En la banda M, los mensajes alternan entre 868,2 y 868,4&nbsp;MHz.</h3>
   <p>FLARM transmite cada posición dos veces en el mismo segundo: primero en 868,2&nbsp;MHz y después otra vez en 868,4&nbsp;MHz. Un equipo FLARM con una sola radio sigue el mismo recorrido, así que siempre recibe una de las dos copias.</p>
-  <p>ADS-L transmite cada posición una sola vez y cambia de frecuencia de un mensaje al siguiente. La especificación no dice en qué momento del segundo. Si ADS-L transmite al ritmo de FLARM, cada posición llega donde está escuchando un receptor de una sola radio. Si transmite en cualquier momento, cerca de la mitad llegan a la otra frecuencia y se pierden. Por eso hoy el Go solo recibe parte del ADS-L que lo rodea. Esperamos que el Issue&nbsp;3 de ADS-L ponga de acuerdo a todos los fabricantes en unos tiempos equivalentes a los de FLARM en la banda M.</p>
+  <p>ADS&#8209;L transmite cada posición una sola vez y cambia de frecuencia de un mensaje al siguiente. La especificación no dice en qué momento del segundo. Si ADS&#8209;L transmite al ritmo de FLARM, cada posición llega donde está escuchando un receptor de una sola radio. Si transmite en cualquier momento, cerca de la mitad llegan a la otra frecuencia y se pierden. Por eso hoy el Go solo recibe parte del ADS&#8209;L que lo rodea. Esperamos que el Issue&nbsp;3 de ADS&#8209;L ponga de acuerdo a todos los fabricantes en unos tiempos equivalentes a los de FLARM en la banda M.</p>
   <%= render "shared/alternation", id: "m-band-alternation", separator: ",",
         title: "Dos segundos en la banda M",
         description: "Durante dos segundos, un receptor de una sola radio escucha en 868,2 MHz en la primera mitad de cada segundo y en 868,4 MHz en la segunda mitad, como FLARM. FLARM transmite cada posición en las dos frecuencias, así que siempre se recibe. ADS-L al ritmo de FLARM transmite en 868,2 MHz al principio del segundo par y en 868,4 MHz al final del segundo impar, y las dos se reciben. ADS-L en cualquier momento transmite en 868,4 MHz al principio del segundo impar, mientras el receptor está en 868,2 MHz, así que esa posición se pierde.",
@@ -89,7 +89,7 @@ card_diagram: cycle
       <tbody>
         <tr><th>Posición</th><td>dónde estoy, a qué altura, hacia dónde y a qué velocidad</td><td>cada segundo en vuelo, cada 10&nbsp;s en tierra</td><td>Banda M, alternando de frecuencia. PilotAware: banda O, lenta</td></tr>
         <tr><th>Status</th><td>qué puede recibir mi equipo</td><td>al menos cada 20&nbsp;s. El Go lo envía cada 10&nbsp;s aproximadamente</td><td>Banda M, alternando de frecuencia</td></tr>
-        <tr><th>Indicativo</th><td>quién soy. El Go lo envía en un mensaje aparte, porque ADS-L aún no tiene indicativo</td><td>cada 10&nbsp;s aproximadamente</td><td>868,4&nbsp;MHz</td></tr>
+        <tr><th>Indicativo</th><td>quién soy. El Go lo envía en un mensaje aparte, porque ADS&#8209;L aún no tiene indicativo</td><td>cada 10&nbsp;s aproximadamente</td><td>868,4&nbsp;MHz</td></tr>
         <tr><th>Enlace ascendente</th><td>tráfico y, en algunas estaciones, meteorología, enviados por una estación terrestre. El Go usa el tráfico</td><td>en su propio intervalo cada segundo, donde hay una estación</td><td>Banda O, rápida</td></tr>
       </tbody>
     </table>
@@ -98,22 +98,22 @@ card_diagram: cycle
 
 <section>
   <h2 class="kicker">Por qué un Go recibe FLARM</h2>
-  <h3>En la banda M, ADS-L usa los ajustes de radio de FLARM.</h3>
-  <p>En la banda M, ADS-L usa las frecuencias, la velocidad y la modulación de FLARM. Los dos formatos empiezan con patrones que comienzan igual, así que un <%= link_to_page "skyblip-go", label: "skyBlip Go" %> espera ese inicio común y reconoce cualquiera de los dos formatos sin resintonizar. Muchas radios FLARM actuales descartan los mensajes ADS-L antes de que el software los vea.</p>
+  <h3>En la banda M, ADS&#8209;L usa los ajustes de radio de FLARM.</h3>
+  <p>En la banda M, ADS&#8209;L usa las frecuencias, la velocidad y la modulación de FLARM. Los dos formatos empiezan con patrones que comienzan igual, así que un <%= link_to_page "skyblip-go", label: "skyBlip Go" %> espera ese inicio común y reconoce cualquiera de los dos formatos sin resintonizar. Muchas radios FLARM actuales descartan los mensajes ADS&#8209;L antes de que el software los vea.</p>
 </section>
 
 <section>
   <h2 class="kicker">Europa continental y el Reino Unido</h2>
   <h3>Los pilotos se encuentran en bandas distintas.</h3>
-  <p>En Europa continental, la mayoría de los planeadores llevan FLARM, en la banda M. Los equipos ADS-L como el Go también transmiten ahí, así que la banda M es donde los pilotos pueden encontrarse.</p>
+  <p>En Europa continental, la mayoría de los planeadores llevan FLARM, en la banda M. Los equipos ADS&#8209;L como el Go también transmiten ahí, así que la banda M es donde los pilotos pueden encontrarse.</p>
   <p>En el Reino Unido, muchas aeronaves ligeras llevan PilotAware, en la banda O, mientras que los planeadores llevan FLARM, en la banda M. Las aeronaves en bandas distintas solo se ven a través de una estación terrestre, o con un equipo que escuche las dos bandas.</p>
 </section>
 
 <section>
   <h2 class="kicker">Nuestra propuesta para Europa continental</h2>
-  <h3>Una petición: transmitir ADS-L al ritmo de FLARM.</h3>
-  <p>Todos los equipos ADS-L deberían transmitir su posición en 868,2&nbsp;MHz entre 450 y 820&nbsp;ms después del inicio del segundo, o en 868,4&nbsp;MHz entre 830 y 1000&nbsp;ms, alternando de frecuencia de una posición a la siguiente. Un receptor de una sola radio escucha entonces en 868,2&nbsp;MHz de 450 a 820&nbsp;ms, y en 868,4&nbsp;MHz de 830 a 1200&nbsp;ms, porque la segunda copia de FLARM sigue llegando hasta los 1200&nbsp;ms.</p>
-  <p>La especificación ya permite que el emisor elija la frecuencia, siempre que alterne, así que esto no exige cambiar ADS-L. Así, cada posición ADS-L llega donde escuchan los receptores de una sola radio, como muestra el segundo gráfico. También conviene a los equipos FLARM. Podrían transmitir ADS-L en las ventanas que ya usan y, si la radio lo permite, recibir ADS-L en la frecuencia en la que ya están escuchando, sin renunciar a nada de la recepción FLARM.</p>
+  <h3>Una petición: transmitir ADS&#8209;L al ritmo de FLARM.</h3>
+  <p>Todos los equipos ADS&#8209;L deberían transmitir su posición en 868,2&nbsp;MHz entre 450 y 820&nbsp;ms después del inicio del segundo, o en 868,4&nbsp;MHz entre 830 y 1000&nbsp;ms, alternando de frecuencia de una posición a la siguiente. Un receptor de una sola radio escucha entonces en 868,2&nbsp;MHz de 450 a 820&nbsp;ms, y en 868,4&nbsp;MHz de 830 a 1200&nbsp;ms, porque la segunda copia de FLARM sigue llegando hasta los 1200&nbsp;ms.</p>
+  <p>La especificación ya permite que el emisor elija la frecuencia, siempre que alterne, así que esto no exige cambiar ADS&#8209;L. Así, cada posición ADS&#8209;L llega donde escuchan los receptores de una sola radio, como muestra el segundo gráfico. También conviene a los equipos FLARM. Podrían transmitir ADS&#8209;L en las ventanas que ya usan y, si la radio lo permite, recibir ADS&#8209;L en la frecuencia en la que ya están escuchando, sin renunciar a nada de la recepción FLARM.</p>
 </section>
 
 <section class="band band--tint">
@@ -128,20 +128,20 @@ card_diagram: cycle
   <h2 class="kicker">Fuentes</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, de C.1 a C.5, G.1.16 y G.2.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue 2</a>, de C.1 a C.5, G.1.16 y G.2.
       <span class="support">La banda M y los canales lento y rápido de la banda O, la regla de alternancia, la frecuencia de las posiciones y los cuatro niveles de recepción.</span>
     </li>
     <li>
-      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, consultada el 30 de noviembre de 2026.
-      <span class="support">La transmisión ADS-L por licencia o de serie, y la recepción de ADS-L, que «normalmente no es posible o solo lo es de forma limitada» en los equipos con una sola radio.</span>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS&#8209;L and FASST-CH</a>, consultada el 30 de noviembre de 2026.
+      <span class="support">La transmisión ADS&#8209;L por licencia o de serie, y la recepción de ADS&#8209;L, que «normalmente no es posible o solo lo es de forma limitada» en los equipos con una sola radio.</span>
     </li>
     <li>
-      <strong>XC Tracer</strong> &middot; <a href="https://www.xctracer.com/en/post/ads-l-an-analysis">ADS-L: an analysis</a>, consultada el 30 de noviembre de 2026.
-      <span class="support">El ADS-L, «descartado a nivel de radio por muchos receptores FLARM actuales», y cerca de la mitad perdido solo por la frecuencia.</span>
+      <strong>XC Tracer</strong> &middot; <a href="https://www.xctracer.com/en/post/ads-l-an-analysis">ADS&#8209;L: an analysis</a>, consultada el 30 de noviembre de 2026.
+      <span class="support">El ADS&#8209;L, «descartado a nivel de radio por muchos receptores FLARM actuales», y cerca de la mitad perdido solo por la frecuencia.</span>
     </li>
     <li>
-      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> y <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 de abril de 2026.
-      <span class="support">El FX en 869,525&nbsp;MHz, que ve y transmite ADS-L en la banda O.</span>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> y <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS&#8209;L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 de abril de 2026.
+      <span class="support">El FX en 869,525&nbsp;MHz, que ve y transmite ADS&#8209;L en la banda O.</span>
     </li>
     <li>
       <strong>Open Glider Network</strong> &middot; <a href="https://github.com/lyusupov/SoftRF/blob/master/software/firmware/source/libraries/OGN/freqplan.h">freqplan.h</a>, tal como se incluye en SoftRF, y Moshe Braner en <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a>.

@@ -14,7 +14,7 @@ updated_on: "2026-12-06"
 
 <section id="on-board" class="band band--tint">
   <h2 class="section-title">In the cockpit: show traffic on the aircraft&rsquo;s display</h2>
-  <p>skyBlip Panel will mount behind the instrument panel. It will run on aircraft power and have no screen of its own. It will transmit your position and receive traffic in ADS-L, the European standard for sharing position by radio. Traffic will appear on a cockpit display such as a Garmin G3X or Dynon SkyView. Panel will send traffic over a serial cable, Bluetooth or Wi-Fi.</p>
+  <p>skyBlip Panel will mount behind the instrument panel. It will run on aircraft power and have no screen of its own. It will transmit your position and receive traffic in ADS&#8209;L, the European standard for sharing position by radio. Traffic will appear on a cockpit display such as a Garmin G3X or Dynon SkyView. Panel will send traffic over a serial cable, Bluetooth or Wi&#8209;Fi.</p>
   <p>Panel will use a LilyGO T-Beam Supreme board and a MAX3232 RS-232 adapter.</p>
   <figure class="shot shot--photo">
     <%= pages_image_tag "skyblip-panel-board.avif", alt: "The skyBlip Panel board in its case, with its antenna." %>
@@ -23,12 +23,12 @@ updated_on: "2026-12-06"
 
 <section id="on-the-ground" class="band">
   <h2 class="section-title">On the ground: relay traffic and weather around an airfield</h2>
-  <p>We&rsquo;re refining the skyPost stations with their first users. A skyPost station will receive ADS-B, and the Remote ID that drones and model aircraft broadcast. It will add traffic from the Open Glider Network (OGN) and airfield weather: the altimeter setting (QNH), the latest observation (METAR) and the forecast (TAF). It will relay these over ADS-L to skyBlip Go devices in range.</p>
+  <p>We&rsquo;re refining the skyPost stations with their first users. A skyPost station will receive ADS&#8209;B, and the Remote ID that drones and model aircraft broadcast. It will add traffic from the Open Glider Network (OGN) and airfield weather: the altimeter setting (QNH), the latest observation (METAR) and the forecast (TAF). It will relay these over ADS&#8209;L to skyBlip Go devices in range.</p>
   <h3 id="helio">skyPost Helio</h3>
-  <p>Helio will mount on a mast in a weatherproof case. It will run on solar power and receive ADS-B, ADS-L and FLARM, a position-sharing system widely used in gliding. It will use a LilyGO T-Beam Supreme board, an Ebyte E80-900MBL receiver and a LilyGO T-Solar kit.</p>
+  <p>Helio will mount on a mast in a weatherproof case. It will run on solar power and receive ADS&#8209;B, ADS&#8209;L and FLARM, a position-sharing system widely used in gliding. It will use a LilyGO T-Beam Supreme board, an Ebyte E80-900MBL receiver and a LilyGO T-Solar kit.</p>
   <p class="note"><%= link_to "Install or look after a skyPost Deck station", briefing_skypost_root_path %>.</p>
   <h3 id="bridge">skyPost Bridge</h3>
-  <p>Bridge will work alongside existing OGN, PiAware or adsb.lol stations. It will relay the traffic they already receive in ADS-L without changing their data feeds. It will use a LilyGO T-Beam Supreme board.</p>
+  <p>Bridge will work alongside existing OGN, PiAware or adsb.lol stations. It will relay the traffic they already receive in ADS&#8209;L without changing their data feeds. It will use a LilyGO T-Beam Supreme board.</p>
   <p><%= link_to_page "buy", label: "See the hardware you can use today" %> · <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", id: "bravo" %> · <%= link_to_page "skyblip-tango", label: "skyBlip Tango", id: "tango" %></p>
 </section>
 
@@ -43,9 +43,9 @@ updated_on: "2026-12-06"
       </thead>
       <tbody>
         <tr><th scope="row">Processor</th><td>Nordic nRF54LM20A</td><td>It runs at 128&nbsp;MHz with 512&nbsp;KB of RAM and up to 66 GPIO, enough for two or three radios. Its native USB lets a UF2 bootloader run on the chip itself, as on today&rsquo;s nRF52840 boards, with no bridge chip: copy a file to the device to reinstall it. We haven&rsquo;t found a UF2 bootloader for the nRF54 yet.</td></tr>
-        <tr><th scope="row">ADS-L radio</th><td>Semtech LR2021 at 868&nbsp;MHz</td><td>Send and receive ADS-L. The datasheet lists 27&nbsp;mA when transmitting at +14&nbsp;dBm.</td></tr>
-        <tr><th scope="row">ADS-B receiver</th><td>Second LR2021 at 1090&nbsp;MHz</td><td>Bravo already uses this chip to receive ADS-B at 1090&nbsp;MHz. That is outside the specified 150 to 960&nbsp;MHz range. We&rsquo;d ask for a receive circuit with measured performance at 1090&nbsp;MHz.</td></tr>
-        <tr><th scope="row">Optional third radio</th><td>Third LR2021 in the 868&nbsp;MHz band</td><td>Try listening on the other ADS-L channel or for messages from the ground, including while the first radio transmits. We haven&rsquo;t measured how much this would help.</td></tr>
+        <tr><th scope="row">ADS&#8209;L radio</th><td>Semtech LR2021 at 868&nbsp;MHz</td><td>Send and receive ADS&#8209;L. The datasheet lists 27&nbsp;mA when transmitting at +14&nbsp;dBm.</td></tr>
+        <tr><th scope="row">ADS&#8209;B receiver</th><td>Second LR2021 at 1090&nbsp;MHz</td><td>Bravo already uses this chip to receive ADS&#8209;B at 1090&nbsp;MHz. That is outside the specified 150 to 960&nbsp;MHz range. We&rsquo;d ask for a receive circuit with measured performance at 1090&nbsp;MHz.</td></tr>
+        <tr><th scope="row">Optional third radio</th><td>Third LR2021 in the 868&nbsp;MHz band</td><td>Try listening on the other ADS&#8209;L channel or for messages from the ground, including while the first radio transmits. We haven&rsquo;t measured how much this would help.</td></tr>
         <tr><th scope="row">Satellite positioning</th><td>u-blox NEO-F10N or MAX-M10S</td><td>The NEO-F10N tracks two bands, L1 and L5, at 21&nbsp;mA. The L1-only MAX-M10S draws about 12&nbsp;mA while tracking.</td></tr>
         <tr><th scope="row">Air pressure</th><td>Goertek SPA06-003, as on the X1, or Bosch BMP581</td><td>Both match or beat the MS5611 that open-source varios use. The SPA06-003 reads 0.3&nbsp;Pa RMS at 64x, the BMP581 0.08&nbsp;Pa at its highest setting. Both are accurate to &plusmn;0.3&nbsp;hPa.</td></tr>
         <tr><th scope="row">Motion</th><td>ST LSM6DSV16X</td><td>Motion can wake the processor. The accelerometer alone draws 17 to 20&nbsp;&micro;A in low-power mode.</td></tr>
@@ -56,7 +56,7 @@ updated_on: "2026-12-06"
     </table>
   </div>
 
-  <p>From datasheets, we estimate a draw of about 41&nbsp;mA with two radios and 48&nbsp;mA with three, at the datasheets&rsquo; 3.0 to 3.3&nbsp;V. The sum counts the NEO-F10N tracking at 21&nbsp;mA. Each 868&nbsp;MHz receiver counts 5.7&nbsp;mA in FSK on its DC-DC converter. The 1090&nbsp;MHz receiver counts 7.9&nbsp;mA, the LR2021&rsquo;s figure for 2&nbsp;Mbps MSK, the closest to ADS-B. Each radio&rsquo;s oscillator adds 1.5&nbsp;mA. The processor counts about 2&nbsp;mA and a Bluetooth link about 1&nbsp;mA. The sensors and a memory LCD stay under 0.5&nbsp;mA, and transmitting under 0.1&nbsp;mA. The MAX-M10S would save about 9&nbsp;mA. We haven&rsquo;t measured any of these figures on a board.</p>
+  <p>From datasheets, we estimate a draw of about 41&nbsp;mA with two radios and 48&nbsp;mA with three, at the datasheets&rsquo; 3.0 to 3.3&nbsp;V. The sum counts the NEO-F10N tracking at 21&nbsp;mA. Each 868&nbsp;MHz receiver counts 5.7&nbsp;mA in FSK on its DC-DC converter. The 1090&nbsp;MHz receiver counts 7.9&nbsp;mA, the LR2021&rsquo;s figure for 2&nbsp;Mbps MSK, the closest to ADS&#8209;B. Each radio&rsquo;s oscillator adds 1.5&nbsp;mA. The processor counts about 2&nbsp;mA and a Bluetooth link about 1&nbsp;mA. The sensors and a memory LCD stay under 0.5&nbsp;mA, and transmitting under 0.1&nbsp;mA. The MAX-M10S would save about 9&nbsp;mA. We haven&rsquo;t measured any of these figures on a board.</p>
 
   <p>Connect the satellite receiver&rsquo;s pulse-per-second signal and the sensors&rsquo; interrupt lines to the processor. Share one small antenna, like the Go&rsquo;s, between 868 and 1090&nbsp;MHz through a diplexer, with an option for an external antenna. Give a third radio its own small antenna. Run each radio on its built-in DC-DC converter. Put a 1/4&Prime; threaded insert in the centre of the back, as on the Go+, so the device clicks onto a quick release. Publish the EU declaration of conformity and the Radio Equipment Directive test reports.</p>
 

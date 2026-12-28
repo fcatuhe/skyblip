@@ -79,8 +79,8 @@ updated_on: "2026-12-07"
   </p>
 
   <h3 id="mode-s">Enbart Mode&nbsp;S, <span class="highlight">i hörnet</span>.</h3>
-  <p class="lede">En parkopplad Bravo hör också transpondrar som inte sänder någon position utan bara höjd: Mode&nbsp;S utan ADS-B. Go kan inte placera dem på radarn, så den visar upp till två av dem i övre högra hörnet bredvid ett inramat <span class="mono">S</span>, vart och ett med samma form som på radarn: över, på din höjd eller under dig. Bara luftfartyg inom 610&nbsp;m (2&nbsp;000&nbsp;ft) från din höjd visas, det närmast i höjd först, med ett antal som <span class="mono">+2</span> under för de övriga. Ett mål lämnar hörnet 30&nbsp;s efter att Bravo senast hörde det, eller så snart dess ADS-B placerar det på radarn.</p>
-  <p class="lede">Go skickar det luftfartyg som är närmast din höjd till en kompatibel navigeringsapp via Bluetooth, utan position. Dessa luftfartyg utlöser aldrig någon varning. De visas först när du ställt in ditt eget luftfartygs ADS-B-adress, så att din egen transponder hålls dold. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
+  <p class="lede">En parkopplad Bravo hör också transpondrar som inte sänder någon position utan bara höjd: Mode&nbsp;S utan ADS&#8209;B. Go kan inte placera dem på radarn, så den visar upp till två av dem i övre högra hörnet bredvid ett inramat <span class="mono">S</span>, vart och ett med samma form som på radarn: över, på din höjd eller under dig. Bara luftfartyg inom 610&nbsp;m (2&nbsp;000&nbsp;ft) från din höjd visas, det närmast i höjd först, med ett antal som <span class="mono">+2</span> under för de övriga. Ett mål lämnar hörnet 30&nbsp;s efter att Bravo senast hörde det, eller så snart dess ADS&#8209;B placerar det på radarn.</p>
+  <p class="lede">Go skickar det luftfartyg som är närmast din höjd till en kompatibel navigeringsapp via Bluetooth, utan position. Dessa luftfartyg utlöser aldrig någon varning. De visas först när du ställt in ditt eget luftfartygs ADS&#8209;B-adress, så att din egen transponder hålls dold. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
 
   <div class="feature">
     <div>
@@ -168,7 +168,7 @@ updated_on: "2026-12-07"
       <p>
         Ovanför listan visar en rad status för Go och en annan för en parkopplad Bravo. Varje rad anger batteristatus, antalet satelliter som används för att beräkna positionen och antalet mottagna luftfartyg. När en enhet saknar position eller inte fungerar ersätter ett meddelande antalet satelliter och luftfartyg: <span class="mono">GPS OFF</span>,
         <span class="mono">NO SIGNAL</span>, <span class="mono">NO FIX</span>,
-        <span class="mono">NO LINK</span> eller <span class="mono">RX DOWN</span>. En Bravo som skickar vidare ADS-B behåller sina antal även utan egen position, eftersom dess trafik placeras utifrån Gos position. Radarns övre högra hörn visar samma ord som raden för Bravo.
+        <span class="mono">NO LINK</span> eller <span class="mono">RX DOWN</span>. En Bravo som skickar vidare ADS&#8209;B behåller sina antal även utan egen position, eftersom dess trafik placeras utifrån Gos position. Radarns övre högra hörn visar samma ord som raden för Bravo.
       </p>
       <p>
         Luftfartyg som utlöser varning kommer först, följt av dem inom 300&nbsp;m
@@ -176,14 +176,14 @@ updated_on: "2026-12-07"
       </p>
       <p>
         Bokstaven i början av raden visar varifrån uppgiften kommer.
-        <span class="mono">L</span> för ett ADS-L-meddelande mottaget direkt,
+        <span class="mono">L</span> för ett ADS&#8209;L-meddelande mottaget direkt,
         <span class="mono">F</span> för FLARM-kompatibel trafik,
         <span class="mono">U</span> för ett luftfartyg vidarebefordrat av en markstation,
-        <span class="mono">B</span> för ADS-B mottaget av en parkopplad Bravo, <span class="mono">S</span> för en Mode&nbsp;S-transponder hörd av en parkopplad Bravo, utan position. Upp till två <span class="mono">S</span>-rader ligger högst upp i listan, med två streck i stället för avståndet, ovanför en streckad linje.
+        <span class="mono">B</span> för ADS&#8209;B mottaget av en parkopplad Bravo, <span class="mono">S</span> för en Mode&nbsp;S-transponder hörd av en parkopplad Bravo, utan position. Upp till två <span class="mono">S</span>-rader ligger högst upp i listan, med två streck i stället för avståndet, ovanför en streckad linje.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "NEARBY-sidan: en rad för Go med 92 % batteri, 9 satelliter och 5 mottagna luftfartyg, följt av fem luftfartyg med dem på din höjd först, vart och ett med en bokstav för källan, anropssignal eller radioadress i mindre stil, horisontellt avstånd och relativ höjd" %>
+      <%= screen_image_tag "nearby.png", alt: "NEARBY-sidan: en rad för Go med 92 % batteri, 9 satelliter och 5 mottagna luftfartyg, följt av fem luftfartyg med dem på din höjd först, vart och ett med en bokstav för källan, anropssignal eller radioadress i mindre stil, horisontellt avstånd och relativ höjd" %>
       <figcaption>NEARBY</figcaption>
     </figure>
   </div>
@@ -194,7 +194,7 @@ updated_on: "2026-12-07"
         När Go slutar sända din position fortsätter den ta emot trafik och varna dig. Den fortsätter också mata din navigeringsapp och spela in din flygning. Efter 10&nbsp;s utan att ett sändningskrav uppfylls visar övre vänstra hörnet <span class="mono">NO TX</span>, vitt på svart. På radarn visas <span class="mono">NO TX</span> i dubbel höjd. På sex instrument, G-mätaren och diagnossidorna ligger <span class="mono">NO TX</span> och Bravo-<span class="mono">B</span>-märket på en rad så att rubriker och värden hålls fria, och på Nära visas <span class="mono">NO TX</span> inne i <span class="mono">GO</span>-raden. Medan Go saknar GPS-fix visar sidor som redan anger GPS-läget (<span class="mono">GPS OFF</span>, <span class="mono">NO SIGNAL</span> eller <span class="mono">NO FIX</span>) det läget i stället för att dubblera med <span class="mono">NO TX</span>. Sidor utan GPS-läge, som G-mätaren och sex instrument, visar <span class="mono">NO TX</span>.
       </p>
       <p>
-        Sändningen stoppas så snart ett krav inte uppfylls och återupptas av sig själv när alla krav gäller igen. När Go måste hålla inne positioner i mer än 5&nbsp;s eftersom ingen kan sändas enligt ADS-L fortsätter den försöka och statusmeddelandet går ändå ut. Markeringen ligger kvar tills alla krav varit uppfyllda i 10&nbsp;s. Den kan därför synas kort efter att sändningen återupptagits. Den visas inte över menyer eller frågor. I luften vibrerar Go en gång när markeringen dyker upp, eller vid start om den redan visas. Innan Go fått sin första GPS-position visar radarn mottagarens förlopp i stället. Radiofel kontrolleras redan från start. Orsaken ser du på statussidan (trafikraden visar <span class="mono">TX OFF</span> och orsaken: <span class="mono">RADIO</span>, <span class="mono">GNSS</span>, <span class="mono">FIX</span>, <span class="mono">UTC</span>, <span class="mono">PPS</span> eller <span class="mono">HELD</span>, utan att vänta i 10&nbsp;s), på självtestet (som markerar delen med <span class="mono">NO TX</span>) eller i <%= link_to "Briefing", briefing_root_path %> när enheten är ansluten.
+        Sändningen stoppas så snart ett krav inte uppfylls och återupptas av sig själv när alla krav gäller igen. När Go måste hålla inne positioner i mer än 5&nbsp;s eftersom ingen kan sändas enligt ADS&#8209;L fortsätter den försöka och statusmeddelandet går ändå ut. Markeringen ligger kvar tills alla krav varit uppfyllda i 10&nbsp;s. Den kan därför synas kort efter att sändningen återupptagits. Den visas inte över menyer eller frågor. I luften vibrerar Go en gång när markeringen dyker upp, eller vid start om den redan visas. Innan Go fått sin första GPS-position visar radarn mottagarens förlopp i stället. Radiofel kontrolleras redan från start. Orsaken ser du på statussidan (trafikraden visar <span class="mono">TX OFF</span> och orsaken: <span class="mono">RADIO</span>, <span class="mono">GNSS</span>, <span class="mono">FIX</span>, <span class="mono">UTC</span>, <span class="mono">PPS</span> eller <span class="mono">HELD</span>, utan att vänta i 10&nbsp;s), på självtestet (som markerar delen med <span class="mono">NO TX</span>) eller i <%= link_to "Briefing", briefing_root_path %> när enheten är ansluten.
       </p>
     </div>
     <figure class="shot">

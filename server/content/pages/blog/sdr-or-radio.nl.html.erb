@@ -18,9 +18,9 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 <section>
   <h2 class="kicker">Hoe ze luisteren</h2>
   <h3>Een Stratux luistert over een hele band. Een toegewijde chip luistert op één kanaal tegelijk.</h3>
-  <p>Een SDR, of software-defined radio, zet een stuk van de radioband om in een stroom ruwe samples. Een RTL-SDR USB-dongel kan ongeveer 2,5&nbsp;MHz tegelijk samplen. In een Stratux leest een kleine computer, een Raspberry Pi, die stroom via USB uit en zoekt en decodeert de berichten in software. Eén dongel hoort beide FLARM-kanalen en pikt tegelijk OGN, PilotAware, FANET en ADS-L op. Een software-update kan een ander protocol binnen dezelfde band toevoegen. Met de ruwe samples zie je bovendien alle activiteit op de band wanneer je een zender test.</p>
-  <p>Dat stuk spectrum is niet breed genoeg om zowel 868&nbsp;MHz als 1090&nbsp;MHz voor ADS-B te dekken. Ze liggen 222&nbsp;MHz uit elkaar, dus een Stratux die SDR&rsquo;s gebruikt voor beide heeft voor elke band een eigen dongel nodig. Met de juiste radio ontvangt hij ook UAT, de ADS-B-verbinding op 978&nbsp;MHz. Hij stuurt verkeer via wifi in GDL&nbsp;90, een formaat dat de meeste navigatie-apps lezen.</p>
-  <p>Een toegewijde chip filtert het signaal en zet het om in pakketten voordat het naar de processor gaat. De Go gebruikt een Semtech SX1262 op 868&nbsp;MHz om FLARM en ADS-L te ontvangen en ADS-L uit te zenden. <%= link_to_page "skyblip-bravo", label: "Bravo" %> gebruikt een Semtech LR2021 om ADS-B op 1090&nbsp;MHz te ontvangen. Smal filteren helpt ook wanneer sterke nabije signalen een breedbandontvanger zouden overbelasten. Een RTL-SDR heeft geen zender. Een Stratux heeft een andere radio nodig, zoals een T-Beam-bordje, om te zenden.</p>
+  <p>Een SDR, of software-defined radio, zet een stuk van de radioband om in een stroom ruwe samples. Een RTL-SDR USB-dongel kan ongeveer 2,5&nbsp;MHz tegelijk samplen. In een Stratux leest een kleine computer, een Raspberry Pi, die stroom via USB uit en zoekt en decodeert de berichten in software. Eén dongel hoort beide FLARM-kanalen en pikt tegelijk OGN, PilotAware, FANET en ADS&#8209;L op. Een software-update kan een ander protocol binnen dezelfde band toevoegen. Met de ruwe samples zie je bovendien alle activiteit op de band wanneer je een zender test.</p>
+  <p>Dat stuk spectrum is niet breed genoeg om zowel 868&nbsp;MHz als 1090&nbsp;MHz voor ADS&#8209;B te dekken. Ze liggen 222&nbsp;MHz uit elkaar, dus een Stratux die SDR&rsquo;s gebruikt voor beide heeft voor elke band een eigen dongel nodig. Met de juiste radio ontvangt hij ook UAT, de ADS&#8209;B-verbinding op 978&nbsp;MHz. Hij stuurt verkeer via wifi in GDL&nbsp;90, een formaat dat de meeste navigatie-apps lezen.</p>
+  <p>Een toegewijde chip filtert het signaal en zet het om in pakketten voordat het naar de processor gaat. De Go gebruikt een Semtech SX1262 op 868&nbsp;MHz om FLARM en ADS&#8209;L te ontvangen en ADS&#8209;L uit te zenden. <%= link_to_page "skyblip-bravo", label: "Bravo" %> gebruikt een Semtech LR2021 om ADS&#8209;B op 1090&nbsp;MHz te ontvangen. Smal filteren helpt ook wanneer sterke nabije signalen een breedbandontvanger zouden overbelasten. Een RTL-SDR heeft geen zender. Een Stratux heeft een andere radio nodig, zoals een T-Beam-bordje, om te zenden.</p>
 </section>
 
 <section>
@@ -35,8 +35,8 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <h3>Een Go past in je jaszak en werkt zonder kabel.</h3>
   <p>Dat telt op een paramotor of trike met weinig ruimte voor elektronica, in een zweefvliegtuig zonder geschikte aansluiting, of wanneer je hetzelfde apparaat meeneemt van het ene clubtoestel naar het volgende. De Go heeft een eigen scherm. Hij stuurt verkeer in NMEA-formaat via Bluetooth in plaats van GDL&nbsp;90 via wifi, omdat we bewust de stroomhongerige wifiradio hebben weggelaten. De startersgids van Stratux noemt circa twee minuten opstarttijd. Een vlieger die de Go op de grond testte, meldde dat hij snel opstartte.</p>
   <ul>
-    <li><strong>Go.</strong> Een LilyGO T-Echo met een accu van 850&nbsp;mAh draaide 19&nbsp;uur tot uitschakeling terwijl hij via Bluetooth verbonden was met een Bravo. Dat paar heet een Tango.</li>
-    <li><strong>Go+.</strong> Een T-Echo Plus met een accu van 2.400&nbsp;mAh draaide 49&nbsp;u 59&nbsp;min.</li>
+    <li><strong>Go.</strong> Een LilyGO T&#8209;Echo met een accu van 850&nbsp;mAh draaide 19&nbsp;uur tot uitschakeling terwijl hij via Bluetooth verbonden was met een Bravo. Dat paar heet een Tango.</li>
+    <li><strong>Go+.</strong> Een T&#8209;Echo Plus met een accu van 2.400&nbsp;mAh draaide 49&nbsp;u 59&nbsp;min.</li>
     <li><strong>Bravo.</strong> Een Seeed MeshTracker X1 met een accu van 1.100&nbsp;mAh draaide 31&nbsp;u 52&nbsp;min terwijl hij verbonden was met een Go+.</li>
   </ul>
   <p>Dit waren grondtests. Een Go stuurt zijn positie ongeveer elke tien seconden op de grond en elke seconde in de lucht. Rekening houdend met die extra uitzendingen raamt het werkbankverslag 18&nbsp;u 50&nbsp;min voor de Go in die Tango. Dat is geen vliegmeting. Op basis van de nominale accucapaciteiten en de bovenstaande tijden verbruiken de Go en Bravo samen naar schatting 0,3&nbsp;W bij nominaal 3,7&nbsp;V. De schatting van 4,6&nbsp;W voor Stratux ligt ruwweg vijftien keer zo hoog. Beide opstellingen ontvangen overigens niet hetzelfde verkeer.</p>
@@ -45,13 +45,13 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 <section>
   <h2 class="kicker">Wat zelfbouwers al doen</h2>
   <h3>Ook een Stratux kan toegewijde radio&rsquo;s gebruiken.</h3>
-  <p>Stratux ondersteunt toegewijde trackers via USB, waaronder een T-Beam met OGN-Tracker-firmware, GXAirCom en SoftRF-apparaten. Een paramotor-trikevlieger op ULforum.de wilde minder USB-apparaten en minder verbruik op zijn powerbank. Hij bouwde een &ldquo;Stratux lite&rdquo; op een Raspberry Pi Zero&nbsp;2&nbsp;W met een T-Beam-S3 voor 868&nbsp;MHz en een Ebyte E80 voor ADS-B in plaats van SDR-dongels. Ook wij leerden van SoftRF en de OGN Tracker voordat we <%= link_to_page "blog/skyblip-softrf-stratux", label: "onze eigen firmware schreven" %>.</p>
+  <p>Stratux ondersteunt toegewijde trackers via USB, waaronder een T-Beam met OGN-Tracker-firmware, GXAirCom en SoftRF-apparaten. Een paramotor-trikevlieger op ULforum.de wilde minder USB-apparaten en minder verbruik op zijn powerbank. Hij bouwde een &ldquo;Stratux lite&rdquo; op een Raspberry Pi Zero&nbsp;2&nbsp;W met een T-Beam-S3 voor 868&nbsp;MHz en een Ebyte E80 voor ADS&#8209;B in plaats van SDR-dongels. Ook wij leerden van SoftRF en de OGN Tracker voordat we <%= link_to_page "blog/skyblip-softrf-stratux", label: "onze eigen firmware schreven" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Met beide vliegen</h2>
-  <h3>Houd de Stratux voor ontvangst en voeg de Go toe voor ADS-L.</h3>
-  <p>Na het testen van een Go schreef een andere vlieger op ULforum.de dat die zijn Stratux als ontvanger niet zou vervangen, maar dat hij hem wel als extra zender zou meenemen. Zijn opstelling dekte al Mode&nbsp;S en ADS-B Out, plus OGN en FLARM via Stratux. De Go voegt ADS-L toe. Op zijn eigen accu blijft hij uitzenden en kan hij op zijn eigen scherm nog waarschuwen als de Stratux of tablet zonder stroom valt.</p>
+  <h3>Houd de Stratux voor ontvangst en voeg de Go toe voor ADS&#8209;L.</h3>
+  <p>Na het testen van een Go schreef een andere vlieger op ULforum.de dat die zijn Stratux als ontvanger niet zou vervangen, maar dat hij hem wel als extra zender zou meenemen. Zijn opstelling dekte al Mode&nbsp;S en ADS&#8209;B Out, plus OGN en FLARM via Stratux. De Go voegt ADS&#8209;L toe. Op zijn eigen accu blijft hij uitzenden en kan hij op zijn eigen scherm nog waarschuwen als de Stratux of tablet zonder stroom valt.</p>
   <p>Heeft je vliegtuig een transponder, <%= link_to_page "blog/own-aircraft", label: "stel dan op de Go het ICAO-adres van het toestel in".html_safe %>, de zescijferige hex-code die het identificeert. Vul hetzelfde adres in onder <strong>Ownship Mode S/OGN Codes</strong> in Stratux, zodat die de Go herkent als je eigen toestel in plaats van nabij verkeer. Het filter controleert het adres ongeacht welke radio het ontving. <%= link_to_page "compare", anchor: "together", label: "Andere manieren om verkeersapparaten te combineren" %>.</p>
 </section>
 
@@ -87,7 +87,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
       <span class="support">De drie looptijden en de geraamde vliegduur van de Go.</span>
     </li>
     <li>
-      <strong>ULforum.de</strong> &middot; Stratux Europe Edition: <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-167.html#post_175455">9 juli 2026</a> en <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-168.html#post_175987">13 november 2026</a>. <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072">ADS-L auf Hardware ab 68 &euro;</a>, 29 november 2026.
+      <strong>ULforum.de</strong> &middot; Stratux Europe Edition: <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-167.html#post_175455">9 juli 2026</a> en <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-168.html#post_175987">13 november 2026</a>. <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072">ADS&#8209;L auf Hardware ab 68 &euro;</a>, 29 november 2026.
       <span class="support">De bouw van de &ldquo;Stratux lite&rdquo; en de grondtest door een vlieger die beide apparaten bleef gebruiken.</span>
     </li>
   </ul>

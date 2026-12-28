@@ -5,7 +5,7 @@ fr:
     devices: "Appareils"
     open: "Ouvrir le menu"
     close: "Fermer le menu"
-    have_one: "Vous avez déjà un skyBlip ?"
+    have_one: "Vous avez déjà un skyBlip ?"
     briefing_hint: "Installer, régler, mettre à jour"
   cta:
     prompt: "Envie d'essayer maintenant ou de vous équiper ?"
@@ -29,7 +29,7 @@ fr:
       pad: "pavé tactile"
       reset: "reset"
       button: "bouton"
-    screen: "Écran :"
+    screen: "Écran :"
     screens:
       radar: "Radar"
       nearby: "Nearby"
@@ -119,7 +119,7 @@ fr:
     taxi: "dès 1,5 m/s"
     speed: "Vitesse sol"
   alarm_screen:
-    alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde"
+    alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde"
   advisory_ring:
     title: "L\u2019anneau d\u2019avis"
     description: "Vu de dessus et de côté, le volume autour de votre aéronef : 3 km horizontalement et 300 m au-dessus et en dessous, un cylindre aplati. Un aéronef à l\u2019intérieur déclenche un avis. Un aéronef au-delà de 3 km, un autre à plus de 300 m au-dessus et un autre au sol n\u2019en déclenchent pas."
@@ -135,7 +135,7 @@ fr:
     ground_to_air: "sol-air"
   who_sees_you:
     title: "Qui voit qui avec skyBlip"
-    description: "Votre avion, au centre, en bleu, emporte skyBlip : un Go et un Bravo, qui ensemble reçoivent tout ce trafic et vous le montrent. La couleur d'un aéronef donne sa catégorie FFA : noir pour les équipements historiques, installés à bord : les transpondeurs. Bleu pour l'air-air, en direct entre aéronefs, avec un délai de moins d'une demi-seconde. Vert pour le sol-air, par un relais au sol, avec un délai de 2 à 10 secondes. À droite, les avions. Historiques, en noir : l'avion en Mode S seul, dont vous ne voyez que l'altitude, et l'avion en ADS-B, que vous voyez. La plupart des avions ont un transpondeur Mode S, que le Bravo capte : vous voyez leur altitude seule. Air-air, en bleu : l'avion qui émet en ADS-B et échange aussi en ADS-L avec vous, et l'avion équipé d'un Go, en ADS-L dans les deux sens, avec en plus son Mode S. Sol-air, en vert : l'avion équipé d'une application connectée, par exemple SafeSky, qui passe par le réseau mobile et une antenne 4G. Son Mode S vous donne son altitude. À gauche, les solutions air-air d'aujourd'hui, en bleu : les planeurs, monoplaces et biplaces, en FLARM, que le Go reçoit en direct, et en OGN, puis les ULM et le vol libre : ULM pendulaires, motorisés, parapentes et deltas sans moteur, tous en FANET. Tous ces aéronefs sont tournés vers votre avion. Les signaux FLARM, OGN et FANET sont captés par une station OGN au sol. Pour les trois, le passage à l'ADS-L, dans les deux sens, est prévu avec l'Issue 3, dont un premier projet est attendu début 2027. Au sol, l'antenne 4G, les récepteurs et la station sol ADS-L skyPost, en conception, sont reliés par fibre optique, sous terre, aux serveurs de la base de trafic en ligne, en quasi temps réel. La station capte aussi le Remote ID des modèles réduits et des drones, que vous ne voyez qu'à travers son relais, en sol-air. Elle vous relaie par radio en ADS-L le trafic, les informations de vol et la météo. Un trafic relayé de plus de 10 secondes n'est ni retransmis ni affiché. C'est utile aux abords des aéroclubs et des terrains d'aéromodélisme."
+    description: "Votre avion, au centre, en bleu, emporte skyBlip : un Go et un Bravo, qui ensemble reçoivent tout ce trafic et vous le montrent. La couleur d'un aéronef donne sa catégorie FFA : noir pour les équipements historiques, installés à bord : les transpondeurs. Bleu pour l'air-air, en direct entre aéronefs, avec un délai de moins d'une demi-seconde. Vert pour le sol-air, par un relais au sol, avec un délai de 2 à 10 secondes. À droite, les avions. Historiques, en noir : l'avion en Mode S seul, dont vous ne voyez que l'altitude, et l'avion en ADS-B, que vous voyez. La plupart des avions ont un transpondeur Mode S, que le Bravo capte : vous voyez leur altitude seule. Air-air, en bleu : l'avion qui émet en ADS-B et échange aussi en ADS-L avec vous, et l'avion équipé d'un Go, en ADS-L dans les deux sens, avec en plus son Mode S. Sol-air, en vert : l'avion équipé d'une application connectée, par exemple SafeSky, qui passe par le réseau mobile et une antenne 4G. Son Mode S vous donne son altitude. À gauche, les solutions air-air d'aujourd'hui, en bleu : les planeurs, monoplaces et biplaces, en FLARM, que le Go reçoit en direct, et en OGN, puis les ULM et le vol libre : ULM pendulaires, motorisés, parapentes et deltas sans moteur, tous en FANET. Tous ces aéronefs sont tournés vers votre avion. Les signaux FLARM, OGN et FANET sont captés par une station OGN au sol. Pour les trois, le passage à l'ADS-L, dans les deux sens, est prévu avec l'Issue 3, dont un premier projet est attendu début 2027. Au sol, l'antenne 4G, les récepteurs et la station sol ADS-L skyPost, en conception, sont reliés par fibre optique, sous terre, aux serveurs de la base de trafic en ligne, en quasi temps réel. La station capte aussi le Remote ID des modèles réduits et des drones, que vous ne voyez qu'à travers son relais, en sol-air. Elle vous relaie par radio en ADS-L le trafic, les informations de vol et la météo. Un trafic relayé de plus de 10 secondes n'est ni retransmis ni affiché. C'est utile aux abords des aéroclubs et des terrains d'aéromodélisme."
     gliders: "Planeurs"
     free_flight: ["ULM et", "vol libre"]
     model_aircraft: ["Aéromodélisme", "et drones"]
@@ -152,8 +152,8 @@ fr:
   radio_or_network:
     air:
       title: "Air-air"
-      description: "Par radio, d'aéronef à aéronef. Aujourd'hui, FLARM et ADS-L sont séparés. Avec l'Issue 3 de l'ADS-L, dont un premier projet est attendu début 2027, les boîtiers FLARM devraient recevoir l'ADS-L : avions, ULM, parapentes et planeurs se verraient alors tous en direct, sans rien entre eux. Cela marche loin de toute antenne, sans réseau mobile ni abonnement. En ADS-L, d'aéronef à aéronef, le délai est de moins d'une demi-seconde."
-      target: "cible Issue 3 :"
+      description: "Par radio, d'aéronef à aéronef. Aujourd'hui, FLARM et ADS-L sont séparés. Avec l'Issue 3 de l'ADS-L, dont un premier projet est attendu début 2027, les boîtiers FLARM devraient recevoir l'ADS-L : avions, ULM, parapentes et planeurs se verraient alors tous en direct, sans rien entre eux. Cela marche loin de toute antenne, sans réseau mobile ni abonnement. En ADS-L, d'aéronef à aéronef, le délai est de moins d'une demi-seconde."
+      target: "cible Issue 3 :"
       interoperable: "tous interopérables"
       flarm_compatible: "FLARM compatible ADS-L"
       far: "loin de toute antenne"
@@ -162,7 +162,7 @@ fr:
       delay_source: "ADS-L, d'aéronef à aéronef"
     ground:
       title: "Sol-air"
-      description: "Une application sur le téléphone, dans le cockpit, passe par toute une chaîne : une antenne 4G ou 5G, le réseau de l'opérateur, internet, des serveurs et une base de trafic en ligne, puis le même chemin en sens inverse jusqu'au téléphone de l'autre avion. Une station sol échange par une liaison internet avec la même base, dans les deux sens. Par radio, sans téléphone, elle reçoit l'ADS-L d'un avion qui émet en ADS-L, en orange, et lui relaie le trafic de la base en ADS-L. Par la station ou par internet, le délai est de 2 à 10 secondes. Une position de plus de 10 secondes n'est ni retransmise ni affichée."
+      description: "Une application sur le téléphone, dans le cockpit, passe par toute une chaîne : une antenne 4G ou 5G, le réseau de l'opérateur, internet, des serveurs et une base de trafic en ligne, puis le même chemin en sens inverse jusqu'au téléphone de l'autre avion. Une station sol échange par une liaison internet avec la même base, dans les deux sens. Par radio, sans téléphone, elle reçoit l'ADS-L d'un avion qui émet en ADS-L, en orange, et lui relaie le trafic de la base en ADS-L. Par la station ou par internet, le délai est de 2 à 10 secondes. Une position de plus de 10 secondes n'est ni retransmise ni affichée."
       database: ["base de trafic", "en ligne"]
       servers: "serveurs"
       internet: "internet"
@@ -174,8 +174,8 @@ fr:
       delay_source: "par la station ou par internet"
   to_your_app:
     title: "Tout le trafic, réuni par skyBlip, vers votre application"
-    description: "Au centre, skyBlip : un Go et un Bravo, qui ensemble reçoivent tout le trafic autour de vous. Les planeurs en FLARM, que le Go reçoit. Les ULM et les parapentes en ADS-L, dans les deux sens. Les avions en ADS-B, que le Bravo reçoit. Les avions équipés d'un Go, en ADS-L dans les deux sens. La station sol skyPost, en conception, qui relaie en ADS-L le trafic, les informations de vol et la météo. Le Go envoie tout ce trafic en Bluetooth à l'application de navigation du pilote sur sa tablette : par exemple SDVFR Next, comme ici, ou SkyDemon, EasyVFR et d'autres."
-    image_alt: "SDVFR Next sur la tablette : la carte avec le trafic reçu du Go, chaque aéronef accompagné de son indicatif."
+    description: "Au centre, skyBlip : un Go et un Bravo, qui ensemble reçoivent tout le trafic autour de vous. Les planeurs en FLARM, que le Go reçoit. Les ULM et les parapentes en ADS-L, dans les deux sens. Les avions en ADS-B, que le Bravo reçoit. Les avions équipés d'un Go, en ADS-L dans les deux sens. La station sol skyPost, en conception, qui relaie en ADS-L le trafic, les informations de vol et la météo. Le Go envoie tout ce trafic en Bluetooth à l'application de navigation du pilote sur sa tablette : par exemple SDVFR Next, comme ici, ou SkyDemon, EasyVFR et d'autres."
+    image_alt: "SDVFR Next sur la tablette : la carte avec le trafic reçu du Go, chaque aéronef accompagné de son indicatif."
     example: "exemple\u00A0: SDVFR Next"
   battery_budget:
     title: "Autonomie sur batterie"
@@ -328,8 +328,8 @@ fr:
     tx_adsl: "TX ADS-L"
     same_icao: "Même adresse OACI sur les deux couches = une seule cible"
   protocol_layers:
-    title: "Architecture air-air : six protocoles aujourd\u2019hui, un seul protocole ADS-L en cible"
-    description: "Le volet du haut montre les silos verticaux actuels en air-air : FLARM, FANET, OGN Tracker, PilotAware, SoftRF et skyBlip associent chacun une couche application spécifique en haut à un protocole radio 868 MHz distinct en dessous. Le volet du bas montre la cible : les six applications spécifiques restent intactes en haut, toutes reliées à un seul protocole ouvert ADS-L commun en dessous."
+    title: "Architecture air-air : six protocoles aujourd\u2019hui, un seul protocole ADS-L en cible"
+    description: "Le volet du haut montre les silos verticaux actuels en air-air : FLARM, FANET, OGN Tracker, PilotAware, SoftRF et skyBlip associent chacun une couche application spécifique en haut à un protocole radio 868 MHz distinct en dessous. Le volet du bas montre la cible : les six applications spécifiques restent intactes en haut, toutes reliées à un seul protocole ouvert ADS-L commun en dessous."
     compact_today: "Aujourd\u2019hui"
     compact_target: "Cible"
     compact_silos: "6 protocoles"
@@ -368,14 +368,14 @@ fr:
     proto_softrf: "1 à la fois"
     proto_softrf_sub: "mode manuel"
     proto_skyblip: "+ RX FLARM"
-    today_caption: "Silos verticaux : chaque boîtier est lié à son propre protocole radio"
+    today_caption: "Silos verticaux : chaque boîtier est lié à son propre protocole radio"
     transition: "Unifier le protocole en dessous"
     unified_title: "ADS-L (868 MHz · Issue 3)"
-    unified_subtitle: "Une seule norme air-air ouverte : chaque boîtier entend tous les autres en direct"
+    unified_subtitle: "Une seule norme air-air ouverte : chaque boîtier entend tous les autres en direct"
     target_caption: "Chaque fabricant garde sa couche application et innove sur le produit, pas sur l\u2019enfermement"
   database_layers:
-    title: "Architecture sol-air : plus de 30 sources cloisonnées aujourd\u2019hui, une base ouverte en cible"
-    description: "Le volet du haut montre la fragmentation actuelle en sol-air : SafeSky agrège plus de 30 sources dans sa propre base pendant que les apps de navigation, traceurs de vol libre, cartes OGN, opérateurs drones et relais sol tournent en silos. Le volet du bas montre la cible : les mêmes six familles d\u2019applications restent en haut, toutes reliées à une base de données de trafic ouverte et commune en dessous."
+    title: "Architecture sol-air : plus de 30 sources cloisonnées aujourd\u2019hui, une base ouverte en cible"
+    description: "Le volet du haut montre la fragmentation actuelle en sol-air : SafeSky agrège plus de 30 sources dans sa propre base pendant que les apps de navigation, traceurs de vol libre, cartes OGN, opérateurs drones et relais sol tournent en silos. Le volet du bas montre la cible : les mêmes six familles d\u2019applications restent en haut, toutes reliées à une base de données de trafic ouverte et commune en dessous."
     today_heading: "AUJOURD\u2019HUI · Bases fragmentées et plus de 30 connecteurs bilatéraux"
     target_heading: "CIBLE · Une base de données ouverte, des applications spécialisées"
     layer_application: "Application"
@@ -445,7 +445,7 @@ fr:
     target_caption: "Stations sol, téléphones et U-space alimentent le socle une fois. Chaque app innove dessus."
   failure_chain:
     title: "Où chaque chemin vers votre écran peut défaillir"
-    description: "Trois chemins portent la position d'un autre aéronef jusqu'à votre écran, lus de haut en bas. Air-air : leur radio puis votre radio en portée optique. Relais radio : leur radio, une station au sol, des serveurs, une station au sol puis votre radio, en portée optique sur les deux trajets radio. Réseau mobile : leur téléphone, une antenne 4G/5G, l'opérateur, des serveurs, l'opérateur, une antenne puis votre téléphone. Un cadre orange en pointillés peut défaillir sans vous prévenir : l'équipement de l'autre aéronef, les stations au sol et les serveurs. Un cadre bleu plein peut vous avertir : votre radio ou téléphone, votre côté du réseau mobile, le GNSS et l'écran. Le GNSS et l'écran servent aux trois chemins. Les serveurs servent aux deux chemins par le sol. Le délai est inférieur à 1 seconde en air-air, de 2 à 10 secondes par relais radio et de 2 à 10+ secondes par réseau mobile."
+    description: "Trois chemins portent la position d'un autre aéronef jusqu'à votre écran, lus de haut en bas. Air-air : leur radio puis votre radio en portée optique. Relais radio : leur radio, une station au sol, des serveurs, une station au sol puis votre radio, en portée optique sur les deux trajets radio. Réseau mobile : leur téléphone, une antenne 4G/5G, l'opérateur, des serveurs, l'opérateur, une antenne puis votre téléphone. Un cadre orange en pointillés peut défaillir sans vous prévenir : l'équipement de l'autre aéronef, les stations au sol et les serveurs. Un cadre bleu plein peut vous avertir : votre radio ou téléphone, votre côté du réseau mobile, le GNSS et l'écran. Le GNSS et l'écran servent aux trois chemins. Les serveurs servent aux deux chemins par le sol. Le délai est inférieur à 1 seconde en air-air, de 2 à 10 secondes par relais radio et de 2 à 10+ secondes par réseau mobile."
     direct: "Air-air"
     direct_short: "Air-air"
     direct_delay: "< 1 s"
@@ -472,25 +472,25 @@ fr:
     warns: "peut vous avertir en cas de panne"
   parallel_paths:
     title: "Liens en série et chemins en parallèle"
-    description: "Illustration où chaque lien fonctionne 80 % du temps et où les pannes sont indépendantes. Une liaison radio directe atteint 80 %. Deux liaisons mobiles en série, une par aéronef, donnent 80 % de 80 %, soit 64 %. La radio directe et le double lien mobile en parallèle atteignent 93 %, car le trafic n'est perdu que si les deux chemins cèdent ensemble."
-    assumption: "Si chaque lien fonctionne 80 % du temps"
-    assumption_short: "si chaque lien fonctionne 80 % du temps"
-    one_link: "Radio directe : un seul lien"
+    description: "Illustration où chaque lien fonctionne 80 % du temps et où les pannes sont indépendantes. Une liaison radio directe atteint 80 %. Deux liaisons mobiles en série, une par aéronef, donnent 80 % de 80 %, soit 64 %. La radio directe et le double lien mobile en parallèle atteignent 93 %, car le trafic n'est perdu que si les deux chemins cèdent ensemble."
+    assumption: "Si chaque lien fonctionne 80 % du temps"
+    assumption_short: "si chaque lien fonctionne 80 % du temps"
+    one_link: "Radio directe : un seul lien"
     one_link_short: "1 lien"
-    one_link_value: "80 %"
-    two_links: "Mobile des deux côtés : deux liens en série"
+    one_link_value: "80 %"
+    two_links: "Mobile des deux côtés : deux liens en série"
     two_links_short: "2 liens en série"
-    two_links_value: "64 %"
+    two_links_value: "64 %"
     both_paths: "Les deux chemins en parallèle"
     both_paths_short: "2 chemins parallèles"
-    both_paths_value: "93 %"
+    both_paths_value: "93 %"
     axis_0: "0"
-    axis_50: "50 %"
-    axis_100: "100 %"
-    caveat: "Illustration : liens indépendants, pas une mesure"
+    axis_50: "50 %"
+    axis_100: "100 %"
+    caveat: "Illustration : liens indépendants, pas une mesure"
   air_to_air_failures:
     title: "Quatre façons dont la radio directe air-air échoue"
-    description: "Quatre panneaux. Masque d'antenne : carbone, métal ou moteur réduisent une portée d'environ 10 km à 2 km dans un secteur muet. Relief : une crête coupe la portée optique jusqu'au franchissement. Systèmes séparés : deux aéronefs sur des bandes ou protocoles différents, ou filtrés en SIL=0, ne s'entendent jamais. Canal chargé : une collision ou une attente LBT fait perdre un cycle, souvent rattrapé à la seconde suivante."
+    description: "Quatre panneaux. Masque d'antenne : carbone, métal ou moteur réduisent une portée d'environ 10 km à 2 km dans un secteur muet. Relief : une crête coupe la portée optique jusqu'au franchissement. Systèmes séparés : deux aéronefs sur des bandes ou protocoles différents, ou filtrés en SIL=0, ne s'entendent jamais. Canal chargé : une collision ou une attente LBT fait perdre un cycle, souvent rattrapé à la seconde suivante."
     shadow: "Masque d'antenne"
     shadow_short: "Masque antenne"
     shadow_cause: "carbone, métal, moteur"
@@ -509,7 +509,7 @@ fr:
     channel_effect: "repris la seconde après"
   mobile_network_failures:
     title: "Quatre façons dont le réseau mobile échoue"
-    description: "Quatre panneaux. Téléphone et OS : le soleil et la chaleur coupent l'appareil, ou le système ferme l'application en arrière-plan. Antennes et altitude : les faisceaux 4G/5G pointent vers le sol, une vallée reste en zone blanche et au-dessus de 300 m un aéronef capte des lobes faibles avec des bascules ratées. Opérateur et itinérance : un changement de réseau à la frontière, une saturation ou un blocage TCP coupe le lien vers internet et fige ou fait disparaître les échos. Serveurs et bases : un pic de week-end, une panne de base de données ou un flux rompu touche tous les pilotes à la fois."
+    description: "Quatre panneaux. Téléphone et OS : le soleil et la chaleur coupent l'appareil, ou le système ferme l'application en arrière-plan. Antennes et altitude : les faisceaux 4G/5G pointent vers le sol, une vallée reste en zone blanche et au-dessus de 300 m un aéronef capte des lobes faibles avec des bascules ratées. Opérateur et itinérance : un changement de réseau à la frontière, une saturation ou un blocage TCP coupe le lien vers internet et fige ou fait disparaître les échos. Serveurs et bases : un pic de week-end, une panne de base de données ou un flux rompu touche tous les pilotes à la fois."
     phone: "Téléphone et OS"
     phone_short: "Téléphone"
     phone_cause: "chaleur ou app coupée"
@@ -528,7 +528,7 @@ fr:
     servers_effect: "tous les pilotes"
   radio_relay_failures:
     title: "Quatre façons dont un relais radio au sol échoue"
-    description: "Quatre panneaux. Station hors ligne : une coupure de courant, une carte SD HS ou une panne matérielle arrête la seule station locale et coupe tout relais autour du terrain. Relief et portée : une station couvre au moins 10 km en installation optimale, mais un appareil bas derrière une crête reste inaudible. Wi-Fi et bases en ligne : quand le Wi-Fi, le FAI ou une base tombe, les flux en ligne disparaissent mais la station continue d'entendre et de réémettre le trafic radio local. Créneau montant partagé : l'uplink dure de 200 à 450 ms par seconde avec au plus 10 cibles par paquet, omettant les plus lointains en pointe."
+    description: "Quatre panneaux. Station hors ligne : une coupure de courant, une carte SD HS ou une panne matérielle arrête la seule station locale et coupe tout relais autour du terrain. Relief et portée : une station couvre au moins 10 km en installation optimale, mais un appareil bas derrière une crête reste inaudible. Wi-Fi et bases en ligne : quand le Wi-Fi, le FAI ou une base tombe, les flux en ligne disparaissent mais la station continue d'entendre et de réémettre le trafic radio local. Créneau montant partagé : l'uplink dure de 200 à 450 ms par seconde avec au plus 10 cibles par paquet, omettant les plus lointains en pointe."
     station: "Station hors ligne"
     station_short: "Station HS"
     station_cause: "courant, carte SD, panne"
@@ -574,7 +574,7 @@ fr:
       radar: "skyBlip Go, ADS-L et FLARM : la page radar, trois aéronefs autour de vous, chacun avec sa trajectoire sur une minute"
       bravo: "skyBlip Bravo : le Seeed SenseCAP MeshTracker X1, un boîtier noir au format carte qui reçoit l'ADS-B 1090 MHz"
       tango: "skyBlip Tango : un skyBlip Go et un Seeed SenseCAP MeshTracker X1 côte à côte. Associés, ils réunissent l'ADS-B, l'ADS-L et le FLARM sur un radar"
-      et-voila: "skyBlip en deux clics : 1, un panier pour acheter le boîtier. 2, un ordinateur relié au boîtier pour installer skyBlip. Et voilà ! À côté, le skyBlip Go"
+      et-voila: "skyBlip en deux clics : 1, un panier pour acheter le boîtier. 2, un ordinateur relié au boîtier pour installer skyBlip. Et voilà ! À côté, le skyBlip Go"
   llms:
     intro: "skyBlip est open source, sans abonnement et sans compte. Les liens ci-dessous mènent à la version Markdown de chaque page. Chaque page de skyblip.eu répond en Markdown à son adresse suivie de `.md`, ou à une requête qui accepte `text/markdown`. Une page pas encore traduite figure ici en anglais. [llms-full.txt](%{full}) réunit toutes ces pages dans un seul fichier, et [feed.atom](%{feed}) les liste par date de dernière modification. Le serveur MCP de skyBlip, %{mcp}, liste, cherche et lit les mêmes pages, sans compte."
     full_intro: "Toutes les pages de skyblip.eu en français, l'une après l'autre, chacune sous son adresse. Une page pas encore traduite y figure en anglais."
@@ -582,7 +582,7 @@ fr:
     source_code_description: "le firmware et ce site, sous licence MIT."
     other_languages: "Autres langues"
   skypost_dual_mast:
-    title: "Architecture double carte skyPost : mât FRP et boîtier IP65"
+    title: "Architecture double carte skyPost : mât FRP et boîtier IP65"
     description: "À gauche, un haut de mât en fibre de verre de 1,5 à 2,0 m portant l'omni ADS-B 1090 MHz au sommet, l'omni ADS-L 868 MHz 0,8 à 1,0 m plus bas sur un bras isolant et l'omni Remote ID 2,4 GHz sous le boîtier IP65 au-dessus du manchon acier. À droite, la Heltec V4-R2 avec GNSS L76K reliée en UART 3,3 V à une Seeed Wio-LR2021 en réception seule derrière un filtre SAW 1090 MHz."
     compact_mast: "Mât FRP"
     compact_box: "Boîtier IP65"
@@ -599,8 +599,8 @@ fr:
     gnss_lid: "Sous couvercle"
     uart_sub: "Pistes ADS-B + RID"
     seeed_line1: "ESP32-S3 + LR2021 (RX seul)"
-    seeed_line2: "SUB-1G : RX ADS-B 1090 MHz"
-    seeed_line3: "ESP U.FL : 2,4G ch 6 + BLE 4/5"
+    seeed_line2: "SUB-1G : RX ADS-B 1090 MHz"
+    seeed_line3: "ESP U.FL : 2,4G ch 6 + BLE 4/5"
     seeed_line4: "TX Wi-Fi / BLE coupé"
     seeed_line5: "TX LR2021 désactivé"
     budget_bar: "+27 dBm - 30..40 dB (mât) - 40..50 dB (SAW) = -43..-63 dBm"
@@ -608,7 +608,7 @@ fr:
     caption_line2: "Le FRP évite l'ombre métallique sur 868 MHz et 2,4 GHz tout en gardant le 1090 MHz actif."
   u_space_fork:
     title: "Fonctionnement de l'U-space pour l'aviation habitée en espace contrôlé et non contrôlé"
-    description: "Deux panneaux côte à côte au-dessus d'une barre commune Common Information Service. À gauche, espace contrôlé avec ATC : l'avion vole sous clairance habituelle, l'ATC reconfigure dynamiquement les limites de l'U-space et les drones restent hors du volume reconfiguré. À droite, espace non contrôlé sans ATC (classe G ou VFR en classe E) : l'avion VFR n'a besoin ni de clairance ni de compte USSP, émet sa position en ADS-L ou ADS-B selon SERA.6005(c) vers l'USSP, et l'USSP alerte les exploitants de drones qui s'écartent. Une flèche pointillée optionnelle remonte le trafic vers le cockpit via un relais sol-air ou une application. En bas, le Common Information Service diffuse limites, zones UAS et changements dynamiques ATC à tous les USSP."
+    description: "Deux panneaux côte à côte au-dessus d'une barre commune Common Information Service. À gauche, espace contrôlé avec ATC : l'avion vole sous clairance habituelle, l'ATC reconfigure dynamiquement les limites de l'U-space et les drones restent hors du volume reconfiguré. À droite, espace non contrôlé sans ATC (classe G ou VFR en classe E) : l'avion VFR n'a besoin ni de clairance ni de compte USSP, émet sa position en ADS-L ou ADS-B selon SERA.6005(c) vers l'USSP, et l'USSP alerte les exploitants de drones qui s'écartent. Une flèche pointillée optionnelle remonte le trafic vers le cockpit via un relais sol-air ou une application. En bas, le Common Information Service diffuse limites, zones UAS et changements dynamiques ATC à tous les USSP."
     compact_controlled: "Avec ATC"
     compact_atc: "ATC sépare"
     compact_shrinks: "U-space réduit"
@@ -684,23 +684,23 @@ fr:
       many: "%{count} fiches"
       other: "%{count} fiches"
     visibility:
-      short: "Qui me voit, qui je vois ?"
-      title: "Qui me voit, qui je vois ?"
+      short: "Qui me voit, qui je vois ?"
+      title: "Qui me voit, qui je vois ?"
     equipment:
-      short: "Quel équipement choisir ?"
-      title: "Quel équipement pour ma façon de voler ?"
+      short: "Quel équipement choisir ?"
+      title: "Quel équipement pour ma façon de voler ?"
     cockpit:
       short: "Téléphone & cockpit"
       title: "Mon téléphone et mon cockpit"
     limits:
-      short: "Où sont les limites ?"
-      title: "Où sont les limites ?"
+      short: "Où sont les limites ?"
+      title: "Où sont les limites ?"
     future:
-      short: "Où va l'ADS-L ?"
-      title: "Où va l'ADS-L ?"
+      short: "Où va l'ADS-L ?"
+      title: "Où va l'ADS-L ?"
   changelog:
     nav_title: "Nouveautés"
-    page_title: "Nouveautés skyBlip : firmware et Briefing"
+    page_title: "Nouveautés skyBlip : firmware et Briefing"
     heading: "Nouveautés"
     subtitle: "Les versions stables du logiciel embarqué sur Go et Bravo, et les améliorations visibles du Briefing et du site."
     description: "Versions stables du firmware skyBlip Go et Bravo, et évolutions du Briefing et du site."
@@ -713,12 +713,12 @@ fr:
     firmware_unavailable_html: "Les versions du firmware n'ont pas pu être chargées depuis %{github} pour le moment. Vous pouvez les consulter directement là-bas."
     site_entries:
       - date: "2026-12-27"
-        title: "Menu simplifié et fiches « Tout comprendre » par thème"
+        title: "Menu simplifié et fiches « Tout comprendre » par thème"
         changes:
           - "La rubrique d'articles techniques devient Tout comprendre et regroupe toutes les fiches en cinq thèmes."
           - "Ajout de cette page Nouveautés aux côtés d'À venir pour suivre les versions stables sans passer par GitHub."
       - date: "2026-12-25"
-        title: "Briefing : connexion USB et mise à jour d'une paire Tango"
+        title: "Briefing : connexion USB et mise à jour d'une paire Tango"
         changes:
           - "Possibilité de connecter un boîtier par câble USB dans le Briefing en complément du Bluetooth."
           - "Le Briefing guide désormais la mise à jour conjointe d'un Go et d'un Bravo associés."

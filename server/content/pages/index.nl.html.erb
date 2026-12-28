@@ -1,6 +1,6 @@
 ---
-title: "skyBlip: ADS-L- en FLARM-verkeer, vanaf € 68"
-description: "Gratis open-sourcesoftware om ADS-L-, FLARM- en ADS-B-verkeer te zien en je positie in ADS-L uit te zenden. Vanaf € 68, zonder abonnement."
+title: "skyBlip: ADS-L- en FLARM-verkeer, vanaf € 68"
+description: "Gratis open-sourcesoftware om ADS-L-, FLARM- en ADS-B-verkeer te zien en je positie in ADS-L uit te zenden. Vanaf € 68, zonder abonnement."
 updated_on: "2026-12-27"
 ---
 
@@ -74,8 +74,8 @@ updated_on: "2026-12-27"
     <div>
       <h3>Je positie <span class="highlight">elke seconde uitgezonden</span>.</h3>
       <p>
-        In de vlucht zendt Go elke seconde je positie uit via ADS-L. Luchtvaartuigen
-        met ADS-L zien jou. Je roepnaam gaat in een apart bericht en
+        In de vlucht zendt Go elke seconde je positie uit via ADS&#8209;L. Luchtvaartuigen
+        met ADS&#8209;L zien jou. Je roepnaam gaat in een apart bericht en
         verschijnt alleen op apparatuur die dat uitleest. <%= link_to_page "ads-l", label: "Wat is ADS-L?" %>
       </p>
     </div>
@@ -102,7 +102,7 @@ updated_on: "2026-12-27"
   <h2 class="section-title">Probeer <span class="highlight">de radar</span></h2>
   <p class="section-intro">De vorm geeft de relatieve hoogte aan, de lijn toont de positie over een minuut.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
-  <p class="try-radar-bravo">Vink &quot;Met Bravo (skyBlip Tango)&quot; aan om de simulator opnieuw te starten en verder weg toestellen met ADS-B te zien.</p>
+  <p class="try-radar-bravo">Vink &quot;Met Bravo (skyBlip Tango)&quot; aan om de simulator opnieuw te starten en verder weg toestellen met ADS&#8209;B te zien.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Open de volledige simulator", class: "button button--primary" %></p>
 </section>
 
@@ -111,15 +111,15 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>Heb ik zowel een Go als een Bravo nodig?</summary>
-      <p>Nee. Een Go alleen zendt je positie uit en toont ADS-L- en FLARM-verkeer. Bravo voegt alleen ADS-B-verkeer toe. Hij zendt niets uit: met alleen een Bravo ziet niemand je.</p>
+      <p>Nee. Een Go alleen zendt je positie uit en toont ADS&#8209;L- en FLARM-verkeer. Bravo voegt alleen ADS&#8209;B-verkeer toe. Hij zendt niets uit: met alleen een Bravo ziet niemand je.</p>
     </details>
     <details>
       <summary>Wie ziet mij?</summary>
-      <p>Alle ADS-L-ontvangers binnen bereik: een andere Go, andere ADS-L-apparaten, FLARM-apparaten waarop ADS-L is ingeschakeld zoals de PowerFLARM Flex, en OGN-grondstations die je doorgeven aan apps zoals SafeSky. De Go ontvangt FLARM, maar zendt geen FLARM uit. De radar van de luchtverkeersleiding toont geen ADS-L: gebruik de transponder die voor jouw luchtruim verplicht is. <%= tech_ref_link "blog/who-sees-ads-l", label: "Wie ziet ADS-L" %>.</p>
+      <p>Alle ADS&#8209;L-ontvangers binnen bereik: een andere Go, andere ADS&#8209;L-apparaten, FLARM-apparaten waarop ADS&#8209;L is ingeschakeld zoals de PowerFLARM Flex, en OGN-grondstations die je doorgeven aan apps zoals SafeSky. De Go ontvangt FLARM, maar zendt geen FLARM uit. De radar van de luchtverkeersleiding toont geen ADS&#8209;L: gebruik de transponder die voor jouw luchtruim verplicht is. <%= tech_ref_link "blog/who-sees-ads-l", label: "Wie ziet ADS-L" %>.</p>
     </details>
     <details>
-      <summary>Waarom ADS-L en niet ADS-B?</summary>
-      <p>ADS-L zendt met 25&nbsp;mW, waardoor een zakapparaat een hele dag op batterij draait en geen certificering nodig heeft. ADS-B vraagt om een gecertificeerde transponder van 70&nbsp;W of meer, en draagbare ADS-B mag in de EU niet uitzenden. Met Bravo kun je ADS-B-toestellen wel zien. <%= tech_ref_link "blog/why-ads-l", label: "Waarom ADS-L" %>.</p>
+      <summary>Waarom ADS&#8209;L en niet ADS&#8209;B?</summary>
+      <p>ADS&#8209;L zendt met 25&nbsp;mW, waardoor een zakapparaat een hele dag op batterij draait en geen certificering nodig heeft. ADS&#8209;B vraagt om een gecertificeerde transponder van 70&nbsp;W of meer, en draagbare ADS&#8209;B mag in de EU niet uitzenden. Met Bravo kun je ADS&#8209;B-toestellen wel zien. <%= tech_ref_link "blog/why-ads-l", label: "Waarom ADS-L" %>.</p>
     </details>
     <details>
       <summary>Welke apps tonen het verkeer?</summary>
@@ -127,11 +127,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Hoe lang gaat de batterij mee?</summary>
-      <p>Op onze testbank, stilstaand, ging een Go 18&nbsp;uur mee en een Go+ 49&nbsp;uur op één lading. De Go werkt ook aangesloten op zijn USB-C-kabel tijdens de hele vlucht. <%= link_to_page "power", label: "Voeding en batterij" %>.</p>
+      <p>Op onze testbank, stilstaand, ging een Go 18&nbsp;uur mee en een Go+ 49&nbsp;uur op één lading. De Go werkt ook aangesloten op zijn USB&#8209;C-kabel tijdens de hele vlucht. <%= link_to_page "power", label: "Voeding en batterij" %>.</p>
     </details>
     <details>
       <summary>Ik gebruik al SafeSky. Waarom een Go toevoegen?</summary>
-      <p>SafeSky heeft mobiel bereik nodig. Go werkt zonder netwerk rechtstreeks van toestel naar toestel en maakt je zichtbaar voor elke ADS-L-ontvanger om je heen. De twee werken prima naast elkaar. <%= tech_ref_link "blog/network-or-radio", label: "Netwerk of radio" %>.</p>
+      <p>SafeSky heeft mobiel bereik nodig. Go werkt zonder netwerk rechtstreeks van toestel naar toestel en maakt je zichtbaar voor elke ADS&#8209;L-ontvanger om je heen. De twee werken prima naast elkaar. <%= tech_ref_link "blog/network-or-radio", label: "Netwerk of radio" %>.</p>
     </details>
     <details>
       <summary>Heb ik een abonnement nodig?</summary>
@@ -161,7 +161,7 @@ updated_on: "2026-12-27"
       </li>
       <li>
         <h3><%= link_to_page "install", label: "Installeer skyBlip" %></h3>
-        <p>Sluit hem met een USB-C-kabel aan op een computer en open Briefing in Chrome of Edge.</p>
+        <p>Sluit hem met een USB&#8209;C-kabel aan op een computer en open Briefing in Chrome of Edge.</p>
       </li>
       <li>
         <h3><%= link_to_page "navigation-apps", label: "Verbind je app" %></h3>
@@ -182,7 +182,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Een piloot die in verschillende toestellen vliegt</h3>
-      <p>Zaterdag met de club, zondag met een vriend, op vakantie een huurtoestel, en allemaal anders uitgerust. Een Tango in je vliegertas toont ADS-L, FLARM en ADS-B op dezelfde radar in elke cockpit.</p>
+      <p>Zaterdag met de club, zondag met een vriend, op vakantie een huurtoestel, en allemaal anders uitgerust. Een Tango in je vliegertas toont ADS&#8209;L, FLARM en ADS&#8209;B op dezelfde radar in elke cockpit.</p>
       <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
     </article>
     <article>
@@ -197,7 +197,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Een vliegtuig met transponder</h3>
-      <p>De luchtverkeersleiding ziet je transponder, maar een MLA met alleen ADS-L of FLARM ziet die niet. Go voegt ADS-L toe onder het eigen adres van je toestel en toont je ook het FLARM-verkeer.</p>
+      <p>De luchtverkeersleiding ziet je transponder, maar een MLA met alleen ADS&#8209;L of FLARM ziet die niet. Go voegt ADS&#8209;L toe onder het eigen adres van je toestel en toont je ook het FLARM-verkeer.</p>
       <p><%= link_to_page "blog/who-sees-ads-l", label: "Wie ziet wat" %></p>
     </article>
     <article>

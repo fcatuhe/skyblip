@@ -38,14 +38,14 @@ card_screen: pages/skyblip-go/menu-aircraft.png
 <section>
   <h2 class="kicker">Samoloty z transponderem</h2>
   <h3>Tym maszynom daj własne Go.</h3>
-  <p>Statek powietrzny nadający Mode&nbsp;S lub ADS-B powinien wysyłać ADS-L pod tym samym adresem ICAO, aby odbiorniki wiedziały, że oba sygnały pochodzą z jednej maszyny. Wymaga tego specyfikacja ADS-L. Ten adres należy do samolotu, a nie do pilota, więc Go przenoszone między maszynami wymagałoby zmiany adresu przed każdym lotem.</p>
+  <p>Statek powietrzny nadający Mode&nbsp;S lub ADS&#8209;B powinien wysyłać ADS&#8209;L pod tym samym adresem ICAO, aby odbiorniki wiedziały, że oba sygnały pochodzą z jednej maszyny. Wymaga tego specyfikacja ADS&#8209;L. Ten adres należy do samolotu, a nie do pilota, więc Go przenoszone między maszynami wymagałoby zmiany adresu przed każdym lotem.</p>
   <p>Najprostsza zasada: jedno Go na każdy samolot z transponderem, z adresem wpisanym raz w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, oraz wspólne Go dla maszyn bez transpondera. Bravo sparowane z Go potrafi odczytać adres z transpondera na ziemi, więc nikt nie musi go wpisywać. Po przeniesieniu do innego samolotu Tango proponuje nowy adres, a jedno naciśnięcie go zapisuje: <%= link_to_page "blog/own-aircraft", label: "jak to wygląda na Go" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Dla najczęściej latających maszyn klubu</h2>
-  <h3>Dodaj ruch ADS-B tam, gdzie ma znaczenie.</h3>
-  <p>W pobliżu ruchliwego lotniska lub pod ścieżką podejścia samo Go nie pokaże samolotów nadających wyłącznie ADS-B. Bravo obok Go tworzy <%= link_to_page "skyblip-tango", label: "Tango" %> i umieszcza je na tym samym radarze. Klub może trzymać jeden lub dwa zestawy Tango na przeloty i szkolenie w pobliżu przestrzeni kontrolowanej.</p>
+  <h3>Dodaj ruch ADS&#8209;B tam, gdzie ma znaczenie.</h3>
+  <p>W pobliżu ruchliwego lotniska lub pod ścieżką podejścia samo Go nie pokaże samolotów nadających wyłącznie ADS&#8209;B. Bravo obok Go tworzy <%= link_to_page "skyblip-tango", label: "Tango" %> i umieszcza je na tym samym radarze. Klub może trzymać jeden lub dwa zestawy Tango na przeloty i szkolenie w pobliżu przestrzeni kontrolowanej.</p>
 </section>
 
 <section>

@@ -19,7 +19,7 @@ fr:
     ownships:
       show:
         title: "Le symbole de votre appareil"
-        description: "L'avion au centre du radar, celui qui dit « c'est vous ». Dessinez un symbole pixel par pixel pour chaque type d'aéronef."
+        description: "L'avion au centre du radar, celui qui dit « c'est vous ». Dessinez un symbole pixel par pixel pour chaque type d'aéronef."
         aircraft_type: "Type d'aéronef"
         drawn: "Voici le symbole dessiné pour le type %{type}."
         undrawn: "Aucun symbole n'est encore dessiné pour le type %{type}. L'appareil utilise celui du type %{shown}, repris ici comme point de départ."
@@ -67,7 +67,7 @@ fr:
         fidelity: "Comparaison avec le contour étiré aux dimensions de la grille : recouvrement %{iou}, %{missing} du contour manquant, %{extra} dessiné hors du contour. Le noir montre le dessin et le contour superposés. L'orange montre le dessin seul. Le gris montre le contour seul."
         export: "L'emporter sur l'appareil"
         command: "Commande Bluetooth, proposée"
-        command_hint: "%{bytes} octets de CBOR, la trame ownship du registre du lien, une écriture sur le canal de configuration. Une proposition : aucun firmware ne la lit encore, et un appareil répond unknown_command."
+        command_hint: "%{bytes} octets de CBOR, la trame ownship du registre du lien, une écriture sur le canal de configuration. Une proposition : aucun firmware ne la lit encore, et un appareil répond unknown_command."
         cpp: "Table du firmware, pour ui/widgets/skyship.cpp"
         choose: "Choisir"
         draft: "Voici votre dessin pour le type %{type}, gardé dans ce navigateur."
@@ -81,7 +81,7 @@ fr:
         unreadable_text: "Ce texte n'est pas un dessin. Utilisez des lignes de # et de . ou une table kOwnshipRows."
         import: "Utiliser ce dessin"
         reference: "Le contour derrière le dessin"
-        reference_figures: "%{name} : %{span} m d'envergure, %{length} m de long. Le dessin emprunte de la longueur et de l'épaisseur aux proportions réelles pour rester lisible sur un écran à un bit."
+        reference_figures: "%{name} : %{span} m d'envergure, %{length} m de long. Le dessin emprunte de la longueur et de l'épaisseur aux proportions réelles pour rester lisible sur un écran à un bit."
       problems:
         odd_width: "La largeur est impaire (%{width} px). L'axe est décalé d'un demi-pixel par rapport au centre de l'écran, situé entre deux pixels."
         too_wide: "%{width} px de large. Les écrans peuvent en afficher %{max}."
@@ -89,5 +89,5 @@ fr:
         tail_too_long: "%{rows} lignes du point de référence à l'arrière. Les écrans peuvent en afficher %{max}."
         unmirrored: "%{count} px non symétriques par rapport à l'axe."
         loose: "%{count} px n'ont pas de voisin. Un point seul ressemble à un trafic."
-        detached: "Une ligne vide dans le symbole : la queue semble détachée."
+        detached: "Une ligne vide dans le symbole : la queue semble détachée."
         broken_spine: "Le fuselage est interrompu sur %{count} lignes. Les deux colonnes du milieu doivent être remplies sur chaque ligne."

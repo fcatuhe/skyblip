@@ -32,15 +32,15 @@ card_diagram: app_links
 </section>
 
 <section>
-  <h2 class="kicker">NMEA FLARM via BLE o GDL&nbsp;90 via Wi-Fi</h2>
+  <h2 class="kicker">NMEA FLARM via BLE o GDL&nbsp;90 via Wi&#8209;Fi</h2>
   <h3>Due famiglie di collegamenti, e perché non tutte le app leggono entrambe.</h3>
   <p>In cabina dominano due modi di inviare il traffico a un tablet:</p>
   <ul>
-    <li><strong>GDL&nbsp;90 su Wi-Fi (UDP).</strong> È il collegamento di Stratux, Sentry, SkyEcho o di nuovi bridge di rete come Bridge90 (presentato su ULforum.de). Lo leggono ForeFlight, SkyDemon, SDVFR Next o EasyVFR, ma richiede un modulo Wi-Fi energivoro e spesso impegna il Wi-Fi del tablet.</li>
-    <li><strong>NMEA FLARM su Bluetooth Low Energy.</strong> È il collegamento dei dispositivi a basso consumo senza Wi-Fi, tra cui skyBlip Go e Bravo. Invia ogni secondo la tua posizione (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>, <span class="mono">$GPGSA</span>), l&rsquo;altitudine di pressione (<span class="mono">$PGRMZ</span>), batteria e variometro (<span class="mono">$LK8EX1</span>), poi fino a dieci bersagli (<span class="mono">$PFLAU</span>, <span class="mono">$PFLAA</span>) e al massimo un bersaglio Mode&nbsp;S senza posizione.</li>
+    <li><strong>GDL&nbsp;90 su Wi&#8209;Fi (UDP).</strong> È il collegamento di Stratux, Sentry, SkyEcho o di nuovi bridge di rete come Bridge90 (presentato su ULforum.de). Lo leggono ForeFlight, SkyDemon, SDVFR Next o EasyVFR, ma richiede un modulo Wi&#8209;Fi energivoro e spesso impegna il Wi&#8209;Fi del tablet.</li>
+    <li><strong>NMEA FLARM su Bluetooth Low Energy.</strong> È il collegamento dei dispositivi a basso consumo senza Wi&#8209;Fi, tra cui skyBlip Go e Bravo. Invia ogni secondo la tua posizione (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>, <span class="mono">$GPGSA</span>), l&rsquo;altitudine di pressione (<span class="mono">$PGRMZ</span>), batteria e variometro (<span class="mono">$LK8EX1</span>), poi fino a dieci bersagli (<span class="mono">$PFLAU</span>, <span class="mono">$PFLAA</span>) e al massimo un bersaglio Mode&nbsp;S senza posizione.</li>
   </ul>
   <%= render "shared/app_links" %>
-  <p>La <%= link_to_page "navigation-apps", label: "tabella delle app compatibili" %> riassume cosa funziona oggi: SkyDemon, EasyVFR&nbsp;4, SDVFR Next, VFRnav, XCSoar e LK8000 leggono il flusso BLE, mentre ForeFlight, Air Navigation Pro, Airmate ed Helios Horizon accettano solo il Wi-Fi. Nota anche per chi aveva installato SoftRF su un MeshTracker&nbsp;X1 prima di passare a skyBlip Bravo: il vecchio bootloader di SoftRF può bloccare l&rsquo;aggiornamento, lasciando il dispositivo con il vecchio nome Bluetooth finché non si ripristina il bootloader originale Seeed.</p>
+  <p>La <%= link_to_page "navigation-apps", label: "tabella delle app compatibili" %> riassume cosa funziona oggi: SkyDemon, EasyVFR&nbsp;4, SDVFR Next, VFRnav, XCSoar e LK8000 leggono il flusso BLE, mentre ForeFlight, Air Navigation Pro, Airmate ed Helios Horizon accettano solo il Wi&#8209;Fi. Nota anche per chi aveva installato SoftRF su un MeshTracker&nbsp;X1 prima di passare a skyBlip Bravo: il vecchio bootloader di SoftRF può bloccare l&rsquo;aggiornamento, lasciando il dispositivo con il vecchio nome Bluetooth finché non si ripristina il bootloader originale Seeed.</p>
 </section>
 
 <section>
@@ -51,13 +51,13 @@ card_diagram: app_links
     <li>In <span class="mono">$PGRMZ</span>, skyBlip inviava il codice <span class="mono">3</span> (quota GPS secondo Garmin) invece del codice <span class="mono">2</span> (quota barometrica utente) inviato da un FLARM.</li>
     <li>skyBlip non inviava la frase <span class="mono">$GPGSA</span> (che indica un fix 3D e gli indici PDOP/HDOP/VDOP) dopo <span class="mono">$GPGGA</span>.</li>
   </ul>
-  <p>La versione 0.8.4 ha corretto entrambi i punti il giorno dopo e diversi piloti hanno confermato di ricevere ADS-L, FLARM e ADS-B in SkyDemon. Questo collegamento ha perfino un vantaggio inatteso rispetto al GDL&nbsp;90: SkyDemon mostra i bersagli Mode&nbsp;S non direzionali in NMEA FLARM, non in GDL&nbsp;90.</p>
+  <p>La versione 0.8.4 ha corretto entrambi i punti il giorno dopo e diversi piloti hanno confermato di ricevere ADS&#8209;L, FLARM e ADS&#8209;B in SkyDemon. Questo collegamento ha perfino un vantaggio inatteso rispetto al GDL&nbsp;90: SkyDemon mostra i bersagli Mode&nbsp;S non direzionali in NMEA FLARM, non in GDL&nbsp;90.</p>
 </section>
 
 <section>
   <h2 class="kicker">Perché abbiamo proposto $PDSL</h2>
-  <h3>Tradurre ADS-L nelle frasi FLARM fa perdere dati lungo la strada.</h3>
-  <p>Come abbiamo spiegato all&rsquo;autore di SDVFR Next su Pilotes Privés, il formato <span class="mono">$PFLAA</span> di FLARM funziona ovunque oggi, ma è nato per FLARM: trasmette posizioni <em>relative</em> in metri (costringendo l&rsquo;app a rinunciare al proprio GPS), comprime le tabelle di indirizzi ADS-L in soli due codici, perde la precisione delle 18 categorie di aeromobili, elimina i sei indicatori di qualità e costringe i bersagli Mode&nbsp;S in una falsa distanza di 4&nbsp;NM.</p>
+  <h3>Tradurre ADS&#8209;L nelle frasi FLARM fa perdere dati lungo la strada.</h3>
+  <p>Come abbiamo spiegato all&rsquo;autore di SDVFR Next su Pilotes Privés, il formato <span class="mono">$PFLAA</span> di FLARM funziona ovunque oggi, ma è nato per FLARM: trasmette posizioni <em>relative</em> in metri (costringendo l&rsquo;app a rinunciare al proprio GPS), comprime le tabelle di indirizzi ADS&#8209;L in soli due codici, perde la precisione delle 18 categorie di aeromobili, elimina i sei indicatori di qualità e costringe i bersagli Mode&nbsp;S in una falsa distanza di 4&nbsp;NM.</p>
   <p>Per questo abbiamo presentato a EASA e agli sviluppatori di app la <%= link_to_page "easa/ads-l/nmea", label: "proposta NMEA $PDSL" %> (in inglese). Trasporta posizione assoluta, riferimento di quota esplicito (GNSS o pressione), categoria, nominativo e indicatori di qualità, solo su richiesta dell&rsquo;app che la attiva. NMEA FLARM resta il formato predefinito per non compromettere nessuna app esistente.</p>
 </section>
 
@@ -84,11 +84,11 @@ card_diagram: app_links
       <span class="support">I servizi GATT, le frasi esatte inviate dalla versione 0.8.4 e la proposta $PDSL.</span>
     </li>
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, dall&rsquo;8 al 12 dicembre 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68&nbsp;&euro;</a>, dall&rsquo;8 al 12 dicembre 2026.
       <span class="support">Le discussioni sull&rsquo;assenza di abbinamento BLE nelle impostazioni di sistema e sulla correzione SkyDemon v0.8.4.</span>
     </li>
     <li>
-      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, dal 7 al 9 dicembre 2026.
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip&nbsp;: l&rsquo;ADS&#8209;L sur du matériel à 68&nbsp;&euro;</a>, dal 7 al 9 dicembre 2026.
       <span class="support">Gli scambi tecnici con SDVFR Next su BLE, NMEA FLARM e $PDSL.</span>
     </li>
     <li>

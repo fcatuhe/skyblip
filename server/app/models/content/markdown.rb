@@ -9,7 +9,7 @@ class Content::Markdown
   def to_markdown
     markdown = ReverseMarkdown.convert(readable_fragment, unknown_tags: :bypass, github_flavored: true)
 
-    "#{markdown.gsub("&nbsp;", "\u00A0").strip}\n"
+    "#{markdown.gsub("&nbsp;", "\u00A0").tr("\u2011", "-").strip}\n"
   end
 
   private

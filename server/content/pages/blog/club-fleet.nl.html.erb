@@ -38,14 +38,14 @@ card_screen: pages/skyblip-go/menu-aircraft.png
 <section>
   <h2 class="kicker">Vliegtuigen met een transponder</h2>
   <h3>Geef die toestellen hun eigen Go.</h3>
-  <p>Een vliegtuig dat Mode&nbsp;S of ADS-B uitzendt, hoort ADS-L onder hetzelfde ICAO-adres uit te zenden, zodat ontvangers weten dat beide signalen bij één luchtvaartuig horen. De ADS-L-specificatie vraagt daarom. Dat adres hoort bij het vliegtuig, niet bij de vlieger, dus een Go die tussen toestellen wisselt zou voor elke vlucht een nieuw adres moeten krijgen.</p>
+  <p>Een vliegtuig dat Mode&nbsp;S of ADS&#8209;B uitzendt, hoort ADS&#8209;L onder hetzelfde ICAO-adres uit te zenden, zodat ontvangers weten dat beide signalen bij één luchtvaartuig horen. De ADS&#8209;L-specificatie vraagt daarom. Dat adres hoort bij het vliegtuig, niet bij de vlieger, dus een Go die tussen toestellen wisselt zou voor elke vlucht een nieuw adres moeten krijgen.</p>
   <p>De eenvoudigste regel: één Go per vliegtuig met transponder, met het adres eenmalig ingesteld in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, en gedeelde Go&rsquo;s voor de toestellen zonder transponder. Een Bravo gekoppeld aan de Go kan het adres op de grond uit de transponder lezen, zodat niemand het hoeft in te typen. Verhuis je een Tango naar een ander toestel, dan stelt hij het nieuwe adres voor en slaat één druk op de knop het op: <%= link_to_page "blog/own-aircraft", label: "hoe dat er op de Go uitziet" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">Voor de meest gevlogen clubtoestellen</h2>
-  <h3>Voeg ADS-B-verkeer toe waar het telt.</h3>
-  <p>In de buurt van een druk vliegveld of onder een naderingsroute toont een losse Go geen toestellen die alleen ADS-B uitzenden. Een Bravo naast de Go vormt een <%= link_to_page "skyblip-tango", label: "Tango" %> en zet ze op dezelfde radar. Een club kan één of twee Tango&rsquo;s achter de hand houden voor overlandvluchten en lesvluchten nabij gecontroleerd luchtruim.</p>
+  <h3>Voeg ADS&#8209;B-verkeer toe waar het telt.</h3>
+  <p>In de buurt van een druk vliegveld of onder een naderingsroute toont een losse Go geen toestellen die alleen ADS&#8209;B uitzenden. Een Bravo naast de Go vormt een <%= link_to_page "skyblip-tango", label: "Tango" %> en zet ze op dezelfde radar. Een club kan één of twee Tango&rsquo;s achter de hand houden voor overlandvluchten en lesvluchten nabij gecontroleerd luchtruim.</p>
 </section>
 
 <section>

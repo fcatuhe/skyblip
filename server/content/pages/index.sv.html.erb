@@ -1,6 +1,6 @@
 ---
-title: "skyBlip: ADS-L- och FLARM-trafik, från 68 €"
-description: "Gratis programvara med öppen källkod för att se ADS-L-, FLARM- och ADS-B-trafik och sända din position i ADS-L. Från 68 €, utan abonnemang."
+title: "skyBlip: ADS-L- och FLARM-trafik, från 68 €"
+description: "Gratis programvara med öppen källkod för att se ADS-L-, FLARM- och ADS-B-trafik och sända din position i ADS-L. Från 68 €, utan abonnemang."
 updated_on: "2026-12-27"
 ---
 
@@ -74,8 +74,8 @@ updated_on: "2026-12-27"
     <div>
       <h3>Din position <span class="highlight">sänds varje sekund</span>.</h3>
       <p>
-        I luften sänder Go din position med ADS-L varje sekund. Luftfartyg
-        med ADS-L ser dig. Din anropssignal skickas i ett separat meddelande och
+        I luften sänder Go din position med ADS&#8209;L varje sekund. Luftfartyg
+        med ADS&#8209;L ser dig. Din anropssignal skickas i ett separat meddelande och
         visas bara på utrustning som läser den. <%= link_to_page "ads-l", label: "Vad är ADS-L?" %>
       </p>
     </div>
@@ -102,7 +102,7 @@ updated_on: "2026-12-27"
   <h2 class="section-title">Prova <span class="highlight">radarn</span></h2>
   <p class="section-intro">Formen anger relativ höjd, linjen visar positionen om en minut.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
-  <p class="try-radar-bravo">Kryssa i "Med Bravo (skyBlip Tango)" för att starta om simulatorn och se luftfartyg med ADS-B längre bort.</p>
+  <p class="try-radar-bravo">Kryssa i "Med Bravo (skyBlip Tango)" för att starta om simulatorn och se luftfartyg med ADS&#8209;B längre bort.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Öppna hela simulatorn", class: "button button--primary" %></p>
 </section>
 
@@ -111,27 +111,27 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>Behöver jag både Go och Bravo?</summary>
-      <p>Nej. En Go ensam sänder din position och visar ADS-L- och FLARM-trafik. Bravo lägger bara till ADS-B-trafik. Den sänder ingenting: med en Bravo ensam ser ingen dig.</p>
+      <p>Nej. En Go ensam sänder din position och visar ADS&#8209;L- och FLARM-trafik. Bravo lägger bara till ADS&#8209;B-trafik. Den sänder ingenting: med en Bravo ensam ser ingen dig.</p>
     </details>
     <details>
       <summary>Vem ser mig?</summary>
-      <p>Alla ADS-L-mottagare inom räckvidd: en annan Go, andra ADS-L-enheter, FLARM-enheter med ADS-L aktiverat som PowerFLARM Flex, samt OGN-markstationer som vidarebefordrar din position till appar som SafeSky. Go tar emot FLARM men sänder inte i FLARM. Flygtrafikledningens radar visar inte ADS-L: behåll den transponder som luftrummet kräver. <%= tech_ref_link "blog/who-sees-ads-l", label: "Vem ser ADS-L" %>.</p>
+      <p>Alla ADS&#8209;L-mottagare inom räckvidd: en annan Go, andra ADS&#8209;L-enheter, FLARM-enheter med ADS&#8209;L aktiverat som PowerFLARM Flex, samt OGN-markstationer som vidarebefordrar din position till appar som SafeSky. Go tar emot FLARM men sänder inte i FLARM. Flygtrafikledningens radar visar inte ADS&#8209;L: behåll den transponder som luftrummet kräver. <%= tech_ref_link "blog/who-sees-ads-l", label: "Vem ser ADS-L" %>.</p>
     </details>
     <details>
-      <summary>Varför ADS-L och inte ADS-B?</summary>
-      <p>ADS-L sänder med 25&nbsp;mW, så en fickenhet räcker en hel dag på batteri och kräver ingen certifiering. ADS-B kräver en certifierad transponder på 70&nbsp;W eller mer, och bärbar ADS-B får inte sända i EU. Bravo låter dig ändå se luftfartyg med ADS-B. <%= tech_ref_link "blog/why-ads-l", label: "Varför ADS-L" %>.</p>
+      <summary>Varför ADS&#8209;L och inte ADS&#8209;B?</summary>
+      <p>ADS&#8209;L sänder med 25&nbsp;mW, så en fickenhet räcker en hel dag på batteri och kräver ingen certifiering. ADS&#8209;B kräver en certifierad transponder på 70&nbsp;W eller mer, och bärbar ADS&#8209;B får inte sända i EU. Bravo låter dig ändå se luftfartyg med ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Varför ADS-L" %>.</p>
     </details>
     <details>
       <summary>Vilka appar visar trafiken?</summary>
-      <p>SDVFR Next, SkyDemon, EasyVFR och andra appar som läser FLARM-trafik via Bluetooth. Anslut inifrån appen, utan parkoppling i telefonens inställningar. Inget Wi-Fi och inget GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Kompatibla navigeringsappar" %>.</p>
+      <p>SDVFR Next, SkyDemon, EasyVFR och andra appar som läser FLARM-trafik via Bluetooth. Anslut inifrån appen, utan parkoppling i telefonens inställningar. Inget Wi&#8209;Fi och inget GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Kompatibla navigeringsappar" %>.</p>
     </details>
     <details>
       <summary>Hur länge räcker batteriet?</summary>
-      <p>I vårt bänktest, stillastående, räckte en Go i 18&nbsp;timmar och en Go+ i 49&nbsp;timmar på en laddning. Go fungerar också inkopplad via sin USB-C-kabel under hela flygningen. <%= link_to_page "power", label: "Strömförsörjning och batteri" %>.</p>
+      <p>I vårt bänktest, stillastående, räckte en Go i 18&nbsp;timmar och en Go+ i 49&nbsp;timmar på en laddning. Go fungerar också inkopplad via sin USB&#8209;C-kabel under hela flygningen. <%= link_to_page "power", label: "Strömförsörjning och batteri" %>.</p>
     </details>
     <details>
       <summary>Jag använder redan SafeSky. Varför lägga till en Go?</summary>
-      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS-L-mottagare omkring dig. De två fungerar sida vid sida. <%= tech_ref_link "blog/network-or-radio", label: "Nätverk eller radio" %>.</p>
+      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS&#8209;L-mottagare omkring dig. De två fungerar sida vid sida. <%= tech_ref_link "blog/network-or-radio", label: "Nätverk eller radio" %>.</p>
     </details>
     <details>
       <summary>Behöver jag ett abonnemang?</summary>
@@ -161,7 +161,7 @@ updated_on: "2026-12-27"
       </li>
       <li>
         <h3><%= link_to_page "install", label: "Installera skyBlip" %></h3>
-        <p>Koppla den till en dator med en USB-C-kabel och öppna Briefing i Chrome eller Edge.</p>
+        <p>Koppla den till en dator med en USB&#8209;C-kabel och öppna Briefing i Chrome eller Edge.</p>
       </li>
       <li>
         <h3><%= link_to_page "navigation-apps", label: "Anslut din app" %></h3>
@@ -182,7 +182,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>En pilot som flyger andras flygplan</h3>
-      <p>Klubbens på lördagen, en väns på söndagen, ett hyrt på semestern, och inget är utrustat likadant. En Tango i flygväskan visar ADS-L, FLARM och ADS-B på samma radar i varje cockpit.</p>
+      <p>Klubbens på lördagen, en väns på söndagen, ett hyrt på semestern, och inget är utrustat likadant. En Tango i flygväskan visar ADS&#8209;L, FLARM och ADS&#8209;B på samma radar i varje cockpit.</p>
       <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
     </article>
     <article>
@@ -197,7 +197,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Ett flygplan med transponder</h3>
-      <p>Flygledningen ser din transponder, men ett ultralätt flygplan med enbart ADS-L eller FLARM gör det inte. Go lägger till ADS-L under ditt flygplans egen adress och visar även FLARM-trafiken.</p>
+      <p>Flygledningen ser din transponder, men ett ultralätt flygplan med enbart ADS&#8209;L eller FLARM gör det inte. Go lägger till ADS&#8209;L under ditt flygplans egen adress och visar även FLARM-trafiken.</p>
       <p><%= link_to_page "blog/who-sees-ads-l", label: "Vem ser vad" %></p>
     </article>
     <article>

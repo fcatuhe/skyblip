@@ -48,20 +48,20 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Räckvidd över protokoll</th>
           <td>Endast protokoll som mottagaren ombord avkodar</td>
-          <td>Slår ihop dussintals källor (ADS-B, FLARM via mark, ADS-L, FANET, appar)</td>
-          <td>Slår ihop lokal radio och nätflöden (ADS-B, OGN, Remote ID)</td>
+          <td>Slår ihop dussintals källor (ADS&#8209;B, FLARM via mark, ADS&#8209;L, FANET, appar)</td>
+          <td>Slår ihop lokal radio och nätflöden (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Främsta fel och räckvidd</th>
           <td>Antennskugga, ås eller protokollsilo (lokalt eller per flotta)</td>
           <td>Täckningsbortfall, mobil-OS/värme, helgtopp eller trasig källa (lokalt till globalt)</td>
-          <td>Ensam mast nere, terrängskugga, Wi-Fi/DB nere (lokal RF kvar) eller full lucka (lokal bubbla)</td>
+          <td>Ensam mast nere, terrängskugga, Wi&#8209;Fi/DB nere (lokal RF kvar) eller full lucka (lokal bubbla)</td>
         </tr>
         <tr>
           <th scope="row">Vad den tillför i paret</th>
           <td>Lokal trafik under en sekund utan markberoende</td>
           <td>Överbryggar protokollsilos, åsar och långa avstånd där täckning finns</td>
-          <td>Ger ADS-B, OGN och Remote ID runt flygfältet utan telefon i cockpit</td>
+          <td>Ger ADS&#8209;B, OGN och Remote ID runt flygfältet utan telefon i cockpit</td>
         </tr>
       </tbody>
     </table>
@@ -130,7 +130,7 @@ card_diagram: failure_chain
         </tr>
         <tr>
           <th scope="row">Ström, länkar och pilot</th>
-          <td>Urladdat batteri, bruten BLE/Wi-Fi, blänk, fryst skärm, lit på tom skärm</td>
+          <td>Urladdat batteri, bruten BLE/Wi&#8209;Fi, blänk, fryst skärm, lit på tom skärm</td>
           <td>Vardagligt till tillfälligt</td>
           <td>Släckt skärm syns; fryst eller övertro tyst</td>
           <td>Ett luftfartyg</td>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Max. ADS-L-ålder vid sändning (G.1.16) <strong>[C]</strong></td>
+          <td>Max. ADS&#8209;L-ålder vid sändning (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1&nbsp;029&nbsp;m</td>
-          <td>Max. ålder på ADS-L-marklänk före bortfall (G.3) <strong>[C]</strong></td>
+          <td>Max. ålder på ADS&#8209;L-marklänk före bortfall (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Fel höjdreferens</th>
           <td>Jämföra geometrisk höjd med geometrisk och tryckhöjd med tryckhöjd</td>
-          <td>Jämför först HAE mot HAE (ADS-L, FLARM, ADS-B med geometriskt delta) och därefter 1013&nbsp;hPa mot sin egen barometer som reserv. Blandar aldrig de två.</td>
+          <td>Jämför först HAE mot HAE (ADS&#8209;L, FLARM, ADS&#8209;B med geometriskt delta) och därefter 1013&nbsp;hPa mot sin egen barometer som reserv. Blandar aldrig de två.</td>
         </tr>
         <tr>
           <th scope="row">Fel adress eller eget spökmål</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Protokoll- och bandsilos</th>
           <td>Flerprotokolls- och tvåbandsmottagning på gemensamma standarder</td>
-          <td>Go sänder ADS-L och tar emot ADS-L och FLARM på både 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS-B (SIL=3 och SIL=0) samt Mode-S-höjdband.</td>
+          <td>Go sänder ADS&#8209;L och tar emot ADS&#8209;L och FLARM på både 868,2 och 868,4&nbsp;MHz; i par med Bravo (Tango) tillkommer 1090&nbsp;MHz ADS&#8209;B (SIL=3 och SIL=0) samt Mode-S-höjdband.</td>
         </tr>
         <tr>
           <th scope="row">868-MHz-kollisioner och sändningstid</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Döda zoner, serveravbrott och latens</th>
           <td>Direkt luft-till-luft-radio utan markberoende; lokalt relä bara som reserv</td>
-          <td>Direktradio under 1&nbsp;s utan mobilnät, server eller abonnemang. När en markstation (som skyPost på 869,525&nbsp;MHz) hörs föredrar Go direktmottagning först, sedan ADS-B, sist reläet (<%= link_to_page "traffic", label: "trafikguide" %>).</td>
+          <td>Direktradio under 1&nbsp;s utan mobilnät, server eller abonnemang. När en markstation (som skyPost på 869,525&nbsp;MHz) hörs föredrar Go direktmottagning först, sedan ADS&#8209;B, sist reläet (<%= link_to_page "traffic", label: "trafikguide" %>).</td>
         </tr>
         <tr>
           <th scope="row">Gamla positioner och tysta mål</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Gränser för oguidad utkik och vinsten med skiktade trafikvarningar.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 och vägledning för markmottagare.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.1.16, G.3 och vägledning för markmottagare.
       <span class="support">Max. 500&nbsp;ms vid sändning, 10&nbsp;s relägräns, 200-450&nbsp;ms upplänkslucka och &ge;10&nbsp;km optimal räckvidd.</span>
     </li>
     <li>

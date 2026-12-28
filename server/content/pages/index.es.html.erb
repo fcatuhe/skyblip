@@ -1,6 +1,6 @@
 ---
-title: "Tráfico ADS-L y FLARM, desde 68 €"
-description: "Software gratuito y de código abierto para ver el tráfico ADS-L, FLARM y ADS-B y transmitir tu posición en ADS-L. Desde 68 €, sin suscripción."
+title: "Tráfico ADS-L y FLARM, desde 68 €"
+description: "Software gratuito y de código abierto para ver el tráfico ADS-L, FLARM y ADS-B y transmitir tu posición en ADS-L. Desde 68 €, sin suscripción."
 updated_on: "2026-12-27"
 ---
 
@@ -72,7 +72,7 @@ updated_on: "2026-12-27"
     <div>
       <h3>Tu posición <span class="highlight">transmitida cada segundo</span>.</h3>
       <p>
-        En vuelo, el Go transmite tu posición en ADS-L cada segundo. Las aeronaves con ADS-L pueden verte. Tu indicativo va en un mensaje aparte y solo aparece en los equipos que lo leen. <%= link_to_page "ads-l", label: "Qué es el ADS-L" %>.
+        En vuelo, el Go transmite tu posición en ADS&#8209;L cada segundo. Las aeronaves con ADS&#8209;L pueden verte. Tu indicativo va en un mensaje aparte y solo aparece en los equipos que lo leen. <%= link_to_page "ads-l", label: "Qué es el ADS-L" %>.
       </p>
     </div>
     <figure class="shot">
@@ -97,7 +97,7 @@ updated_on: "2026-12-27"
   <h2 class="section-title">Prueba <span class="highlight">el radar</span></h2>
   <p class="section-intro">La forma indica la altitud relativa, la línea muestra la posición dentro de un minuto.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
-  <p class="try-radar-bravo">Marca «Con Bravo (skyBlip Tango)» para reiniciar el simulador y ver aeronaves más lejanas equipadas con ADS-B.</p>
+  <p class="try-radar-bravo">Marca «Con Bravo (skyBlip Tango)» para reiniciar el simulador y ver aeronaves más lejanas equipadas con ADS&#8209;B.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Abre el simulador completo", class: "button button--primary" %></p>
 </section>
 
@@ -106,27 +106,27 @@ updated_on: "2026-12-27"
   <div class="faq">
     <details>
       <summary>¿Necesito un Go y un Bravo?</summary>
-      <p>No. Un Go por sí solo transmite tu posición y muestra el tráfico ADS-L y FLARM. Bravo solo añade el tráfico ADS-B. No transmite nada: con un Bravo solo, nadie te ve.</p>
+      <p>No. Un Go por sí solo transmite tu posición y muestra el tráfico ADS&#8209;L y FLARM. Bravo solo añade el tráfico ADS&#8209;B. No transmite nada: con un Bravo solo, nadie te ve.</p>
     </details>
     <details>
       <summary>¿Quién me ve?</summary>
-      <p>Todos los receptores ADS-L a tu alcance: otro Go, otros equipos ADS-L, los FLARM con ADS-L activado, como el PowerFLARM Flex, y las estaciones terrestres OGN, que te reenvían a aplicaciones como SafeSky. El Go recibe FLARM, pero no transmite en FLARM. El radar del control de tránsito aéreo no muestra ADS-L: lleva el transpondedor que exija tu espacio aéreo. <%= tech_ref_link "blog/who-sees-ads-l", label: "Quién ve el ADS-L" %>.</p>
+      <p>Todos los receptores ADS&#8209;L a tu alcance: otro Go, otros equipos ADS&#8209;L, los FLARM con ADS&#8209;L activado, como el PowerFLARM Flex, y las estaciones terrestres OGN, que te reenvían a aplicaciones como SafeSky. El Go recibe FLARM, pero no transmite en FLARM. El radar del control de tránsito aéreo no muestra ADS&#8209;L: lleva el transpondedor que exija tu espacio aéreo. <%= tech_ref_link "blog/who-sees-ads-l", label: "Quién ve el ADS-L" %>.</p>
     </details>
     <details>
-      <summary>¿Por qué ADS-L y no ADS-B?</summary>
-      <p>ADS-L transmite a 25&nbsp;mW, así que un dispositivo de bolsillo aguanta un día con su batería, y no necesita certificación. ADS-B necesita un transpondedor certificado de 70&nbsp;W o más, y en la UE un equipo ADS-B portátil no puede transmitir. Aun así, Bravo te permite ver las aeronaves ADS-B. <%= tech_ref_link "blog/why-ads-l", label: "Por qué ADS-L" %>.</p>
+      <summary>¿Por qué ADS&#8209;L y no ADS&#8209;B?</summary>
+      <p>ADS&#8209;L transmite a 25&nbsp;mW, así que un dispositivo de bolsillo aguanta un día con su batería, y no necesita certificación. ADS&#8209;B necesita un transpondedor certificado de 70&nbsp;W o más, y en la UE un equipo ADS&#8209;B portátil no puede transmitir. Aun así, Bravo te permite ver las aeronaves ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Por qué ADS-L" %>.</p>
     </details>
     <details>
       <summary>¿Qué aplicaciones muestran el tráfico?</summary>
-      <p>SDVFR Next, SkyDemon, EasyVFR y otras aplicaciones que leen el tráfico FLARM por Bluetooth. Conéctate desde la aplicación, sin emparejar en los ajustes del móvil. Sin Wi-Fi ni GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Aplicaciones de navegación compatibles" %>.</p>
+      <p>SDVFR Next, SkyDemon, EasyVFR y otras aplicaciones que leen el tráfico FLARM por Bluetooth. Conéctate desde la aplicación, sin emparejar en los ajustes del móvil. Sin wifi ni GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Aplicaciones de navegación compatibles" %>.</p>
     </details>
     <details>
       <summary>¿Cuánto dura la batería?</summary>
-      <p>En nuestro banco, en plataforma, un Go aguantó 18&nbsp;horas y un Go+ 49&nbsp;horas con una carga. El Go también funciona conectado con su cable USB-C durante todo el vuelo. <%= link_to_page "power", label: "Alimentación y batería" %>.</p>
+      <p>En nuestro banco, en plataforma, un Go aguantó 18&nbsp;horas y un Go+ 49&nbsp;horas con una carga. El Go también funciona conectado con su cable USB&#8209;C durante todo el vuelo. <%= link_to_page "power", label: "Alimentación y batería" %>.</p>
     </details>
     <details>
       <summary>Ya uso SafeSky. ¿Por qué añadir un Go?</summary>
-      <p>SafeSky necesita cobertura móvil. El Go funciona de aeronave a aeronave sin ella y te hace visible para todos los receptores ADS-L a tu alrededor. Los dos funcionan juntos. <%= tech_ref_link "blog/network-or-radio", label: "Red o radio" %>.</p>
+      <p>SafeSky necesita cobertura móvil. El Go funciona de aeronave a aeronave sin ella y te hace visible para todos los receptores ADS&#8209;L a tu alrededor. Los dos funcionan juntos. <%= tech_ref_link "blog/network-or-radio", label: "Red o radio" %>.</p>
     </details>
     <details>
       <summary>¿Necesito una suscripción?</summary>
@@ -156,7 +156,7 @@ updated_on: "2026-12-27"
       </li>
       <li>
         <h3><%= link_to_page "install", label: "Instala skyBlip" %></h3>
-        <p>Conéctalo a un ordenador con un cable USB-C y abre Briefing en Chrome o Edge.</p>
+        <p>Conéctalo a un ordenador con un cable USB&#8209;C y abre Briefing en Chrome o Edge.</p>
       </li>
       <li>
         <h3><%= link_to_page "navigation-apps", label: "Conecta tu aplicación" %></h3>
@@ -177,7 +177,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Un piloto que vuela en aviones ajenos</h3>
-      <p>El del club el sábado, el de un amigo el domingo, uno de alquiler en vacaciones, y ninguno equipado igual. Un Tango en la bolsa de vuelo muestra ADS-L, FLARM y ADS-B en el mismo radar, en cualquier cabina.</p>
+      <p>El del club el sábado, el de un amigo el domingo, uno de alquiler en vacaciones, y ninguno equipado igual. Un Tango en la bolsa de vuelo muestra ADS&#8209;L, FLARM y ADS&#8209;B en el mismo radar, en cualquier cabina.</p>
       <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
     </article>
     <article>
@@ -192,7 +192,7 @@ updated_on: "2026-12-27"
     </article>
     <article>
       <h3>Un avión con transpondedor</h3>
-      <p>El control de tránsito aéreo ve tu transpondedor. Un ultraligero que solo lleva ADS-L o FLARM no lo ve. El Go añade ADS-L con la dirección de tu propia aeronave y además te muestra el tráfico FLARM.</p>
+      <p>El control de tránsito aéreo ve tu transpondedor. Un ultraligero que solo lleva ADS&#8209;L o FLARM no lo ve. El Go añade ADS&#8209;L con la dirección de tu propia aeronave y además te muestra el tráfico FLARM.</p>
       <p><%= link_to_page "blog/who-sees-ads-l", label: "Quién ve qué" %></p>
     </article>
     <article>

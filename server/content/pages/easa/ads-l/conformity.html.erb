@@ -11,7 +11,7 @@ updated_on: "2026-11-22"
   <p class="kicker"><%= link_to_page "easa/ads-l", label_type: :nav, class: "cta" %></p>
   <h1>The declaration skyBlip Go needs, and the documents that go with it.</h1>
   <p class="lede">
-    ADS-L has no ETSO and no MOPS. Under <strong>ADS-L.4.SRD860.A.4</strong>
+    ADS&#8209;L has no ETSO and no MOPS. Under <strong>ADS&#8209;L.4.SRD860.A.4</strong>
     the manufacturer verifies its equipment against the specification and
     declares conformity on the template in the specification&rsquo;s appendix.
     Under <strong>A.5</strong> it ships four documents with the product: that
@@ -32,12 +32,12 @@ updated_on: "2026-11-22"
 
 <section>
   <h2 class="kicker">Firmware and hardware</h2>
-  <h3>skyBlip supplies the firmware, declared on one hardware: the LilyGO T-Echo.</h3>
+  <h3>skyBlip supplies the firmware, declared on one hardware: the LilyGO T&#8209;Echo.</h3>
 
   <p>
-    skyBlip Go is skyBlip&rsquo;s firmware on a LilyGO T-Echo. LilyGO builds
-    the hardware, and the T-Echo has passed CE testing. The declaration
-    covers the firmware on the T-Echo. skyBlip will revise it before it
+    skyBlip Go is skyBlip&rsquo;s firmware on a LilyGO T&#8209;Echo. LilyGO builds
+    the hardware, and the T&#8209;Echo has passed CE testing. The declaration
+    covers the firmware on the T&#8209;Echo. skyBlip will revise it before it
     supports any other hardware.
   </p>
   <p>
@@ -63,20 +63,20 @@ updated_on: "2026-11-22"
       </thead>
       <tbody>
         <tr>
-          <th>ADS-L declaration of conformity</th>
+          <th>ADS&#8209;L declaration of conformity</th>
           <td>drafted <a href="#declaration">below</a>, not signed</td>
         </tr>
         <tr>
           <th>CE: radio, EMC, safety, health</th>
           <td>
-            skyBlip Go runs on a LilyGO T-Echo, which holds the
+            skyBlip Go runs on a LilyGO T&#8209;Echo, which holds the
             <a href="https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-ECHO_CE.pdf?v=1691478157">attestation of conformity SZ1220803-35313E-RF</a>,
-            issued by BACL Shenzhen on 18 Nov 2022 to LilyGO for model T-Echo,
+            issued by BACL Shenzhen on 18 Nov 2022 to LilyGO for model T&#8209;Echo,
             under the Radio Equipment Directive 2014/53/EU. It is a test
             lab&rsquo;s attestation, not the manufacturer&rsquo;s declaration.
             LilyGO lists it on
             <a href="https://lilygo.cc/pages/certifications">lilygo.cc/pages/certifications</a>,
-            beside the T-Echo&rsquo;s FCC and MIC certificates.
+            beside the T&#8209;Echo&rsquo;s FCC and MIC certificates.
           </td>
         </tr>
         <tr>
@@ -94,7 +94,7 @@ updated_on: "2026-11-22"
         <tr>
           <th>User manual</th>
           <td>
-            the <%= link_to_page "guides", label: "guides" %>. The ADS-L parts
+            the <%= link_to_page "guides", label: "guides" %>. The ADS&#8209;L parts
             are <%= link_to_page "radio", label: "Radio" %>, on channels,
             timing and what is transmitted, and activation at
             <a href="https://skyblip.eu/activate">skyblip.eu/activate</a>,
@@ -106,9 +106,9 @@ updated_on: "2026-11-22"
   </div>
 
   <p class="note">
-    skyBlip Bravo, a Seeed SenseCAP MeshTracker X1, carries no ADS-L radio
-    under skyBlip firmware: it receives ADS-B on 1090&nbsp;MHz and transmits
-    nothing, so no ADS-L declaration covers it. Its CE document is Seeed&rsquo;s
+    skyBlip Bravo, a Seeed SenseCAP MeshTracker X1, carries no ADS&#8209;L radio
+    under skyBlip firmware: it receives ADS&#8209;B on 1090&nbsp;MHz and transmits
+    nothing, so no ADS&#8209;L declaration covers it. Its CE document is Seeed&rsquo;s
     <a href="https://files.seeedstudio.com/Seeed_Certificate/documents_certificate/100093876-CE.pdf">verification of compliance LGT26F105C01</a>,
     issued by Shenzhen LGT Test Service on 8 Sep 2026 under the Radio Equipment
     Directive.
@@ -121,7 +121,7 @@ updated_on: "2026-11-22"
 
   <p>
     The declaration states that the product uses an approved address range
-    (F.2.2). skyBlip applied to the ADS-L registry on 20 September 2026, and
+    (F.2.2). skyBlip applied to the ADS&#8209;L registry on 20 September 2026, and
     FLARM assigned manufacturer page 49, AMT entry 58, with manufacturer prefix
     0, under ticket #228794. Each unit gets its 16 bits below the prefix at
     activation: skyblip.eu assigns the serial against the unit&rsquo;s chip id
@@ -151,7 +151,7 @@ updated_on: "2026-11-22"
   <h2 class="kicker">The grounds</h2>
   <h3>What stands behind each field and statement.</h3>
 
-  <p>The declaration names skyBlip firmware v1, which carries skyBlip&rsquo;s ADS-L protocol v1, for ADS-L 4 SRD-860 Issue 2. Every v1 release of the protocol is covered, from v1.0.0. Development builds carry 0.1.0 until the first production release. The ADS-L protocol version is separate from the packet&rsquo;s Protocol Version field in E.1.1. From v1.0.0, it changes only when ADS-L behaviour changes. Each firmware release lists the protocol versions it carries. A unit reports its ADS-L version through the companion link&rsquo;s <code>protocols</code> command, and the briefing app&rsquo;s device page displays it.</p>
+  <p>The declaration names skyBlip firmware v1, which carries skyBlip&rsquo;s ADS&#8209;L protocol v1, for ADS&#8209;L 4 SRD-860 Issue 2. Every v1 release of the protocol is covered, from v1.0.0. Development builds carry 0.1.0 until the first production release. The ADS&#8209;L protocol version is separate from the packet&rsquo;s Protocol Version field in E.1.1. From v1.0.0, it changes only when ADS&#8209;L behaviour changes. Each firmware release lists the protocol versions it carries. A unit reports its ADS&#8209;L version through the companion link&rsquo;s <code>protocols</code> command, and the briefing app&rsquo;s device page displays it.</p>
 
   <h3>Transmission parameters</h3>
   <p>M-band only. Traffic uses 868.2&nbsp;MHz in an even UTC second and 868.4&nbsp;MHz in an odd one. Status uses the other channel. Traffic and Status bursts start and finish inside C.5&rsquo;s direct slot, 450 to 1000&nbsp;ms after the UTC second. Their instants are drawn from the unit&rsquo;s own address and UTC second, not from the configured ICAO address. The SX1262 is programmed for nominal +14&nbsp;dBm conducted power, with a datasheet tolerance of &plusmn;2&nbsp;dB. A 0.5&nbsp;dB feed loss allowance and the antenna&rsquo;s datasheet peak gain of 1.6&nbsp;dBi give a computed e.r.p. of 12.95&nbsp;dBm after the 2.15&nbsp;dB conversion from dBi to dBd. A compile-time check rejects a computed e.r.p. above 14&nbsp;dBm, the M-band limit in C.2. Output power, antenna gain and feed loss have not been measured on a unit. The appendix asks for 12 to 14&nbsp;dBm e.r.p. on M-band. Nothing is transmitted on the O-band. The declaration states the 14&nbsp;dBm the firmware sets.</p>
@@ -170,17 +170,17 @@ updated_on: "2026-11-22"
         <tr><th>M-band receive</th><td>2, Partial</td><td>G.2.2</td></tr>
         <tr><th>O-band LDR receive</th><td>0</td><td>G.2.3</td></tr>
         <tr><th>O-band HDR receive</th><td>0. Reception is confined to the uplink slot, which this field excludes</td><td>G.2.4</td></tr>
-        <tr><th>ADS-L 4 Mobile</th><td>0</td><td>G.2.5</td></tr>
-        <tr><th>E-conspicuity receive</th><td>Bit 0, FLARM-generation. Bit 4, ADS-B 1090, is also set while a paired Bravo is live</td><td>G.2.6</td></tr>
-        <tr><th>E-conspicuity transmit</th><td>Bit 4, ADS-B 1090, once the aircraft&rsquo;s transponder is known to send it. 0 otherwise, which the clause reads as unknown</td><td>G.2.7</td></tr>
+        <tr><th>ADS&#8209;L 4 Mobile</th><td>0</td><td>G.2.5</td></tr>
+        <tr><th>E-conspicuity receive</th><td>Bit 0, FLARM-generation. Bit 4, ADS&#8209;B 1090, is also set while a paired Bravo is live</td><td>G.2.6</td></tr>
+        <tr><th>E-conspicuity transmit</th><td>Bit 4, ADS&#8209;B 1090, once the aircraft&rsquo;s transponder is known to send it. 0 otherwise, which the clause reads as unknown</td><td>G.2.7</td></tr>
         <tr><th>XPDR</th><td>2, Mode S, once the aircraft&rsquo;s transponder is known. 0 otherwise, which the clause reads as unknown</td><td>G.2.8</td></tr>
         <tr><th>Traffic Uplink client</th><td>1</td><td>G.2.9</td></tr>
         <tr><th>FIS-B client</th><td>0</td><td>G.2.10</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The aircraft&rsquo;s transponder is known once a paired Bravo, on the ground, hears the transponder at the configured ICAO address. A transponder heard at a 24-bit address is Mode S. Once Bravo hears it identify in an extended squitter, it also sends ADS-B 1090. An ICAO address alone proves nothing, since aircraft without a transponder can have one, and Bravo&rsquo;s reception alone can be a neighbour&rsquo;s on the apron. When the pilot accepted Bravo&rsquo;s suggestion as the address, the match rests on that acceptance. Go keeps what it confirmed for as long as the configured address stays the same and the unit runs, so the Status still declares it in flight. Two limits follow from that. A transponder switched off or failed in flight stays declared until the address changes or the unit restarts, since Bravo names it on the ground only. A transponder that sends ADS-B positions but no identification is not counted as ADS-B out.</p>
-  <p class="note">The callsign record is scheduled in slot 1&rsquo;s tail in seconds c+4 and c+14, from 1000 to 1190&nbsp;ms after each second starts, on 868.4&nbsp;MHz. Those seconds follow the scheduled ground positions by 4 and 5&nbsp;s respectively. The tail falls in the next UTC second&rsquo;s reserved interval under C.5. skyBlip treats the record as its own payload, but it travels in the same ADS-L frame, with the same sync word, scrambling and CRC-24. Transmitting there is a deliberate deviation from C.5. The <%= link_to_page "easa/ads-l/callsign", label: "callsign page" %> explains the record and its planned replacement by Issue 3.</p>
+  <p>The aircraft&rsquo;s transponder is known once a paired Bravo, on the ground, hears the transponder at the configured ICAO address. A transponder heard at a 24-bit address is Mode S. Once Bravo hears it identify in an extended squitter, it also sends ADS&#8209;B 1090. An ICAO address alone proves nothing, since aircraft without a transponder can have one, and Bravo&rsquo;s reception alone can be a neighbour&rsquo;s on the apron. When the pilot accepted Bravo&rsquo;s suggestion as the address, the match rests on that acceptance. Go keeps what it confirmed for as long as the configured address stays the same and the unit runs, so the Status still declares it in flight. Two limits follow from that. A transponder switched off or failed in flight stays declared until the address changes or the unit restarts, since Bravo names it on the ground only. A transponder that sends ADS&#8209;B positions but no identification is not counted as ADS&#8209;B out.</p>
+  <p class="note">The callsign record is scheduled in slot 1&rsquo;s tail in seconds c+4 and c+14, from 1000 to 1190&nbsp;ms after each second starts, on 868.4&nbsp;MHz. Those seconds follow the scheduled ground positions by 4 and 5&nbsp;s respectively. The tail falls in the next UTC second&rsquo;s reserved interval under C.5. skyBlip treats the record as its own payload, but it travels in the same ADS&#8209;L frame, with the same sync word, scrambling and CRC-24. Transmitting there is a deliberate deviation from C.5. The <%= link_to_page "easa/ads-l/callsign", label: "callsign page" %> explains the record and its planned replacement by Issue 3.</p>
 
   <h3>What the manufacturer additionally declares</h3>
   <div class="table-scroll">
@@ -192,12 +192,12 @@ updated_on: "2026-11-22"
         <tr>
           <th>Design processes and production controls</th>
           <td>yes</td>
-          <td>LilyGO manufactures the T-Echo under its own production controls, and the model passed BACL Shenzhen&rsquo;s CE tests. skyBlip designs the firmware, and CI runs the ADS-L component and device conformance suites, the EN 300 220 suite and both clause checks on every pull request and push to main that changes the firmware. The ADS-L suites have at least one case for each of Issue 2&rsquo;s 80 clause headings. Twenty cases are skipped: eight prose, two paperwork, eight optional and two unmeasured. None is skipped as not implemented. The table below gives each skipped case and its reason. The cases for F.2.3, the last clause marked as not implemented, now pass. Go refuses <code>FFFFFF</code>, an address no aircraft holds, and, on the ground while a paired live Bravo names the aircraft&rsquo;s transponder, an entered address that differs from it. A clear is never refused. Each unit is checked again where it is used: at every start-up the firmware refuses to run without its radio and barometer, and skyblip.eu activates each unit on its own, signing its serial against its chip id. These software checks do not replace measurements on a unit.</td>
+          <td>LilyGO manufactures the T&#8209;Echo under its own production controls, and the model passed BACL Shenzhen&rsquo;s CE tests. skyBlip designs the firmware, and CI runs the ADS&#8209;L component and device conformance suites, the EN 300 220 suite and both clause checks on every pull request and push to main that changes the firmware. The ADS&#8209;L suites have at least one case for each of Issue 2&rsquo;s 80 clause headings. Twenty cases are skipped: eight prose, two paperwork, eight optional and two unmeasured. None is skipped as not implemented. The table below gives each skipped case and its reason. The cases for F.2.3, the last clause marked as not implemented, now pass. Go refuses <code>FFFFFF</code>, an address no aircraft holds, and, on the ground while a paired live Bravo names the aircraft&rsquo;s transponder, an entered address that differs from it. A clear is never refused. Each unit is checked again where it is used: at every start-up the firmware refuses to run without its radio and barometer, and skyblip.eu activates each unit on its own, signing its serial against its chip id. These software checks do not replace measurements on a unit.</td>
         </tr>
         <tr>
           <th>Hardware has passed CE</th>
           <td>yes</td>
-          <td>the T-Echo passed BACL Shenzhen&rsquo;s tests for radio, EMC, safety and health under the Radio Equipment Directive. The declaration states this in place of the template&rsquo;s wording, which says the product is CE marked.</td>
+          <td>the T&#8209;Echo passed BACL Shenzhen&rsquo;s tests for radio, EMC, safety and health under the Radio Equipment Directive. The declaration states this in place of the template&rsquo;s wording, which says the product is CE marked.</td>
         </tr>
         <tr>
           <th>Approved address range, F.2.2</th>
@@ -221,14 +221,14 @@ updated_on: "2026-11-22"
         <tr><th>Clause</th><th>Case</th><th>Kind</th><th>Reason</th></tr>
       </thead>
       <tbody>
-        <tr><th>A.1</th><td>the document specifies ADS-L for U-space conspicuity</td><td>prose</td><td>an introduction, with nothing a device executes</td></tr>
-        <tr><th>A.2</th><td>ADS-L answers SERA.6005(c) and AMC1 SERA.6005(c)</td><td>prose</td><td>the regulatory background, with nothing a device executes</td></tr>
+        <tr><th>A.1</th><td>the document specifies ADS&#8209;L for U&#8209;space conspicuity</td><td>prose</td><td>an introduction, with nothing a device executes</td></tr>
+        <tr><th>A.2</th><td>ADS&#8209;L answers SERA.6005(c) and AMC1 SERA.6005(c)</td><td>prose</td><td>the regulatory background, with nothing a device executes</td></tr>
         <tr><th>A.3</th><td>the specification covers the protocol and not the product around it</td><td>prose</td><td>a scope statement, with nothing a device executes</td></tr>
         <tr><th>A.4</th><td>the manufacturer declares conformity and CE marks the product</td><td>paperwork</td><td>the declaration is drafted on this page and not signed yet</td></tr>
         <tr><th>A.5</th><td>the product ships with an installation and a user manual</td><td>paperwork</td><td>the manuals are the guides on skyblip.eu, which no host test can read</td></tr>
         <tr><th>B.1</th><td>an implementation is GNSS, a host processor and an RF front end</td><td>prose</td><td>a block diagram, with nothing a device executes</td></tr>
-        <tr><th>B.2</th><td>ADS-L is a stateless broadcast protocol over five OSI layers</td><td>prose</td><td>an architecture table, with nothing a device executes</td></tr>
-        <tr><th>C.1</th><td>ADS-L runs on an M band of two channels and an O band</td><td>prose</td><td>an introduction to the bands, whose parameters are in C.2, C.3 and C.4</td></tr>
+        <tr><th>B.2</th><td>ADS&#8209;L is a stateless broadcast protocol over five OSI layers</td><td>prose</td><td>an architecture table, with nothing a device executes</td></tr>
+        <tr><th>C.1</th><td>ADS&#8209;L runs on an M band of two channels and an O band</td><td>prose</td><td>an introduction to the bands, whose parameters are in C.2, C.3 and C.4</td></tr>
         <tr><th>C.3</th><td>the O-band LDR channel is 38.4&nbsp;kbps behind sync word 0xB4 0x2B</td><td>optional</td><td>Go does not use O-band LDR, so nothing tunes 869.525&nbsp;MHz at 38.4&nbsp;kbps. G.2.3 lets the Status declare O-band LDR receive as None, and Go declares it as 0, None</td></tr>
         <tr><th>C.3.1</th><td>the O-band LDR sync word is 0xB4 0x2B</td><td>optional</td><td>Go does not use O-band LDR, so no sync word is set for that channel</td></tr>
         <tr><th>C.3.2</th><td>the O-band LDR preamble is 10, forty times</td><td>optional</td><td>Go does not use O-band LDR, so it emits no preamble on that channel</td></tr>
@@ -255,22 +255,22 @@ updated_on: "2026-11-22"
   <ul class="sources">
     <li>
       <strong>EASA</strong> &mdash;
-      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>,
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860</a>,
       ED Decision 2022/024/R, Issue 2.
       <span class="support">A.4 qualification system, A.5 documentation, the appendix declaration of conformity.</span>
     </li>
     <li>
       <strong>skyBlip firmware</strong> &mdash;
-      <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">the ADS-L conformance report</a>.
+      <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">the ADS&#8209;L conformance report</a>.
       <span class="support">Every clause heading of Issue 2 in the specification&rsquo;s order, with the test cases that check it and the file each one is in, every skipped case with its reason, then the EN 300 220 cases and the stack&rsquo;s own tests. Generated from the suite as it runs, and checked in CI.</span>
     </li>
     <li>
       <strong>skyBlip firmware</strong> &mdash;
-      the ADS-L conformance suite in
+      the ADS&#8209;L conformance suite in
       <a href="https://github.com/fcatuhe/skyblip/tree/main/firmware/protocols/adsl/test/conformance"><code>firmware/protocols/adsl/test/conformance/</code></a>
       and
       <a href="https://github.com/fcatuhe/skyblip/tree/main/firmware/test/adsl"><code>firmware/test/adsl/</code></a>.
-      <span class="support">The first half checks the ADS-L component on its own. The second checks what needs the device around it. Together they read all 80 clause headings of Issue 2. A skipped case records its reason as not implemented, prose, paperwork, optional or unmeasured.</span>
+      <span class="support">The first half checks the ADS&#8209;L component on its own. The second checks what needs the device around it. Together they read all 80 clause headings of Issue 2. A skipped case records its reason as not implemented, prose, paperwork, optional or unmeasured.</span>
     </li>
     <li>
       <strong>skyBlip firmware</strong> &mdash;

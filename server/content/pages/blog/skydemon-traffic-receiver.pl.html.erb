@@ -17,7 +17,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 
 <section>
   <h2 class="kicker">Który zestaw wybrać</h2>
-  <h3>Trzy sposoby dostarczania ruchu do SkyDemon, od samego odbiornika ADS-B po wszystkie pasma w jednym strumieniu.</h3>
+  <h3>Trzy sposoby dostarczania ruchu do SkyDemon, od samego odbiornika ADS&#8209;B po wszystkie pasma w jednym strumieniu.</h3>
   <div class="table-scroll">
     <table class="prose">
       <thead>
@@ -61,7 +61,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <h2 class="kicker">Jak działa połączenie Bluetooth</h2>
   <div class="feature">
     <div>
-      <h3>Bluetooth Low Energy zamiast Wi-Fi, bez parowania w systemie.</h3>
+      <h3>Bluetooth Low Energy zamiast Wi&#8209;Fi, bez parowania w systemie.</h3>
       <p>Go i Bravo nie mają radia Wi&#8209;Fi i nie wysyłają GDL&nbsp;90. Rezygnacja z Wi&#8209;Fi utrzymuje niski pobór mocy (około 0,3&nbsp;W łącznie dla Tango) i nie blokuje połączenia Wi&#8209;Fi w tablecie. Oba urządzenia wysyłają strumień FLARM NMEA przez Bluetooth Low Energy (BLE) w obu szeregowych profilach Bluetooth szukanych przez aplikacje, w tym w profilu HM&#8209;10 używanym przez SkyDemon i PowerFLARM.</p>
       <p>Nie szukaj Go ani Bravo w ustawieniach Bluetooth iPhone&rsquo;a, iPada ani Androida: skyBlip korzysta z BLE bez parowania systemowego i bez kodu PIN. Połącz się bezpośrednio wewnątrz SkyDemon. Zobacz <%= link_to_page "phone", label: "Ruch na telefonie" %> oraz <%= link_to_page "blog/supported-devices", label: "jakie urządzenia działają w locie i na ziemi" %>.</p>
     </div>
@@ -86,7 +86,7 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 
 <section>
   <h2 class="kicker">Mode S, filtr własnego statku i GPS</h2>
-  <h3>Transpondery bez pozycji, ukrywanie własnego samolotu i GPS dla iPada Wi-Fi.</h3>
+  <h3>Transpondery bez pozycji, ukrywanie własnego samolotu i GPS dla iPada Wi&#8209;Fi.</h3>
   <p><strong>Cele Mode&nbsp;S bez namiaru.</strong> Czytając FLARM NMEA, SkyDemon wyświetla także statki powietrzne z Mode&nbsp;S bez pozycji ADS&#8209;B, podobnie jak z PowerFLARM. Samodzielny Bravo lub Go w Tango wysyła jeden transponder Mode&nbsp;S najbliższy Twojej wysokości w paśmie &plusmn;2000&nbsp;ft (610&nbsp;m). Ponieważ Mode&nbsp;S nie podaje kierunku ani odległości, zdanie NMEA przekazuje stałą wartość zastępczą 4&nbsp;NM (7,4&nbsp;km); statek powietrzny może znajdować się znacznie bliżej lub dalej.</p>
   <p><strong>Odfiltruj własny transponder.</strong> Przed lotem z transponderem wpisz 6&#8209;znakowy szesnastkowy adres ICAO swojego statku powietrznego w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> (albo pozwól Bravo podpowiedzieć adres usłyszany na ziemi przy transponderze w trybie ALT). Bravo nie eksportuje żadnych celów Mode&nbsp;S bez wpisanego adresu własnego, a jego ustawienie zapobiega wyświetlaniu własnego transpondera jako obcego ruchu.</p>
   <p><strong>GPS dla tabletów bez GPS.</strong> Go i Bravo wysyłają także własną pozycję GPS raz na sekundę tym samym łączem Bluetooth, dzięki czemu iPad w wersji tylko Wi&#8209;Fi otrzymuje jednocześnie pozycję i ruch.</p>

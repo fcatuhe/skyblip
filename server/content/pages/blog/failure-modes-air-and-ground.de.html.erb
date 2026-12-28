@@ -48,8 +48,8 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Protokoll-Reichweite</th>
           <td>Nur Protokolle, die der Bordempfänger dekodiert</td>
-          <td>Vereint dutzende Feeds (ADS-B, FLARM vom Boden, ADS-L, FANET, Apps)</td>
-          <td>Vereint lokalen Funk und Online-Feeds (ADS-B, OGN, Remote ID)</td>
+          <td>Vereint dutzende Feeds (ADS&#8209;B, FLARM vom Boden, ADS&#8209;L, FANET, Apps)</td>
+          <td>Vereint lokalen Funk und Online-Feeds (ADS&#8209;B, OGN, Remote ID)</td>
         </tr>
         <tr>
           <th scope="row">Hauptausfall und Reichweite</th>
@@ -61,7 +61,7 @@ card_diagram: failure_chain
           <th scope="row">Beitrag im Verbund</th>
           <td>Lokaler Verkehr unter einer Sekunde ohne Bodenabhängigkeit</td>
           <td>Überbrückt Protokollsilos, Grate und weite Distanzen bei Mobilfunk</td>
-          <td>Bringt ADS-B, OGN und Remote ID rund um den Platz ohne Telefon im Cockpit</td>
+          <td>Bringt ADS&#8209;B, OGN und Remote ID rund um den Platz ohne Telefon im Cockpit</td>
         </tr>
       </tbody>
     </table>
@@ -157,7 +157,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">0,5&nbsp;s</th>
           <td>51&nbsp;m</td>
-          <td>Max. ADS-L-Alter beim Senden (G.1.16) <strong>[C]</strong></td>
+          <td>Max. ADS&#8209;L-Alter beim Senden (G.1.16) <strong>[C]</strong></td>
         </tr>
         <tr>
           <th scope="row">2&nbsp;s</th>
@@ -172,7 +172,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">10&nbsp;s</th>
           <td>1.029&nbsp;m</td>
-          <td>Max. Alter auf ADS-L-Boden-Uplink vor Verwerfung (G.3) <strong>[C]</strong></td>
+          <td>Max. Alter auf ADS&#8209;L-Boden-Uplink vor Verwerfung (G.3) <strong>[C]</strong></td>
         </tr>
       </tbody>
     </table>
@@ -217,7 +217,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Höhenbezug verwechselt</th>
           <td>Geometrische Höhe mit geometrischer, Druckhöhe mit Druckhöhe vergleichen</td>
-          <td>Vergleicht zuerst HAE gegen HAE (ADS-L, FLARM, ADS-B mit Delta), danach 1013&nbsp;hPa gegen das eigene Barometer als Rückfall. Mischt beide nie.</td>
+          <td>Vergleicht zuerst HAE gegen HAE (ADS&#8209;L, FLARM, ADS&#8209;B mit Delta), danach 1013&nbsp;hPa gegen das eigene Barometer als Rückfall. Mischt beide nie.</td>
         </tr>
         <tr>
           <th scope="row">Falsche Adresse oder Geistziel</th>
@@ -227,7 +227,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Protokoll- und Bandgrenzen</th>
           <td>Multiprotokoll- und Zweiband-Empfang nach offenen Standards</td>
-          <td>Der Go sendet ADS-L und empfängt ADS-L sowie FLARM auf 868,2 und 868,4&nbsp;MHz; im Verbund mit Bravo (Tango) kommen 1090&nbsp;MHz ADS-B (SIL=3 und SIL=0) sowie Mode-S-Höhenbänder hinzu.</td>
+          <td>Der Go sendet ADS&#8209;L und empfängt ADS&#8209;L sowie FLARM auf 868,2 und 868,4&nbsp;MHz; im Verbund mit Bravo (Tango) kommen 1090&nbsp;MHz ADS&#8209;B (SIL=3 und SIL=0) sowie Mode-S-Höhenbänder hinzu.</td>
         </tr>
         <tr>
           <th scope="row">868-MHz-Kollisionen und Sendezeit</th>
@@ -237,7 +237,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Funklöcher, Serverausfälle und Latenz</th>
           <td>Direkter Luft-Luft-Funk ohne Bodenabhängigkeit; Bodenrelais nur als Ergänzung</td>
-          <td>Direktfunk unter 1&nbsp;s ohne Mobilfunk, Server oder Abo. Ist eine Bodenstation (etwa skyPost auf 869,525&nbsp;MHz) hörbar, bevorzugt der Go Direktempfang vor ADS-B und Relais (<%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>).</td>
+          <td>Direktfunk unter 1&nbsp;s ohne Mobilfunk, Server oder Abo. Ist eine Bodenstation (etwa skyPost auf 869,525&nbsp;MHz) hörbar, bevorzugt der Go Direktempfang vor ADS&#8209;B und Relais (<%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>).</td>
         </tr>
         <tr>
           <th scope="row">Veraltete Positionen und stumme Ziele</th>
@@ -299,7 +299,7 @@ card_diagram: failure_chain
       <span class="support">Grenzen des ungestützten Ausgucks und Nutzen gestaffelter Verkehrshinweise.</span>
     </li>
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), C.5, G.1.16, G.3 und Leitfaden für Bodenempfänger.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), C.5, G.1.16, G.3 und Leitfaden für Bodenempfänger.
       <span class="support">Max. 500&nbsp;ms beim Senden, 10&nbsp;s Altersgrenze auf Relais, 200-450&nbsp;ms Uplink-Schlitz und &ge;10&nbsp;km optimale Reichweite.</span>
     </li>
     <li>

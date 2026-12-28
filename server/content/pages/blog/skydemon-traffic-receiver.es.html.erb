@@ -12,12 +12,12 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 23 de diciembre de 2026</p>
   <h1>Receptor Bluetooth de bolsillo ADS&#8209;B, ADS&#8209;L y FLARM para SkyDemon</h1>
-  <p class="lede">Muchos pilotos buscan un receptor ADS&#8209;B compacto para ver el tráfico en SkyDemon sin cablear el panel ni vaciar una batería externa por Wi&#8209;Fi. skyBlip funciona en hardware de bolsillo de bajo consumo, se conecta a SkyDemon en iPhone, iPad y Android por Bluetooth Low Energy, y añade <%= link_to_page "ads-l", label: "ADS-L" %> y FLARM junto al ADS&#8209;B de 1090&nbsp;MHz.</p>
+  <p class="lede">Muchos pilotos buscan un receptor ADS&#8209;B compacto para ver el tráfico en SkyDemon sin cablear el panel ni vaciar una batería externa por wifi. skyBlip funciona en hardware de bolsillo de bajo consumo, se conecta a SkyDemon en iPhone, iPad y Android por Bluetooth Low Energy, y añade <%= link_to_page "ads-l", label: "ADS-L" %> y FLARM junto al ADS&#8209;B de 1090&nbsp;MHz.</p>
 </section>
 
 <section>
   <h2 class="kicker">Qué configuración elegir</h2>
-  <h3>Tres formas de llevar tráfico a SkyDemon, desde un receptor ADS-B solo hasta todas las bandas en un único flujo.</h3>
+  <h3>Tres formas de llevar tráfico a SkyDemon, desde un receptor ADS&#8209;B solo hasta todas las bandas en un único flujo.</h3>
   <div class="table-scroll">
     <table class="prose">
       <thead>
@@ -61,8 +61,8 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <h2 class="kicker">Cómo funciona el enlace Bluetooth</h2>
   <div class="feature">
     <div>
-      <h3>Bluetooth Low Energy en lugar de Wi-Fi, sin emparejamiento del sistema.</h3>
-      <p>Go y Bravo no llevan radio Wi&#8209;Fi ni envían GDL&nbsp;90. Prescindir del Wi&#8209;Fi mantiene el consumo muy bajo (alrededor de 0,3&nbsp;W combinados en un Tango) y deja libre el Wi&#8209;Fi de tu tableta. Ambos envían un flujo NMEA FLARM por Bluetooth Low Energy (BLE) mediante los dos perfiles serie Bluetooth que buscan las aplicaciones, incluido el perfil HM&#8209;10 usado por SkyDemon y PowerFLARM.</p>
+      <h3>Bluetooth Low Energy en lugar de wifi, sin emparejamiento del sistema.</h3>
+      <p>Go y Bravo no llevan radio wifi ni envían GDL&nbsp;90. Prescindir del wifi mantiene el consumo muy bajo (alrededor de 0,3&nbsp;W combinados en un Tango) y deja libre el wifi de tu tableta. Ambos envían un flujo NMEA FLARM por Bluetooth Low Energy (BLE) mediante los dos perfiles serie Bluetooth que buscan las aplicaciones, incluido el perfil HM&#8209;10 usado por SkyDemon y PowerFLARM.</p>
       <p>No busques el Go ni el Bravo en los ajustes Bluetooth de tu iPhone, iPad o Android: skyBlip utiliza BLE sin emparejamiento del sistema ni PIN. Conéctate directamente dentro de SkyDemon. Consulta <%= link_to_page "phone", label: "Ver el tráfico en el teléfono" %> y <%= link_to_page "blog/supported-devices", label: "qué dispositivos funcionan en vuelo y en tierra" %>.</p>
     </div>
     <figure class="shot shot--photo">
@@ -86,10 +86,10 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
 
 <section>
   <h2 class="kicker">Modo S, filtro propio y GPS</h2>
-  <h3>Transpondedores sin posición, ocultar tu propia aeronave y dar GPS a un iPad Wi-Fi.</h3>
+  <h3>Transpondedores sin posición, ocultar tu propia aeronave y dar GPS a un iPad wifi.</h3>
   <p><strong>Objetivos Modo&nbsp;S sin marcación.</strong> Al leer NMEA FLARM, SkyDemon muestra también aeronaves Modo&nbsp;S sin posición ADS&#8209;B, igual que con un PowerFLARM. Un Bravo solo o un Go en un Tango envía el transpondedor Modo&nbsp;S más cercano a tu altitud dentro de &plusmn;2.000&nbsp;ft (610&nbsp;m). Como el Modo&nbsp;S no lleva rumbo ni distancia, la sentencia NMEA indica un marcador fijo de 4&nbsp;NM (7,4&nbsp;km); la aeronave puede estar mucho más cerca o más lejos.</p>
   <p><strong>Filtra tu propio transpondedor.</strong> Antes de volar con transpondedor, introduce la dirección OACI hexadecimal de 6&nbsp;caracteres de tu aeronave en <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> (o deja que Bravo sugiera la dirección que escucha en tierra con el transpondedor en ALT). Bravo no exporta objetivos Modo&nbsp;S mientras falte tu dirección propia, y configurarla evita que tu propio transpondedor aparezca como tráfico.</p>
-  <p><strong>GPS para tabletas sin GPS.</strong> Go y Bravo envían también su propia posición GPS una vez por segundo por el mismo enlace Bluetooth, así que un iPad solo Wi&#8209;Fi recibe posición y tráfico.</p>
+  <p><strong>GPS para tabletas sin GPS.</strong> Go y Bravo envían también su propia posición GPS una vez por segundo por el mismo enlace Bluetooth, así que un iPad solo wifi recibe posición y tráfico.</p>
 </section>
 
 <section>

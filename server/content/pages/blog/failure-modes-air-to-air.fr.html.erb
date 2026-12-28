@@ -1,8 +1,8 @@
 ---
-title: "Radio air-air : où le trafic direct faillit"
+title: "Radio air-air : où le trafic direct faillit"
 nav_title: Pannes air-air
 slug: blog/pannes-radio-air-air
-description: "Masquage d'antenne, relief, protocoles incompatibles et canaux 868 MHz chargés : toutes les couches où la radio directe air-air peut céder."
+description: "Masquage d'antenne, relief, protocoles incompatibles et canaux 868 MHz chargés : toutes les couches où la radio directe air-air peut céder."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -18,12 +18,12 @@ card_diagram: air_to_air_failures
 <section>
   <h2 class="kicker">Quatre façons de devenir aveugle</h2>
   <h3>Une chaîne courte cède sur la physique, le spectre et les frontières de protocoles.</h3>
-  <p>La spécification EASA ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.1.16) impose qu&rsquo;une position émise ait moins de 500&nbsp;ms au départ de l&rsquo;antenne, la réception et l&rsquo;affichage n&rsquo;ajoutant qu&rsquo;une courte fraction de seconde. Rien au sol n&rsquo;a besoin de courant ni d&rsquo;internet. Quand la radio directe manque un aéronef, l&rsquo;un de ces quatre mécanismes est presque toujours en cause&nbsp;:</p>
+  <p>La spécification EASA ADS&#8209;L 4 SRD-860 Issue&nbsp;2 (clause G.1.16) impose qu&rsquo;une position émise ait moins de 500&nbsp;ms au départ de l&rsquo;antenne, la réception et l&rsquo;affichage n&rsquo;ajoutant qu&rsquo;une courte fraction de seconde. Rien au sol n&rsquo;a besoin de courant ni d&rsquo;internet. Quand la radio directe manque un aéronef, l&rsquo;un de ces quatre mécanismes est presque toujours en cause&nbsp;:</p>
   <%= render "shared/air_to_air_failures" %>
   <ul>
     <li><strong>Masquage d&rsquo;antenne.</strong> Verrières en carbone, fuselages métalliques, moteurs et occupants absorbent les ondes dans certains secteurs, et une antenne verticale présente un creux juste au-dessus et au-dessous. Un fabricant d&rsquo;avionique rapporte qu&rsquo;une antenne masquée peut réduire la portée de 10&nbsp;km à 2&nbsp;km alors que l&rsquo;affichage paraît parfaitement normal.</li>
     <li><strong>Relief et limite de portée.</strong> La radio directe travaille en portée optique. Une crête bloque totalement le signal jusqu&rsquo;au franchissement. En air libre à distance de collision, deux aéronefs qui se rapprochent sont presque toujours en vue directe, mais derrière un relief le préavis arrive tard.</li>
-    <li><strong>Systèmes séparés et cibles filtrées.</strong> La panne air-air la plus fréquente n&rsquo;est pas une panne matérielle&nbsp;: FLARM, ADS-L, FANET, ADS-B 1090ES et Mode&nbsp;S sans GPS ne s&rsquo;entendent pas tant qu&rsquo;un récepteur ne fait pas le pont. Même sur 1090&nbsp;MHz, l&rsquo;avionique certifiée et le contrôle aérien écartent les cibles <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> non certifiées. Un micrologiciel ancien échoue tout aussi silencieusement.</li>
+    <li><strong>Systèmes séparés et cibles filtrées.</strong> La panne air-air la plus fréquente n&rsquo;est pas une panne matérielle&nbsp;: FLARM, ADS&#8209;L, FANET, ADS&#8209;B 1090ES et Mode&nbsp;S sans GPS ne s&rsquo;entendent pas tant qu&rsquo;un récepteur ne fait pas le pont. Même sur 1090&nbsp;MHz, l&rsquo;avionique certifiée et le contrôle aérien écartent les cibles <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> non certifiées. Un micrologiciel ancien échoue tout aussi silencieusement.</li>
     <li><strong>Canal chargé et bruit local.</strong> Sur la bande&nbsp;M européenne à 868&nbsp;MHz, la norme ETSI EN&nbsp;300&nbsp;220-2 limite les émetteurs à 25&nbsp;mW p.a.r. avec un rapport cyclique &le;1&nbsp;% ou un accès courtois au spectre (écoute avant émission, LBT). Dans une pompe chargée ou sur un rassemblement, des paquets se percutent ou attendent un canal libre, comme le détaille notre article sur <%= link_to_page "blog/868-mhz-power-and-crowding", label: "la puissance et l'encombrement sur 868 MHz" %>. Sur 1090&nbsp;MHz, la densité provoque du brouillage mutuel. La répétition chaque seconde répare vite une perte aléatoire, mais un chargeur USB parasité ou un émetteur voisin désensibilise durablement le récepteur.</li>
   </ul>
 </section>
@@ -100,7 +100,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Parades</h2>
   <h3>Un bon montage, une réception multiprotocole et un chemin réseau en parallèle.</h3>
   <ul>
-    <li><strong>Franchir les silos.</strong> Emportez un récepteur capable d&rsquo;écouter plusieurs standards. skyBlip Go émet en ADS-L et reçoit ADS-L et FLARM sur 868,2 et 868,4&nbsp;MHz&nbsp;; associé au Bravo (Tango), il ajoute l&rsquo;ADS-B 1090&nbsp;MHz (SIL=3 et SIL=0) et les bandes d&rsquo;altitude Mode&nbsp;S.</li>
+    <li><strong>Franchir les silos.</strong> Emportez un récepteur capable d&rsquo;écouter plusieurs standards. skyBlip Go émet en ADS&#8209;L et reçoit ADS&#8209;L et FLARM sur 868,2 et 868,4&nbsp;MHz&nbsp;; associé au Bravo (Tango), il ajoute l&rsquo;ADS&#8209;B 1090&nbsp;MHz (SIL=3 et SIL=0) et les bandes d&rsquo;altitude Mode&nbsp;S.</li>
     <li><strong>Respecter le canal partagé.</strong> Tirage aléatoire chaque seconde, écoute LBT de 200&nbsp;&mu;s, alternance de canaux et rapport cyclique borné par le micrologiciel (~0,6&nbsp;% en vol sur Go) gardent les collisions brèves et rares (<%= link_to_page "radio", label: "guide radio" %>).</li>
     <li><strong>Soigner l&rsquo;antenne et vérifier la portée.</strong> Éloignez les antennes du carbone, des cadres métalliques et des convertisseurs parasités, puis contrôlez de temps en temps la portée réelle dans les journaux de réception au sol.</li>
     <li><strong>Couvrir relief et silos en parallèle.</strong> La radio directe ne traverse pas une montagne et ne décode pas un protocole fermé. L&rsquo;associer à une <%= link_to_page "blog/failure-modes-mobile-network", label: "application sur réseau mobile" %> ou à un <%= link_to_page "blog/failure-modes-radio-relay", label: "relais radio au sol" %> comble ces angles morts sans renoncer au trafic local sous la seconde.</li>
@@ -119,7 +119,7 @@ card_diagram: air_to_air_failures
   <h2 class="kicker">Sources</h2>
   <ul class="sources">
     <li>
-      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), G.1.16.
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS&#8209;L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), G.1.16.
       <span class="support">Âge maximal de 500&nbsp;ms à l&rsquo;émission.</span>
     </li>
     <li>
@@ -131,7 +131,7 @@ card_diagram: air_to_air_failures
       <span class="support">Témoignage fabricant sur le masquage d&rsquo;antenne réduisant la portée de 10&nbsp;km à 2&nbsp;km alors que l&rsquo;affichage paraît normal.</span>
     </li>
     <li>
-      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Pannes de trafic : air-air contre sol-air" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz et encombrement" %> et <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 et SIL=3" %>.
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Pannes de trafic : air-air contre sol-air" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz et encombrement" %> et <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 et SIL=3" %>.
       <span class="support">Synthèse principale des modes de défaillance, règles 868&nbsp;MHz et deux couches de trafic en Europe.</span>
     </li>
   </ul>

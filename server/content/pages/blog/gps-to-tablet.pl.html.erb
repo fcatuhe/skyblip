@@ -18,9 +18,9 @@ card_diagram: sdvfr_next_tablet
 <section>
   <h2 class="kicker">Pozycja i ruch przez Bluetooth</h2>
   <h3>Aplikacja dostaje oba dane z Go.</h3>
-  <p>Markus lata ze SkyDemon na iPadzie bez GPS. Na Pilot und Flugzeug zapytał, czy Go może dostarczać zarówno jego pozycję, jak i ruch. Zamówił LilyGO T-Echo Plus, żeby przetestować je w swoim samolocie silnikowym w kolejnym sezonie. iPad wyłącznie z Wi-Fi nie ma odbiornika GPS. Wersja komórkowa ma go, ale aplikacja pobiera pozycję i ruch z jednego źródła. Gdy lecisz z Go jako tym źródłem, aplikacja rysuje Twój samolot w pozycji Go, nawet jeśli iPad ma własny GPS.</p>
+  <p>Markus lata ze SkyDemon na iPadzie bez GPS. Na Pilot und Flugzeug zapytał, czy Go może dostarczać zarówno jego pozycję, jak i ruch. Zamówił LilyGO T&#8209;Echo Plus, żeby przetestować je w swoim samolocie silnikowym w kolejnym sezonie. iPad wyłącznie z Wi&#8209;Fi nie ma odbiornika GPS. Wersja komórkowa ma go, ale aplikacja pobiera pozycję i ruch z jednego źródła. Gdy lecisz z Go jako tym źródłem, aplikacja rysuje Twój samolot w pozycji Go, nawet jeśli iPad ma własny GPS.</p>
   <p>Go wysyła zestaw komunikatów w formacie FLARM NMEA. Każda paczka zaczyna się od ostrzeżeń i statusu. Następnie idą pozycja GPS, wysokość ciśnieniowa na 1013,25&nbsp;hPa, prędkość wznoszenia lub opadania, poziom baterii i do dziesięciu raportów o ruchu. Go wysyła pozycję tylko wtedy, gdy odbiornik ma ważny fix i ważny czas. Gdy tylko odbiornik zgłosi utratę fixa, kolejne aktualizacje pomijają pozycję.</p>
-  <p>Dla ADS-L odbiornik wyznacza dwie pozycje na sekundę, których Go używa do rozgłaszania swojego położenia innym statkom powietrznym. Tablet i rejestrator lotu dostają fix wyznaczony na początku każdej sekundy. Go wysyła go tak, jak został zmierzony, z oryginalnym znacznikiem czasu. Bravo, nasz odbiornik ADS-B, także przekazuje podłączonej bezpośrednio aplikacji jedną pozycję na sekundę z własnego odbiornika GPS.</p>
+  <p>Dla ADS&#8209;L odbiornik wyznacza dwie pozycje na sekundę, których Go używa do rozgłaszania swojego położenia innym statkom powietrznym. Tablet i rejestrator lotu dostają fix wyznaczony na początku każdej sekundy. Go wysyła go tak, jak został zmierzony, z oryginalnym znacznikiem czasu. Bravo, nasz odbiornik ADS&#8209;B, także przekazuje podłączonej bezpośrednio aplikacji jedną pozycję na sekundę z własnego odbiornika GPS.</p>
 </section>
 
 <section>
@@ -36,7 +36,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Wybór źródła GPS</h2>
   <h3>Powinieneś móc zachować GPS z tabletu.</h3>
   <p>Komunikat ruchu FLARM, <code>$PFLAA</code>, podaje, jak daleko na północ, wschód oraz powyżej lub poniżej Go znajduje się drugi statek powietrzny. Aplikacja potrzebuje pozycji Go, żeby umieścić ten statek we właściwym miejscu na mapie.</p>
-  <p>13 listopada 2026 złożyliśmy naszą <%= link_to_page "easa/ads-l/nmea", label: "propozycję NMEA dla ADS-L" %> w EASA i w organie zarządzającym ADS-L. W tej propozycji każdy raport ruchu niesie szerokość, długość i wysokość drugiego statku powietrznego. Aplikacja mogłaby wtedy pokazywać taki ruch, korzystając z GPS tabletu dla własnego samolotu. Go wciąż wysyłałoby własną pozycję dla tabletów bez GPS.</p>
+  <p>13 listopada 2026 złożyliśmy naszą <%= link_to_page "easa/ads-l/nmea", label: "propozycję NMEA dla ADS-L" %> w EASA i w organie zarządzającym ADS&#8209;L. W tej propozycji każdy raport ruchu niesie szerokość, długość i wysokość drugiego statku powietrznego. Aplikacja mogłaby wtedy pokazywać taki ruch, korzystając z GPS tabletu dla własnego samolotu. Go wciąż wysyłałoby własną pozycję dla tabletów bez GPS.</p>
   <p>Wersja 0.8.1 wysyła pozycję Go szybciej. Nie daje wyboru źródła GPS. Najpierw organ zarządzający musiałby przyjąć ten format. SkyDemon i inne aplikacje musiałyby go obsługiwać i pozwalać pilotom wybrać źródło GPS oddzielnie. Śledzimy te prace w <a href="https://github.com/fcatuhe/skyblip/issues/529">zgłoszeniu #529</a>.</p>
 </section>
 
@@ -59,7 +59,7 @@ card_diagram: sdvfr_next_tablet
   <h2 class="kicker">Źródła</h2>
   <ul class="sources">
     <li>
-      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, listopad 2026.
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS&#8209;L auf Hardware ab 68 &euro;</a>, listopad 2026.
       <span class="support">Pytanie Markusa o korzystanie z iPada bez GPS.</span>
     </li>
     <li>
