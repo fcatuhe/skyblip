@@ -5,7 +5,7 @@ const STAGE_HEIGHT = 1080
 const SWIPE_THRESHOLD = 48
 
 export default class extends Controller {
-  static targets = [ "stage", "overlay", "counter", "prevButton", "nextButton", "fullscreenButton", "localeLink" ]
+  static targets = [ "stage", "counter", "prevButton", "nextButton", "fullscreenButton", "localeLink" ]
   static values = {
     id: Number,
     locale: String,
