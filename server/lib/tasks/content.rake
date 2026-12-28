@@ -15,6 +15,28 @@ namespace :content do
     end
   end
 
+  namespace :indexnow do
+    desc "Check that the public IndexNow verification key file matches configuration"
+    task check: :environment do
+      index_now = Content::IndexNow.new
+      abort "IndexNow key file is out of date: expected #{index_now.key_file_path}" unless index_now.key_file_current?
+
+      puts "IndexNow key file #{index_now.key_file_path.basename} is current"
+    end
+
+    desc "Submit changed or published sitemap URLs to IndexNow"
+    task notify: :environment do
+      index_now = Content::IndexNow.new
+      urls = index_now.urls_for_deploy(previous_ref: ENV["PREVIOUS_REF"])
+      if urls.empty?
+        puts "IndexNow: no sitemap URL changes to submit"
+      else
+        count = index_now.submit(urls)
+        puts "IndexNow: submitted #{count} URLs"
+      end
+    end
+  end
+
   namespace :share_images do
     desc "Render the 1200x630 link preview cards into content_images/share, in Chrome"
     task generate: :environment do

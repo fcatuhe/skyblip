@@ -148,6 +148,8 @@ jobs:
         run: node --test test/javascript/test_*.mjs
       - name: Check the content sitemap is current
         run: bin/rails content:sitemap:check
+      - name: Check the IndexNow verification key file is current
+        run: bin/rails content:indexnow:check
 
   system-test:
     strategy:
@@ -244,6 +246,12 @@ jobs:
         env:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           SKYBLIP_SERVER_IP: ${{ secrets.SKYBLIP_SERVER_IP }}
+      - name: Notify IndexNow of changed pages
+        if: steps.order.outputs.deploy == 'true'
+        continue-on-error: true
+        run: bin/rails content:indexnow:notify
+        env:
+          PREVIOUS_REF: ${{ steps.order.outputs.previous }}
 
   passed:
     name: server passed

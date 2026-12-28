@@ -34,11 +34,16 @@ class DeployOrderTest < Minitest::Test
     checkout = steps.find { it["uses"]&.start_with?("actions/checkout@") }
     order = steps.index { it["id"] == "order" }
     deploy = steps.index { it["run"] == "bundle exec kamal deploy" }
+    indexnow = steps.index { it["run"] == "bin/rails content:indexnow:notify" }
 
     assert_equal 0, checkout.fetch("with").fetch("fetch-depth")
     assert_includes steps[order].fetch("run"), "ruby ../scripts/deploy_order.rb"
     assert_operator order, :<, deploy
     assert_equal "steps.order.outputs.deploy == 'true'", steps[deploy].fetch("if")
+    assert_operator deploy, :<, indexnow
+    assert_equal "steps.order.outputs.deploy == 'true'", steps[indexnow].fetch("if")
+    assert_equal true, steps[indexnow].fetch("continue-on-error")
+    assert_equal "${{ steps.order.outputs.previous }}", steps[indexnow].dig("env", "PREVIOUS_REF")
   end
 
   private
