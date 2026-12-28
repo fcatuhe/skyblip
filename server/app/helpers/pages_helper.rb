@@ -46,6 +46,10 @@ module PagesHelper
     Content::Page.all.count { it.locale == I18n.locale && it.article? }
   end
 
+  def changelog_path_for(locale = I18n.locale)
+    Content::Changelog.path_for(locale)
+  end
+
   def device_tab_link(slug)
     page = find_page(slug)
     short = page.nav_label.delete_prefix("skyBlip ")

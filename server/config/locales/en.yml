@@ -698,3 +698,27 @@ en:
     future:
       short: "Where ADS-L heads"
       title: "Where is ADS-L heading?"
+  changelog:
+    nav_title: "What’s new"
+    page_title: "What’s new on skyBlip"
+    heading: "What’s new"
+    subtitle: "Stable firmware releases for Go and Bravo, and visible improvements to Briefing and the site."
+    description: "Stable firmware releases for skyBlip Go and Bravo, plus Briefing and website updates."
+    badges:
+      firmware: "Firmware Go & Bravo"
+      site: "Briefing & site"
+    update_in_briefing: "Update in Briefing"
+    github_notes: "Files and technical notes on GitHub"
+    full_history: "Full release history"
+    firmware_unavailable_html: "Firmware releases could not be loaded from %{github} right now. You can still read them directly there."
+    site_entries:
+      - date: "2026-12-27"
+        title: "Simpler navigation and grouped technical explanations"
+        changes:
+          - "Renamed the technical articles section to Explained and grouped every article into five pilot-focused themes."
+          - "Added What’s new alongside Roadmap so pilots can follow stable releases without sifting through GitHub."
+      - date: "2026-12-25"
+        title: "Briefing: USB setup and paired Tango updates"
+        changes:
+          - "Added USB cable connection in Briefing alongside Bluetooth for configuring and updating devices."
+          - "Briefing now guides updating a paired Go and Bravo together."

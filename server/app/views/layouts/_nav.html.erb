@@ -28,6 +28,7 @@
                 <small><%= t "nav.briefing_hint" %></small>
               <% end %>
             </li>
+            <li><%= link_to t("changelog.nav_title"), changelog_path_for, "aria-current": ("page" if controller_path == "content/changelogs") %></li>
           </ul>
         </div>
       </div>

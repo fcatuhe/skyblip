@@ -698,3 +698,27 @@ es:
     future:
       short: "Hacia dónde va el ADS-L"
       title: "¿Hacia dónde va el ADS-L?"
+  changelog:
+    nav_title: "Novedades"
+    page_title: "Novedades de skyBlip"
+    heading: "Novedades"
+    subtitle: "Versiones estables del firmware para Go y Bravo, y mejoras visibles en Briefing y la web."
+    description: "Versiones estables del firmware de skyBlip Go y Bravo, y novedades de Briefing y del sitio."
+    badges:
+      firmware: "Firmware Go y Bravo"
+      site: "Briefing y web"
+    update_in_briefing: "Actualizar en Briefing"
+    github_notes: "Archivos y notas técnicas en GitHub"
+    full_history: "Historial completo de versiones"
+    firmware_unavailable_html: "No se pudieron cargar las versiones del firmware desde %{github} ahora mismo. Puedes consultarlas directamente allí."
+    site_entries:
+      - date: "2026-12-27"
+        title: "Menú simplificado y artículos agrupados por temas"
+        changes:
+          - "La sección de artículos técnicos pasa a llamarse Entenderlo todo y agrupa las fichas en cinco temas."
+          - "Se añade Novedades junto a Próximamente para seguir las versiones estables sin entrar en GitHub."
+      - date: "2026-12-25"
+        title: "Briefing: conexión USB y actualización conjunta de Tango"
+        changes:
+          - "Briefing permite ahora conectar un dispositivo por cable USB además de por Bluetooth."
+          - "Briefing guía la actualización conjunta de un Go y un Bravo emparejados."
