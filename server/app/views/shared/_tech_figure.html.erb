@@ -150,9 +150,8 @@ end %>
     <%= content_image_tag page.card_screen, alt: "", class: (size == :card ? "tech-screen tech-screen--card" : "tech-screen") %>
   </div>
 <% elsif page.card_photo %>
-  <% clamp_crop = page.card_photo.include?("go-plus-clamp") %>
-  <div class="tech-figure tech-figure--<%= size %> <%= clamp_crop ? "tech-figure--photo" : "tech-figure--photo-contain" %> post-card-visual" aria-hidden="true">
-    <%= content_image_tag page.card_photo, alt: "", class: (clamp_crop ? "tech-photo" : "tech-photo--contain") %>
+  <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">
+    <%= content_image_tag page.card_photo, alt: "", class: "tech-photo" %>
   </div>
 <% elsif page.card_diagram == "sdvfr_next_tablet" %>
   <div class="tech-figure tech-figure--<%= size %> post-card-visual" aria-hidden="true">

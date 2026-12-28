@@ -129,6 +129,9 @@
     min-block-size: 9.75rem;
   }
 
+  .tech-figure--strip,
+  .tech-figure--card { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
   .tech-figure--strip {
     inline-size: 8rem;
     block-size: 6rem;
@@ -141,16 +144,6 @@
     padding: var(--space-2xs);
   }
 
-  .tech-figure--photo {
-    padding: 0;
-    position: relative;
-    display: block;
-  }
-
-  .tech-figure--photo-contain {
-    padding: var(--space-2xs);
-  }
-
   .tech-figure svg {
     display: block;
     inline-size: 100%;
@@ -159,18 +152,6 @@
   }
 
   .tech-photo {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: center 100%;
-    mix-blend-mode: multiply;
-    filter: grayscale(1) contrast(1.06);
-  }
-
-  .tech-photo--contain {
-    position: static;
     inline-size: 100%;
     block-size: 100%;
     object-fit: contain;
@@ -202,9 +183,21 @@
   .tech-figure .diagram-added,
   .tech-figure .diagram-band--m { fill: var(--sky-soft); stroke: var(--ink); }
   .tech-figure .diagram-traffic { fill: var(--ink); stroke: var(--ink); }
-  .tech-figure .tablet,
-  .tech-figure .tablet-visual { inline-size: 100%; block-size: 100%; margin: 0; padding: 0; background: none; }
-  .tech-figure .tablet-frame { inline-size: auto; block-size: 100%; max-block-size: 4.5rem; }
+  .tech-figure .who-sees { inline-size: 100%; block-size: 100%; }
+  .tech-figure .who-sees-scene { min-block-size: 0; block-size: 100%; }
+  .tech-figure .tablet-visual { grid-template: minmax(0, 1fr) / auto; block-size: 100%; padding: 0; background: none; }
+  .tech-figure .tablet { inline-size: auto; block-size: 100%; }
+  .tech-figure .tablet figcaption { display: none; }
+  .tech-figure .tablet-frame {
+    box-sizing: border-box;
+    inline-size: auto;
+    block-size: 100%;
+    padding: var(--space-2xs);
+    border-radius: var(--space-xs);
+    box-shadow: none;
+  }
+  .tech-figure .tablet-frame::before { content: none; }
+  .tech-figure .tablet-frame img { inline-size: auto; block-size: 100%; border-radius: var(--space-2xs); }
 
   .tf-ink { stroke: var(--ink); fill: none; }
   .tf-ink-fill { fill: var(--ink); }
