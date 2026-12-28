@@ -3,7 +3,7 @@ title: "Installer skyBlip depuis votre navigateur"
 nav_title: Installer
 slug: installer
 description: "Installez skyBlip. Prévoyez un ordinateur, Chrome ou Edge et un câble USB-C. Connectez-vous en Bluetooth, par le câble USB ou depuis un téléphone Android."
-updated_on: "2026-12-25"
+updated_on: "2026-12-28"
 ---
 
 <header class="page-hero">
@@ -39,6 +39,7 @@ updated_on: "2026-12-25"
 <section id="connected" class="band">
   <h2 class="section-title">Bon à savoir</h2>
   <p>Un Go neuf s&rsquo;active dans le Briefing, sans compte. Bravo n&rsquo;a pas besoin d&rsquo;activation.</p>
+  <p>Le Go fonctionne sur un <%= link_to_page "blog/lilygo-t-echo", label: "LilyGO T-Echo 868 MHz avec BME280" %>. Le Bravo fonctionne sur un <%= link_to_page "skyblip-bravo", label: "Seeed SenseCAP MeshTracker X1" %>.</p>
   <p>Si votre ordinateur dispose du Bluetooth, le Briefing se connecte en Bluetooth. Une fois le boîtier prêt, il propose aussi un code (en déconnectant l&rsquo;ordinateur d&rsquo;abord) pour l&rsquo;ouvrir dans Chrome sur un téléphone Android et modifier les réglages sur le terrain.</p>
   <p>Votre ordinateur n&rsquo;a pas de Bluetooth&nbsp;? Après l&rsquo;installation, avec skyBlip 0.8.6 ou plus récent, le Briefing propose deux choix&nbsp;: scanner le code avec un téléphone Android et ouvrir le lien dans Chrome pour régler le boîtier en déplacement (un Go neuf demande un appui sur son bouton), ou, avec un iPhone ou sans téléphone Android, terminer sur l&rsquo;ordinateur par le câble USB.</p>
   <p>Pour un Tango, installez les deux appareils, puis associez-les dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Sans Bluetooth sur l&rsquo;ordinateur, branchez les deux boîtiers en même temps pour les associer.</p>
