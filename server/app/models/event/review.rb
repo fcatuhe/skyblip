@@ -12,6 +12,7 @@ class Event::Review
   ].freeze
   SETUP_STEPS = { port_chosen: "installer.port_chosen", drive_chosen: "installer.drive_chosen", wrote: "installer.wrote",
     verified: "installer.verified", finished: "installer.finished" }.freeze
+  REQUEST_FIELDS = %w[payload.controller payload.action payload.duration_ms payload.status].freeze
 
   attr_reader :since, :till
 
@@ -139,11 +140,25 @@ class Event::Review
   end
 
   def requests
-    answered = rows("action_controller.request_completed", "payload.controller", "payload.action", "payload.duration_ms", "payload.status")
-    slowest = answered.group_by { "#{it["payload.controller"]}##{it["payload.action"]}" }
-      .transform_values { spread(it.map { it["payload.duration_ms"] }) }.sort_by { -it.last[:p90].to_f }.first(5).to_h
+    durations = Hash.new { |hash, key| hash[key] = [] }
+    errors = Hash.new(0)
+    count = 0
+    server_errors = 0
 
-    { count: answered.size, server_errors: answered.count { it["payload.status"].to_i >= 500 }, slowest_p90_ms: slowest }
+    within("action_controller.request_completed").pluck(*REQUEST_FIELDS.map { Event.field(it) }).each do |controller, action, duration_ms, status|
+      count += 1
+      durations[[ controller, action ]] << duration_ms
+      if status.to_i >= 500
+        server_errors += 1
+        errors[[ controller, action, status.to_i ]] += 1
+      end
+    end
+
+    slowest = durations.transform_keys { |controller, action| "#{controller}##{action}" }
+      .transform_values { spread(it) }.sort_by { -it.last[:p90].to_f }.first(5).to_h
+    by_action = errors.sort_by { -it.last }.first(SHOWN).to_h { |(controller, action, status), seen| [ "#{controller}##{action} #{status}", seen ] }
+
+    { count:, server_errors:, server_errors_by_action: by_action, slowest_p90_ms: slowest }
   end
 
   def jobs
