@@ -4,12 +4,12 @@ nav_title: Zien en ontwijken
 slug: zien-en-ontwijken
 description: "Gezichtsveld, kijkcycli en reactietijd in VFR. Wat zien en ontwijken beperkt en hoe ADS-L je blik richt. Met bronnen over vliegveiligheid."
 published_on: "2026-09-23"
-updated_on: "2026-11-13"
+updated_on: "2026-12-28"
 card_screen: pages/skyblip-go/alarm.png
 ---
 
 <section>
-  <p class="kicker">Zien en ontwijken</p>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; Zien en ontwijken</p>
   <h1>Wat een piloot kan zien.</h1>
   <p class="lede">
     Tijdens een VFR-vlucht is de piloot verantwoordelijk voor het voorkomen van een botsing: <em>&ldquo;geen enkele bepaling van deze verordening ontheft de gezagvoerder van een luchtvaartuig van de verantwoordelijkheid om die maatregelen te nemen &hellip; die het best een botsing voorkomen&rdquo;</em>. In het Franse luchtruim worden VFR-vluchten niet van elkaar gesepareerd. De luchtverkeersleiding ziet luchtvaartuigen met een transponder, die verplicht is in luchtruimklassen A tot en met D, en geeft verkeersinformatie. Dat is geen separatie. Bij een vluchtinformatiedienst &mdash; een SIV in Frankrijk, waar de meeste lichte luchtvaart vliegt &mdash; is een transponder optioneel.
@@ -196,6 +196,10 @@ card_screen: pages/skyblip-go/alarm.png
   </p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <h2 class="kicker">Bronnen</h2>
   <ul class="sources">
@@ -257,8 +261,4 @@ card_screen: pages/skyblip-go/alarm.png
       <span class="support">De standaard, de status als middel om aan de voorschriften te voldoen en de zendfrequentie van minstens 1&nbsp;Hz.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

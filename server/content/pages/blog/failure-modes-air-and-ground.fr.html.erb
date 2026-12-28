@@ -21,7 +21,7 @@ card_diagram: failure_chain
   <p>Un cadre bleu plein peut souvent vous prévenir en cas de panne&nbsp;: votre GNSS perd le signal, votre batterie se vide ou votre téléphone perd la 4G. Un cadre orange en pointillés échoue presque toujours sans vous avertir&nbsp;: l&rsquo;équipement de l&rsquo;autre aéronef, une station au sol ou un serveur distant. Le bleu ne montre que le cas habituel&nbsp;: une antenne masquée sur votre propre radio ou un écran figé peuvent aussi faillir en silence.</p>
   <%= render "shared/failure_chain" %>
   <p>Chaque chemin possède ses propres modes de défaillance. Retrouvez le détail architecture par architecture&nbsp;:</p>
-  <%= render "shared/post_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
+  <%= render "shared/qa_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
   <div class="table-scroll">
     <table class="prose">
       <thead>

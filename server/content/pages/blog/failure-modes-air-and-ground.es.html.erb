@@ -21,7 +21,7 @@ card_diagram: failure_chain
   <p>Una capa azul continua suele avisarte cuando falla: tu GNSS pierde señal, tu batería se agota o tu teléfono pierde cobertura. Una capa naranja discontinua suele fallar sin ningún aviso para ti: el equipo de la otra aeronave, una estación en tierra o un servidor remoto. El azul solo muestra el caso habitual: una antena apantallada en tu propia radio o una pantalla congelada también fallan en silencio.</p>
   <%= render "shared/failure_chain" %>
   <p>Cada camino tiene su propio perfil de fallos. Explora una arquitectura a la vez:</p>
-  <%= render "shared/post_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
+  <%= render "shared/qa_cards", slugs: %w[blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] %>
   <div class="table-scroll">
     <table class="prose">
       <thead>
