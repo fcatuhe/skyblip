@@ -6,11 +6,10 @@
 
 #include "core/model/ownship.h"
 #include "core/traffic/callsigns.h"
+#include "core/traffic/limits.h"
 #include "core/traffic/table.h"
 
 namespace skyblip::traffic {
-
-constexpr int32_t kBearinglessAltitudeM = 610;
 
 struct Bearingless {
     uint32_t address{0};
