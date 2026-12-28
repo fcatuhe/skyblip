@@ -253,3 +253,31 @@ TEST_CASE(
     CHECK(pairing.pair.go_pinned());
     CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
 }
+
+TEST_CASE(
+    "pair from a browser: backpressure on the phone link never drops the Go's paired verdict") {
+    Pairing pairing;
+    pairing.prove(pairing.bravo, true);
+    pairing.bravo.say(kPairGo);
+    pairing.pair.run_for(300);
+
+    pairing.prove(pairing.go, true);
+    pairing.pair.air.set_in_range(false);
+    pairing.go.say(kPairBravo);
+    pairing.pair.run_for(300);
+    REQUIRE(pairing.pair.service().seeking() == 0x3F2A);
+
+    pairing.go.link.hold_session(kPhone, true);
+    pairing.go.say("{\"command\":\"get\"}");
+    pairing.pair.run_for(200);
+    REQUIRE(pairing.go.config.replying());
+
+    pairing.pair.air.set_in_range(true);
+    for (int step = 0; step < 200 && !pairing.pair.go_pinned(); step++) pairing.pair.run_for(20);
+    REQUIRE(pairing.pair.go_pinned());
+
+    pairing.go.link.hold_session(kPhone, false);
+    pairing.pair.run_for(500);
+    CHECK(pairing.go.heard(config_acknowledgement(true, "paired")));
+    CHECK(pairing.go.config.link_drops() == 0);
+}
