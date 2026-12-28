@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 COMMON_PATTERN = /(?<=\d) (?:[€£$]|%(?!\{|[a-zA-Z])|(?:kr|zł)\b)|[€£$] (?=\d)/.freeze
 FRENCH_PATTERN = Regexp.union(COMMON_PATTERN, / :(?!\d\d\b)| [;?!»€£]| %(?!\{|[a-zA-Z])|« /).freeze
-HYPHEN_PATTERN = /\b(?:ADS-L|ADS-B|USB-C|T-Echo|U-space)\b/.freeze
+HYPHEN_PATTERN = /\b(?:ADS-L|ADS-B|USB-C|T-Echo|U-space|Wi-Fi)\b/.freeze
 COMMON_HTML_PATTERN = Regexp.union(COMMON_PATTERN, HYPHEN_PATTERN).freeze
 FRENCH_HTML_PATTERN = Regexp.union(FRENCH_PATTERN, HYPHEN_PATTERN).freeze
 FRENCH_FILE = %r{(?:\A|/|\.)fr\.(?:html\.erb|erb|html|md|yml)\z}.freeze

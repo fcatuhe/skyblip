@@ -42,7 +42,7 @@ class NonBreakingSpacesTest < ActiveSupport::TestCase
           line: "Vanaf € 68, £ 50, $ 59,84 en 80 %"
       YAML
       write_file(dir, "content/pages/terms.html.erb", <<~ERB)
-        <p>ADS-L, ADS-B, USB-C, T-Echo and U-space.</p>
+        <p>ADS-L, ADS-B, USB-C, T-Echo, U-space and Wi-Fi.</p>
       ERB
 
       output, status = run_cli(dir)
@@ -68,7 +68,8 @@ class NonBreakingSpacesTest < ActiveSupport::TestCase
       assert_match %r{content/pages/terms\.html\.erb:1:11: "ADS-B"}, output
       assert_match %r{content/pages/terms\.html\.erb:1:18: "USB-C"}, output
       assert_match %r{content/pages/terms\.html\.erb:1:25: "T-Echo"}, output
-      assert_match %r{content/pages/terms\.html\.erb:1:36: "U-space"}, output
+      assert_match %r{content/pages/terms\.html\.erb:1:33: "U-space"}, output
+      assert_match %r{content/pages/terms\.html\.erb:1:45: "Wi-Fi"}, output
     end
   end
 
@@ -120,7 +121,7 @@ class NonBreakingSpacesTest < ActiveSupport::TestCase
         title: "ADS-L : définition ?"
         ---
         <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L ?" %>
-        <p>ADS-L : « clair » ; ADS-B, USB-C, T-Echo et U-space ! 68 € et 50 £.</p>
+        <p>ADS-L : « clair » ; ADS-B, USB-C, T-Echo, U-space et Wi-Fi ! 68 € et 50 £.</p>
         <code>garde : ADS-L intact ?</code>
       ERB
       write_file(dir, "content/pages/buy.nl.html.erb", <<~ERB)
@@ -150,7 +151,7 @@ class NonBreakingSpacesTest < ActiveSupport::TestCase
         title: "ADS-L\u00A0: définition\u00A0?"
         ---
         <%= link_to_page "ads-l", label: "Qu'est-ce que l'ADS-L\u00A0?" %>
-        <p>ADS&#8209;L&nbsp;: «&nbsp;clair&nbsp;»&nbsp;; ADS&#8209;B, USB&#8209;C, T&#8209;Echo et U&#8209;space&nbsp;! 68&nbsp;€ et 50&nbsp;£.</p>
+        <p>ADS&#8209;L&nbsp;: «&nbsp;clair&nbsp;»&nbsp;; ADS&#8209;B, USB&#8209;C, T&#8209;Echo, U&#8209;space et Wi&#8209;Fi&nbsp;! 68&nbsp;€ et 50&nbsp;£.</p>
         <code>garde : ADS-L intact ?</code>
       ERB
       assert_equal <<~ERB, File.read(File.join(dir, "content/pages/buy.nl.html.erb"), encoding: "UTF-8")
