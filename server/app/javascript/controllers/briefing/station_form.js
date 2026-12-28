@@ -1,5 +1,5 @@
 import { stationChanges } from "#skyblip/settings"
-import { say, sayCount } from "controllers/briefing/words"
+import { sayCount } from "controllers/briefing/words"
 
 const NUMBERS = new Set(["ogn_port", "adsbfi_port"])
 const CENTI = new Set(["antenna_gain_centi_dbd", "cable_loss_centi_db"])
@@ -100,8 +100,4 @@ export class StationForm {
     if (field.name === "station_name") return field.value.trim()
     return field.value
   }
-}
-
-export function stationLabel(unit) {
-  return unit?.state?.settings?.station_name || unit?.record.settings?.station_name || say("words.none")
 }

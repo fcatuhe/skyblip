@@ -18,7 +18,6 @@ export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
 export const DRIVE_NAMES = { go: 'TECHOBOOT', bravo: 'X1' };
-export const WRITERS = Object.freeze(['uf2', 'esp_rom']);
 const NRF_PRODUCTS = new Set(['go', 'bravo']);
 const PORT_INFO = {
   0x239a: {
