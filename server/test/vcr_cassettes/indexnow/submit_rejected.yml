@@ -1,0 +1,33 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.indexnow.org/indexnow
+    body:
+      encoding: UTF-8
+      string: '{"host":"skyblip.eu","key":"49e9f1a6656577d68ca66392bedfa32b","keyLocation":"https://skyblip.eu/49e9f1a6656577d68ca66392bedfa32b.txt","urlList":["https://skyblip.eu/ads-l"]}'
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Ruby
+      Host:
+      - api.indexnow.org
+      Content-Type:
+      - application/json; charset=utf-8
+  response:
+    status:
+      code: 422
+      message: Unprocessable Entity
+    headers:
+      Date:
+      - Mon, 28 Dec 2026 10:00:00 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+    body:
+      encoding: UTF-8
+      string: '{"code":"InvalidKey","message":"Key validation failed"}'
+  recorded_at: Mon, 28 Dec 2026 10:00:00 GMT
+recorded_with: VCR 6.3.1

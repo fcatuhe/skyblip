@@ -24,6 +24,7 @@ module Skyblip
 
     config.assets.paths << Rails.root.join("content_images")
     config.x.public_url = "https://skyblip.eu"
+    config.x.indexnow_key = "49e9f1a6656577d68ca66392bedfa32b"
     config.x.repository_url = "https://github.com/fcatuhe/skyblip"
     config.x.contact_email = "contact@skyblip.eu"
     config.x.theme_color = "#F4F1EA"

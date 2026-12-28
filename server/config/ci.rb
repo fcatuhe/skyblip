@@ -13,6 +13,7 @@ CI.run do
   step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
 
   step "Content: sitemap", "bin/rails content:sitemap:check"
+  step "Content: IndexNow key", "bin/rails content:indexnow:check"
 
   step "Tests: Rails", "bin/rails test"
   step "Tests: Deployment, release and build scripts", %(bundle exec ruby -e 'Dir["../.github/test/*_test.rb"].each { require File.expand_path(it) }')
