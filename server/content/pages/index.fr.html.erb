@@ -116,11 +116,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Qui me voit&nbsp;?</summary>
-      <p>Tous les récepteurs ADS&#8209;L à portée&nbsp;: un autre Go, les autres boîtiers ADS&#8209;L, les FLARM dont l&rsquo;ADS&#8209;L est activé, comme le PowerFLARM Flex, et les stations au sol OGN, qui vous relaient vers des applications comme SafeSky. Le Go reçoit le FLARM mais n&rsquo;émet pas en FLARM. Le radar du contrôle aérien n&rsquo;affiche pas l&rsquo;ADS&#8209;L&nbsp;: gardez le transpondeur qu&rsquo;exige votre espace aérien. <%= tech_ref_link "blog/who-sees-ads-l", label: "Qui voit l'ADS-L" %>.</p>
+      <p>Tous les récepteurs ADS&#8209;L à portée&nbsp;: un autre Go, les autres boîtiers ADS&#8209;L, les FLARM dont l&rsquo;ADS&#8209;L est activé, comme le PowerFLARM Flex, et les stations au sol OGN, qui vous relaient vers des applications comme SafeSky. Le Go reçoit le FLARM mais n&rsquo;émet pas en FLARM. Le radar du contrôle aérien n&rsquo;affiche pas l&rsquo;ADS&#8209;L&nbsp;: gardez le transpondeur qu&rsquo;exige votre espace aérien. <%= tech_ref_link "articles/who-sees-ads-l", label: "Qui voit l'ADS-L" %>.</p>
     </details>
     <details>
       <summary>Pourquoi l&rsquo;ADS&#8209;L et pas l&rsquo;ADS&#8209;B ?</summary>
-      <p>L&rsquo;ADS&#8209;L émet à 25&nbsp;mW, donc un boîtier de poche tient la journée sur sa batterie, et il ne demande aucune certification. L&rsquo;ADS&#8209;B demande un transpondeur certifié de 70&nbsp;W ou plus, et l&rsquo;ADS&#8209;B portable n&rsquo;a pas le droit d&rsquo;émettre dans l&rsquo;UE. Bravo vous permet quand même de voir les avions ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Pourquoi l'ADS-L" %>.</p>
+      <p>L&rsquo;ADS&#8209;L émet à 25&nbsp;mW, donc un boîtier de poche tient la journée sur sa batterie, et il ne demande aucune certification. L&rsquo;ADS&#8209;B demande un transpondeur certifié de 70&nbsp;W ou plus, et l&rsquo;ADS&#8209;B portable n&rsquo;a pas le droit d&rsquo;émettre dans l&rsquo;UE. Bravo vous permet quand même de voir les avions ADS&#8209;B. <%= tech_ref_link "articles/why-ads-l", label: "Pourquoi l'ADS-L" %>.</p>
     </details>
     <details>
       <summary>Quelles applications affichent le trafic&nbsp;?</summary>
@@ -132,7 +132,7 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>J&rsquo;utilise déjà SafeSky. Pourquoi ajouter un Go ?</summary>
-      <p>SafeSky a besoin de la couverture mobile. Le Go fonctionne d&rsquo;aéronef à aéronef sans elle, et vous rend visible de tous les récepteurs ADS&#8209;L autour de vous. Les deux fonctionnent côte à côte. <%= tech_ref_link "blog/network-or-radio", label: "Réseau ou radio" %>.</p>
+      <p>SafeSky a besoin de la couverture mobile. Le Go fonctionne d&rsquo;aéronef à aéronef sans elle, et vous rend visible de tous les récepteurs ADS&#8209;L autour de vous. Les deux fonctionnent côte à côte. <%= tech_ref_link "articles/network-or-radio", label: "Réseau ou radio" %>.</p>
     </details>
     <details>
       <summary>Faut-il un abonnement ?</summary>
@@ -147,7 +147,7 @@ updated_on: "2026-12-27"
       <p>Oui. skyBlip laisse intact le programme qui sert à installer le logiciel. Le logiciel d&rsquo;origine de chaque boîtier se télécharge sur le site de son fabricant pour le réinstaller.</p>
     </details>
   </div>
-  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <%= render "shared/tech_strip", slugs: %w[articles/who-sees-ads-l articles/network-or-radio articles/club-fleet], heading: t("sheets.heading_home") %>
   <p class="signature">D&rsquo;autres réponses sur les pages <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> et <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
@@ -179,7 +179,7 @@ updated_on: "2026-12-27"
     <article>
       <h3>Un club et sa flotte</h3>
       <p>Quinze machines, aucune équipée, et un boîtier installé coûte des centaines d&rsquo;euros par avion avant le mécanicien. Quelques Go sur l&rsquo;étagère des clés couvrent tous les avions en vol. Chacun tient la journée sur une charge.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Comment un club les partage" %></p>
+      <p><%= link_to_page "articles/club-fleet", label: "Comment un club les partage" %></p>
     </article>
     <article>
       <h3>Un pilote qui vole sur les avions des autres</h3>
@@ -199,12 +199,12 @@ updated_on: "2026-12-27"
     <article>
       <h3>Un avion équipé d&rsquo;un transpondeur</h3>
       <p>Le contrôle voit votre transpondeur, mais pas un ULM qui n&rsquo;a que l&rsquo;ADS&#8209;L ou le FLARM. Le Go ajoute l&rsquo;ADS&#8209;L sous l&rsquo;adresse de votre avion, et vous montre aussi le trafic FLARM.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Qui voit quoi" %></p>
+      <p><%= link_to_page "articles/who-sees-ads-l", label: "Qui voit quoi" %></p>
     </article>
     <article>
       <h3>Un utilisateur de SafeSky loin du réseau</h3>
       <p>SafeSky devient aveugle là où s&rsquo;arrête la couverture mobile, c&rsquo;est-à-dire là où vole l&rsquo;aviation légère. Le Go fonctionne d&rsquo;aéronef à aéronef sans réseau, à côté de l&rsquo;application que vous utilisez déjà.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Réseau ou radio" %></p>
+      <p><%= link_to_page "articles/network-or-radio", label: "Réseau ou radio" %></p>
     </article>
   </div>
   <p class="signature"><%= link_to_page "compare", label: "Comparer avec les boîtiers installés et les autres" %></p>

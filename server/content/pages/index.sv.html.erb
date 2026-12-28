@@ -115,11 +115,11 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Vem ser mig?</summary>
-      <p>Alla ADS&#8209;L-mottagare inom räckvidd: en annan Go, andra ADS&#8209;L-enheter, FLARM-enheter med ADS&#8209;L aktiverat som PowerFLARM Flex, samt OGN-markstationer som vidarebefordrar din position till appar som SafeSky. Go tar emot FLARM men sänder inte i FLARM. Flygtrafikledningens radar visar inte ADS&#8209;L: behåll den transponder som luftrummet kräver. <%= tech_ref_link "blog/who-sees-ads-l", label: "Vem ser ADS-L" %>.</p>
+      <p>Alla ADS&#8209;L-mottagare inom räckvidd: en annan Go, andra ADS&#8209;L-enheter, FLARM-enheter med ADS&#8209;L aktiverat som PowerFLARM Flex, samt OGN-markstationer som vidarebefordrar din position till appar som SafeSky. Go tar emot FLARM men sänder inte i FLARM. Flygtrafikledningens radar visar inte ADS&#8209;L: behåll den transponder som luftrummet kräver. <%= tech_ref_link "articles/who-sees-ads-l", label: "Vem ser ADS-L" %>.</p>
     </details>
     <details>
       <summary>Varför ADS&#8209;L och inte ADS&#8209;B?</summary>
-      <p>ADS&#8209;L sänder med 25&nbsp;mW, så en fickenhet räcker en hel dag på batteri och kräver ingen certifiering. ADS&#8209;B kräver en certifierad transponder på 70&nbsp;W eller mer, och bärbar ADS&#8209;B får inte sända i EU. Bravo låter dig ändå se luftfartyg med ADS&#8209;B. <%= tech_ref_link "blog/why-ads-l", label: "Varför ADS-L" %>.</p>
+      <p>ADS&#8209;L sänder med 25&nbsp;mW, så en fickenhet räcker en hel dag på batteri och kräver ingen certifiering. ADS&#8209;B kräver en certifierad transponder på 70&nbsp;W eller mer, och bärbar ADS&#8209;B får inte sända i EU. Bravo låter dig ändå se luftfartyg med ADS&#8209;B. <%= tech_ref_link "articles/why-ads-l", label: "Varför ADS-L" %>.</p>
     </details>
     <details>
       <summary>Vilka appar visar trafiken?</summary>
@@ -131,7 +131,7 @@ updated_on: "2026-12-27"
     </details>
     <details>
       <summary>Jag använder redan SafeSky. Varför lägga till en Go?</summary>
-      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS&#8209;L-mottagare omkring dig. De två fungerar sida vid sida. <%= tech_ref_link "blog/network-or-radio", label: "Nätverk eller radio" %>.</p>
+      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS&#8209;L-mottagare omkring dig. De två fungerar sida vid sida. <%= tech_ref_link "articles/network-or-radio", label: "Nätverk eller radio" %>.</p>
     </details>
     <details>
       <summary>Behöver jag ett abonnemang?</summary>
@@ -146,7 +146,7 @@ updated_on: "2026-12-27"
       <p>Ja. skyBlip lämnar programmet som installerar mjukvaran orört. Originalprogramvaran för varje enhet kan laddas ner från tillverkarens webbplats och installeras om.</p>
     </details>
   </div>
-  <%= render "shared/tech_strip", slugs: %w[blog/who-sees-ads-l blog/network-or-radio blog/club-fleet], heading: t("sheets.heading_home") %>
+  <%= render "shared/tech_strip", slugs: %w[articles/who-sees-ads-l articles/network-or-radio articles/club-fleet], heading: t("sheets.heading_home") %>
   <p class="signature">Fler svar på sidorna om <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> och <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
@@ -178,7 +178,7 @@ updated_on: "2026-12-27"
     <article>
       <h3>En klubb med en flotta</h3>
       <p>Femton flygplan, inget utrustat, och en fast monterad enhet kostar hundratals euro styck innan flygteknikern ens börjat. Några Go på nyckelhyllan täcker varje flygplan i luften. Varje enhet räcker hela dagen på en laddning.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Hur en klubb delar på dem" %></p>
+      <p><%= link_to_page "articles/club-fleet", label: "Hur en klubb delar på dem" %></p>
     </article>
     <article>
       <h3>En pilot som flyger andras flygplan</h3>
@@ -198,12 +198,12 @@ updated_on: "2026-12-27"
     <article>
       <h3>Ett flygplan med transponder</h3>
       <p>Flygledningen ser din transponder, men ett ultralätt flygplan med enbart ADS&#8209;L eller FLARM gör det inte. Go lägger till ADS&#8209;L under ditt flygplans egen adress och visar även FLARM-trafiken.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Vem ser vad" %></p>
+      <p><%= link_to_page "articles/who-sees-ads-l", label: "Vem ser vad" %></p>
     </article>
     <article>
       <h3>En SafeSky-användare långt från mobilnätet</h3>
       <p>SafeSky blir blind där mobiltäckningen tar slut, vilket är precis där lätta flygplan flyger. Go fungerar direkt mellan luftfartyg utan nät, bredvid appen du redan använder.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %></p>
+      <p><%= link_to_page "articles/network-or-radio", label: "Nätverk eller radio" %></p>
     </article>
   </div>
   <p class="signature"><%= link_to_page "compare", label: "Jämför med fast monterade och andra enheter" %></p>

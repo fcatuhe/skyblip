@@ -5,7 +5,7 @@ class Content::PilotGuideLinksTest < ActionDispatch::IntegrationTest
     Content::Page.all.select { it.base_slug == "compare" }.each do |page|
       get page.url_path
 
-      %w[blog/powerflarm-flex-or-adsl blog/lilygo-t-echo].each do |target_slug|
+      %w[articles/powerflarm-flex-or-adsl articles/lilygo-t-echo].each do |target_slug|
         target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
         assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
       end
@@ -16,7 +16,7 @@ class Content::PilotGuideLinksTest < ActionDispatch::IntegrationTest
     Content::Page.all.select { it.base_slug == "install" }.each do |page|
       get page.url_path
 
-      %w[blog/lilygo-t-echo skyblip-bravo].each do |target_slug|
+      %w[articles/lilygo-t-echo skyblip-bravo].each do |target_slug|
         target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
         assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
       end
@@ -27,7 +27,7 @@ class Content::PilotGuideLinksTest < ActionDispatch::IntegrationTest
     Content::Page.all.select { it.base_slug == "skyblip-tango" }.each do |page|
       get page.url_path
 
-      article_path = Content::Page.find_by(base_slug: "blog/skydemon-traffic-receiver", locale: page.locale).url_path
+      article_path = Content::Page.find_by(base_slug: "articles/skydemon-traffic-receiver", locale: page.locale).url_path
       assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
     end
   end

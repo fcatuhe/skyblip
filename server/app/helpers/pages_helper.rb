@@ -48,7 +48,7 @@ module PagesHelper
   end
 
   def locale_article_count
-    Content::Page.all.count { it.locale == I18n.locale && it.frontmatter[:parent] == "blog" }
+    Content::Page.all.count { it.locale == I18n.locale && it.frontmatter[:parent] == "articles" }
   end
 
   def changelog_path_for(locale = I18n.locale)

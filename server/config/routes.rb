@@ -145,6 +145,18 @@ Rails.application.routes.draw do
   get "presentations", to: "presentations#show"
 
   scope "(:locale)", locale: /#{I18n.available_locales.without(I18n.default_locale).join("|")}/ do
+    get "blog", format: /md/, to: redirect { |params, request|
+      prefix = params[:locale] ? "/#{params[:locale]}" : ""
+      suffix = params[:format] ? ".#{params[:format]}" : ""
+      query = request.query_string.presence&.then { "?#{it}" }
+      "#{prefix}/articles#{suffix}#{query}"
+    }
+    get "blog/*slug", format: false, to: redirect { |params, request|
+      prefix = params[:locale] ? "/#{params[:locale]}" : ""
+      query = request.query_string.presence&.then { "?#{it}" }
+      "#{prefix}/articles/#{params[:slug]}#{query}"
+    }
+
     scope module: :content, as: :content, format: false do
       resource :llms, only: :show, path: "llms.txt", defaults: { format: :text }
       resource :llms_full, only: :show, path: "llms-full.txt", controller: :llms_full, defaults: { format: :text }

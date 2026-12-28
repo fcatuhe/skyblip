@@ -7,7 +7,7 @@ card_screen: pages/skyblip-go/status.png
 ---
 
 <section>
-  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; ADS&#8209;L</p>
+  <p class="kicker"><%= link_to_page "articles", label_type: :nav, class: "cta" %> &middot; ADS&#8209;L</p>
   <h1>What is ADS&#8209;L?</h1>
   <p class="lede">ADS&#8209;L is EASA&rsquo;s open electronic conspicuity standard for light aviation, microlights, gliders and free flight. It lets battery-powered pocket devices exchange positions directly over radio, with no certification and no subscription.</p>
 </section>
@@ -18,7 +18,7 @@ card_screen: pages/skyblip-go/status.png
   <p>ADS&#8209;L (Automatic Dependent Surveillance &ndash; Light) broadcasts your GPS position, altitude, track and speed every second on the license-free 868&nbsp;MHz SRD-860 band at up to 25&nbsp;mW. Because transmit power is low, a pocket device runs a full day on battery and needs no aircraft certification or installed antenna.</p>
   <p>EASA published ADS&#8209;L 4 SRD-860 Issue&nbsp;2 in December 2025, and recognizes ADS&#8209;L under AMC1 SERA.6005(c) as an accepted way to be electronically conspicuous in U&#8209;space. Issue&nbsp;3 is expected in 2027 to improve interoperability across radio bands and add a standard callsign field.</p>
   <ul class="tech-refs">
-    <li><%= tech_ref_link "blog/non-certified-e-conspicuity" %></li>
+    <li><%= tech_ref_link "articles/non-certified-e-conspicuity" %></li>
   </ul>
 </section>
 
@@ -28,8 +28,8 @@ card_screen: pages/skyblip-go/status.png
   <p>Any ADS&#8209;L receiver in range receives your position directly air-to-air: other ADS&#8209;L devices, compatible FLARM units and Open Glider Network ground stations, which relay traffic to apps such as SafeSky. Air traffic control radar and 1090&nbsp;MHz ADS&#8209;B In transponders do not receive ADS&#8209;L, so ADS&#8209;L never replaces a required transponder.</p>
   <%= render "shared/who_sees_you" %>
   <ul class="tech-refs">
-    <li><%= tech_ref_link "blog/who-sees-ads-l", label: "Who sees ADS-L, receiver by receiver" %></li>
-    <li><%= tech_ref_link "blog/adsl-bands", label: "ADS-L made simple: who hears whom" %></li>
+    <li><%= tech_ref_link "articles/who-sees-ads-l", label: "Who sees ADS-L, receiver by receiver" %></li>
+    <li><%= tech_ref_link "articles/adsl-bands", label: "ADS-L made simple: who hears whom" %></li>
   </ul>
 </section>
 
@@ -42,9 +42,9 @@ card_screen: pages/skyblip-go/status.png
     <li><strong>ADS&#8209;B (1090&nbsp;MHz, certified):</strong> used by airliners and transponder-equipped aircraft. Portable ADS&#8209;B transmitters are not permitted in Europe, so a skyBlip Bravo listens on 1090&nbsp;MHz and pairs with Go to form a <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
   </ul>
   <ul class="tech-refs">
-    <li><%= tech_ref_link "blog/why-ads-l", label: "Why ADS-L when ADS-B and UAT already exist" %></li>
+    <li><%= tech_ref_link "articles/why-ads-l", label: "Why ADS-L when ADS-B and UAT already exist" %></li>
     <li><%= tech_ref_link "compare", label: "Compare FLARM, ADS-L, Stratux and SafeSky devices" %></li>
-    <li><%= tech_ref_link "blog/powerflarm-flex-or-adsl" %></li>
+    <li><%= tech_ref_link "articles/powerflarm-flex-or-adsl" %></li>
   </ul>
 </section>
 
@@ -58,7 +58,7 @@ card_screen: pages/skyblip-go/status.png
 <section id="read-further">
   <h2 class="kicker">Read further</h2>
   <h3>Go deeper on ADS&#8209;L</h3>
-  <%= render "shared/qa_cards", slugs: %w[blog/adsl-status-2026-12 blog/adsl-interoperability blog/pocket-or-installed blog/adsl-only blog/ground-to-air blog/non-certified-e-conspicuity] %>
+  <%= render "shared/qa_cards", slugs: %w[articles/adsl-status-2026-12 articles/adsl-interoperability articles/pocket-or-installed articles/adsl-only articles/ground-to-air articles/non-certified-e-conspicuity] %>
   <p>Our ADS&#8209;L registry address assignment, open questions to EASA on Issue&nbsp;2, draft declaration of conformity and NMEA proposal (in English). <%= tech_ref_link "easa/ads-l", label: "skyBlip's EASA filings and conformity work" %></p>
 </section>
 
@@ -72,7 +72,7 @@ card_screen: pages/skyblip-go/status.png
     </details>
     <details>
       <summary>Can FLARM gliders see an ADS&#8209;L transmitter?</summary>
-      <p>Some FLARM units receive ADS&#8209;L, especially newer dual-radio devices or units updated for ADS&#8209;L, while many older single-radio FLARM devices prioritize FLARM and receive ADS&#8209;L poorly or not at all. A skyBlip Go receives FLARM gliders directly on 868&nbsp;MHz. <%= tech_ref_link "blog/adsl-only", label: "Why Go hears FLARM and transmits ADS-L" %></p>
+      <p>Some FLARM units receive ADS&#8209;L, especially newer dual-radio devices or units updated for ADS&#8209;L, while many older single-radio FLARM devices prioritize FLARM and receive ADS&#8209;L poorly or not at all. A skyBlip Go receives FLARM gliders directly on 868&nbsp;MHz. <%= tech_ref_link "articles/adsl-only", label: "Why Go hears FLARM and transmits ADS-L" %></p>
     </details>
     <details>
       <summary>Does ADS&#8209;L need a mobile network or subscription?</summary>

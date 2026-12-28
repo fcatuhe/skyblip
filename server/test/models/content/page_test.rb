@@ -67,12 +67,12 @@ class Content::PageTest < ActiveSupport::TestCase
     assert_nil Content::Page.find("guides", locale: :fr).parent
   end
 
-  test "blog posts read oldest first, in their own language" do
-    posts = Content::Page.find_by(base_slug: "blog/club-fleet", locale: :fr).reading_order
+  test "articles read oldest first, in their own language" do
+    articles = Content::Page.find_by(base_slug: "articles/club-fleet", locale: :fr).reading_order
 
-    assert_equal posts.map(&:published_on).sort, posts.map(&:published_on)
-    assert_equal "blog/why-ads-l", posts.first.base_slug
-    assert_equal [ :fr ], posts.map(&:locale).uniq
+    assert_equal articles.map(&:published_on).sort, articles.map(&:published_on)
+    assert_equal "articles/why-ads-l", articles.first.base_slug
+    assert_equal [ :fr ], articles.map(&:locale).uniq
   end
 
   test "guides read in the order the guides index lists them" do

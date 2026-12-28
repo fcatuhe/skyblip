@@ -1,9 +1,9 @@
 <% groups = [
-  { id: "visibility", slugs: %w[blog/who-sees-ads-l blog/adsl-only blog/adsl-bands blog/adsb-sil-and-layers blog/mode-s-without-gps blog/own-aircraft blog/altitude-references] },
-  { id: "equipment", slugs: %w[blog/why-ads-l blog/pocket-or-installed blog/powerflarm-flex-or-adsl blog/club-fleet blog/two-boxes-and-ble blog/skyblip-softrf-stratux blog/lilygo-t-echo blog/skydemon-traffic-receiver blog/sdr-or-radio] },
-  { id: "cockpit", slugs: %w[blog/supported-devices blog/connecting-nav-apps blog/gps-to-tablet blog/cable-mode] },
-  { id: "limits", slugs: %w[blog/network-or-radio blog/868-mhz-power-and-crowding blog/ground-to-air blog/skypost-dual-mast blog/failure-modes-air-and-ground blog/failure-modes-air-to-air blog/failure-modes-mobile-network blog/failure-modes-radio-relay] },
-  { id: "future", slugs: %w[blog/what-is-u-space blog/adsl-status-2026-12 blog/non-certified-e-conspicuity blog/adsl-interoperability blog/one-protocol-one-database blog/mit-license] }
+  { id: "visibility", slugs: %w[articles/who-sees-ads-l articles/adsl-only articles/adsl-bands articles/adsb-sil-and-layers articles/mode-s-without-gps articles/own-aircraft articles/altitude-references] },
+  { id: "equipment", slugs: %w[articles/why-ads-l articles/pocket-or-installed articles/powerflarm-flex-or-adsl articles/club-fleet articles/two-boxes-and-ble articles/skyblip-softrf-stratux articles/lilygo-t-echo articles/skydemon-traffic-receiver articles/sdr-or-radio] },
+  { id: "cockpit", slugs: %w[articles/supported-devices articles/connecting-nav-apps articles/gps-to-tablet articles/cable-mode] },
+  { id: "limits", slugs: %w[articles/network-or-radio articles/868-mhz-power-and-crowding articles/ground-to-air articles/skypost-dual-mast articles/failure-modes-air-and-ground articles/failure-modes-air-to-air articles/failure-modes-mobile-network articles/failure-modes-radio-relay] },
+  { id: "future", slugs: %w[articles/what-is-u-space articles/adsl-status-2026-12 articles/non-certified-e-conspicuity articles/adsl-interoperability articles/one-protocol-one-database articles/mit-license] }
 ].map do |group|
   pages = group[:slugs].filter_map { |slug| Content::Page.find_by(base_slug: slug, locale: I18n.locale) }
   group.merge(pages:)

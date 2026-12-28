@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class ArticleThumbnailsTest < ApplicationSystemTestCase
   test "every thumbnail on the article index fits inside its frame" do
-    visit "/blog"
+    visit "/articles"
     assert_selector ".tech-figure--card .tech-photo", minimum: 4
     assert_selector ".tech-figure--card .tablet-frame"
 
