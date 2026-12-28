@@ -4,12 +4,12 @@ nav_title: Se och väj
 slug: se-och-vaj
 description: "Synfält, spaningscykler och reaktionstid i VFR. Vad som begränsar se och väj och hur ADS-L styr blicken. Med källor om flygsäkerhet."
 published_on: "2026-09-23"
-updated_on: "2026-11-13"
+updated_on: "2026-12-28"
 card_screen: pages/skyblip-go/alarm.png
 ---
 
 <section>
-  <p class="kicker">Se och väj</p>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; Se och väj</p>
   <h1>Vad en pilot kan se.</h1>
   <p class="lede">
     Under VFR-flygning ansvarar piloten för att undvika kollision: <em>&rdquo;Ingenting i denna
@@ -264,6 +264,10 @@ card_screen: pages/skyblip-go/alarm.png
   </p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <h2 class="kicker">Källor</h2>
   <ul class="sources">
@@ -325,8 +329,4 @@ card_screen: pages/skyblip-go/alarm.png
       <span class="support">Standarden, dess status som metod för efterlevnad och sändningsfrekvensen på minst 1&nbsp;Hz.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

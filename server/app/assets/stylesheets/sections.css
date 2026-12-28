@@ -175,6 +175,8 @@
     border-radius: var(--space-inline-xs);
   }
 
+  section:not(.band) > .faq { max-inline-size: none; }
+
   .faq details + details { border-block-start: 1px solid var(--card-border); }
 
   .faq summary {

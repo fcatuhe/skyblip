@@ -13,4 +13,25 @@ class PagesHelperTest < ActionView::TestCase
   test "an offer link to a store it does not know fails rather than name no store" do
     assert_raises(KeyError) { offer_link("€10", "https://example.com/t-echo") }
   end
+
+  test "a table wider than a phone labels each cell with its column, and spanning cells carry none" do
+    table = Nokogiri::HTML5.fragment(stack_wide_tables(<<~HTML)).at("table")
+      <table class="prose">
+        <thead><tr><th>Mode</th><th>Mechanism</th><th>How often</th></tr></thead>
+        <tbody>
+          <tr><th>Antenna masking</th><td>Carbon, metal or the engine blocks a sector around you</td><td>Common</td></tr>
+          <tr><th>Terrain</th><td colspan="2">A ridge cuts the direct path</td></tr>
+        </tbody>
+      </table>
+    HTML
+
+    assert_equal %w[prose stacked], table.classes
+    assert_equal [ "Mechanism", "How often", nil ], table.css("td").map { it["data-label"] }
+  end
+
+  test "a table that fits a phone stays as written" do
+    html = "<table><thead><tr><th>Step</th><th>Seconds</th></tr></thead><tbody><tr><th>See it</th><td>0.1</td></tr></tbody></table>"
+
+    assert_equal html, stack_wide_tables(html)
+  end
 end

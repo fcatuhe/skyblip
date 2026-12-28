@@ -1,5 +1,6 @@
 module PagesHelper
   DEVICE_PAGES = %w[features skyblip-bravo skyblip-tango].freeze
+  PHONE_TABLE_CHARACTERS = 60
   STORES = {
     "link.amazon" => "Amazon",
     "www.seeedstudio.com" => "Seeed Studio",
@@ -33,6 +34,10 @@ module PagesHelper
     link_to page_url_for(page, only_path: true), class: "tech-ref", lang: do
       safe_join [ render("shared/tech_icon"), text ]
     end
+  end
+
+  def stack_wide_tables(html)
+    html.gsub(%r{<table\b.*?</table>}m) { stack_table(it) }.html_safe
   end
 
   def tech_meta(page, include_date: false)
@@ -157,6 +162,37 @@ module PagesHelper
           tag.span(t("promo_code.copy"), class: "promo-code-copy"),
           tag.span(t("promo_code.copied"), class: "promo-code-copied", aria: { live: "polite" })
         ]
+      end
+    end
+
+    def stack_table(html)
+      table = Nokogiri::HTML5.fragment(html).at_css("table")
+
+      if table.css("thead tr").one? && table.classes.exclude?("offers") && wider_than_a_phone?(table)
+        table.add_class("stacked")
+        label_cells(table)
+        table.to_html
+      else
+        html
+      end
+    end
+
+    def wider_than_a_phone?(table)
+      rows = table.css("tbody tr").map { |row| row.element_children.map { it.text.squish.length } }
+      columns = rows.map(&:size).max.to_i
+      columns.times.sum { |index| rows.filter_map { it[index] }.max } > PHONE_TABLE_CHARACTERS
+    end
+
+    def label_cells(table)
+      labels = table.css("thead th, thead td").map { it.text.squish }
+
+      table.css("tbody tr").each do |row|
+        column = 0
+        row.element_children.each do |cell|
+          span = (cell["colspan"] || 1).to_i
+          cell["data-label"] = labels[column] if cell.name == "td" && span == 1 && labels[column].present?
+          column += span
+        end
       end
     end
 
