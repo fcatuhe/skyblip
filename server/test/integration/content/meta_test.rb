@@ -54,6 +54,19 @@ class Content::MetaTest < ActionDispatch::IntegrationTest
       get path
       assert_not_includes structured_data_types, "Product", path
     end
+
+    get "/buy"
+    items = structured_data("ItemList")["itemListElement"]
+    assert_equal [ 1, 2 ], items.pluck("position")
+    assert_equal [ "skyBlip Go", "skyBlip Bravo" ], items.map { it.dig("item", "name") }
+    assert_equal [ "68", "52.15" ], items.map { it.dig("item", "offers", "lowPrice") }
+    assert_equal [ "https://skyblip.eu/go", "https://skyblip.eu/bravo" ], items.map { it.dig("item", "url") }
+    assert_equal [ "https://skyblip.eu/buy", "https://skyblip.eu/buy" ], items.map { it.dig("item", "offers", "url") }
+
+    get "/de/kaufen"
+    items = structured_data("ItemList")["itemListElement"]
+    assert_equal [ "https://skyblip.eu/de/go", "https://skyblip.eu/de/bravo" ], items.map { it.dig("item", "url") }
+    assert_equal [ "https://skyblip.eu/de/kaufen", "https://skyblip.eu/de/kaufen" ], items.map { it.dig("item", "offers", "url") }
   end
 
   test "the questions a page answers are marked up as an FAQ, and a page without them has none" do

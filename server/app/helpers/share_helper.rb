@@ -7,8 +7,8 @@ module ShareHelper
     safe_join([ *properties, tag.meta(name: "twitter:card", content: "summary_large_image") ], "\n")
   end
 
-  def share_image_url
-    Content.canonical_url(image_path("share/#{ShareImages.filename(share_image_name)}"))
+  def share_image_url(page = @page)
+    Content.canonical_url(image_path("share/#{ShareImages.filename(share_image_name(page))}"))
   end
 
   private
@@ -31,5 +31,5 @@ module ShareHelper
       }
     end
 
-    def share_image_name = @page&.share_image || "go"
+    def share_image_name(page = @page) = page&.share_image || "go"
 end

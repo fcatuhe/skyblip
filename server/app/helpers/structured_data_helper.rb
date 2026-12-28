@@ -6,7 +6,7 @@ module StructuredDataHelper
   end
 
   def structured_data_graph
-    [ organization_data, website_data, web_page_data, breadcrumb_data, article_data, product_data, faq_data ].compact
+    [ organization_data, website_data, web_page_data, breadcrumb_data, article_data, product_data, product_catalog_data, faq_data ].compact
   end
 
   private
@@ -79,20 +79,43 @@ module StructuredDataHelper
     end
 
     def product_data
-      if (product = @page.product)
+      product_node(@page)
+    end
+
+    def product_catalog_data
+      if @page.base_slug == "buy"
+        products = %w[features skyblip-bravo].filter_map { Content::Page.find_by(base_slug: it, locale: @page.locale) }
+
+        {
+          "@type" => "ItemList",
+          "@id" => structured_data_id("products", canonical_url),
+          "url" => canonical_url,
+          "itemListElement" => products.each_with_index.map do |page, index|
+            {
+              "@type" => "ListItem",
+              "position" => index + 1,
+              "item" => product_node(page)
+            }
+          end
+        }
+      end
+    end
+
+    def product_node(page)
+      if (product = page.product)
         {
           "@type" => "Product",
           "name" => product.fetch(:name),
-          "description" => description,
-          "image" => [ Content.canonical_url(image_path(product.fetch(:image))), share_image_url ],
-          "url" => canonical_url,
+          "description" => page.description,
+          "image" => [ Content.canonical_url(image_path(product.fetch(:image))), share_image_url(page) ],
+          "url" => page_url_for(page),
           "brand" => { "@id" => structured_data_id("organization") },
           "offers" => {
             "@type" => "AggregateOffer",
             "lowPrice" => product.fetch(:low_price),
             "priceCurrency" => product.fetch(:currency),
             "availability" => "https://schema.org/InStock",
-            "url" => page_url_for(Content::Page.find_by(base_slug: "buy", locale: @page.locale))
+            "url" => page_url_for(Content::Page.find_by(base_slug: "buy", locale: page.locale))
           }
         }
       end
