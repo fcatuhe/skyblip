@@ -61,6 +61,8 @@ class McpTest < ActionDispatch::IntegrationTest
   test "get_page reads a page at its path or its Markdown's, and refuses an address with no page" do
     assert call_tool("get_page", { url: "/fr/a-propos.md" }).start_with?("Source: https://skyblip.eu/fr/a-propos\n")
     assert call_tool("get_page", { url: "https://skyblip.eu/" }).start_with?("Source: https://skyblip.eu/\n")
+    assert call_tool("get_page", { url: "https://skyblip.eu/blog/skydemon-traffic-receiver" }).start_with?("Source: https://skyblip.eu/articles/skydemon-traffic-receiver\n")
+    assert call_tool("get_page", { url: "/fr/blog/flotte-de-club.md" }).start_with?("Source: https://skyblip.eu/fr/articles/flotte-de-club\n")
 
     call_tool("get_page", { url: "/nope" })
     assert response.parsed_body.dig("result", "isError")

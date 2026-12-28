@@ -92,16 +92,24 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
   end
 
   test "old blog URLs redirect permanently to articles in every language and format" do
+    I18n.available_locales.each do |locale|
+      index = Content::Page.find_by(base_slug: "articles", locale:)
+      article = Content::Page.find_by(base_slug: "articles/club-fleet", locale:)
+
+      [ index.url_path, index.markdown_path, article.url_path, article.markdown_path ].each do |new_path|
+        old_path = new_path.sub(%r{\A(/[^/]+)?/articles(?=/|\.md\z|\z)}, '\1/blog')
+        get old_path
+
+        assert_response :moved_permanently, old_path
+        assert_redirected_to "http://www.example.com#{new_path}"
+      end
+    end
+
     {
-      "/blog" => "/articles",
-      "/blog.md" => "/articles.md",
-      "/fr/blog" => "/fr/articles",
-      "/fr/blog.md" => "/fr/articles.md",
-      "/blog/who-sees-ads-l" => "/articles/who-sees-ads-l",
-      "/blog/who-sees-ads-l.md" => "/articles/who-sees-ads-l.md",
-      "/fr/blog/flotte-de-club" => "/fr/articles/flotte-de-club",
-      "/fr/blog/flotte-de-club.md" => "/fr/articles/flotte-de-club.md",
-      "/blog/who-sees-ads-l?utm_source=forum" => "/articles/who-sees-ads-l?utm_source=forum"
+      "/blog/who-sees-ads-l?utm_source=forum" => "/articles/who-sees-ads-l?utm_source=forum",
+      "/blog/hello%20world" => "/articles/hello%20world",
+      "/blog/caf%C3%A9" => "/articles/caf%C3%A9",
+      "/blog/one%23two?ref=a" => "/articles/one%23two?ref=a"
     }.each do |old_path, new_path|
       get old_path
 

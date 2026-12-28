@@ -11,6 +11,8 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   ].freeze
   DIGESTS = Concurrent::Map.new
 
+  BLOG_RENAMED_ON = Date.new(2026, 12, 28)
+
   frontmatter :title
   frontmatter :description
   frontmatter :nav_title
@@ -35,11 +37,12 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def self.at(path)
     path = path.to_s.delete_suffix("/").presence || "/"
-
-    indexed(:by_path) do |page, map|
+    index = indexed(:by_path) do |page, map|
       map[page.url_path] ||= page
       map[page.markdown_path] ||= page
-    end[path]
+    end
+
+    index[path] || index[path.sub(%r{\A(/[^/]+)?/blog(?=/|\.md\z|\z)}, '\1/articles')]
   end
 
   def self.by_locale_and_param
@@ -127,6 +130,14 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   end
 
   def canonical_url = Content.canonical_url(url_path)
+
+  def feed_id
+    if base_slug == "articles" || (frontmatter[:parent] == "articles" && published_on && published_on < BLOG_RENAMED_ON)
+      Content.canonical_url(url_path.sub(%r{\A(/[^/]+)?/articles(?=/|\z)}, '\1/blog'))
+    else
+      canonical_url
+    end
+  end
 
   def markdown_url = Content.canonical_url(markdown_path)
 

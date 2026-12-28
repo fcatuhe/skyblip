@@ -8,7 +8,7 @@
 
 skyBlip is open-source firmware that shows nearby aircraft on a pocket screen or in your navigation app. With a skyBlip Go, you can also broadcast your position to pilots with compatible receivers. You pay only for the hardware (from EUR 68 for a Go), with free software and updates and no subscription.
 
-[Website](https://skyblip.eu) · [Try the simulator](https://skyblip.eu/try) · [Buy](https://skyblip.eu/buy) · [Install](https://skyblip.eu/install) · [Guides](https://skyblip.eu/guides) · [Blog](https://skyblip.eu/blog)
+[Website](https://skyblip.eu) · [Try the simulator](https://skyblip.eu/try) · [Buy](https://skyblip.eu/buy) · [Install](https://skyblip.eu/install) · [Guides](https://skyblip.eu/guides) · [Articles](https://skyblip.eu/articles)
 
 [![Latest firmware](https://img.shields.io/github/v/release/fcatuhe/skyblip?label=firmware)](https://github.com/fcatuhe/skyblip/releases/latest) [![firmware CI](https://github.com/fcatuhe/skyblip/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/fcatuhe/skyblip/actions/workflows/firmware.yml) [![server CI](https://github.com/fcatuhe/skyblip/actions/workflows/server.yml/badge.svg?branch=main)](https://github.com/fcatuhe/skyblip/actions/workflows/server.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -16,7 +16,7 @@ skyBlip is open-source firmware that shows nearby aircraft on a pocket screen or
 
 What you see depends on what the other aircraft transmits. These are the three kinds of signals skyBlip can receive:
 
-- [ADS-L](https://skyblip.eu/blog/why-ads-l) is a low-power radio standard for sharing aircraft positions, backed by the European Union Aviation Safety Agency.
+- [ADS-L](https://skyblip.eu/articles/why-ads-l) is a low-power radio standard for sharing aircraft positions, backed by the European Union Aviation Safety Agency.
 - **FLARM** is a traffic warning system common in gliders and tow planes.
 - **ADS-B** is the system many aircraft transponders use to broadcast their position.
 
@@ -31,7 +31,7 @@ For Go or Go+, choose the [868 MHz model with a BME280 barometer](https://skybli
 
 Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, but Mode S alone gives no position. Bravo does not receive ADS-L or FLARM or transmit your position.
 
-[Check who can see your Go](https://skyblip.eu/blog/who-sees-ads-l) or [compare skyBlip with other traffic systems](https://skyblip.eu/compare).
+[Check who can see your Go](https://skyblip.eu/articles/who-sees-ads-l) or [compare skyBlip with other traffic systems](https://skyblip.eu/compare).
 
 ## What a Go does in flight
 
@@ -141,7 +141,7 @@ Some of what this tree compiles in names skyBlip and nobody else. A product buil
 | MCUboot image vendor name `skyblip.eu` | `CONFIG_MCUBOOT_IMGTOOL_UUID_VID_NAME` in `firmware/products/common/prj.conf` | sets its own domain, from which imgtool derives the image's vendor UUID |
 | The skyblip.eu server key, id `8c06724d` | `firmware/keys/server.pub`, compiled in by `firmware/cmake/skyblip.cmake` | runs its own activation server with its own key, or leaves `CONFIG_SKYBLIP_ACTIVATION` off |
 
-The [MIT license post](https://skyblip.eu/blog/mit-license) explains why the code is free to reuse and the names are not.
+The [MIT license article](https://skyblip.eu/articles/mit-license) explains why the code is free to reuse and the names are not.
 
 ## Acknowledgements
 

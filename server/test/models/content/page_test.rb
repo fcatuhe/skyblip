@@ -27,6 +27,8 @@ class Content::PageTest < ActiveSupport::TestCase
     assert_equal "/fr/a-propos", Content::Page.at("/fr/a-propos.md").url_path
     assert_equal "/", Content::Page.at("").url_path
     assert_equal "/fr", Content::Page.at("/fr/index.md").url_path
+    assert_equal "/articles", Content::Page.at("/blog").url_path
+    assert_equal "/fr/articles/flotte-de-club", Content::Page.at("/fr/blog/flotte-de-club.md").url_path
     assert_nil Content::Page.at("/fr/about")
   end
 

@@ -145,16 +145,11 @@ Rails.application.routes.draw do
   get "presentations", to: "presentations#show"
 
   scope "(:locale)", locale: /#{I18n.available_locales.without(I18n.default_locale).join("|")}/ do
-    get "blog", format: /md/, to: redirect { |params, request|
-      prefix = params[:locale] ? "/#{params[:locale]}" : ""
-      suffix = params[:format] ? ".#{params[:format]}" : ""
-      query = request.query_string.presence&.then { "?#{it}" }
-      "#{prefix}/articles#{suffix}#{query}"
+    get "blog", format: /md/, to: redirect { |_params, request|
+      request.fullpath.sub(%r{\A(/[^/?]+)?/blog(?=\.md|\?|\z)}, '\1/articles')
     }
-    get "blog/*slug", format: false, to: redirect { |params, request|
-      prefix = params[:locale] ? "/#{params[:locale]}" : ""
-      query = request.query_string.presence&.then { "?#{it}" }
-      "#{prefix}/articles/#{params[:slug]}#{query}"
+    get "blog/*slug", format: false, to: redirect { |_params, request|
+      request.fullpath.sub(%r{\A(/[^/?]+)?/blog/}, '\1/articles/')
     }
 
     scope module: :content, as: :content, format: false do
