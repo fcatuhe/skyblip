@@ -342,6 +342,7 @@
   .jump-bar {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     justify-content: center;
     gap: var(--space-xs);
     max-inline-size: 56rem;

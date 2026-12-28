@@ -671,7 +671,7 @@ nl:
       network: "NETWERK"
       air_to_air: "Lucht-lucht"
       cell_ground: "4G / grond"
-      two_radios_power: "2 eigen radio’s · ~0,3 W totaal"
+      two_radios_power: "2 eigen radio's · ~0,3 W totaal"
       band_m: "Band M"
       band_o: "Band O"
       listen_5ms: "Luister 5 ms"
@@ -715,7 +715,7 @@ nl:
       - date: "2026-12-27"
         title: "Eenvoudiger menu en technische artikelen per onderwerp"
         changes:
-          - "De artikelsectie heet nu Alles begrijpen en groepeert alle artikelen in vijf thema’s."
+          - "De artikelsectie heet nu Alles begrijpen en groepeert alle artikelen in vijf thema's."
           - "Nieuws staat nu naast Binnenkort zodat piloten stabiele versies zonder GitHub kunnen volgen."
       - date: "2026-12-25"
         title: "Briefing: USB-verbinding en gekoppelde Tango-update"

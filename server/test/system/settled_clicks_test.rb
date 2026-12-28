@@ -22,7 +22,7 @@ class SettledClicksTest < ApplicationSystemTestCase
   test "a click that opens a page returns once the page replaced its preview" do
     visit "/blog"
     click_link "Guides", match: :first
-    click_link "Blog", match: :first
+    click_link "Explained", match: :first
     page.execute_script(<<~JS)
       addEventListener("turbo:before-fetch-request", event => {
         event.preventDefault()

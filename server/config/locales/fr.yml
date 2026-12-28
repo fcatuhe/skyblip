@@ -696,8 +696,8 @@ fr:
       short: "Où sont les limites ?"
       title: "Où sont les limites ?"
     future:
-      short: "Où va l’ADS-L ?"
-      title: "Où va l’ADS-L ?"
+      short: "Où va l'ADS-L ?"
+      title: "Où va l'ADS-L ?"
   changelog:
     nav_title: "Nouveautés"
     page_title: "Nouveautés skyBlip : firmware et Briefing"
@@ -709,16 +709,16 @@ fr:
       site: "Briefing & site"
     update_in_briefing: "Mettre à jour dans le Briefing"
     github_notes: "Fichiers et notes techniques sur GitHub"
-    full_history: "Tout l’historique des versions"
-    firmware_unavailable_html: "Les versions du firmware n’ont pas pu être chargées depuis %{github} pour le moment. Vous pouvez les consulter directement là-bas."
+    full_history: "Tout l'historique des versions"
+    firmware_unavailable_html: "Les versions du firmware n'ont pas pu être chargées depuis %{github} pour le moment. Vous pouvez les consulter directement là-bas."
     site_entries:
       - date: "2026-12-27"
         title: "Menu simplifié et fiches « Tout comprendre » par thème"
         changes:
-          - "La rubrique d’articles techniques devient Tout comprendre et regroupe toutes les fiches en cinq thèmes."
-          - "Ajout de cette page Nouveautés aux côtés d’À venir pour suivre les versions stables sans passer par GitHub."
+          - "La rubrique d'articles techniques devient Tout comprendre et regroupe toutes les fiches en cinq thèmes."
+          - "Ajout de cette page Nouveautés aux côtés d'À venir pour suivre les versions stables sans passer par GitHub."
       - date: "2026-12-25"
-        title: "Briefing : connexion USB et mise à jour d’une paire Tango"
+        title: "Briefing : connexion USB et mise à jour d'une paire Tango"
         changes:
           - "Possibilité de connecter un boîtier par câble USB dans le Briefing en complément du Bluetooth."
-          - "Le Briefing guide désormais la mise à jour conjointe d’un Go et d’un Bravo associés."
+          - "Le Briefing guide désormais la mise à jour conjointe d'un Go et d'un Bravo associés."
