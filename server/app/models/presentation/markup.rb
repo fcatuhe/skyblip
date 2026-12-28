@@ -2,7 +2,7 @@ module Presentation::Markup
   FORBIDDEN_TAGS = %w[
     script iframe frame frameset object embed applet base meta link form input button textarea select option
     animate animatemotion animatetransform set foreignobject template noscript xmp noembed noframes plaintext
-    handler listener
+    handler listener turbo-frame turbo-stream turbo-stream-source turbo-cable-stream-source
   ].freeze
   HREF_ATTRIBUTES = %w[href xlink:href].freeze
   SRC_ATTRIBUTES = %w[src poster data].freeze
@@ -10,7 +10,7 @@ module Presentation::Markup
   SAFE_SRC = /\A(?:https?:|\/(?![\/\\])|data:image\/(?:png|jpe?g|gif|webp|avif);base64,[a-z0-9+\/=\s]+\z|(?![a-z][a-z0-9+.-]*:))/i
   STIMULUS_OR_TURBO = /\Adata-(?:controller|action|target|turbo(?:-[a-z0-9-]+)?|[a-z0-9-]+-(?:target|value|param|outlet|class))\z/
   SRCSET_DESCRIPTOR = /\A(?:\s+(?:\d+w|\d+(?:\.\d+)?x))?\s*\z/i
-  CSS_AT_KEYWORD = /@((?:\/\*.*?\*\/|\\[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|\\[^0-9a-f\r\n\f]|[a-z0-9_-])+)/im
+  CSS_AT_KEYWORD = /@(?:\/\*.*?\*\/)*((?:\\[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|\\[^0-9a-f\r\n\f]|[a-z0-9_-])+)/im
 
   class << self
     def slides_count(html)
@@ -63,7 +63,7 @@ module Presentation::Markup
           next unless child.element?
 
           name = child.name.downcase
-          if FORBIDDEN_TAGS.include?(name)
+          if FORBIDDEN_TAGS.include?(name) || name.start_with?("turbo-")
             child.remove
           elsif name == "style"
             child.content = sanitize_css(child.text)
@@ -132,7 +132,6 @@ module Presentation::Markup
 
       def css_at_keyword(raw)
         raw
-          .gsub(/\/\*.*?\*\//m, "")
           .gsub(/\\([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?/i) do
             code = Regexp.last_match(1).to_i(16)
             if code.between?(1, 0x10FFFF) && !(0xD800..0xDFFF).cover?(code)

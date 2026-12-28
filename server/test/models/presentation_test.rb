@@ -100,6 +100,10 @@ class PresentationTest < ActiveSupport::TestCase
         </svg>
         <template><p>tmpl</p></template>
         <noscript><p>nojs</p></noscript>
+        <turbo-frame id="x" src="/admin/users"></turbo-frame>
+        <turbo-stream action="remove" targets=".deck-overlay"></turbo-stream>
+        <turbo-stream-source src="/stream"></turbo-stream-source>
+        <turbo-cable-stream-source channel="Test"></turbo-cable-stream-source>
         <img srcset="javascript:alert(1) 1x" alt="bad">
         <img srcset="/ok.png 1x, data:text/html,bad 2x" alt="mixed">
         <img srcset="/ok.png 1x, data:image/png;base64,iVBORw0KGgo= 2x" alt="good">
@@ -113,6 +117,10 @@ class PresentationTest < ActiveSupport::TestCase
     assert_not_includes sanitized, "<foreignobject"
     assert_not_includes sanitized, "<template"
     assert_not_includes sanitized, "<noscript"
+    assert_not_includes sanitized, "<turbo-frame"
+    assert_not_includes sanitized, "<turbo-stream"
+    assert_not_includes sanitized, "<turbo-stream-source"
+    assert_not_includes sanitized, "<turbo-cable-stream-source"
     assert_not_includes sanitized, "https://evil.example/x.svg#arrow"
     assert_not_includes sanitized, "https://evil.example/y.svg#arrow"
     assert_not_includes sanitized, "data-controller"
@@ -135,7 +143,8 @@ class PresentationTest < ActiveSupport::TestCase
       @\\69\r\nmport url("https://evil.example/e.css");
       @\\000069mport "https://evil.example/b.css";
       @/*x*/import url("https://evil.example/c.css");
-      @im/*x*/port url("https://evil.example/d.css");
+      @import/**/url("https://evil.example/d.css");
+      @import/*x*/"https://evil.example/f.css";
       @media (min-width: 800px) { .slide { color: red; } }
     CSS
 
