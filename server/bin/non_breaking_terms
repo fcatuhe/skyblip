@@ -1,0 +1,86 @@
+#!/usr/bin/env ruby
+TERMS = %w[ADS-L ADS-B USB-C T-Echo U-space Wi-Fi].freeze
+PATTERN = /\b(?:#{TERMS.map { Regexp.escape(it) }.join("|")})\b/.freeze
+GLOB = "{app/views,content}/**/*.{html.erb,erb,html}".freeze
+EXCLUDED = %r{\A(log|storage|tmp|vendor)/}.freeze
+HTML_NBHYPHEN = "&#8209;".freeze
+ERB_TOKEN = /\G(?:(<%#.*?%>)|(<%.*?%>)|(<!--.*?-->)|(<\/?[^>]+>)|([^<]+))/m.freeze
+CODE_OPEN = /\A<(?:code|pre|script|style|svg)\b/i.freeze
+CODE_CLOSE = /\A<\/(?:code|pre|script|style|svg)\b/i.freeze
+
+def each_html_text_segment(content)
+  body_offset = 0
+  body_offset = Regexp.last_match(0).length if content =~ /\A---\n.*?\n---\n/m
+
+  pos = body_offset
+  code_depth = 0
+  while pos < content.length
+    match = ERB_TOKEN.match(content, pos)
+    break unless match
+    pos = match.end(0)
+
+    if match[4]
+      tag = match[4]
+      code_depth += 1 if tag.match?(CODE_OPEN) && !tag.end_with?("/>")
+      code_depth = [ code_depth - 1, 0 ].max if tag.match?(CODE_CLOSE)
+    elsif match[5] && code_depth.zero?
+      yield(match.begin(5), match[5])
+    end
+  end
+end
+
+def find_offenses(path, content)
+  offenses = []
+  each_html_text_segment(content) do |offset, text|
+    text.scan(PATTERN) do
+      match = Regexp.last_match
+      span_start = offset + match.begin(0)
+      line = content[0, span_start].count("\n") + 1
+      last_newline = content.rindex("\n", span_start)
+      column = last_newline ? span_start - last_newline : span_start + 1
+      offenses << "#{path}:#{line}:#{column}: #{match[0].inspect}"
+    end
+  end
+  offenses
+end
+
+def replace_content(content)
+  edits = []
+  each_html_text_segment(content) do |offset, text|
+    text.scan(PATTERN) do
+      match = Regexp.last_match
+      edits << [ offset + match.begin(0), offset + match.end(0), match[0].sub("-", HTML_NBHYPHEN) ]
+    end
+  end
+  return nil if edits.empty?
+
+  updated = content.dup
+  edits.reverse_each { |span_start, span_end, replacement| updated[span_start...span_end] = replacement }
+  updated
+end
+
+paths = Dir.glob(GLOB).reject { it.match?(EXCLUDED) }.uniq.sort
+
+case ARGV[0]
+when "find", nil
+  offenses = paths.flat_map { |path| find_offenses(path, File.read(path, encoding: "UTF-8")) }
+
+  if offenses.any?
+    puts offenses, "\n#{offenses.size} non-breaking term offense(s). Run: bin/non_breaking_terms replace"
+    exit 1
+  else
+    puts "#{paths.size} files inspected, no offenses detected"
+  end
+when "replace"
+  paths.each do |path|
+    content = File.read(path, encoding: "UTF-8")
+    updated = replace_content(content)
+    next unless updated
+
+    File.write(path, updated, encoding: "UTF-8")
+    puts "Fixed #{path}"
+  end
+else
+  puts "Usage: bin/non_breaking_terms [find|replace]"
+  exit 1
+end
