@@ -18,7 +18,7 @@ class OutboundClicksTest < ApplicationSystemTestCase
   test "a click on the product name of an offer row opens its store" do
     visit "/buy"
 
-    name = find("#where th", text: "T-Echo Plus 868 MHz")
+    name = find("#where th", text: "T\u2011Echo Plus 868 MHz")
     name.scroll_to(name)
     x, y = name.evaluate_script("[this.getBoundingClientRect().x + 10, this.getBoundingClientRect().y + 10]")
     page.driver.browser.mouse.click(x:, y:)
