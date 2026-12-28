@@ -22,6 +22,8 @@ module PublishedPageAssertions
     title = css_select("head > title").text
     assert_operator title.length, :<=, 60, page.path
     assert_includes title, "skyBlip", page.path
+    h1 = css_select("h1").first&.text&.squish
+    assert_not_equal title.downcase, h1.downcase, page.path if h1.present? && !page.noindex?
     assert_match(/\A(?:skyBlip|¿?(?:\p{Lu}|\d))/, title, page.path)
     assert_no_match(/\AskyBlip[\s\u00a0]*:\s*\p{Ll}/, title, page.path)
     assert_operator css_select("meta[name=description]").first["content"].length, :<=, 155, page.path
