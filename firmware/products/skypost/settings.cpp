@@ -278,8 +278,8 @@ Status parse_settings(const cbor::Reader& frame, const Settings& base, Settings&
         status = read_optional_text(frame, link::set_key::kWifiPassphrase,
                                     candidate.wifi_passphrase, &passphrase_set);
     if (is_ok(status))
-        status = read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host,
-                                    &ogn_host_set);
+        status =
+            read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host, &ogn_host_set);
     if (is_ok(status))
         status = read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host,
                                     &adsbfi_host_set);
@@ -290,8 +290,8 @@ Status parse_settings(const cbor::Reader& frame, const Settings& base, Settings&
         status = read_optional_unsigned(frame, link::set_key::kFeedSource, candidate.feed_source,
                                         static_cast<uint32_t>(FeedSource::Both));
     if (is_ok(status))
-        status = read_optional_unsigned(frame, link::set_key::kOgnPort, candidate.ogn_port,
-                                        UINT16_MAX);
+        status =
+            read_optional_unsigned(frame, link::set_key::kOgnPort, candidate.ogn_port, UINT16_MAX);
     if (is_ok(status))
         status = read_optional_unsigned(frame, link::set_key::kAdsbfiPort, candidate.adsbfi_port,
                                         UINT16_MAX);
@@ -299,8 +299,8 @@ Status parse_settings(const cbor::Reader& frame, const Settings& base, Settings&
         status = read_optional_i16(frame, link::set_key::kAntennaGainCentiDbd,
                                    candidate.antenna_gain_centi_dbd);
     if (is_ok(status))
-        status =
-            read_optional_i16(frame, link::set_key::kCableLossCentiDb, candidate.cable_loss_centi_db);
+        status = read_optional_i16(frame, link::set_key::kCableLossCentiDb,
+                                   candidate.cable_loss_centi_db);
     if (!is_ok(status)) return status;
 
     if (ssid_set && candidate.wifi_ssid[0] == '\0' && !passphrase_set)
