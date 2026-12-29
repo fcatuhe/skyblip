@@ -17,6 +17,7 @@ class Briefing::Skypost::CallsignsController < Briefing::ApplicationController
       expires_in 1.hour, public: true
       render json: directory.lookup(packed_ids)
     else
+      Skypost::RefreshNotTrackedListJob.enqueue_if_needed
       render json: { error: "unavailable" }, status: :service_unavailable
     end
   end
