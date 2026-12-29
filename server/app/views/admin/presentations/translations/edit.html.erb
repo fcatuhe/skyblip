@@ -5,12 +5,7 @@
 <%= form_with model: @translation, url: admin_presentation_translation_path(@presentation, @translation.locale), class: "admin-form admin-form--wide" do |form| %>
   <%= admin_form_errors(@translation) %>
 
-  <%= form.label :title %>
-  <%= form.text_field :title, required: true, autocomplete: "off" %>
-
-  <%= form.label :body, "Slides HTML" %>
-  <p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
-  <%= form.text_area :body, rows: 24, spellcheck: false %>
+  <%= render "fields", form:, rows: 24 %>
 
   <%= form.submit "Save slides", class: "button button--primary button--small" %>
 <% end %>
