@@ -215,6 +215,15 @@ TEST_CASE("bravo fold: a target forwarded late stops sounding with its own age, 
 TEST_CASE("bravo fold: a target forwarded past its lease is not admitted into the traffic table") {
     Flight flight;
     flight.fly(21);
+    REQUIRE(flight.state().traffic.count() == 0);
+
+    flight.go().product.bus().peer_rx.push(
+        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":0," +
+                   level_target(12, 0, 1500) + "}"));
+    flight.tango.service().tick(flight.tango.now_ms);
+    CHECK(flight.state().traffic.count() == 0);
+    CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, kTarget) < 0);
+
     const uint32_t now_s = flight.state().traffic_now_s(flight.tango.now_ms);
     for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++) {
         model::AircraftObservation entry{};
@@ -235,7 +244,7 @@ TEST_CASE("bravo fold: a target forwarded past its lease is not admitted into th
     REQUIRE(flight.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
 
     flight.go().product.bus().peer_rx.push(
-        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":0," +
+        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":1," +
                    level_target(12, 0, 1500) + "}"));
     flight.go().run(flight.tango.now_ms, flight.tango.now_ms + 200);
 

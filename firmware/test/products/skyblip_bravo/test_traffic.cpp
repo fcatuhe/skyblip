@@ -215,6 +215,12 @@ TEST_CASE("bravo: a non-position frame for an aged-out aircraft does not evict a
     rig.seconds_with_fix(traffic::kAirborneTargetForgetS + 2);
     REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) < 0);
     REQUIRE(rig.product.adsb().assembly().holds(kAircraft));
+    const uint32_t positions_before = rig.product.adsb().positions();
+
+    rig.hear(adsb::ground_velocity(kAircraft, 5, 80, 10, 0, 0));
+    rig.run_for(100);
+    CHECK(rig.product.adsb().positions() == positions_before);
+    CHECK(rig.state().traffic.count() == 0);
 
     for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++)
         rig.hear_aircraft(0x400000u + static_cast<uint32_t>(i), 20000.0 + 1000.0 * i);
@@ -223,9 +229,11 @@ TEST_CASE("bravo: a non-position frame for an aged-out aircraft does not evict a
     const uint32_t farthest = 0x400000u + traffic::TrafficTable::kMaxTargets - 1;
     REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
 
+    const uint32_t positions_full = rig.product.adsb().positions();
     rig.hear(adsb::ground_velocity(kAircraft, 5, 80, 10, 0, 0));
     rig.run_for(100);
 
+    CHECK(rig.product.adsb().positions() == positions_full);
     CHECK(rig.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) < 0);
