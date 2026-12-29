@@ -295,7 +295,7 @@ ListState FeedService::list(const std::optional<UtcInstant>& utc) const {
         age_s = utc->utc_s >= generated ? utc->utc_s - generated : uint32_t{0};
     }
     return {not_tracked_.loaded(), utc && not_tracked_.fresh(utc->utc_s),
-            not_tracked_.generated_utc_s(), not_tracked_.count(), age_s};
+            not_tracked_.generated_utc_s(), age_s};
 }
 
 }

@@ -130,33 +130,20 @@ class Station : private StationControl {
 };
 
 template <class BoardProfile>
-class Product {
-   public:
+struct ProductCanvas {
     using Glass = ui::Bitmap<BoardProfile::kDisplayWidth, BoardProfile::kDisplayHeight>;
+    Glass canvas_{};
+};
+
+template <class BoardProfile>
+class Product : private ProductCanvas<BoardProfile>, public Station {
+   public:
+    using typename ProductCanvas<BoardProfile>::Glass;
 
     Product(const StationPorts& station_ports, StationBus& station_bus)
-        : station_(station_ports, station_bus, figures_of<BoardProfile>(), canvas_) {}
+        : Station(station_ports, station_bus, figures_of<BoardProfile>(), this->canvas_) {}
 
-    [[nodiscard]] bool apply(const Settings& settings) { return station_.apply(settings); }
-    void begin(uint32_t now_ms, power::ResetReason reset_reason,
-               std::optional<ports::ImageVersion> rolled_back = std::nullopt) {
-        station_.begin(now_ms, reset_reason, rolled_back);
-    }
-    void run_pass(uint32_t now_ms, const PpsReading& pps) { station_.run_pass(now_ms, pps); }
-
-    bool may_feed_watchdog() const { return station_.may_feed_watchdog(); }
-    const LinkService& link() const { return station_.link(); }
-    LinkService& link() { return station_.link(); }
-    const UpdateService& update() const { return station_.update(); }
-    const Settings& settings() const { return station_.settings(); }
-    const StationSnapshot& snapshot() const { return station_.snapshot(); }
-    RelayStatusReason status() const { return station_.status(); }
-    const ScreenService& screen() const { return station_.screen(); }
-    const Glass& canvas() const { return canvas_; }
-
-   private:
-    Glass canvas_{};
-    Station station_;
+    const Glass& canvas() const { return this->canvas_; }
 };
 
 }

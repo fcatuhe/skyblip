@@ -177,7 +177,6 @@ void Station::describe_station() {
     std::copy(std::begin(settings_.station_name), std::end(settings_.station_name), station.name);
     station.address = link_.address().value_or(0);
     station.activated = link_.activated();
-    station.variant = link_.variant();
     station.production_key = ports_.dfu.release_build();
     station.version = update_.running();
     station.reset_reason = reset_reason_;

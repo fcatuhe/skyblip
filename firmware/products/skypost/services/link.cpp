@@ -26,17 +26,17 @@ constexpr uint32_t kStationCapabilities = capability_bit(link::Capability::Stati
 
 constexpr uint64_t kStationSetKeys = (uint64_t{1} << link::kCommandKey) | link::kSkypostConfigKeys;
 
-link::WifiJoinError wire_join_error(ports::WifiJoinError error) {
-    switch (error) {
-        case ports::WifiJoinError::None: return link::WifiJoinError::None;
-        case ports::WifiJoinError::Failed: return link::WifiJoinError::Failed;
-        case ports::WifiJoinError::WrongPassword: return link::WifiJoinError::WrongPassword;
-        case ports::WifiJoinError::TimedOut: return link::WifiJoinError::TimedOut;
-        case ports::WifiJoinError::NotFound: return link::WifiJoinError::NotFound;
-        case ports::WifiJoinError::NoAddress: return link::WifiJoinError::NoAddress;
-    }
-    return link::WifiJoinError::Failed;
+constexpr bool matches(ports::WifiJoinError port, link::WifiJoinError wire) {
+    return static_cast<uint8_t>(port) == static_cast<uint8_t>(wire);
 }
+static_assert(matches(ports::WifiJoinError::None, link::WifiJoinError::None) &&
+                  matches(ports::WifiJoinError::Failed, link::WifiJoinError::Failed) &&
+                  matches(ports::WifiJoinError::WrongPassword,
+                          link::WifiJoinError::WrongPassword) &&
+                  matches(ports::WifiJoinError::TimedOut, link::WifiJoinError::TimedOut) &&
+                  matches(ports::WifiJoinError::NotFound, link::WifiJoinError::NotFound) &&
+                  matches(ports::WifiJoinError::NoAddress, link::WifiJoinError::NoAddress),
+              "ports::WifiJoinError codes match link::WifiJoinError");
 
 }
 
@@ -52,7 +52,7 @@ int format_station_status(const StationSnapshot& snapshot, uint8_t* out, int cap
         writer.add_unsigned(key::kBatteryPercent, snapshot.power.percent);
     writer.add_code(key::kWifi, snapshot.feed.wifi.status);
     if (snapshot.feed.wifi.join_error != ports::WifiJoinError::None)
-        writer.add_code(key::kWifiJoinError, wire_join_error(snapshot.feed.wifi.join_error));
+        writer.add_code(key::kWifiJoinError, snapshot.feed.wifi.join_error);
     if (snapshot.feed.wifi_connected())
         writer.add_integer(key::kWifiRssiDbm, snapshot.feed.wifi.rssi_dbm);
     writer.add_code(key::kFeedSource, snapshot.feed.source);
