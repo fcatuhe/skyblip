@@ -144,7 +144,7 @@ class TEchoPlus : public BoardLines {
         return found;
     }
 
-    bool barometer_answers() const { return bme280_.answers(); }
+    parts::Bme280::Probe probe_barometer() const { return bme280_.probe(); }
 
    private:
     static constexpr struct spi_config kSpiConfig = {

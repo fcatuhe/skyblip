@@ -35,6 +35,8 @@ struct SelfTestSnapshot {
     const uint8_t* i2c_addresses{nullptr};
     const char* const* i2c_roles{nullptr};
     int i2c_address_count{0};
+    bool i2c_scanned{false};
+    const char* failure{nullptr};
     bool aircraft_address_warning{false};
     comms::BravoState bravo{comms::BravoState::Unpaired};
     BravoLink bravo_link{BravoLink::Down};

@@ -108,15 +108,21 @@ void draw_self_test(ui::Canvas& canvas, const SelfTestSnapshot& snapshot) {
         y += kLineHeight;
     }
 
-    if (snapshot.i2c_addresses && snapshot.i2c_address_count > 0 && rows < kSelfTestRows) {
+    const bool show_i2c =
+        (snapshot.i2c_addresses && snapshot.i2c_address_count > 0) || snapshot.i2c_scanned;
+    if (show_i2c && rows < kSelfTestRows) {
         char bus[kSelfTestRowCells + 1];
         written = format_string(bus, "I2C");
-        for (int i = 0; i < snapshot.i2c_address_count; i++) {
-            const char* role = snapshot.i2c_roles ? snapshot.i2c_roles[i] : nullptr;
-            if (written + 1 + (role ? text_cells(role) : 2) > kSelfTestRowCells) break;
-            written += format_string(bus + written, " ");
-            written += role ? format_string(bus + written, role)
-                            : format_hex(bus + written, snapshot.i2c_addresses[i], 2);
+        if (snapshot.i2c_addresses && snapshot.i2c_address_count > 0) {
+            for (int i = 0; i < snapshot.i2c_address_count; i++) {
+                const char* role = snapshot.i2c_roles ? snapshot.i2c_roles[i] : nullptr;
+                if (written + 1 + (role ? text_cells(role) : 2) > kSelfTestRowCells) break;
+                written += format_string(bus + written, " ");
+                written += role ? format_string(bus + written, role)
+                                : format_hex(bus + written, snapshot.i2c_addresses[i], 2);
+            }
+        } else {
+            written += format_string(bus + written, " NONE");
         }
         bus[written] = 0;
         canvas.draw_text(kLeft, y, bus, true, 1);
@@ -126,7 +132,17 @@ void draw_self_test(ui::Canvas& canvas, const SelfTestSnapshot& snapshot) {
     const bool paired = snapshot.bravo != comms::BravoState::Unpaired;
     const bool warned = snapshot.aircraft_address_warning && !comms::lost(snapshot.bravo) &&
                         !comms::waiting(snapshot.bravo);
-    if ((paired || warned) && y < self_test_row_y(kSelfTestRows)) {
+    if (snapshot.failure && snapshot.failure[0] != 0 && y < self_test_row_y(kSelfTestRows)) {
+        char line[kSelfTestRowCells + 1];
+        int n = 0;
+        while (n < kSelfTestRowCells && snapshot.failure[n] != 0) {
+            line[n] = snapshot.failure[n];
+            n++;
+        }
+        line[n] = 0;
+        canvas.draw_text(kLeft, y, line, true, 1);
+        y += kLineHeight;
+    } else if ((paired || warned) && y < self_test_row_y(kSelfTestRows)) {
         if (warned)
             named_row(canvas, y, kSelfTestAircraftAddressName, kSelfTestUnsetVerdict);
         else

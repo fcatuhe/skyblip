@@ -322,7 +322,7 @@ class Platform {
     ports::Capabilities capabilities() const {
         return ports::without(fitted_, ports::Capability::Barometer);
     }
-    bool barometer_answers() const { return bme280_.answers(); }
+    parts::Bme280::Probe probe_barometer() const { return bme280_.probe(); }
 
    private:
     void wire_i2c() {

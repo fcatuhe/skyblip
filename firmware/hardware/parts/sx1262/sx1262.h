@@ -47,7 +47,15 @@ class Sx1262 {
           reset_pin_(reset_pin),
           dio1_pin_(dio1_pin) {}
 
+    enum class ProbeOutcome : uint8_t { Ok, BusyTimeout, SpiError, ReadMismatch };
+
+    struct Probe {
+        ProbeOutcome outcome{ProbeOutcome::Ok};
+        uint8_t read_back[2]{0, 0};
+    };
+
     Status probe();
+    Probe last_probe() const { return last_probe_; }
 
     Status begin();
     Status configure_radio(const RadioConfig& config);
@@ -134,6 +142,7 @@ class Sx1262 {
     bool reinitialisation_owed_{false};
     uint32_t tx_recovery_count_{0};
     uint16_t device_errors_{0};
+    Probe last_probe_{};
 };
 
 namespace sx1262 {

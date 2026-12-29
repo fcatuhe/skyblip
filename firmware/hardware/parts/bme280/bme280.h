@@ -23,6 +23,14 @@ class Bme280 {
     static constexpr uint32_t kConversionMidpointMs =
         (kTemperaturePhaseUs + kPressurePhaseUs / 2) / 1000;
 
+    enum class ProbeOutcome : uint8_t { Ok, NoAck, ReadError, WrongChipId };
+
+    struct Probe {
+        ProbeOutcome outcome{ProbeOutcome::NoAck};
+        uint8_t address{0};
+        uint8_t chip_id{0};
+    };
+
     struct Reading {
         uint32_t pressure_mpa{0};
         int16_t temperature_dc{0};
@@ -30,7 +38,8 @@ class Bme280 {
 
     explicit Bme280(io::I2c& bus) : bus_(bus) {}
 
-    bool answers() const { return identifies(kAddressPrimary) || identifies(kAddressAlternate); }
+    Probe probe() const;
+    bool answers() const { return probe().outcome == ProbeOutcome::Ok; }
     Status begin();
     bool trigger();
     bool read(Reading& out);
@@ -73,7 +82,7 @@ class Bme280 {
             pressure_9;
     };
 
-    bool identifies(uint8_t address) const;
+    Probe probe_address(uint8_t address) const;
     bool read_registers(uint8_t address, uint8_t register_address, uint8_t* out,
                         size_t bytes) const;
     bool write_register(uint8_t register_address, uint8_t value);

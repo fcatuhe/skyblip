@@ -11,12 +11,26 @@ int32_t raw_word(const uint8_t* bytes) { return bytes[0] << 12 | bytes[1] << 4 |
 
 }
 
+Bme280::Probe Bme280::probe() const {
+    const uint8_t addresses[] = {kAddressPrimary, kAddressAlternate};
+    Probe fallback{};
+    for (const uint8_t address : addresses) {
+        const Probe found = probe_address(address);
+        if (found.outcome == ProbeOutcome::Ok) return found;
+        const bool more_specific =
+            (found.outcome == ProbeOutcome::WrongChipId &&
+             fallback.outcome != ProbeOutcome::WrongChipId) ||
+            (found.outcome == ProbeOutcome::ReadError && fallback.outcome == ProbeOutcome::NoAck);
+        if (more_specific) fallback = found;
+    }
+    return fallback;
+}
+
 Status Bme280::begin() {
     ready_ = false;
     converting_ = false;
-    address_ = identifies(kAddressPrimary)     ? kAddressPrimary
-               : identifies(kAddressAlternate) ? kAddressAlternate
-                                               : 0;
+    const Probe found = probe();
+    address_ = found.outcome == ProbeOutcome::Ok ? found.address : 0;
     if (address_ == 0) return Status::Down;
 
     if (!write_register(kRegisterControlMeasurement, kModeSleep)) return Status::Down;
@@ -64,9 +78,13 @@ bool Bme280::forget_configuration() {
     return false;
 }
 
-bool Bme280::identifies(uint8_t address) const {
+Bme280::Probe Bme280::probe_address(uint8_t address) const {
+    const uint8_t register_address = kRegisterChipId;
+    if (!bus_.write(address, &register_address, 1)) return Probe{ProbeOutcome::NoAck, 0, 0};
     uint8_t chip_id = 0;
-    return read_registers(address, kRegisterChipId, &chip_id, 1) && chip_id == kChipId;
+    if (!bus_.read(address, &chip_id, 1)) return Probe{ProbeOutcome::ReadError, address, 0};
+    if (chip_id == kChipId) return Probe{ProbeOutcome::Ok, address, chip_id};
+    return Probe{ProbeOutcome::WrongChipId, address, chip_id};
 }
 
 bool Bme280::read_registers(uint8_t address, uint8_t register_address, uint8_t* out,

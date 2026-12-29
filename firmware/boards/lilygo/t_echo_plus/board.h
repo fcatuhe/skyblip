@@ -51,6 +51,8 @@ template <class Platform>
 class TEchoPlus {
    public:
     using Gnss = parts::L76k;
+    enum class BeginFailure : uint8_t { None, Board, Radio };
+
     TEchoPlus(Platform& platform, bus::GoBus& bus, ports::SolutionRate solution_rate)
         : platform_(platform),
           bus_(bus),
@@ -84,19 +86,30 @@ class TEchoPlus {
     }
 
     Status begin() {
+        begin_failure_ = BeginFailure::None;
         const Status status = platform_.begin();
-        if (status != Status::Ok) return status;
+        if (status != Status::Ok) {
+            begin_failure_ = BeginFailure::Board;
+            return status;
+        }
         establish_inclinometer();
         if (ports::has(capabilities_, ports::Capability::Display)) display_.begin();
         read_stored_imu_image();
         if (!ports::has(capabilities_, ports::Capability::Rf)) return Status::Ok;
-        return rf_.begin();
+        const Status rf = rf_.begin();
+        if (rf != Status::Ok) begin_failure_ = BeginFailure::Radio;
+        return rf;
     }
 
     void park() { haptic_.park(); }
 
     ports::Capabilities capabilities() const { return capabilities_; }
     uint32_t barometer_faults() const { return barometer_faults_; }
+    parts::Bme280::Probe barometer_probe() const { return barometer_probe_; }
+    parts::Sx1262::Probe radio_probe() const { return radio_.last_probe(); }
+    uint16_t radio_device_errors() const { return radio_.device_errors(); }
+    BeginFailure begin_failure() const { return begin_failure_; }
+    bool bus_scanned() const { return bus_scanned_; }
 
     const ports::Inventory& inventory() const { return inventory_; }
 
@@ -295,8 +308,10 @@ class TEchoPlus {
     }
 
     void establish_barometer() {
-        capabilities_ = platform_.barometer_answers() ? capabilities_ | ports::Capability::Barometer
-                                                      : without(ports::Capability::Barometer);
+        barometer_probe_ = platform_.probe_barometer();
+        capabilities_ = barometer_probe_.outcome == parts::Bme280::ProbeOutcome::Ok
+                            ? capabilities_ | ports::Capability::Barometer
+                            : without(ports::Capability::Barometer);
     }
 
     void establish_inclinometer() {
@@ -405,6 +420,8 @@ class TEchoPlus {
     typename Platform::Rf rf_;
     ports::Inventory inventory_{};
     bool bus_scanned_{false};
+    parts::Bme280::Probe barometer_probe_{};
+    BeginFailure begin_failure_{BeginFailure::None};
     input::Contact button_{t_echo_plus::kButtonHoldMs};
     input::Contact pad_{t_echo_plus::kPadSettleMs};
     ports::NullRoles null_{};
