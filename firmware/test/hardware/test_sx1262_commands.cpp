@@ -230,6 +230,7 @@ TEST_CASE("sx1262: presence is a register round-trip, and a dead MISO is an abse
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
     CHECK(radio.probe() == Status::Ok);
+    CHECK(radio.last_probe().outcome == Sx1262::ProbeOutcome::Ok);
     CHECK(radio.begin() == Status::Ok);
     for (uint8_t rail : {uint8_t{0x00}, uint8_t{0xFF}}) {
         models::Sx1262 mute;
@@ -237,6 +238,20 @@ TEST_CASE("sx1262: presence is a register round-trip, and a dead MISO is an abse
         mute.miso_level = rail;
         Sx1262 absent = driver_for(mute);
         CHECK(absent.probe() == Status::Down);
+        CHECK(absent.last_probe().outcome == Sx1262::ProbeOutcome::ReadMismatch);
+        CHECK(absent.last_probe().read_back[0] == rail);
+        CHECK(absent.last_probe().read_back[1] == rail);
         CHECK(absent.begin() == Status::Down);
     }
+    models::Sx1262 stuck;
+    stuck.busy_stuck = true;
+    Sx1262 busy = driver_for(stuck);
+    CHECK(busy.probe() == Status::Timeout);
+    CHECK(busy.last_probe().outcome == Sx1262::ProbeOutcome::BusyTimeout);
+
+    models::Sx1262 broken_spi;
+    broken_spi.transfers_before_failure = 0;
+    Sx1262 spi_err = driver_for(broken_spi);
+    CHECK(spi_err.probe() == Status::Down);
+    CHECK(spi_err.last_probe().outcome == Sx1262::ProbeOutcome::SpiError);
 }

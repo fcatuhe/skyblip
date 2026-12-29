@@ -171,3 +171,53 @@ TEST_CASE("bme280: a part that stops answering is not read as its last pressure"
     bench.chip.answers = true;
     bench.convert();
 }
+
+TEST_CASE("bme280: probe distinguishes no ack, read error, wrong chip id and a valid alternate") {
+    Bench bench;
+    const parts::Bme280::Probe ok = bench.barometer.probe();
+    CHECK(ok.outcome == parts::Bme280::ProbeOutcome::Ok);
+    CHECK(int(ok.address) == 0x76);
+    CHECK(int(ok.chip_id) == 0x60);
+
+    bench.chip.answers = false;
+    const parts::Bme280::Probe silent = bench.barometer.probe();
+    CHECK(silent.outcome == parts::Bme280::ProbeOutcome::NoAck);
+
+    bench.chip.answers = true;
+    bench.chip.bus_address = parts::Bme280::kAddressAlternate;
+    bench.chip.chip_id = 0x61;
+    bench.chip.power_on_reset();
+    const parts::Bme280::Probe wrong = bench.barometer.probe();
+    CHECK(wrong.outcome == parts::Bme280::ProbeOutcome::WrongChipId);
+    CHECK(int(wrong.address) == 0x77);
+    CHECK(int(wrong.chip_id) == 0x61);
+
+    struct WriteOnlyBus : io::I2c {
+        bool write(uint8_t address, const uint8_t*, size_t) override { return address == 0x76; }
+        bool read(uint8_t, uint8_t*, size_t) override { return false; }
+    } write_only;
+    parts::Bme280 failing_read{write_only};
+    const parts::Bme280::Probe read_err = failing_read.probe();
+    CHECK(read_err.outcome == parts::Bme280::ProbeOutcome::ReadError);
+    CHECK(int(read_err.address) == 0x76);
+
+    struct DualBus : io::I2c {
+        models::Bme280 primary;
+        models::Bme280 alternate;
+        bool write(uint8_t address, const uint8_t* data, size_t bytes) override {
+            return primary.write(address, data, bytes) || alternate.write(address, data, bytes);
+        }
+        bool read(uint8_t address, uint8_t* out, size_t bytes) override {
+            return primary.read(address, out, bytes) || alternate.read(address, out, bytes);
+        }
+    } dual;
+    dual.primary.chip_id = 0x58;
+    dual.primary.power_on_reset();
+    dual.alternate.bus_address = parts::Bme280::kAddressAlternate;
+    dual.alternate.power_on_reset();
+    parts::Bme280 found_alternate{dual};
+    const parts::Bme280::Probe second = found_alternate.probe();
+    CHECK(second.outcome == parts::Bme280::ProbeOutcome::Ok);
+    CHECK(int(second.address) == 0x77);
+    CHECK(int(second.chip_id) == 0x60);
+}

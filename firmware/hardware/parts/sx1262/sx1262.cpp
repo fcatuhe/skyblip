@@ -103,15 +103,28 @@ Status Sx1262::verify_link() {
     uint8_t read_back[sizeof(sx1262::kLinkProbePattern)] = {0};
     if (status == Status::Ok)
         status = read_register(sx1262::kSyncWordRegister, read_back, sizeof(read_back));
-    if (status != Status::Ok) return status;
-    for (size_t i = 0; i < sizeof(read_back); i++)
-        if (read_back[i] != sx1262::kLinkProbePattern[i]) return Status::Down;
+    if (status != Status::Ok) {
+        last_probe_ = Probe{
+            status == Status::Timeout ? ProbeOutcome::BusyTimeout : ProbeOutcome::SpiError, {0, 0}};
+        return status;
+    }
+    for (size_t i = 0; i < sizeof(read_back); i++) {
+        if (read_back[i] != sx1262::kLinkProbePattern[i]) {
+            last_probe_ = Probe{ProbeOutcome::ReadMismatch, {read_back[0], read_back[1]}};
+            return Status::Down;
+        }
+    }
+    last_probe_ = Probe{ProbeOutcome::Ok, {read_back[0], read_back[1]}};
     return Status::Ok;
 }
 
 Status Sx1262::probe() {
     const Status status = reset_to_standby();
-    if (status != Status::Ok) return status;
+    if (status != Status::Ok) {
+        last_probe_ = Probe{
+            status == Status::Timeout ? ProbeOutcome::BusyTimeout : ProbeOutcome::SpiError, {0, 0}};
+        return status;
+    }
     return verify_link();
 }
 

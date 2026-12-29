@@ -413,3 +413,33 @@ TEST_CASE(
     CHECK(reads_at(waiting, kSelfTestLeftX, self_test_row_y(last), "BRAVO 3F2A"));
     CHECK(row_reads(waiting, last, "NO SIGNAL"));
 }
+
+TEST_CASE("self-test page: a scanned silent bus prints I2C NONE and a failure line fits below it") {
+    SelfTestPart parts[kSelfTestRows - 2]{};
+    for (int i = 0; i < kSelfTestRows - 2; i++) {
+        parts[i].name = "PART";
+        parts[i].state = PartState::Pass;
+    }
+    SelfTestSnapshot snapshot = page(parts, kSelfTestRows - 2, false);
+    snapshot.i2c_scanned = true;
+    snapshot.failure = "BARO NO ACK 76/77";
+
+    Glass canvas;
+    draw_self_test(canvas, snapshot);
+
+    CHECK(reads_at(canvas, kSelfTestLeftX, self_test_row_y(kSelfTestRows - 2), "I2C NONE"));
+    CHECK(
+        reads_at(canvas, kSelfTestLeftX, self_test_row_y(kSelfTestRows - 1), "BARO NO ACK 76/77"));
+}
+
+TEST_CASE("self-test page: a failure line longer than a row clips inside the margin") {
+    const SelfTestPart parts[] = {{"BARO", PartState::Fail}};
+    SelfTestSnapshot snapshot = page(parts, 1, false);
+    snapshot.failure = "0123456789012345678901234567890123456789";
+
+    Glass canvas;
+    draw_self_test(canvas, snapshot);
+
+    for (int y = self_test_row_y(1); y < self_test_row_y(1) + 7; y++)
+        for (int x = kSelfTestRightX; x < kGlassWidth; x++) CHECK_FALSE(canvas.get_pixel(x, y));
+}

@@ -187,6 +187,69 @@ class Product {
         return barometer_part_;
     }
 
+    const char* format_failure() {
+        const ports::Capabilities fitted = board_.capabilities();
+        int written = 0;
+        if (!ports::has(fitted, ports::Capability::Rf)) {
+            const parts::Sx1262::Probe probe = board_.radio_probe();
+            switch (probe.outcome) {
+                case parts::Sx1262::ProbeOutcome::BusyTimeout:
+                    written = skyblip::format_string(failure_detail_, "RADIO BUSY TIMEOUT");
+                    break;
+                case parts::Sx1262::ProbeOutcome::SpiError:
+                    written = skyblip::format_string(failure_detail_, "RADIO SPI ERR");
+                    break;
+                case parts::Sx1262::ProbeOutcome::ReadMismatch:
+                    written = skyblip::format_string(failure_detail_, "RADIO READ ");
+                    written +=
+                        skyblip::format_hex(failure_detail_ + written, probe.read_back[0], 2);
+                    written +=
+                        skyblip::format_hex(failure_detail_ + written, probe.read_back[1], 2);
+                    written += skyblip::format_string(failure_detail_ + written, " WANT A55A");
+                    break;
+                case parts::Sx1262::ProbeOutcome::Ok:
+                    written = skyblip::format_string(failure_detail_, "RADIO PROBE FAILED");
+                    break;
+            }
+        } else if (!ports::has(fitted, ports::Capability::Gnss)) {
+            written = skyblip::format_string(failure_detail_, "GNSS UART NOT READY");
+        } else if (!ports::has(fitted, ports::Capability::Barometer)) {
+            const parts::Bme280::Probe probe = board_.barometer_probe();
+            switch (probe.outcome) {
+                case parts::Bme280::ProbeOutcome::NoAck:
+                    written = skyblip::format_string(failure_detail_, "BARO NO ACK 76/77");
+                    break;
+                case parts::Bme280::ProbeOutcome::ReadError:
+                    written = skyblip::format_string(failure_detail_, "BARO ");
+                    written += skyblip::format_hex(failure_detail_ + written, probe.address, 2);
+                    written += skyblip::format_string(failure_detail_ + written, " READ ERR");
+                    break;
+                case parts::Bme280::ProbeOutcome::WrongChipId:
+                    written = skyblip::format_string(failure_detail_, "BARO ");
+                    written += skyblip::format_hex(failure_detail_ + written, probe.address, 2);
+                    written += skyblip::format_string(failure_detail_ + written, " ID ");
+                    written += skyblip::format_hex(failure_detail_ + written, probe.chip_id, 2);
+                    written += skyblip::format_string(failure_detail_ + written, " WANT 60");
+                    break;
+                case parts::Bme280::ProbeOutcome::Ok:
+                    written = skyblip::format_string(failure_detail_, "BARO PROBE FAILED");
+                    break;
+            }
+        } else if (board_.begin_failure() == Board::BeginFailure::Radio) {
+            const uint16_t errors = board_.radio_device_errors();
+            if (errors != 0) {
+                written = skyblip::format_string(failure_detail_, "RADIO INIT ERR ");
+                written += skyblip::format_hex(failure_detail_ + written, errors, 4);
+            } else {
+                written = skyblip::format_string(failure_detail_, "RADIO INIT FAILED");
+            }
+        } else {
+            written = skyblip::format_string(failure_detail_, "BOARD INIT FAILED");
+        }
+        failure_detail_[written] = 0;
+        return failure_detail_;
+    }
+
     void take_went_dark_flat() {
         auto& retained = platform_.system_power();
         went_dark_flat_ =
@@ -240,6 +303,8 @@ class Product {
         self_test_snapshot_.i2c_addresses = found.i2c_addresses;
         self_test_snapshot_.i2c_roles = i2c_roles_;
         self_test_snapshot_.i2c_address_count = found.i2c_count;
+        self_test_snapshot_.i2c_scanned = board_.bus_scanned();
+        self_test_snapshot_.failure = flyable() ? nullptr : format_failure();
     }
 
     void park_glass() {
@@ -337,6 +402,7 @@ class Product {
 
     SelfTestPart self_test_parts_[kSelfTestPartCount]{};
     char barometer_part_[10]{};
+    char failure_detail_[kSelfTestRowCells + 1]{};
     const char* i2c_roles_[ports::Inventory::kMaxI2cAddresses]{};
     power::RefusedFrame refused_frame_{power::RefusedFrame::Leave};
     uint32_t refusal_since_ms_{0};

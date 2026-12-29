@@ -12,6 +12,7 @@
 #include "core/util/sha256.h"
 #include "core/util/span.h"
 #include "hardware/io/io.h"
+#include "hardware/parts/bme280/bme280.h"
 #include "hardware/parts/ssd1681/panel.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
 #include "ports/annunciator.h"
@@ -137,8 +138,10 @@ constexpr bool fills_the_platform_contract() {
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().random()), ports::Random&>,
                   "platform: random() -> ports::Random&, the RNG nonces and boot epochs draw from");
 
-    static_assert(std::is_convertible_v<decltype(std::declval<Self>().barometer_answers()), bool>,
-                  "platform: barometer_answers() -> bool, the board's probe of the BME280");
+    static_assert(
+        std::is_same_v<decltype(std::declval<Self>().probe_barometer()), parts::Bme280::Probe>,
+        "platform: probe_barometer() -> parts::Bme280::Probe, the board's probe of the "
+        "BME280");
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().trigger_barometer()), bool>,
                   "platform: trigger_barometer() -> bool, one conversion started, never waited on");
     static_assert(
