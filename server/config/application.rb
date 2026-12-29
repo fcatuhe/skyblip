@@ -10,6 +10,7 @@ require "action_cable/engine"
 require "rails/test_unit/railtie"
 
 require_relative "../lib/middleware/canonical_host"
+require_relative "../lib/middleware/security_headers"
 require_relative "../lib/middleware/static_cache_control"
 
 Bundler.require(*Rails.groups)
@@ -52,6 +53,7 @@ module Skyblip
     config.action_dispatch.rescue_responses["Decant::FileNotFound"] = :not_found
 
     config.middleware.unshift CanonicalHost, config.x.public_url
+    config.middleware.insert_before ActionDispatch::Static, SecurityHeaders
     config.middleware.insert_before ActionDispatch::Static, StaticCacheControl
 
     config.mission_control.jobs.base_controller_class = "Admin::ApplicationController"
