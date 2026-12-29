@@ -5,13 +5,7 @@
 <p>This CSS loads after the <%= link_to "shared CSS", edit_admin_presentation_style_path %> for every language of this presentation.</p>
 
 <%= form_with model: [ :admin, @presentation ], class: "admin-form admin-form--wide" do |form| %>
-  <% if @presentation.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% @presentation.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(@presentation) %>
 
   <%= form.label :css, "Presentation CSS" %>
   <%= form.text_area :css, rows: 20, spellcheck: false %>

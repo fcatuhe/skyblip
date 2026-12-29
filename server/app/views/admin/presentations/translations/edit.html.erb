@@ -3,13 +3,7 @@
 </header>
 
 <%= form_with model: @translation, url: admin_presentation_translation_path(@presentation, @translation.locale), class: "admin-form admin-form--wide" do |form| %>
-  <% if @translation.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% @translation.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(@translation) %>
 
   <%= form.label :title %>
   <%= form.text_field :title, required: true, autocomplete: "off" %>

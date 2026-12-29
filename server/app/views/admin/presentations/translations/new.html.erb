@@ -3,13 +3,7 @@
 </header>
 
 <%= form_with model: @translation, url: admin_presentation_translations_path(@presentation), class: "admin-form admin-form--wide" do |form| %>
-  <% if @translation.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% @translation.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(@translation) %>
 
   <%= form.label :locale, "Language" %>
   <%= form.select :locale, @presentation.available_new_locales.map { [ "#{t('language_name', locale: it)} (#{it})", it ] } %>
