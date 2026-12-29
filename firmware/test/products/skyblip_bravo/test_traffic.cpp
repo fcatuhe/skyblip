@@ -203,3 +203,30 @@ TEST_CASE("bravo: no Mode S transponder reaches the phone until our own address 
     seconds_hearing_mode_s(rig, 8);
     CHECK(rig.count_of("$PFLAA") == 0);
 }
+
+TEST_CASE("bravo: a non-position frame for an aged-out aircraft does not evict a live aircraft") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    rig.hear_aircraft(kAircraft, 2000);
+    rig.seconds_with_fix(1);
+    REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) >= 0);
+
+    rig.seconds_with_fix(traffic::kAirborneTargetForgetS + 2);
+    REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) < 0);
+    REQUIRE(rig.product.adsb().assembly().holds(kAircraft));
+
+    for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++)
+        rig.hear_aircraft(0x400000u + static_cast<uint32_t>(i), 20000.0 + 1000.0 * i);
+    rig.seconds_with_fix(1);
+    REQUIRE(rig.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
+    const uint32_t farthest = 0x400000u + traffic::TrafficTable::kMaxTargets - 1;
+    REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
+
+    rig.hear(adsb::ground_velocity(kAircraft, 5, 80, 10, 0, 0));
+    rig.run_for(100);
+
+    CHECK(rig.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
+    CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
+    CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) < 0);
+}
