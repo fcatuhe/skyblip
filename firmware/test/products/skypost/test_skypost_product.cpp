@@ -1364,3 +1364,43 @@ TEST_CASE("skypost baro: fetches the closest METAR by GPS position and expires s
     CHECK(rig.server.metar_fetches >= 2);
     CHECK_FALSE(rig.snapshot().baro.metar.fresh);
 }
+
+TEST_CASE(
+    "skypost uplink: a short deferral on a busy channel finishes its airtime without a miss") {
+    TBeamRig rig;
+    rig.random.fails = true;
+    rig.bring_up();
+    for (int i = 0; i < 10; i++) rig.ogn.deliver(numbered_glider(rig, i));
+
+    rig.chip.rssi_dbm = -50;
+    while (rig.snapshot().relay.deferrals == 0) rig.run_ms(1);
+    REQUIRE(rig.snapshot().relay.missed == 0);
+
+    rig.chip.rssi_dbm = -110;
+    uint32_t tx_done_at_ms = 0;
+    for (int step = 0; step < 80; step++) {
+        rig.clock.set_milliseconds(rig.now_ms);
+        if (rig.phase_ms() == static_cast<int>(TBeamRig::kFixLatencyMs)) rig.push_second();
+        rig.answer(rig.ogn, rig.ogn_accepted);
+        rig.answer(rig.adsbfi, rig.adsbfi_accepted);
+        rig.product.run_pass(rig.now_ms, {rig.pps, uint64_t{rig.now_ms / 1000} * 1000000});
+        rig.rf.use_antenna(rig.product.settings().antenna_gain_centi_dbd,
+                           rig.product.settings().cable_loss_centi_db);
+        if (tx_done_at_ms != 0 && rig.now_ms >= tx_done_at_ms) {
+            rig.chip.signal_tx_done();
+            tx_done_at_ms = 0;
+        }
+        rig.rf.service(rig.now_ms);
+        uint8_t sent[255];
+        uint8_t bytes = 0;
+        if (rig.chip.take_tx(sent, bytes)) {
+            rig.on_air.push_back({rig.phase_ms(), rig.utc_s(), {sent, sent + bytes}});
+            tx_done_at_ms = rig.now_ms + 9;
+        }
+        rig.now_ms += 1;
+    }
+
+    CHECK(rig.on_air.size() == 1);
+    CHECK(rig.snapshot().relay.packets_sent == 1);
+    CHECK(rig.snapshot().relay.missed == 0);
+}

@@ -127,7 +127,8 @@ class RfMailbox {
     bool joins_flying_dwell(const ports::RfPlan& plan, uint64_t now_us) const {
         if (!flying_ || plan.tx == nullptr) return false;
         if (plan.mode != flying_mode_ || plan.frequency_hz != flying_frequency_hz_) return false;
-        return plan.tx_at_us >= now_us && plan.tx_at_us < flying_end_us_;
+        return plan.tx_at_us >= now_us && plan.tx_at_us < flying_end_us_ &&
+               plan.end_us <= flying_end_us_;
     }
 
     static bool same_dwell(const ports::RfPlan& one, const ports::RfPlan& other) {
