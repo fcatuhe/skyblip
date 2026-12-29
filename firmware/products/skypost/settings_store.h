@@ -100,9 +100,8 @@ class SettingsStore : public common::SettingsStore {
 
     Status apply(const cbor::Reader& frame) override {
         Settings candidate{};
-        link::Reason refusal = link::Reason::Invalid;
-        if (!parse_settings(frame, settings_, candidate, refusal))
-            return status_of_refusal(refusal);
+        const Status parsed = parse_settings(frame, settings_, candidate);
+        if (!is_ok(parsed)) return parsed;
         if (!key_value_.ready()) return Status::Down;
         uint8_t blob[kSettingsBlobBytes];
         const size_t bytes = skypost::to_blob(candidate, blob, sizeof(blob));
@@ -136,21 +135,20 @@ class SettingsStore : public common::SettingsStore {
 
     Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const override {
         Settings candidate{};
-        link::Reason refusal = link::Reason::Invalid;
-        if (!parse_settings(frame, settings_, candidate, refusal))
-            return status_of_refusal(refusal);
+        const Status parsed = parse_settings(frame, settings_, candidate);
+        if (!is_ok(parsed)) return parsed;
         describe_settings_change(settings_, candidate, out, capacity);
         return Status::Ok;
     }
 
     bool config_fits(const cbor::Reader& frame, int payload_bytes) const override {
         Settings candidate{};
-        link::Reason refusal = link::Reason::Invalid;
-        if (!parse_settings(frame, settings_, candidate, refusal)) return false;
+        if (!is_ok(parse_settings(frame, settings_, candidate))) return false;
         uint8_t probe[kConfigFrameBytes];
-        const int limit = std::min(kConfigFrameBytes, payload_bytes);
-        return format_settings(link::Command::Config, candidate, unit_.activation().address(),
-                               probe, limit) > 0;
+        cbor::Writer writer(probe, std::min(kConfigFrameBytes, payload_bytes));
+        writer.add_code(link::kCommandKey, link::Command::Config);
+        write_settings_fields(writer, candidate, unit_.activation().address(), false);
+        return writer.finish() > 0;
     }
 
     void restore_defaults() override { settings_ = Settings{}; }
@@ -169,10 +167,6 @@ class SettingsStore : public common::SettingsStore {
     }
 
    private:
-    static Status status_of_refusal(link::Reason refusal) {
-        return refusal == link::Reason::OutOfRange ? Status::OutOfRange : Status::Invalid;
-    }
-
     const char* write_key() const { return newer_kept_ ? kPriorSettingsKey : kSettingsKey; }
 
     void remember(const uint8_t* blob, size_t bytes) {

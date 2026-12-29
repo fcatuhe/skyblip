@@ -65,56 +65,43 @@ bool valid_endpoint(const char (&host)[Capacity], uint16_t port) {
     return terminated(host) && host[0] != '\0' && !spaced && port != 0;
 }
 
+Status parse_failure(Status status) {
+    return status == Status::OutOfRange ? Status::OutOfRange : Status::Invalid;
+}
+
 template <size_t Capacity>
-bool read_optional_text(const cbor::Reader& frame, uint32_t key, char (&out)[Capacity],
-                        bool& present, link::Reason& refusal) {
+Status read_optional_text(const cbor::Reader& frame, uint32_t key, char (&out)[Capacity],
+                          bool* present = nullptr) {
     char buffer[Capacity]{};
     const Status status = frame.read_text(key, buffer, static_cast<int>(Capacity));
     if (status == Status::NotFound) {
-        present = false;
-        return true;
+        if (present) *present = false;
+        return Status::Ok;
     }
-    if (!is_ok(status)) {
-        refusal = status == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
+    if (!is_ok(status)) return parse_failure(status);
     std::memcpy(out, buffer, Capacity);
-    present = true;
-    return true;
+    if (present) *present = true;
+    return Status::Ok;
 }
 
-bool read_optional_u16(const cbor::Reader& frame, uint32_t key, uint16_t& out,
-                       link::Reason& refusal) {
+template <class Value>
+Status read_optional_unsigned(const cbor::Reader& frame, uint32_t key, Value& out,
+                              uint32_t ceiling) {
     const Result<uint32_t> value = frame.read_unsigned(key);
-    if (value.status() == Status::NotFound) return true;
-    if (!value.ok()) {
-        refusal =
-            value.status() == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
-    if (value.value() > UINT16_MAX) {
-        refusal = link::Reason::OutOfRange;
-        return false;
-    }
-    out = static_cast<uint16_t>(value.value());
-    return true;
+    if (value.status() == Status::NotFound) return Status::Ok;
+    if (!value.ok()) return parse_failure(value.status());
+    if (value.value() > ceiling) return Status::OutOfRange;
+    out = static_cast<Value>(value.value());
+    return Status::Ok;
 }
 
-bool read_optional_i16(const cbor::Reader& frame, uint32_t key, int16_t& out,
-                       link::Reason& refusal) {
+Status read_optional_i16(const cbor::Reader& frame, uint32_t key, int16_t& out) {
     const Result<int32_t> value = frame.read_integer(key);
-    if (value.status() == Status::NotFound) return true;
-    if (!value.ok()) {
-        refusal =
-            value.status() == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
-    if (value.value() < INT16_MIN || value.value() > INT16_MAX) {
-        refusal = link::Reason::OutOfRange;
-        return false;
-    }
+    if (value.status() == Status::NotFound) return Status::Ok;
+    if (!value.ok()) return parse_failure(value.status());
+    if (value.value() < INT16_MIN || value.value() > INT16_MAX) return Status::OutOfRange;
     out = static_cast<int16_t>(value.value());
-    return true;
+    return Status::Ok;
 }
 
 void pack_payload(const Settings& settings, uint8_t* out) {
@@ -261,14 +248,6 @@ void write_settings_fields(cbor::Writer& writer, const Settings& values,
     writer.add_integer(link::config_key::kCableLossCentiDb, values.cable_loss_centi_db);
 }
 
-int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
-                    uint8_t* out, int capacity) {
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, command);
-    write_settings_fields(writer, values, address, command == link::Command::Defaults);
-    return writer.finish();
-}
-
 void describe_settings_change(const Settings& previous, const Settings& candidate, char* out,
                               int capacity) {
     if (out == nullptr || capacity <= 0) return;
@@ -284,76 +263,60 @@ void describe_settings_change(const Settings& previous, const Settings& candidat
     out[length] = '\0';
 }
 
-bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
-                    link::Reason& refusal) {
+Status parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out) {
     const Settings defaults{};
     Settings candidate = base;
-    bool dummy = false;
     bool ssid_set = false;
     bool passphrase_set = false;
     bool ogn_host_set = false;
     bool adsbfi_host_set = false;
-    if (!read_optional_text(frame, link::set_key::kStationName, candidate.station_name, dummy,
-                            refusal) ||
-        !read_optional_text(frame, link::set_key::kWifiSsid, candidate.wifi_ssid, ssid_set,
-                            refusal) ||
-        !read_optional_text(frame, link::set_key::kWifiPassphrase, candidate.wifi_passphrase,
-                            passphrase_set, refusal) ||
-        !read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host, ogn_host_set,
-                            refusal) ||
-        !read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host,
-                            adsbfi_host_set, refusal))
-        return false;
+    Status status = read_optional_text(frame, link::set_key::kStationName, candidate.station_name);
+    if (is_ok(status))
+        status =
+            read_optional_text(frame, link::set_key::kWifiSsid, candidate.wifi_ssid, &ssid_set);
+    if (is_ok(status))
+        status = read_optional_text(frame, link::set_key::kWifiPassphrase,
+                                    candidate.wifi_passphrase, &passphrase_set);
+    if (is_ok(status))
+        status = read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host,
+                                    &ogn_host_set);
+    if (is_ok(status))
+        status = read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host,
+                                    &adsbfi_host_set);
+    if (is_ok(status))
+        status = read_optional_unsigned(frame, link::set_key::kRelayMode, candidate.relay_mode,
+                                        static_cast<uint32_t>(uplink::RelayMode::Wide));
+    if (is_ok(status))
+        status = read_optional_unsigned(frame, link::set_key::kFeedSource, candidate.feed_source,
+                                        static_cast<uint32_t>(FeedSource::Both));
+    if (is_ok(status))
+        status = read_optional_unsigned(frame, link::set_key::kOgnPort, candidate.ogn_port,
+                                        UINT16_MAX);
+    if (is_ok(status))
+        status = read_optional_unsigned(frame, link::set_key::kAdsbfiPort, candidate.adsbfi_port,
+                                        UINT16_MAX);
+    if (is_ok(status))
+        status = read_optional_i16(frame, link::set_key::kAntennaGainCentiDbd,
+                                   candidate.antenna_gain_centi_dbd);
+    if (is_ok(status))
+        status =
+            read_optional_i16(frame, link::set_key::kCableLossCentiDb, candidate.cable_loss_centi_db);
+    if (!is_ok(status)) return status;
+
     if (ssid_set && candidate.wifi_ssid[0] == '\0' && !passphrase_set)
         candidate.wifi_passphrase[0] = '\0';
     if (ogn_host_set && candidate.ogn_host[0] == '\0')
         std::memcpy(candidate.ogn_host, defaults.ogn_host, sizeof(candidate.ogn_host));
     if (adsbfi_host_set && candidate.adsbfi_host[0] == '\0')
         std::memcpy(candidate.adsbfi_host, defaults.adsbfi_host, sizeof(candidate.adsbfi_host));
-
-    const Result<uint32_t> relay_mode = frame.read_unsigned(link::set_key::kRelayMode);
-    if (relay_mode.status() != Status::NotFound) {
-        if (!relay_mode.ok()) {
-            refusal = link::Reason::Invalid;
-            return false;
-        }
-        if (relay_mode.value() > static_cast<uint32_t>(uplink::RelayMode::Wide)) {
-            refusal = link::Reason::OutOfRange;
-            return false;
-        }
-        candidate.relay_mode = static_cast<uplink::RelayMode>(relay_mode.value());
-    }
-
-    const Result<uint32_t> feed_source = frame.read_unsigned(link::set_key::kFeedSource);
-    if (feed_source.status() != Status::NotFound) {
-        if (!feed_source.ok()) {
-            refusal = link::Reason::Invalid;
-            return false;
-        }
-        if (feed_source.value() > static_cast<uint32_t>(FeedSource::Both)) {
-            refusal = link::Reason::OutOfRange;
-            return false;
-        }
-        candidate.feed_source = static_cast<FeedSource>(feed_source.value());
-    }
-
-    if (!read_optional_u16(frame, link::set_key::kOgnPort, candidate.ogn_port, refusal) ||
-        !read_optional_u16(frame, link::set_key::kAdsbfiPort, candidate.adsbfi_port, refusal) ||
-        !read_optional_i16(frame, link::set_key::kAntennaGainCentiDbd,
-                           candidate.antenna_gain_centi_dbd, refusal) ||
-        !read_optional_i16(frame, link::set_key::kCableLossCentiDb, candidate.cable_loss_centi_db,
-                           refusal))
-        return false;
     if (candidate.ogn_port == 0) candidate.ogn_port = defaults.ogn_port;
     if (candidate.adsbfi_port == 0) candidate.adsbfi_port = defaults.adsbfi_port;
 
-    if (!valid(candidate)) {
-        refusal = valid_wifi(candidate) && valid_feeds(candidate) ? link::Reason::OutOfRange
-                                                                  : link::Reason::Invalid;
-        return false;
-    }
+    if (!valid(candidate))
+        return valid_wifi(candidate) && valid_feeds(candidate) ? Status::OutOfRange
+                                                               : Status::Invalid;
     out = candidate;
-    return true;
+    return Status::Ok;
 }
 
 }
