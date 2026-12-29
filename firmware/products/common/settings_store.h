@@ -27,12 +27,12 @@ class SettingsStore {
     virtual std::optional<uint32_t> aircraft_revision() const { return std::nullopt; }
     virtual void write_aircraft_fields(cbor::Writer&, uint32_t) const {}
     virtual bool config_fits(const cbor::Reader&, int) const { return true; }
-    virtual void restore_defaults() = 0;
+    virtual void restore_defaults() {}
     virtual int record_count() const { return 1; }
     virtual bool needs(int) const { return false; }
-    virtual uint8_t blob_version(int record) const = 0;
-    virtual Status adopt(int record, const uint8_t* blob, size_t blob_bytes) = 0;
-    virtual size_t to_blob(int record, uint8_t* out, size_t capacity) const = 0;
+    virtual uint8_t blob_version(int) const { return 0; }
+    virtual Status adopt(int, const uint8_t*, size_t) { return Status::Unsupported; }
+    virtual size_t to_blob(int, uint8_t*, size_t) const { return 0; }
 };
 
 }

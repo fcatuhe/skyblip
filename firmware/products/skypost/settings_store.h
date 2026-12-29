@@ -151,21 +151,6 @@ class SettingsStore : public common::SettingsStore {
         return writer.finish() > 0;
     }
 
-    void restore_defaults() override { settings_ = Settings{}; }
-
-    uint8_t blob_version(int) const override { return kBlobVersion; }
-
-    Status adopt(int, const uint8_t* blob, size_t blob_bytes) override {
-        Settings loaded{};
-        const Status status = from_blob(blob, blob_bytes, loaded);
-        if (is_ok(status)) settings_ = loaded;
-        return status;
-    }
-
-    size_t to_blob(int, uint8_t* out, size_t capacity) const override {
-        return skypost::to_blob(settings_, out, capacity);
-    }
-
    private:
     const char* write_key() const { return newer_kept_ ? kPriorSettingsKey : kSettingsKey; }
 
