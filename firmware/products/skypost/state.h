@@ -1,11 +1,9 @@
 #ifndef SKYBLIP_PRODUCTS_SKYPOST_STATE_H
 #define SKYBLIP_PRODUCTS_SKYPOST_STATE_H
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 
-#include "core/identity/variant.h"
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
 #include "core/power/reset_reason.h"
@@ -95,7 +93,6 @@ struct ListState {
     bool loaded{false};
     bool fresh{false};
     uint32_t generated_utc_s{0};
-    size_t entries{0};
     std::optional<uint32_t> age_s{};
 };
 
@@ -120,7 +117,6 @@ struct StationState {
     char name[sizeof(Settings::station_name)]{};
     uint32_t address{0};
     bool activated{false};
-    identity::Variant variant{identity::Variant::Deck};
     bool production_key{false};
     ports::ImageVersion version{};
     power::ResetReason reset_reason{power::ResetReason::Unknown};

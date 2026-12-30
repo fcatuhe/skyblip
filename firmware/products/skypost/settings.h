@@ -53,10 +53,7 @@ bool from_legacy_blob(const uint8_t* data, size_t bytes, Settings& out);
 
 void write_settings_fields(cbor::Writer& writer, const Settings& values,
                            settings::AirAddress address, bool emit_defaults);
-int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
-                    uint8_t* out, int capacity);
-bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
-                    link::Reason& refusal);
+Status parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out);
 void describe_settings_change(const Settings& previous, const Settings& candidate, char* out,
                               int capacity);
 

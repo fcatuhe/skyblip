@@ -188,6 +188,15 @@ void add_duration(Row& row, uint32_t seconds) {
     }
 }
 
+template <class Write>
+void add_metric(Sheet& sheet, const char* label, bool valid, Write write) {
+    Row& row = sheet.row(label);
+    if (valid)
+        write(row);
+    else
+        row.text("--");
+}
+
 void add_version(Sheet& sheet, const ports::ImageVersion& version) {
     char word[dfu::kVersionTextBytes];
     if (dfu::format_version(version, word, sizeof(word)) == 0) {
@@ -195,12 +204,13 @@ void add_version(Sheet& sheet, const ports::ImageVersion& version) {
         return;
     }
     char* build = std::strchr(word, '+');
-    sheet.row()
-        .number(version.major)
-        .text(".")
-        .number(version.minor)
-        .text(".")
-        .number(version.revision);
+    if (!build) {
+        sheet.row(word);
+        return;
+    }
+    *build = '\0';
+    sheet.row(word);
+    *build = '+';
     sheet.row(build);
 }
 
@@ -339,50 +349,32 @@ Sheet qnh(const StationSnapshot& snapshot) {
         sheet.row("Diff --");
     }
     sheet.divide();
-    if (baro.fresh) {
-        const uint32_t qfe_deci_hpa =
-            std::min<uint32_t>(wire::divide_rounded<uint32_t>(baro.pressure_mpa, 10000u), 99999u);
-        sheet.row("QFE ").number(qfe_deci_hpa, 2, 1);
-    } else {
-        sheet.row("QFE --");
-    }
-    if (baro.pressure_altitude_m) {
-        sheet.row("PA ").signed_number(*baro.pressure_altitude_m).text("m");
-    } else {
-        sheet.row("PA --");
-    }
-    if (baro.temperature_dc) {
-        sheet.row("T ").signed_number(*baro.temperature_dc, 2, 1).text(" C");
-    } else {
-        sheet.row("T --");
-    }
+    add_metric(sheet, "QFE ", baro.fresh, [&](Row& row) {
+        row.number(
+            std::min<uint32_t>(wire::divide_rounded<uint32_t>(baro.pressure_mpa, 10000u), 99999u),
+            2, 1);
+    });
+    add_metric(sheet, "PA ", baro.pressure_altitude_m.has_value(),
+               [&](Row& row) { row.signed_number(*baro.pressure_altitude_m).text("m"); });
+    add_metric(sheet, "T ", baro.temperature_dc.has_value(),
+               [&](Row& row) { row.signed_number(*baro.temperature_dc, 2, 1).text(" C"); });
     sheet.divide();
-    if (gnss.altitude_msl_mm) {
+    add_metric(sheet, "MSL ", gnss.altitude_msl_mm.has_value(), [&](Row& row) {
         const int32_t msl_m = static_cast<int32_t>(
             wire::divide_rounded<int64_t>(*gnss.altitude_msl_mm, int64_t{kMillimetresPerMetre}));
-        sheet.row("MSL ").signed_number(msl_m).text("m");
-    } else {
-        sheet.row("MSL --");
-    }
-    if (gnss.position) {
-        sheet.row("HAE ").signed_number(gnss.position->altitude_m).text("m");
-    } else {
-        sheet.row("HAE --");
-    }
-    if (gnss.position || gnss.altitude_msl_mm) {
-        Row& row = sheet.row("Geo ").signed_number(gnss.geoid_separation_m, 1, 0, true).text("m");
+        row.signed_number(msl_m).text("m");
+    });
+    add_metric(sheet, "HAE ", gnss.position.has_value(),
+               [&](Row& row) { row.signed_number(gnss.position->altitude_m).text("m"); });
+    add_metric(sheet, "Geo ", gnss.position || gnss.altitude_msl_mm, [&](Row& row) {
+        row.signed_number(gnss.geoid_separation_m, 1, 0, true).text("m");
         if (!gnss.geoid_measured) row.text("?");
-    } else {
-        sheet.row("Geo --");
-    }
+    });
     add_fix(sheet, gnss);
-    if (gnss.vdop_e2 > 0) {
-        const uint32_t vdop_e1 =
-            std::min<uint32_t>(wire::divide_rounded<uint32_t>(gnss.vdop_e2, 10u), 999u);
-        sheet.row("VDOP ").number(vdop_e1, 2, 1);
-    } else {
-        sheet.row("VDOP --");
-    }
+    add_metric(sheet, "VDOP ", gnss.vdop_e2 > 0, [&](Row& row) {
+        row.number(std::min<uint32_t>(wire::divide_rounded<uint32_t>(gnss.vdop_e2, 10u), 999u), 2,
+                   1);
+    });
     return sheet;
 }
 
@@ -451,13 +443,10 @@ Sheet radio(const StationSnapshot& snapshot) {
     sheet.row("Deferred");
     sheet.row().number(relay.deferrals);
     sheet.divide();
-    if (relay.median_age_ms) {
-        sheet.row("Age ")
-            .number(static_cast<uint32_t>(wire::divide_rounded(*relay.median_age_ms, 100)), 2, 1)
+    add_metric(sheet, "Age ", relay.median_age_ms.has_value(), [&](Row& row) {
+        row.number(static_cast<uint32_t>(wire::divide_rounded(*relay.median_age_ms, 100)), 2, 1)
             .text("s");
-    } else {
-        sheet.row("Age --");
-    }
+    });
     if (snapshot.station.activated) {
         sheet.row("ID ").hex(snapshot.station.address, 6);
     } else {
