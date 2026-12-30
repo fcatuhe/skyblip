@@ -12,12 +12,40 @@ class Skypost::NotTrackedList
   MAX_ENTRIES = 2048
   SOURCE_URL = Skypost::OgnDatabase::SOURCE_URL
 
+  CACHE_LOCK = Mutex.new
+
   def self.current
     path = storage_path
-    if path.file?
-      from_binary(File.binread(path))
+    stat = File.stat(path)
+    return nil unless stat.file?
+
+    key = [ path.to_s, stat.mtime, stat.size, stat.ino ]
+    CACHE_LOCK.synchronize do
+      if @cached_key == key
+        return @cached_list
+      end
     end
+
+    list = from_binary(File.binread(path))
+    CACHE_LOCK.synchronize do
+      @cached_key = key
+      @cached_list = list
+    end
+  rescue Errno::ENOENT
+    CACHE_LOCK.synchronize do
+      if @cached_key&.first == path.to_s
+        @cached_key = nil
+        @cached_list = nil
+      end
+    end
+    nil
   rescue InvalidSource => error
+    CACHE_LOCK.synchronize do
+      if @cached_key&.first == path.to_s
+        @cached_key = nil
+        @cached_list = nil
+      end
+    end
     Rails.logger.warn "skyPost: ignoring unreadable stored not-tracked list: #{error.message}"
     nil
   end

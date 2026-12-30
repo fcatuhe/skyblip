@@ -142,6 +142,32 @@ class Skypost::NotTrackedListTest < ActiveSupport::TestCase
     assert Fugit.parse(task.fetch("schedule")), "Expected a valid schedule"
   end
 
+  test "memoizes current by file stat and reloads when replaced or removed" do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "skypost-not-tracked.bin")
+      with_config(skypost_not_tracked_list: path) do
+        assert_nil Skypost::NotTrackedList.current
+
+        first = Skypost::NotTrackedList.build(csv_with_not_tracked(2))
+        Skypost::NotTrackedList.store(first.binary)
+
+        loaded = Skypost::NotTrackedList.current
+        assert_not_nil loaded
+        assert_same loaded, Skypost::NotTrackedList.current
+
+        second = Skypost::NotTrackedList.build(csv_with_not_tracked(3))
+        Skypost::NotTrackedList.store(second.binary)
+
+        reloaded = Skypost::NotTrackedList.current
+        assert_not_same loaded, reloaded
+        assert_equal 3, reloaded.count
+
+        File.delete(path)
+        assert_nil Skypost::NotTrackedList.current
+      end
+    end
+  end
+
   private
     def csv_with_not_tracked(count)
       header = "#DEVICE_TYPE,DEVICE_ID,AIRCRAFT_MODEL,REGISTRATION,CN,TRACKED,IDENTIFIED\n"
