@@ -1,0 +1,5 @@
+core/flight/log_session.cpp
+core/flight/log_record.cpp
+core/flight/state.cpp
+core/store/sector.cpp
+protocols/adsl/flight_state.cpp
