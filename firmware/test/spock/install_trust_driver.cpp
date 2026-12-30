@@ -29,6 +29,14 @@ BrowserId id_numbered(uint8_t number) {
     return id;
 }
 
+const char* key_name_of(const crypto::Ed25519::PublicKey& key) {
+    if (key == key_numbered(1)) return "K1";
+    if (key == key_numbered(2)) return "K2";
+    if (key == key_numbered(3)) return "K3";
+    if (key == key_numbered(9)) return "InstallKey";
+    return "Filler";
+}
+
 void put_uint16(std::vector<uint8_t>& out, size_t at, uint16_t value) {
     out[at] = static_cast<uint8_t>(value);
     out[at + 1] = static_cast<uint8_t>(value >> 8);
@@ -114,6 +122,8 @@ struct Rig {
     MemoryDfu dfu;
     TrustedBrowsers browsers;
     InstallTrust trust;
+    int steps{0};
+    uint8_t next_filler{20};
     bool blob_ok{true};
 
     Rig() { dfu.running_slot = slot_with_install_record(9); }
@@ -124,15 +134,14 @@ struct Rig {
 };
 
 void print_state(const Rig& rig) {
-    std::printf(
-        "{\"count\":%d,\"holds_k1\":%s,\"holds_k2\":%s,\"holds_k3\":%s,\"holds_install\":%s,"
-        "\"page_present\":%s,\"erase_due\":%s,\"page_erases\":%d,\"blob_ok\":%s}",
-        rig.browsers.count(), rig.browsers.holds(key_numbered(1)) ? "true" : "false",
-        rig.browsers.holds(key_numbered(2)) ? "true" : "false",
-        rig.browsers.holds(key_numbered(3)) ? "true" : "false",
-        rig.browsers.holds(key_numbered(9)) ? "true" : "false",
-        rig.page_present() ? "true" : "false", rig.trust.erase_due() ? "true" : "false",
-        rig.dfu.page_erases, rig.blob_ok ? "true" : "false");
+    std::printf("{\"steps\":%d,\"entries\":[", rig.steps);
+    for (int i = 0; i < rig.browsers.count(); i++) {
+        if (i > 0) std::printf(",");
+        std::printf("\"%s\"", key_name_of(rig.browsers.at(i).key));
+    }
+    std::printf("],\"page_present\":%s,\"erase_due\":%s,\"page_erases\":%d,\"blob_ok\":%s}",
+                rig.page_present() ? "true" : "false", rig.trust.erase_due() ? "true" : "false",
+                rig.dfu.page_erases, rig.blob_ok ? "true" : "false");
 }
 
 }
@@ -144,9 +153,15 @@ int main() {
     return run([&] { rig_opt.emplace(); },
                [&](const std::string& action, const std::vector<std::string>& args) {
                    Rig& rig = *rig_opt;
+                   rig.steps++;
                    if (action == "store") {
                        const uint8_t key = key_byte_of(args.empty() ? "" : args[0]);
                        rig.browsers.store(key_numbered(key), "Browser");
+                   } else if (action == "fill_to_capacity") {
+                       while (rig.browsers.count() < TrustedBrowsers::kCapacity)
+                           rig.browsers.store(key_numbered(rig.next_filler++), "Filler");
+                   } else if (action == "store_filler") {
+                       rig.browsers.store(key_numbered(rig.next_filler++), "Filler");
                    } else if (action == "forget") {
                        const uint8_t key = key_byte_of(args.empty() ? "" : args[0]);
                        (void)rig.browsers.forget(id_numbered(key));
@@ -169,9 +184,8 @@ int main() {
                        TrustedBrowsers restored;
                        const bool adopted = restored.adopt(blob, written);
                        bool matches = adopted && restored.count() == rig.browsers.count();
-                       for (uint8_t k : {uint8_t{1}, uint8_t{2}, uint8_t{3}, uint8_t{9}})
-                           matches = matches && (restored.holds(key_numbered(k)) ==
-                                                 rig.browsers.holds(key_numbered(k)));
+                       for (int i = 0; i < rig.browsers.count() && matches; i++)
+                           matches = restored.at(i).key == rig.browsers.at(i).key;
                        blob[10] ^= 1;
                        TrustedBrowsers corrupted = restored;
                        const bool rejected =

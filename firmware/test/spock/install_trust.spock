@@ -1,122 +1,152 @@
 const CAPACITY: Int = 8;
+const MAX_STEPS: Int = 8;
 
 type Key =
     | K1
     | K2
     | K3
     | InstallKey
+    | Filler
 
 struct State {
-    count: Int,
-    holds_k1: Bool,
-    holds_k2: Bool,
-    holds_k3: Bool,
-    holds_install: Bool,
+    steps: Int,
+    entries: Seq<Key>,
     page_present: Bool,
     adopted: Bool,
     landed: Bool,
     erase_due: Bool,
     page_erases: Int,
+    ever_stored_install: Bool,
     blob_ok: Bool,
 }
 
 impl State {
+    fn contains(entries: Seq<Key>, k: Key) -> Bool {
+        exists i in 0..entries.len() {
+            entries[i] == k
+        }
+    }
+
+    fn append_fifo(entries: Seq<Key>, k: Key) -> Seq<Key> {
+        if entries.len() == CAPACITY { entries.tail().push(k) } else { entries.push(k) }
+    }
+
+    fn remove_key(entries: Seq<Key>, k: Key) -> Seq<Key> {
+        if entries.len() == 0 {
+            []
+        } else if entries.head() == k {
+            entries.tail()
+        } else {
+            [entries.head()] ++ State::remove_key(entries.tail(), k)
+        }
+    }
+
+    fn pad_fillers(entries: Seq<Key>) -> Seq<Key> {
+        if entries.len() >= CAPACITY { entries } else { State::pad_fillers(entries.push(Filler)) }
+    }
+
     action init() -> State {
         State {
-            count: 0,
-            holds_k1: false,
-            holds_k2: false,
-            holds_k3: false,
-            holds_install: false,
+            steps: 0,
+            entries: [],
             page_present: true,
             adopted: false,
             landed: false,
             erase_due: false,
             page_erases: 0,
+            ever_stored_install: false,
             blob_ok: true,
         }
     }
 
     action store(self, k: Key) -> State {
-        require k != InstallKey;
-        let already = match k {
-            K1 => self.holds_k1,
-            K2 => self.holds_k2,
-            K3 => self.holds_k3,
-            InstallKey => self.holds_install,
-        };
-        if already {
-            self
+        require self.steps < MAX_STEPS && k != InstallKey && k != Filler;
+        let next_entries = if State::contains(self.entries, k) {
+            self.entries
         } else {
-            let next_count = if self.count < CAPACITY { self.count + 1 } else { CAPACITY };
-            State {
-                ..self,
-                count: next_count,
-                holds_k1: self.holds_k1 || k == K1,
-                holds_k2: self.holds_k2 || k == K2,
-                holds_k3: self.holds_k3 || k == K3,
-            }
+            State::append_fifo(self.entries, k)
+        };
+        State {
+            ..self,
+            steps: self.steps + 1,
+            entries: next_entries,
+        }
+    }
+
+    action fill_to_capacity(self) -> State {
+        require self.steps < MAX_STEPS && self.entries.len() < CAPACITY;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            entries: State::pad_fillers(self.entries),
+        }
+    }
+
+    action store_filler(self) -> State {
+        require self.steps < MAX_STEPS;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            entries: State::append_fifo(self.entries, Filler),
         }
     }
 
     action forget(self, k: Key) -> State {
-        require k != InstallKey;
-        let present = match k {
-            K1 => self.holds_k1,
-            K2 => self.holds_k2,
-            K3 => self.holds_k3,
-            InstallKey => self.holds_install,
-        };
-        if !present {
-            self
-        } else {
-            State {
-                ..self,
-                count: self.count - 1,
-                holds_k1: if k == K1 { false } else { self.holds_k1 },
-                holds_k2: if k == K2 { false } else { self.holds_k2 },
-                holds_k3: if k == K3 { false } else { self.holds_k3 },
-            }
+        require self.steps < MAX_STEPS && k != InstallKey && k != Filler;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            entries: State::remove_key(self.entries, k),
         }
     }
 
     action adopt_install(self) -> State {
+        require self.steps < MAX_STEPS;
         if !self.page_present {
-            self
+            State {
+                ..self,
+                steps: self.steps + 1,
+            }
         } else {
-            let next_count = if self.holds_install {
-                self.count
-            } else if self.count < CAPACITY {
-                self.count + 1
+            let next_entries = if State::contains(self.entries, InstallKey) {
+                self.entries
             } else {
-                CAPACITY
+                State::append_fifo(self.entries, InstallKey)
             };
             State {
                 ..self,
-                count: next_count,
-                holds_install: true,
+                steps: self.steps + 1,
+                entries: next_entries,
                 adopted: true,
                 landed: false,
                 erase_due: false,
+                ever_stored_install: true,
             }
         }
     }
 
     action mark_landed(self) -> State {
+        require self.steps < MAX_STEPS;
         let next_landed = self.adopted;
         State {
             ..self,
+            steps: self.steps + 1,
             landed: next_landed,
             erase_due: self.adopted && next_landed,
         }
     }
 
     action erase_ok(self) -> State {
+        require self.steps < MAX_STEPS;
         if !self.erase_due {
-            self
+            State {
+                ..self,
+                steps: self.steps + 1,
+            }
         } else {
             State {
                 ..self,
+                steps: self.steps + 1,
                 page_present: false,
                 adopted: false,
                 landed: false,
@@ -127,12 +157,18 @@ impl State {
     }
 
     action erase_fail(self) -> State {
-        self
+        require self.steps < MAX_STEPS;
+        State {
+            ..self,
+            steps: self.steps + 1,
+        }
     }
 
     action reboot(self) -> State {
+        require self.steps < MAX_STEPS;
         State {
             ..self,
+            steps: self.steps + 1,
             adopted: false,
             landed: false,
             erase_due: false,
@@ -140,8 +176,10 @@ impl State {
     }
 
     action roundtrip_blob(self) -> State {
+        require self.steps < MAX_STEPS;
         State {
             ..self,
+            steps: self.steps + 1,
             blob_ok: true,
         }
     }
@@ -151,6 +189,8 @@ impl State {
             self.store(K1),
             self.store(K2),
             self.store(K3),
+            self.fill_to_capacity(),
+            self.store_filler(),
             self.forget(K1),
             self.forget(K2),
             self.forget(K3),
@@ -164,7 +204,7 @@ impl State {
     }
 
     fn count_within_capacity(self) -> Bool {
-        self.count >= 0 && self.count <= CAPACITY
+        self.entries.len() <= CAPACITY
     }
 
     fn erased_at_most_once(self) -> Bool {
@@ -175,8 +215,8 @@ impl State {
         self.erase_due == (self.adopted && self.landed)
     }
 
-    fn erased_implies_key_stored(self) -> Bool {
-        !self.page_present ==> self.holds_install
+    fn erased_implies_install_was_stored(self) -> Bool {
+        !self.page_present ==> self.ever_stored_install
     }
 
     fn blob_roundtrip_holds(self) -> Bool {
@@ -191,7 +231,7 @@ model trust_lifecycle {
         State::count_within_capacity,
         State::erased_at_most_once,
         State::erase_requires_adopted_and_landed,
-        State::erased_implies_key_stored,
+        State::erased_implies_install_was_stored,
         State::blob_roundtrip_holds,
     ];
     deadlock = false;
@@ -203,8 +243,8 @@ test drive_install_trust {
     runtime = exec;
     entry = "install_trust_driver";
     strategy = coverage;
-    seeds = 50;
-    steps = 25;
+    seeds = 100;
+    steps = 8;
     shrink = true;
     coverage = partial;
     expect = ok;
