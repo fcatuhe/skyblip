@@ -115,6 +115,7 @@
   .setup-choice [hidden] { display: none; }
   .setup-choice-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-inline-s); align-items: center; }
   .setup-choice-actions[hidden] { display: none; }
+  .setup-choice-actions:not(:has(> :not([hidden]))) { display: none; }
 
   .setup-step .when-copied,
   .setup-step .is-copied .when-idle { display: none; }
