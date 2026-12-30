@@ -49,7 +49,7 @@ SRC := $(filter-out products/%/main.cpp %/test_%.cpp,$(SRC))
 VENDOR_SRC := $(wildcard vendor/monocypher/*.c)
 VENDOR_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(VENDOR_SRC))
 
-TEST_SRC := $(filter-out test/fuzz/% test/twister/% test/tla/% test/esbmc/%,$(wildcard test/*.cpp test/*/*.cpp test/*/*/*.cpp test/*/*/*/*.cpp)) \
+TEST_SRC := $(filter-out test/fuzz/% test/twister/% test/tla/% test/esbmc/% test/spock/%,$(wildcard test/*.cpp test/*/*.cpp test/*/*/*.cpp test/*/*/*/*.cpp)) \
             $(wildcard protocols/*/test/*.cpp protocols/*/test/*/*.cpp)
 
 FUZZ_SRC := $(wildcard test/fuzz/fuzz_*.cpp)

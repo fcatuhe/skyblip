@@ -1,0 +1,5 @@
+products/skyblip_bravo/pairing.cpp
+products/skyblip_bravo/settings.cpp
+core/settings/blob.cpp
+core/util/cbor.cpp
+core/util/crc32.cpp
