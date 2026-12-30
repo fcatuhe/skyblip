@@ -44,7 +44,6 @@ def run_on(bodies, width):
 
 def page_body(lines, header, footer):
     lines = [line.rstrip() for line in lines]
-    lines = ["" if not line.strip() else line for line in lines]
     top, bottom = edges(lines, header, footer)
     body = lines[top:bottom]
     footnotes = []
@@ -92,11 +91,10 @@ def tabular(line):
     return bool(COLUMNS.search(stripped)) or stripped.startswith(("|", "+--")) or len(line) - len(line.lstrip()) >= 8
 
 
-def without_contents(lines):
-    text = [line if isinstance(line, str) else "" for line in lines]
+def contents_span(text):
     leaders = [i for i, line in enumerate(text) if LEADER.search(line)]
     if not leaders:
-        return lines
+        return None
     first = last = leaders[0]
     for index in leaders[1:]:
         if sum(1 for line in text[last + 1:index] if line.strip()) > TOC_GAP:
@@ -104,6 +102,14 @@ def without_contents(lines):
         last = index
     while last + 1 < len(text) and TOC_TAIL.match(text[last + 1].strip()):
         last += 1
+    return first, last
+
+
+def without_contents(lines):
+    span = contents_span([line if isinstance(line, str) else "" for line in lines])
+    if span is None:
+        return lines
+    first, last = span
     kept = [line for line in lines[first:last + 1] if not isinstance(line, str)]
     return lines[:first] + kept + lines[last + 1:]
 
