@@ -411,6 +411,7 @@ class ConfigService {
     bool settings_dirty_{false};
     bool upload_window_open_{false};
     bool staging_reserved_{false};
+    bool install_committed_{false};
     std::optional<link::Reason> refusal_owed_{};
     events::Peer upload_peer_{0, 0};
     bool install_held_{false};

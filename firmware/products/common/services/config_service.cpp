@@ -40,6 +40,7 @@ bool stages_prompt(link::Command command) {
 }
 
 void ConfigService::reset_session() {
+    install_committed_ = false;
     forget_holder();
     close_upload_window();
     landing_.reset();
@@ -144,7 +145,7 @@ void ConfigService::forget_holder() {
     pending_set_bytes_ = 0;
     refusal_owed_.reset();
     note_upload_finished();
-    if (!install_held_) close_upload_window();
+    if (!install_held_ && !install_committed_) close_upload_window();
 }
 
 void ConfigService::note_upload_finished() {
@@ -220,7 +221,7 @@ void ConfigService::request_firmware(const cbor::Reader& frame) {
         acknowledge(false, link::Reason::NoVersion);
         return;
     }
-    if (install_held_ || !reserve_staging()) {
+    if (install_held_ || install_committed_ || !reserve_staging()) {
         acknowledge(false, link::Reason::Busy);
         return;
     }
@@ -269,6 +270,7 @@ void ConfigService::install_received_image() {
             channel_.acknowledge_to(upload_peer_, false, link::Reason::Flash);
     } else {
         keep_staging = true;
+        install_committed_ = true;
         confirmed_ = Action::Install;
         if (channel_.live(upload_peer_))
             channel_.acknowledge_to(upload_peer_, true, link::Reason::Install);
