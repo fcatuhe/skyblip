@@ -1,0 +1,2 @@
+core/identity/key_slots.cpp
+core/util/sha256.cpp
