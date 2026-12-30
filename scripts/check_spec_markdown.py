@@ -7,33 +7,20 @@ import subprocess
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import etsi_to_md  # noqa: E402
+import layout_to_md  # noqa: E402
+import spec_to_md  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REFERENCE = os.path.join(ROOT, "docs", "reference")
 COMMITTED = ("ads-l-4-srd860-issue-1", "ads-l-4-srd860-issue-2")
 FETCHED = ("etsi-en-300-220-1-v3.1.1", "etsi-en-300-220-2-v3.3.1")
 
-HEADERS = (
-    re.compile(r"^ADS-L 4 S[DR]{2}-860 Issue \d+\s"),
-    re.compile(r"^ED Decision 2022/024/R$"),
-    re.compile(r"^(\d+\s+)?ETSI EN \d+ \d+(-\d+)? V\d+\.\d+\.\d+ \(\d{4}-\d{2}\)(\s+\d+)?$"),
-)
-FOOTERS = (
-    re.compile(r"^(ED Decision 2022/024/R\s+)?Page \d+ of \d+$"),
-    re.compile(r"^ED Decision 2022/024/R$"),
-    re.compile(r"^ETSI$"),
-)
-SEPARATOR = re.compile(r"^_{5,}$")
-FOOTNOTE = re.compile(r"^\d+(\s|$)")
-LEADER = re.compile(r"\.{4,}\s*\d+$")
-TOC_TAIL = re.compile(r"^\S.*\s\d+$")
-TOC_GAP = 4
-HYPHENATED = re.compile(r"\w-$")
-SENTENCE_END = re.compile(r"[.:;!?]$")
-CONTINUES = re.compile(r"^[a-z(]")
-FORMULA = re.compile(r"[=<>]")
-COLUMNS = re.compile(r"\S {2,}\S")
+HEADERS = spec_to_md.HEADER + etsi_to_md.HEADER
+FOOTERS = spec_to_md.FOOTER + etsi_to_md.FOOTER
 BULLET = re.compile(r"^[\u2022\uf0b7-]\s+")
-WRAPPED = 0.75
 HEADING = re.compile(r"^#+\s+(.*)$")
 FENCE = re.compile(r"^```")
 DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
@@ -77,10 +64,11 @@ class Pdf:
         self.footnotes = []
         lines = []
         for page, content in enumerate(text.split("\f"), 1):
-            body, footnotes = split_page(content.split("\n"))
-            self.footnotes += [(page, note) for note in footnotes]
+            body, footnotes = layout_to_md.page_body(content.split("\n"), HEADERS, FOOTERS)
+            self.footnotes += [(page, words(note)) for note in footnotes]
             lines += [(page, line) for line in body]
-        toc = contents(lines)
+        span = layout_to_md.contents_span([line for _, line in lines])
+        toc = set(range(span[0], span[1] + 1)) if span else set()
         self.lines = [line for index, line in enumerate(lines) if index not in toc]
         self.words, self.pages, self.first_word = [], [], []
         joinable = False
@@ -92,8 +80,8 @@ class Pdf:
                 else:
                     self.words.append(word)
                     self.pages.append(page)
-            joinable = bool(line.strip()) and bool(HYPHENATED.search(self.words[-1]))
-        self.width = prose_width([line for _, line in self.lines])
+            joinable = bool(line.strip()) and bool(layout_to_md.HYPHENATED.search(self.words[-1]))
+        self.width = layout_to_md.prose_width(line for _, line in self.lines)
 
     def adjacent_lines(self):
         last = None
@@ -104,59 +92,6 @@ class Pdf:
             if last is not None:
                 yield last, index
             last = index
-
-
-def split_page(lines):
-    lines = [line.rstrip() for line in lines]
-    top, bottom = edges(lines, HEADERS, FOOTERS)
-    body = lines[top:bottom]
-    footnotes = []
-    separators = [i for i, line in enumerate(body) if SEPARATOR.match(line.strip())]
-    if separators:
-        start = separators[-1]
-        for line in body[start + 1:]:
-            if FOOTNOTE.match(line.strip()) or not footnotes:
-                footnotes.append([])
-            footnotes[-1] += words(line)
-        body = body[:start]
-    while body and not body[-1].strip():
-        body.pop()
-    return body, [note for note in footnotes if note]
-
-def edges(lines, header, footer):
-    top, bottom = 0, len(lines)
-    top = past_blanks(lines, top, bottom, 1)
-    if top < bottom and any(p.match(lines[top].strip()) for p in header):
-        top = past_blanks(lines, top + 1, bottom, 1)
-    bottom = past_blanks(lines, bottom - 1, top - 1, -1) + 1
-    if bottom > top and any(p.match(lines[bottom - 1].strip()) for p in footer):
-        bottom = past_blanks(lines, bottom - 2, top - 1, -1) + 1
-    return top, bottom
-
-
-def past_blanks(lines, index, stop, step):
-    while index != stop and not lines[index].strip():
-        index += step
-    return index
-
-
-def contents(lines):
-    leaders = [i for i, (_, line) in enumerate(lines) if LEADER.search(line)]
-    if not leaders:
-        return set()
-    first = last = leaders[0]
-    for index in leaders[1:]:
-        if sum(1 for _, line in lines[last + 1:index] if line.strip()) > TOC_GAP:
-            break
-        last = index
-    while last + 1 < len(lines) and TOC_TAIL.match(lines[last + 1][1].strip()):
-        last += 1
-    return set(range(first, last + 1))
-
-
-def prose_width(lines):
-    lengths = sorted(len(line.strip()) for line in lines if line.strip())
-    return lengths[int(len(lengths) * 0.95)] if lengths else 0
 
 
 class Markdown:
@@ -199,7 +134,7 @@ class Markdown:
             else:
                 self.words.append(word)
                 self.clauses.append(clause)
-        self.joinable = joins and bool(line.strip()) and bool(self.words) and bool(HYPHENATED.search(self.words[-1]))
+        self.joinable = joins and bool(line.strip()) and bool(self.words) and bool(layout_to_md.HYPHENATED.search(self.words[-1]))
         if self.blocks:
             self.blocks[-1][2] = len(self.words)
 
@@ -321,8 +256,8 @@ def cut_findings(pdf, md):
 
 def wraps(pdf, upper, lower):
     upper, lower = BULLET.sub("", upper.strip()), lower.strip()
-    return (len(upper) >= WRAPPED * pdf.width and not COLUMNS.search(upper) and not SENTENCE_END.search(upper)
-            and bool(CONTINUES.match(lower)) and not FORMULA.search(lower))
+    return (len(upper) >= layout_to_md.WRAPPED * pdf.width and not layout_to_md.COLUMNS.search(upper)
+            and layout_to_md.continues(upper, lower))
 
 
 def alignment(pdf, md):
