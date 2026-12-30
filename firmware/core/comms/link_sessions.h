@@ -41,8 +41,7 @@ class LinkSessions {
     }
 
     Status reserve_peer(bool reserved) {
-        if (reserved && !peer_reserved_ && ble_count() >= static_cast<int>(kMaxSessions))
-            return Status::Full;
+        if (reserved && ble_count() >= static_cast<int>(kMaxSessions)) return Status::Full;
         peer_reserved_ = reserved;
         peer_named_ = false;
         return Status::Ok;
@@ -68,11 +67,13 @@ class LinkSessions {
     }
 
     bool admits() const {
-        return ble_phones() < phone_ceiling() || (peer_named_ && !peer_present());
+        return ble_count() < static_cast<int>(kMaxSessions) &&
+               (ble_phones() < phone_ceiling() || (peer_named_ && !peer_present()));
     }
 
     bool admits(const events::BluetoothAddress& central) const {
-        return named_peer(central) || ble_phones() < phone_ceiling();
+        return ble_count() < static_cast<int>(kMaxSessions) &&
+               (named_peer(central) || ble_phones() < phone_ceiling());
     }
 
     bool central(const events::Peer& peer, events::BluetoothAddress& out) const {
@@ -218,11 +219,12 @@ class LinkSessions {
     void open_slot(Slot& slot, uint16_t session_id, uint16_t payload_bytes,
                    const events::BluetoothAddress& central) {
         const uint32_t connection = slot.used ? slot.connection : next_connection();
+        const events::BluetoothAddress bound_central = slot.used ? slot.central : central;
         slot = Slot{};
         slot.used = true;
         slot.session_id = session_id;
         slot.connection = connection;
-        slot.central = central;
+        slot.central = bound_central;
         slot.payload_bytes = floor_payload(payload_bytes);
         slot.mtu_updates = slot.payload_bytes > ports::kMinimumLinkPayloadBytes ? 1 : 0;
         raise(events::LinkEventType::Up, slot);
