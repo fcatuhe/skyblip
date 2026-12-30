@@ -1,0 +1,131 @@
+const CHUNKS_TO_VERIFY: Int = 4;
+const TOTAL_CHUNKS: Int = 5;
+
+type Phase =
+    | Idle
+    | Streaming
+    | Verified
+    | Refused
+
+type UploadKind =
+    | GoodGo
+    | WrongBravo
+    | Classless
+    | NoProtectedTlv
+    | BadLength
+
+struct State {
+    phase: Phase,
+    kind: UploadKind,
+    next_chunk: Int,
+    last_admitted: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State { phase: Idle, kind: GoodGo, next_chunk: 0, last_admitted: false, }
+    }
+
+    action begin_upload(self, kind: UploadKind, has_running: Bool) -> State {
+        let header_ok = has_running && kind != NoProtectedTlv;
+        if !header_ok {
+            State {
+                ..self,
+                last_admitted: false,
+            }
+        } else {
+            State { phase: Streaming, kind, next_chunk: 1, last_admitted: true, }
+        }
+    }
+
+    action send_chunk(self) -> State {
+        if self.phase == Idle || self.phase == Refused {
+            State {
+                ..self,
+                last_admitted: false,
+            }
+        } else if self.phase == Verified {
+            let next_i = if self.next_chunk < TOTAL_CHUNKS {
+                self.next_chunk + 1
+            } else {
+                TOTAL_CHUNKS
+            };
+            State {
+                ..self,
+                next_chunk: next_i,
+                last_admitted: true,
+            }
+        } else {
+            let next_i = self.next_chunk + 1;
+            if next_i < CHUNKS_TO_VERIFY {
+                State {
+                    ..self,
+                    next_chunk: next_i,
+                    last_admitted: true,
+                }
+            } else if self.kind == GoodGo {
+                State {
+                    ..self,
+                    phase: Verified,
+                    next_chunk: next_i,
+                    last_admitted: true,
+                }
+            } else {
+                State {
+                    ..self,
+                    phase: Refused,
+                    next_chunk: next_i,
+                    last_admitted: false,
+                }
+            }
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.begin_upload(GoodGo, true),
+            self.begin_upload(WrongBravo, true),
+            self.begin_upload(Classless, true),
+            self.begin_upload(NoProtectedTlv, true),
+            self.begin_upload(BadLength, true),
+            self.begin_upload(GoodGo, false),
+            self.send_chunk(),
+        }
+    }
+
+    fn only_good_go_verifies(self) -> Bool {
+        self.phase == Verified ==> self.kind == GoodGo
+    }
+
+    fn refused_never_admits_chunk(self, next: State) -> Bool {
+        (self.phase == Refused && next.phase == Refused) ==> !next.last_admitted
+    }
+
+    fn idle_never_admits_chunk(self, next: State) -> Bool {
+        (self.phase == Idle && next.phase == Idle) ==> !next.last_admitted
+    }
+}
+
+model product_check_stream {
+    init = State::init;
+    next = State::next;
+    invariants = [State::only_good_go_verifies,];
+    step_properties = [
+        State::refused_never_admits_chunk,
+        State::idle_never_admits_chunk,
+    ];
+    deadlock = false;
+}
+
+test drive_product_check {
+    model = product_check_stream;
+    mode = drive;
+    runtime = exec;
+    entry = "product_check_driver";
+    strategy = coverage;
+    seeds = 200;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
