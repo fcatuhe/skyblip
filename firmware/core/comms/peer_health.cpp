@@ -2,7 +2,6 @@
 
 #include "core/comms/link_registry.h"
 #include "core/comms/peer.h"
-#include "core/protocol/callsign.h"
 #include "core/settings/address.h"
 #include "core/util/cbor.h"
 
@@ -10,30 +9,7 @@ namespace skyblip::comms {
 
 namespace {
 
-constexpr int32_t kLatitudeCeiling1e7 = 900000000;
-constexpr int32_t kLongitudeCeiling1e7 = 1800000000;
-constexpr uint32_t kTrackCeilingC9 = 511;
-
-template <class T>
-bool take(Result<T> read, T& out, bool& present) {
-    present = read.ok();
-    if (present) out = read.value();
-    return present || read.status() == Status::NotFound;
-}
-
-template <class T>
-bool take(Result<T> read, T& out) {
-    bool present = false;
-    return take(read, out, present);
-}
-
-bool within(int32_t value, int32_t ceiling) { return value >= -ceiling && value <= ceiling; }
-
-bool typeable(const char* callsign) {
-    for (; *callsign != 0; callsign++)
-        if (!protocol::is_callsign_character(*callsign)) return false;
-    return true;
-}
+using namespace detail;
 
 void write_bravo_position(cbor::Writer& writer, const BravoPosition& position) {
     writer.add_integer(link::health_key::kLatitude1e7, position.latitude_1e7);
@@ -129,8 +105,8 @@ bool read_bravo_position(const cbor::Reader& reader, PeerHealth& health) {
         return false;
     if (!latitude) return !longitude && !aged && !high && !fast && !tracked;
     if (!longitude || !aged || fast != tracked || age_ms > UINT16_MAX ||
-        !within(position.latitude_1e7, kLatitudeCeiling1e7) ||
-        !within(position.longitude_1e7, kLongitudeCeiling1e7) ||
+        !within(position.latitude_1e7, -kLatitudeCeiling1e7, kLatitudeCeiling1e7) ||
+        !within(position.longitude_1e7, -kLongitudeCeiling1e7, kLongitudeCeiling1e7) ||
         (high && (altitude_m < INT16_MIN || altitude_m > INT16_MAX)) ||
         (fast && (speed_q > UINT16_MAX || track_c9 > kTrackCeilingC9)))
         return false;

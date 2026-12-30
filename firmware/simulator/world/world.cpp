@@ -144,9 +144,7 @@ const VirtualAircraft* Sky::aircraft_at(int index) const {
 double Sky::separation_m(int index) const {
     const VirtualAircraft* aircraft = aircraft_at(index);
     if (aircraft == nullptr) return -1;
-    const double north_m = aircraft->north_m - own_north_m();
-    const double east_m = aircraft->east_m - own_east_m();
-    return std::sqrt(north_m * north_m + east_m * east_m);
+    return std::hypot(aircraft->north_m - own_north_m(), aircraft->east_m - own_east_m());
 }
 
 void Sky::clear_aircraft() {
@@ -314,23 +312,7 @@ size_t adsl_burst(const VirtualAircraft& aircraft, uint32_t utc_s, int32_t altit
     return wire::manchester_frame(adsl::kSyncWord, packet.data, adsl::kFrameBytes, chips);
 }
 
-size_t alptas_burst(const VirtualAircraft& aircraft, uint32_t utc_s, int32_t altitude_m,
-                    int32_t latitude_1e7, int32_t longitude_1e7, uint8_t* chips) {
-    model::AircraftObservation observation{};
-    observation.address = aircraft.address;
-    observation.address_mapping_table = adsl::kAddressTableFlarm;
-    observation.aircraft_category = 4;
-    observation.flight_state = 2;
-    observation.latitude_1e7 = latitude_1e7;
-    observation.longitude_1e7 = longitude_1e7;
-    observation.altitude_m = altitude_m;
-    observation.speed_q = static_cast<uint16_t>(aircraft.speed_mps * 4);
-    observation.climb_e8 = climb_e8_of(aircraft);
-    observation.track_c9 = static_cast<uint16_t>(aircraft.track_deg * 512 / 360) & 0x1FF;
-    observation.speed_valid = true;
-    observation.climb_valid = true;
-    observation.position_valid = true;
-
+size_t alptas_burst(const model::AircraftObservation& observation, uint32_t utc_s, uint8_t* chips) {
     uint8_t frame[alptas::kFrameBytes] = {0};
     if (alptas_encode(frame, observation, utc_s) != Status::Ok) return 0;
     return wire::manchester_frame(alptas::kSyncWord, frame, alptas::kFrameBytes, chips);
@@ -339,17 +321,15 @@ size_t alptas_burst(const VirtualAircraft& aircraft, uint32_t utc_s, int32_t alt
 }
 
 void Sky::transmit(VirtualAircraft& aircraft, uint64_t epoch_us, const model::Ownship& own) {
-    const int32_t latitude_1e7 = latitude_1e7_of(aircraft);
-    const int32_t longitude_1e7 = longitude_1e7_of(aircraft);
-
     const uint32_t utc_s = own.utc_valid ? own.utc_s : static_cast<uint32_t>(epoch_us / 1000000);
-    const int32_t altitude_m =
-        to_metres(Millimetres(own.altitude_hae_mm)).value + static_cast<int32_t>(aircraft.up_m);
     uint8_t chips[protocol::kTxChipBytes] = {0};
     const size_t chip_bytes =
         aircraft.system == protocol::System::Alptas
-            ? alptas_burst(aircraft, utc_s, altitude_m, latitude_1e7, longitude_1e7, chips)
-            : adsl_burst(aircraft, utc_s, altitude_m, latitude_1e7, longitude_1e7, chips);
+            ? alptas_burst(as_relayed(aircraft, own), utc_s, chips)
+            : adsl_burst(aircraft, utc_s,
+                         to_metres(Millimetres(own.altitude_hae_mm)).value +
+                             static_cast<int32_t>(aircraft.up_m),
+                         latitude_1e7_of(aircraft), longitude_1e7_of(aircraft), chips);
     if (chip_bytes == 0) return;
 
     int slot = aircraft.slot;
@@ -367,9 +347,8 @@ void Sky::transmit(VirtualAircraft& aircraft, uint64_t epoch_us, const model::Ow
     }
     aircraft.transmissions++;
 
-    const double north_m = aircraft.north_m - own_north_m();
-    const double east_m = aircraft.east_m - own_east_m();
-    const double range_m = std::sqrt(north_m * north_m + east_m * east_m);
+    const double range_m =
+        std::hypot(aircraft.north_m - own_north_m(), aircraft.east_m - own_east_m());
     air_.emit(epoch_us + static_cast<uint64_t>(tail ? phase_ms + 1000 : phase_ms) * 1000,
               timing::Scheduler::slot_frequency_hz(slot), chips, static_cast<uint8_t>(chip_bytes),
               rssi_at(range_m));

@@ -95,10 +95,6 @@ bool applied(go::Settings& settings, const char* json) {
     return go::apply_settings(settings, reader) == Status::Ok;
 }
 
-bool applied(go::Settings& settings, const std::string& json) {
-    return applied(settings, json.c_str());
-}
-
 constexpr events::BluetoothAddress kAnyBravo{1, {1, 0, 0, 0, 0, 0xC0}};
 
 go::Aircraft aircraft_of(const json::Reader& reader) {
@@ -163,13 +159,13 @@ std::optional<go::AircraftChange> aircraft_set(const char* set, const go::Settin
 bool unit_settings(const char* settings, PromptUnit unit, go::Settings& from) {
     from = go::defaults();
     if (unit.paired) from.bravo = kAnyBravo;
-    return keep_list(from, settings) && applied(from, device_and_flown(settings));
+    return keep_list(from, settings) && applied(from, device_and_flown(settings).c_str());
 }
 
 bool settings_detail(const char* set, const go::Settings& from, PromptUnit unit, char* out,
                      int capacity) {
     go::Settings to = from;
-    if (!applied(to, pinned_to(set, from))) return false;
+    if (!applied(to, pinned_to(set, from).c_str())) return false;
     return go::describe_settings_changes(from, to, out, capacity, unit.sounds) > 0;
 }
 

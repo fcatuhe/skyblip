@@ -175,6 +175,33 @@ Result<link::Command> peer_command(ConstByteSpan frame);
 Result<PeerHealth> read_health(ConstByteSpan frame);
 Result<PeerObservation> read_observation(ConstByteSpan frame);
 
+namespace detail {
+
+constexpr int32_t kLatitudeCeiling1e7 = 900000000;
+constexpr int32_t kLongitudeCeiling1e7 = 1800000000;
+constexpr uint32_t kTrackCeilingC9 = 511;
+
+template <class T>
+inline bool take(Result<T> read, T& out, bool& present) {
+    present = read.ok();
+    if (present) out = read.value();
+    return present || read.status() == Status::NotFound;
+}
+
+template <class T>
+inline bool take(Result<T> read, T& out) {
+    bool present = false;
+    return take(read, out, present);
+}
+
+inline bool within(int32_t value, int32_t floor, int32_t ceiling) {
+    return value >= floor && value <= ceiling;
+}
+
+bool typeable(const char* callsign);
+
+}
+
 }
 
 #endif

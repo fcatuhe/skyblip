@@ -8,7 +8,6 @@
 #include "core/model/aircraft.h"
 #include "ports/adsb_receiver.h"
 #include "products/common/services/adsb_capture.h"
-#include "products/common/traffic_settings.h"
 #include "products/skyblip_bravo/gate_reference.h"
 #include "products/skyblip_bravo/level_capture.h"
 #include "products/skyblip_bravo/own_transponder.h"
@@ -27,14 +26,16 @@ class AdsbService : public runtime::Service {
                                                                    9, 10, 12, 13, 14, 15};
 
     AdsbService(runtime::Context& context, bus::AdsbQueue& frames, ports::AdsbReceiver& receiver,
-                common::TrafficSettings settings, const GateReference& gate)
+                const uint32_t& configured_aircraft_address, const GateReference& gate)
         : runtime::Service(context),
           frames_(frames),
           receiver_(receiver),
-          settings_(settings),
+          configured_aircraft_address_(configured_aircraft_address),
           gate_(gate),
           capture_(context),
           level_capture_(context, transponders_) {}
+    AdsbService(runtime::Context&, bus::AdsbQueue&, ports::AdsbReceiver&, const uint32_t&&,
+                const GateReference&) = delete;
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -69,7 +70,7 @@ class AdsbService : public runtime::Service {
 
     bus::AdsbQueue& frames_;
     ports::AdsbReceiver& receiver_;
-    common::TrafficSettings settings_;
+    const uint32_t& configured_aircraft_address_;
     const GateReference& gate_;
     common::AdsbCapture capture_;
     LevelCapture level_capture_;
