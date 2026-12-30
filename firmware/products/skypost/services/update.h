@@ -82,6 +82,7 @@ class UpdateService {
     bool admit_chunk();
     bool store_chunk();
     void verify(uint32_t now_ms);
+    void yield_staging();
     void request_install(uint32_t now_ms);
     void rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms);
     void publish(uint32_t now_ms);
