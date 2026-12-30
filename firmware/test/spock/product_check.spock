@@ -1,5 +1,5 @@
-const CHUNKS_TO_VERIFY: Int = 7;
-const TOTAL_CHUNKS: Int = 9;
+const CHUNKS_TO_VERIFY: Int = 4;
+const TOTAL_CHUNKS: Int = 5;
 
 type Phase =
     | Idle
@@ -123,7 +123,7 @@ test drive_product_check {
     runtime = exec;
     entry = "product_check_driver";
     strategy = coverage;
-    seeds = 50;
+    seeds = 200;
     steps = 30;
     shrink = true;
     coverage = partial;

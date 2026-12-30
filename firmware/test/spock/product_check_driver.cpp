@@ -19,7 +19,7 @@ constexpr ImageClass kGo{0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
 constexpr ImageClass kBravo{0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22,
                             0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22};
 constexpr size_t kBodyBytes = 300;
-constexpr size_t kChunkBytes = 64;
+constexpr size_t kChunkBytes = 128;
 
 void put_uint16(std::vector<uint8_t>& out, uint16_t value) {
     out.push_back(static_cast<uint8_t>(value));
@@ -120,7 +120,7 @@ int main() {
                              active.size() > kChunkBytes ? active.size() - kChunkBytes : size_t{0});
                 const size_t taken = std::min(kChunkBytes, active.size() - offset);
                 last_admitted = check.admits(offset, active.data() + offset, taken);
-                if (chunk_index < 9) chunk_index++;
+                if (chunk_index < 5) chunk_index++;
             }
         },
         [&] { std::printf("{\"last_admitted\":%s}", last_admitted ? "true" : "false"); });
