@@ -515,6 +515,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_selector ".setup-handoff img[src^='/briefing/setup/handoff?installed=go&tag=3f2a&build='][alt='Code that opens this setup on your phone']"
       assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
       assert_no_button "Connect to verify"
+      assert_no_button "Continue here"
       assert_equal({ "product" => "go", "cause" => "adapter" }, journaled("installer.handed_off").payload.slice("product", "cause"))
       screen "61-no-bluetooth-handoff"
 
@@ -699,6 +700,31 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_no_text "Connection Error"
       assert_equal({ "key" => "unreachable", "phase" => "connect" }, journaled("installer.noticed").payload.slice("key", "phase"))
       assert_equal({ "key" => "unreachable", "stage" => "gatt" }, journaled("device.noticed").payload.slice("key", "stage"))
+    end
+  end
+
+  test "Continue here disables Connect to verify while connecting so a second click cannot race" do
+    in_range a_new_go(answers: false)
+    with_installers do
+      visit "/briefing/setup?installed=go&tag=3f2a&build=0.1.0%2B1000"
+      click_button "Connect to verify"
+      assert_selector "[data-setup-target='androidCard']:not([hidden])"
+      assert_button "Continue here"
+      assert_button "Connect to verify"
+
+      page.execute_script(<<~JS)
+        const go = #{unit("3F2A skyBlip")};
+        go.answers = true;
+        const original = go.device.gatt.connect;
+        go.device.gatt.connect = () => new Promise(resolve => { window.releaseConnect = () => resolve(original()); });
+      JS
+      click_button "Continue here"
+      assert_button "Connect to verify", disabled: true
+      assert_equal 2, page.evaluate_script("fakeFleet.asked.length")
+
+      page.execute_script("window.releaseConnect()")
+      assert_text "Press the Go's button to activate it."
+      assert_equal 2, page.evaluate_script("fakeFleet.asked.length")
     end
   end
 

@@ -154,15 +154,15 @@ export default class extends Controller {
     this.installer.recover("identify")
   }
 
-  async connectInstalled({ currentTarget = null, params: { via } = {} } = {}) {
+  async connectInstalled({ params: { via } = {} } = {}) {
+    if (this.connecting) return
     this.failure = null
     this.autoRetried = false
     const waiting = this.#awaiting() ?? { product: this.unit?.product ?? null, tag: this.unit?.tag ?? null, build: null }
     const activating = waiting.from === "activate"
     const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink() && this.#imageHasUsb(waiting))
-    const button = currentTarget ?? (via === "usb" ? (this.onboarding ? this.useUsbTarget : this.usbCardConnectTarget) : this.connectTarget)
-    button.disabled = true
     this.connecting = true
+    this.#setConnectButtons(true)
     try {
       const unit = useUsb
         ? await this.fleet.connectNewUsb({ filter: activating ? "activation" : "installed" })
@@ -182,11 +182,17 @@ export default class extends Controller {
     } catch (error) {
       this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
-      button.disabled = false
       this.connecting = false
       this.resumedHere = false
+      this.#setConnectButtons(false)
     }
     this.#render()
+  }
+
+  #setConnectButtons(disabled) {
+    for (const button of [this.connectTarget, this.usbCardConnectTarget, this.continueHereTarget, this.useUsbTarget]) {
+      button.disabled = disabled
+    }
   }
 
   async #connectPickedUsb(port) {
@@ -278,13 +284,16 @@ export default class extends Controller {
   }
 
   async continueHere() {
+    if (this.connecting) return
+    const canContinue = bluetoothReadiness().ready || (hasUsbLink() && this.#imageHasUsb(this.#awaiting()))
+    if (!canContinue) return
     this.handedOff = false
     this.handoffCodeTarget.removeAttribute("src")
     this.connectFailed = false
     this.failure = null
-    this.resumedHere = bluetoothReadiness().ready || (hasUsbLink() && this.#imageHasUsb(this.#awaiting()))
+    this.resumedHere = true
     this.#render()
-    if (this.resumedHere) await this.connectInstalled({ currentTarget: this.continueHereTarget })
+    await this.connectInstalled()
   }
 
   async continueDone() {
@@ -691,8 +700,10 @@ export default class extends Controller {
     this.connectTarget.hidden = !ready
     this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
     this.androidCardTarget.hidden = !showChoices
+    this.continueHereTarget.hidden = !(ready || usb)
     this.usbCardTarget.hidden = !usb || !(showChoices || this.resumedHere)
     this.choicesTarget.hidden = !showChoices && this.usbCardTarget.hidden
+    this.#setConnectButtons(Boolean(this.connecting))
     if (showChoices) {
       this.installer.releaseGuard()
       this.handoffCodeTarget.src = this.#handoffCode(waiting)
@@ -734,6 +745,7 @@ export default class extends Controller {
     this.connectSecondaryTarget.hidden = true
     this.connectTextTarget.textContent = say(ready ? "setup.find_new" : "setup.find_new_usb")
     this.connectHintTarget.textContent = ""
+    this.#setConnectButtons(Boolean(this.connecting))
     this.#show("connect", { notice: this.failure, scopes: ["activation_notices", "setup_notices", "notices"] })
   }
 
@@ -834,6 +846,7 @@ export default class extends Controller {
     const unitMayHaveUsb = unit.state?.identity ? Boolean(unit.state.identity.usbLink) : unit.state?.identityRefused !== "unknown_command"
     const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : unitMayHaveUsb)
     this.useUsbTarget.hidden = !canSwitchUsb || !this.activationHandoffTarget.hidden
+    this.useUsbTarget.disabled = Boolean(this.connecting)
     const canPhone = browserSupport() === "usb" && ((failure?.key === "small_mtu" && this.mtuRetry === unit) || PHONE_FAILURES.has(failure?.key))
     this.usePhoneTarget.hidden = !canPhone || !this.activationHandoffTarget.hidden
     const shownFailure = failure?.key === "small_mtu" && canSwitchUsb ? { ...failure, key: "small_mtu_usb" } : failure
