@@ -122,10 +122,14 @@ TrafficTable::Weight TrafficTable::weight_of(const model::AircraftObservation& o
 int TrafficTable::allocate_slot(const model::AircraftObservation& incoming, uint32_t now_s) {
     for (int i = 0; i < kMaxTargets; i++)
         if (!slots_[i].used) return i;
+    const bool incoming_expired = age_s(observation_at_s(incoming), now_s) > forget_s(incoming);
     int victim = -1;
     Weight least{};
     for (int i = 0; i < kMaxTargets; i++) {
         if (slots_[i].alarm_level != Level::None) continue;
+        if (incoming_expired && age_s(observation_at_s(slots_[i].observation), now_s) <=
+                                    forget_s(slots_[i].observation))
+            continue;
         const Weight weight = weight_of(slots_[i].observation, now_s);
         if (victim < 0 || matters_less(weight, least)) {
             victim = i;

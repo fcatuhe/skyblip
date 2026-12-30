@@ -294,3 +294,25 @@ TEST_CASE("traffic: a turn rate the sender reports is the target's turn at once"
     CHECK(table.at(index)->turn.valid);
     CHECK(table.at(index)->turn.rate_dps == -15);
 }
+
+TEST_CASE("traffic: an expired observation never evicts a live aircraft from a full table") {
+    const model::Ownship own = flying(30, 0);
+    TrafficTable table;
+    table.set_own_reference(own);
+    const auto at = [&](uint32_t address, int north_m, uint32_t at_s) {
+        model::AircraftObservation entry = target_at(own, north_m, 0, 0, 30, 0);
+        entry.address = address;
+        entry.source = model::Source::Adsb;
+        entry.received.at_s = at_s;
+        return entry;
+    };
+    for (int i = 0; i < TrafficTable::kMaxTargets; i++)
+        REQUIRE(table.update(at(0x100000u + static_cast<uint32_t>(i), 10000 + i * 100, 100), 100) >=
+                0);
+
+    const uint32_t expired_s = 100 - kAirborneTargetForgetS - 1;
+    CHECK(table.update(at(0x200000, 1000, expired_s), 100) < 0);
+    CHECK(table.find(6, 0x200000) < 0);
+    CHECK(table.find(6, 0x100000u + TrafficTable::kMaxTargets - 1) >= 0);
+    CHECK(table.count() == TrafficTable::kMaxTargets);
+}

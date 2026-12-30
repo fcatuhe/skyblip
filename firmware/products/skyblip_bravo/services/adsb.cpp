@@ -173,6 +173,7 @@ void AdsbService::fold(const events::AdsbFrame& frame, const adsb::Message& mess
                                        message.identification.callsign, now_s);
     (void)capture_.record(observation_, now_ms);
     if (!observation_.position_valid) return;
+    if (traffic::age_s(observation_.received.at_s, now_s) > traffic::forget_s(observation_)) return;
     positions_++;
     context_.state.traffic.update(observation_, now_s);
 }

@@ -211,3 +211,44 @@ TEST_CASE("bravo fold: a target forwarded late stops sounding with its own age, 
     CHECK(flight.target() == nullptr);
     CHECK(flight.go().product.alarm().announcing_level() == traffic::Level::None);
 }
+
+TEST_CASE("bravo fold: a target forwarded past its lease is not admitted into the traffic table") {
+    Flight flight;
+    flight.fly(21);
+    REQUIRE(flight.state().traffic.count() == 0);
+
+    flight.go().product.bus().peer_rx.push(
+        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":0," +
+                   level_target(12, 0, 1500) + "}"));
+    flight.tango.service().tick(flight.tango.now_ms);
+    CHECK(flight.state().traffic.count() == 0);
+    CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, kTarget) < 0);
+
+    const uint32_t now_s = flight.state().traffic_now_s(flight.tango.now_ms);
+    for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++) {
+        model::AircraftObservation entry{};
+        entry.address = 0x400000u + static_cast<uint32_t>(i);
+        entry.address_mapping_table = adsl::kAddressTableIcao;
+        entry.source = model::Source::Adsb;
+        entry.position_valid = true;
+        entry.latitude_1e7 = flight.state().own.latitude_1e7 + 2000000 + i * 10000;
+        entry.longitude_1e7 = flight.state().own.longitude_1e7;
+        entry.altitude_m = kAltitudeHaeM;
+        entry.altitude_valid = true;
+        entry.flight_state = static_cast<uint8_t>(flight::FlightState::Airborne);
+        entry.received.at_s = now_s;
+        entry.at_ms = flight.tango.now_ms;
+        REQUIRE(flight.state().traffic.update(entry, now_s) >= 0);
+    }
+    const uint32_t farthest = 0x400000u + traffic::TrafficTable::kMaxTargets - 1;
+    REQUIRE(flight.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
+
+    flight.go().product.bus().peer_rx.push(
+        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":1," +
+                   level_target(12, 0, 1500) + "}"));
+    flight.go().run(flight.tango.now_ms, flight.tango.now_ms + 200);
+
+    CHECK(flight.state().traffic.count() == traffic::TrafficTable::kMaxTargets);
+    CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
+    CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, kTarget) < 0);
+}
