@@ -5,6 +5,7 @@ import { isTurboError } from "turbo_errors"
 const CONTROLS = "a[href], button, summary, input[type=submit], [role=button], [role=tab]"
 const ORIGIN = new RegExp(`${location.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g")
 const FOREIGN_FRAME = /(?:^|[@(\s])[a-z][a-z0-9+.-]*:\/\/\S+?:\d+:\d+\)?$/i
+const INJECTED_SCRIPT_FRAME = /\bline \d+ > injectedScript\b.*:\d+:\d+\)?$/i
 const ANONYMOUS_FRAME = /(?:^|[@(\s])<anonymous>:\d+:\d+\)?$/i
 const STIMULUS_FILE = /\/stimulus(?:\.min)?(?:-[0-9a-f]+)?\.js\b/i
 const RESTRICTED_NODE = 'Permission denied to access property "nodeType"'
@@ -106,11 +107,11 @@ function otherOrigin(url) {
 }
 
 function foreignFrames(frames) {
-  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame))
+  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame) || INJECTED_SCRIPT_FRAME.test(frame))
 }
 
 function anonymousFrames(frames) {
-  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame) || ANONYMOUS_FRAME.test(frame))
+  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame) || INJECTED_SCRIPT_FRAME.test(frame) || ANONYMOUS_FRAME.test(frame))
 }
 
 function framesOf(error) {

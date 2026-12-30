@@ -21,6 +21,13 @@ class JournalTest < ApplicationSystemTestCase
       const anonError = new Error("injected error")
       anonError.stack = "Error: injected error\\n    at <anonymous>:1:12"
       dispatchEvent(new ErrorEvent("error", { message: anonError.message, filename: "<anonymous>", lineno: 1, colno: 12, error: anonError }))
+      const firefoxInjected = new ReferenceError("MtPopUpList is not defined")
+      firefoxInjected.stack = `intervalId<@${location.origin}/briefing/setup line 19 > injectedScript:1:49`
+      dispatchEvent(new ErrorEvent("error", { message: firefoxInjected.message, filename: `${location.origin}/briefing/setup`, lineno: 1, colno: 49, error: firefoxInjected }))
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: firefoxInjected }))
+      const firefoxMixed = new ReferenceError("mixed firefox site error")
+      firefoxMixed.stack = `intervalId<@${location.origin}/briefing/setup line 19 > injectedScript:1:49\\nload@${location.origin}/assets/application.js:8:3`
+      dispatchEvent(new ErrorEvent("error", { message: firefoxMixed.message, filename: `${location.origin}/assets/application.js`, lineno: 8, colno: 3, error: firefoxMixed }))
       const mixed = new TypeError("mixed site error")
       mixed.stack = `TypeError: mixed site error\\n    at <anonymous>:1:5\\n    at load (${location.origin}/assets/application.js:8:3)`
       dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: mixed }))
@@ -31,9 +38,9 @@ class JournalTest < ApplicationSystemTestCase
                                               error: new TypeError("the gauge broke") }))
     JS
 
-    assert_equal "mixed site error", journaled("browser.failed").payload["message"]
+    assert_equal "mixed firefox site error", journaled("browser.failed").payload["message"]
     assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
-    assert_equal [ "mixed site error", "the gauge broke" ], Event.where(name: "browser.failed").order(:id).map { it.payload["message"] }
+    assert_equal [ "mixed firefox site error", "mixed site error", "the gauge broke" ], Event.where(name: "browser.failed").order(:id).map { it.payload["message"] }
   end
 
   test "a Turbo request the network dropped is left out, and the site's own rejection is told" do
