@@ -405,13 +405,20 @@ test('written state reports usbLink from the UF2 protected TLV, not from the bui
   assert.equal(wired.unit.state.usbLink, true);
 });
 
-test('Meshtastic probe deasserts DTR and RTS immediately after opening the port', async () => {
+test('Meshtastic probe asserts DTR and keeps RTS low so nRF52840 CDC answers', async () => {
   const signals = [];
-  const port = new FakePort(new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7 }));
-  port.setSignals = async value => signals.push(value);
-  const { unit } = installer({ port });
+  const node = new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7, answers: false });
+  const port = new FakePort(node);
+  port.setSignals = async value => {
+    signals.push(value);
+    node.answers = Boolean(value.dataTerminalReady);
+  };
+  const { unit } = installer({ port, node });
   await unit.restart();
-  assert.deepEqual(signals, [{ dataTerminalReady: false, requestToSend: false }]);
+  assert.deepEqual(signals, [{ dataTerminalReady: true, requestToSend: false }]);
+  assert.equal(node.restarted, true);
+  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product, tag: unit.state.tag },
+    { phase: 'drive', drive: 'restarted', product: 'go', tag: 0x3f2a });
 });
 
 test('unified Installer runs identify -> confirm_board -> review -> write -> verify -> recover for esp_rom with guard held until verify', async () => {
