@@ -15,7 +15,7 @@ void AdsbService::tick(uint32_t now_ms) {
     accrue_listening();
     bus::State& state = context_.state;
     const GateChoice gate = gate_.choose(state.own, now_ms);
-    aircraft_address_ = gate_.aircraft_address(settings_.aircraft_address);
+    aircraft_address_ = gate_.aircraft_address(configured_aircraft_address_);
     state.traffic.set_own_reference(gate.own);
     state.traffic.set_aircraft_address(aircraft_address_);
     assembly_.set_own_address(aircraft_address_);
