@@ -107,6 +107,7 @@ export class SmpClient {
 
   close(error) {
     this.#largestNotification = 0;
+    this.#feed = reassemblePackets(bytes => this.#answer(bytes));
     if (this.#waiting) this.#settle(null, error);
   }
 
