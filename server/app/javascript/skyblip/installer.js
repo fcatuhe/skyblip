@@ -355,7 +355,7 @@ export class Installer {
     } catch (error) {
       return this.#set({ phase: 'idle', notice: { key: 'port_busy', detail: error.message } });
     }
-    await port.setSignals?.({ dataTerminalReady: false, requestToSend: false }).catch(() => {});
+    await port.setSignals?.({ dataTerminalReady: true, requestToSend: false }).catch(() => {});
     const link = new MeshtasticLink(port);
     let identity = null;
     try {
