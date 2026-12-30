@@ -1,0 +1,237 @@
+const MAX_STEPS: Int = 10;
+const RING_CAP: Int = 60;
+
+type Action =
+    | Idle
+    | OpenSession
+    | AppendRecord
+    | CloseSession
+
+struct State {
+    steps: Int,
+    open: Bool,
+    closing: Bool,
+    queued: Int,
+    to_flush: Int,
+    dropped: Int,
+    last_action: Action,
+    peekable: Bool,
+}
+
+impl State {
+    fn is_peekable(open: Bool, to_flush: Int, queued: Int) -> Bool {
+        queued > 0 && (open || to_flush > 0)
+    }
+
+    action init() -> State {
+        State {
+            steps: 0,
+            open: false,
+            closing: false,
+            queued: 0,
+            to_flush: 0,
+            dropped: 0,
+            last_action: Idle,
+            peekable: false,
+        }
+    }
+
+    action fill_ground(self) -> State {
+        require self.steps < MAX_STEPS && !self.open && !self.closing && self.queued < RING_CAP;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            queued: RING_CAP,
+            last_action: Idle,
+            peekable: false,
+        }
+    }
+
+    action update_ground(self) -> State {
+        require self.steps < MAX_STEPS;
+        if self.open {
+            let q = if self.queued < RING_CAP { self.queued + 1 } else { RING_CAP };
+            let d = if self.queued == RING_CAP { self.dropped + 1 } else { self.dropped };
+            State {
+                steps: self.steps + 1,
+                open: false,
+                closing: true,
+                queued: q,
+                to_flush: q,
+                dropped: d,
+                last_action: CloseSession,
+                peekable: State::is_peekable(false, q, q),
+            }
+        } else if self.closing {
+            State {
+                ..self,
+                steps: self.steps + 1,
+                last_action: Idle,
+                peekable: State::is_peekable(false, self.to_flush, self.queued),
+            }
+        } else {
+            let q = if self.queued < RING_CAP { self.queued + 1 } else { RING_CAP };
+            State {
+                ..self,
+                steps: self.steps + 1,
+                queued: q,
+                last_action: Idle,
+                peekable: false,
+            }
+        }
+    }
+
+    action update_airborne(self) -> State {
+        require self.steps < MAX_STEPS;
+        if self.closing {
+            State {
+                ..self,
+                steps: self.steps + 1,
+                last_action: Idle,
+                peekable: State::is_peekable(false, self.to_flush, self.queued),
+            }
+        } else if !self.open {
+            let q = if self.queued < RING_CAP { self.queued + 1 } else { RING_CAP };
+            State {
+                steps: self.steps + 1,
+                open: true,
+                closing: false,
+                queued: q,
+                to_flush: self.to_flush,
+                dropped: self.dropped,
+                last_action: OpenSession,
+                peekable: State::is_peekable(true, self.to_flush, q),
+            }
+        } else {
+            let q = if self.queued < RING_CAP { self.queued + 1 } else { RING_CAP };
+            let d = if self.queued == RING_CAP { self.dropped + 1 } else { self.dropped };
+            State {
+                steps: self.steps + 1,
+                open: true,
+                closing: false,
+                queued: q,
+                to_flush: self.to_flush,
+                dropped: d,
+                last_action: AppendRecord,
+                peekable: State::is_peekable(true, self.to_flush, q),
+            }
+        }
+    }
+
+    action update_unusable(self) -> State {
+        require self.steps < MAX_STEPS;
+        if self.open {
+            let tf = self.queued;
+            State {
+                ..self,
+                steps: self.steps + 1,
+                open: false,
+                closing: true,
+                to_flush: tf,
+                last_action: CloseSession,
+                peekable: State::is_peekable(false, tf, self.queued),
+            }
+        } else {
+            State {
+                ..self,
+                steps: self.steps + 1,
+                last_action: Idle,
+                peekable: State::is_peekable(false, self.to_flush, self.queued),
+            }
+        }
+    }
+
+    action commit_one(self) -> State {
+        require self.steps < MAX_STEPS && self.peekable;
+        let q = self.queued - 1;
+        let tf = if self.to_flush > 0 { self.to_flush - 1 } else { 0 };
+        let still_closing = if !self.open && tf == 0 { false } else { self.closing };
+        State {
+            ..self,
+            steps: self.steps + 1,
+            closing: still_closing,
+            queued: q,
+            to_flush: tf,
+            last_action: Idle,
+            peekable: State::is_peekable(self.open, tf, q),
+        }
+    }
+
+    action peek_probe(self) -> State {
+        require self.steps < MAX_STEPS && !self.peekable && self.closing;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            closing: false,
+            last_action: Idle,
+            peekable: false,
+        }
+    }
+
+    action reset(self) -> State {
+        require self.steps < MAX_STEPS;
+        State {
+            steps: self.steps + 1,
+            open: false,
+            closing: false,
+            queued: 0,
+            to_flush: 0,
+            dropped: self.dropped,
+            last_action: Idle,
+            peekable: false,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.fill_ground(),
+            self.update_ground(),
+            self.update_airborne(),
+            self.update_unusable(),
+            self.commit_one(),
+            self.peek_probe(),
+            self.reset(),
+        }
+    }
+
+    fn never_open_and_closing(self) -> Bool {
+        !(self.open && self.closing)
+    }
+
+    fn ground_pen_not_peekable(self) -> Bool {
+        (!self.open && !self.closing) ==> !self.peekable
+    }
+
+    fn queued_within_ring(self) -> Bool {
+        self.queued >= 0 && self.queued <= RING_CAP
+    }
+
+    fn to_flush_within_queued(self) -> Bool {
+        self.to_flush <= self.queued
+    }
+}
+
+model session_lifecycle {
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::never_open_and_closing,
+        State::ground_pen_not_peekable,
+        State::queued_within_ring,
+        State::to_flush_within_queued,
+    ];
+    deadlock = false;
+}
+
+test drive_log_session {
+    model = session_lifecycle;
+    mode = drive;
+    runtime = exec;
+    entry = "log_session_driver";
+    strategy = coverage;
+    seeds = 100;
+    steps = 10;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
