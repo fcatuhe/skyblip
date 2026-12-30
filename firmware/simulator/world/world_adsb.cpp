@@ -58,19 +58,18 @@ void Sky::squitter(const VirtualAircraft& aircraft, uint64_t from_us, uint64_t t
     const bool still = out.on_ground && aircraft.speed_mps <= 0;
     const uint8_t capability = out.on_ground ? kGroundCapability : kAirborneCapability;
     const int8_t level = out.aboard ? kAboardLevelDbm : kSquitterLevelDbm;
+    const double pressure_mm = datum.own_hae_mm + aircraft.up_m * 1000 - datum.geoid_separation_mm +
+                               datum.pressure_offset_mm;
 
     if (out.mode_s_only) {
+        const auto send_air = [&](const AdsbAir& air) {
+            adsb_sent_++;
+            if (radio.receive_air(air.chips, sizeof(air.chips), level)) adsb_heard_++;
+        };
         const Due replies = due(from_us, to_us, kModeSPeriodUs, phase % kModeSPeriodUs);
-        const double hae_mm = datum.own_hae_mm + aircraft.up_m * 1000;
-        const double pressure_mm = hae_mm - datum.geoid_separation_mm + datum.pressure_offset_mm;
         for (uint64_t reply = replies.first; reply < replies.end; reply++) {
-            const AdsbAir call = mode_s_air(adsb::all_call(aircraft.address, capability));
-            adsb_sent_++;
-            if (radio.receive_air(call.chips, sizeof(call.chips), level)) adsb_heard_++;
-            const AdsbAir alt =
-                mode_s_air(adsb::altitude_reply(aircraft.address, feet_of(pressure_mm)));
-            adsb_sent_++;
-            if (radio.receive_air(alt.chips, sizeof(alt.chips), level)) adsb_heard_++;
+            send_air(mode_s_air(adsb::all_call(aircraft.address, capability)));
+            send_air(mode_s_air(adsb::altitude_reply(aircraft.address, feet_of(pressure_mm))));
         }
         return;
     }
@@ -90,9 +89,6 @@ void Sky::squitter(const VirtualAircraft& aircraft, uint64_t from_us, uint64_t t
                                    static_cast<uint64_t>(aircraft.track_deg * 128 / 360) & 0x7F);
             send(frame, level, radio);
         } else {
-            const double hae_mm = datum.own_hae_mm + aircraft.up_m * 1000;
-            const double pressure_mm =
-                hae_mm - datum.geoid_separation_mm + datum.pressure_offset_mm;
             send(adsb::airborne_position(aircraft.address, capability, latitude, longitude, odd,
                                          feet_of(pressure_mm)),
                  level, radio);
