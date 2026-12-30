@@ -207,6 +207,7 @@ void UplinkService::defer(const events::RfEvent& event, uint64_t now_us) {
     pending_ = verdict.access == adsl::Access::Defer;
     if (pending_) {
         burst.tx_at_us = verdict.at_us;
+        rf_.abort();
         pending_ = is_ok(arm(burst));
     }
     if (!pending_) second_.next_us = last_tx_us(0) + 1;

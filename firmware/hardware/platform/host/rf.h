@@ -130,7 +130,8 @@ class Rf : public ports::Rf {
     bool joins_flying_dwell(const ports::RfPlan& plan) const {
         return plan.tx != nullptr && plan.mode == flying_plan_.mode &&
                plan.frequency_hz == flying_plan_.frequency_hz &&
-               plan.tx_at_us >= clock_.microseconds() && plan.tx_at_us < flying_plan_.end_us;
+               plan.tx_at_us >= clock_.microseconds() && plan.tx_at_us < flying_plan_.end_us &&
+               plan.end_us <= flying_plan_.end_us;
     }
 
     bool keying() const { return keyed_ > done_; }

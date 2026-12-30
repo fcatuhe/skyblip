@@ -309,3 +309,59 @@ TEST_CASE("rf: a dwell whose radio would not configure keys nothing, and says so
     while (events.pop(event)) missed = missed || event.type == events::RfEventType::Missed;
     CHECK(missed);
 }
+
+TEST_CASE("rf: a burst whose dwell runs past the flying dwell never joins the shorter dwell") {
+    models::Sx1262 chip;
+    parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
+    platform::host::Clock clock;
+    bus::Queue<events::RfEvent, 8> events;
+    platform::host::Rf rf(radio, clock, events);
+    REQUIRE(rf.begin() == Status::Ok);
+
+    const uint8_t frame[adsl::Packet::kTxBytes] = {0x72, 0x4B};
+    ports::RfPlan first{};
+    first.mode = ports::RfMode::RxOBand;
+    first.frequency_hz = adsl::kOBandHz;
+    first.start_us = 220000;
+    first.end_us = 237000;
+    first.tx = frame;
+    first.tx_bytes = sizeof(frame);
+    first.tx_at_us = 223000;
+    first.tx_last_key_us = 225000;
+    REQUIRE(rf.arm(first) == Status::Ok);
+
+    chip.rssi_dbm = -50;
+    for (uint32_t now_ms = 215; now_ms <= 222; now_ms++) {
+        clock.set_milliseconds(now_ms);
+        rf.service(now_ms);
+    }
+    events::RfEvent busy{};
+    REQUIRE(events.pop(busy));
+    REQUIRE(busy.type == events::RfEventType::Busy);
+
+    ports::RfPlan deferred = first;
+    deferred.start_us = 228000;
+    deferred.tx_at_us = 231000;
+    deferred.tx_last_key_us = 233000;
+    deferred.end_us = 245000;
+    REQUIRE(rf.arm(deferred) == Status::Ok);
+
+    chip.rssi_dbm = -110;
+    bool cut_mid_tx = false;
+    uint32_t keyed_ms = 0;
+    for (uint32_t now_ms = 223; now_ms <= 246; now_ms++) {
+        clock.set_milliseconds(now_ms);
+        rf.service(now_ms);
+        uint8_t sent[255];
+        uint8_t bytes = 0;
+        if (keyed_ms == 0 && chip.take_tx(sent, bytes)) keyed_ms = now_ms;
+        if (keyed_ms != 0 && now_ms == keyed_ms + 9) chip.signal_tx_done();
+        events::RfEvent event{};
+        while (events.pop(event)) {
+            if (event.type == events::RfEventType::Missed && keyed_ms != 0 && now_ms < keyed_ms + 9)
+                cut_mid_tx = true;
+        }
+    }
+    CHECK_FALSE(cut_mid_tx);
+    CHECK(keyed_ms == 0);
+}
