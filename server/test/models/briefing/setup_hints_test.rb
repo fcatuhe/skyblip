@@ -7,6 +7,7 @@ class Briefing::SetupHintsTest < ActiveSupport::TestCase
 
     hints = hints(product: "router", for: "../admin", channel: "nightly", intent: "erase")
     assert_equal [ nil, nil, nil, nil ], [ hints.product, hints.partner, hints.channel, hints.intent ]
+    assert_nil hints(product: "bravo", for: "go-#{"a" * 9}").partner
   end
 
   test "a station cannot pair, so its hint drops that intent" do

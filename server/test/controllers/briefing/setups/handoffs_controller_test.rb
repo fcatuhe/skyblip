@@ -42,4 +42,34 @@ class Briefing::Setups::HandoffsControllerTest < ActionDispatch::IntegrationTest
   ensure
     Ahoy.api_only = was
   end
+
+  test "rate limits setup handoff QR codes to 60 a minute with Retry-After" do
+    60.times do
+      get "/briefing/setup/handoff", params: { installed: "go", tag: "3F2A" }
+      assert_response :success
+    end
+
+    get "/briefing/setup/handoff", params: { installed: "go", tag: "3F2A" }
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+  end
+
+  test "rate limits rotating IPv6 addresses within one /56 network together" do
+    60.times do |index|
+      get "/briefing/setup/handoff", params: { installed: "go", tag: "3F2A" },
+        env: { "REMOTE_ADDR" => "2001:db8:6:#{index.to_s(16)}::1" }
+      assert_response :success
+    end
+
+    get "/briefing/setup/handoff", params: { installed: "go", tag: "3F2A" },
+      env: { "REMOTE_ADDR" => "2001:db8:6:ff::9" }
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+
+    get "/briefing/setup/handoff", params: { installed: "go", tag: "3F2A" },
+      env: { "REMOTE_ADDR" => "2001:db8:6:100::1" }
+    assert_response :success
+  end
 end

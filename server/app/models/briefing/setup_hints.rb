@@ -1,6 +1,6 @@
 class Briefing::SetupHints
   PARAMS = %i[product for channel intent installed tag build stage].freeze
-  PARTNER = /\A(?:go|bravo)-\h+\z/
+  PARTNER = /\A(?:go|bravo)-\h{1,8}\z/
   CHANNELS = %w[beta development].freeze
 
   attr_reader :product, :partner, :channel, :intent, :handoff

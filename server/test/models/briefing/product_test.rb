@@ -47,7 +47,8 @@ class Briefing::ProductTest < ActiveSupport::TestCase
       "activate-post-3f2a" => "skypost", "activate-3f2a" => "go" }.each do |slug, code|
       assert_equal code, Briefing::Product.of_slug(slug)&.code, slug
     end
-    [ "activate-bravo-3f2a", "activate-router-3f2a", "tango-3f2a", "go-", "go-00012a\nx", nil ].each { assert_nil Briefing::Product.of_slug(it), it.inspect }
+    [ "activate-bravo-3f2a", "activate-router-3f2a", "tango-3f2a", "go-", "go-00012a\nx",
+      "go-#{"a" * 9}", "bravo-#{"a" * 9}", "post-#{"a" * 9}", "activate-go-12345", nil ].each { assert_nil Briefing::Product.of_slug(it), it.inspect }
   end
 
   test "the description Briefing reads is plain JSON" do

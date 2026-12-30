@@ -45,8 +45,11 @@ class Briefing::Product
   end
 
   def slug?(slug)
-    pending = "(?:activate-)?" if requires_activation?
-    slug.to_s.match?(/\A#{pending}#{slug_prefix}-\h+\z/) || @legacy_slug&.match?(slug.to_s) || false
+    slug = slug.to_s
+    slug.match?(/\A#{slug_prefix}-\h{1,8}\z/) ||
+      (requires_activation? && slug.match?(/\Aactivate-#{slug_prefix}-\h{4}\z/)) ||
+      @legacy_slug&.match?(slug) ||
+      false
   end
 
   def as_json(*)
