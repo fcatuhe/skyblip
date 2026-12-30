@@ -1,0 +1,222 @@
+const SLOTS: Int = 4;
+
+type SlotIdx = 0..SLOTS;
+
+type Fill =
+    | Blank
+    | Torn
+    | Complete(Int)
+
+struct State {
+    slots: Map<SlotIdx, Fill>,
+    next_key: Int,
+    last_seed_key: Option<Int>,
+    last_provision_slot: Option<SlotIdx>,
+    ever_had_key: Option<Int>,
+}
+
+impl State {
+    fn highest_complete(slots: Map<SlotIdx, Fill>) -> Option<SlotIdx> {
+        let cs = {
+            i for i: SlotIdx if match slots[i] {
+                Complete(_) => true,
+                _ => false,
+            }
+        };
+        if cs.len() == 0 { None } else { Some(cs.max()) }
+    }
+
+    fn key_of_slot(slots: Map<SlotIdx, Fill>, idx: SlotIdx) -> Option<Int> {
+        match slots[idx] {
+            Complete(k) => Some(k),
+            _ => None,
+        }
+    }
+
+    fn current_key(self) -> Option<Int> {
+        match State::highest_complete(self.slots) {
+            None => None,
+            Some(i) => State::key_of_slot(self.slots, i),
+        }
+    }
+
+    fn next_blank(slots: Map<SlotIdx, Fill>) -> Option<SlotIdx> {
+        let non_blank = {i for i: SlotIdx if slots[i] != Blank};
+        if non_blank.len() == 0 {
+            Some(0)
+        } else {
+            let after = non_blank.max() + 1;
+            if after < SLOTS { Some(after) } else { None }
+        }
+    }
+
+    action init() -> State {
+        State {
+            slots: {i -> Blank for i: SlotIdx},
+            next_key: 1,
+            last_seed_key: None,
+            last_provision_slot: None,
+            ever_had_key: None,
+        }
+    }
+
+    action provision_ok(self) -> State {
+        require self.next_key <= 12;
+        match State::highest_complete(self.slots) {
+            Some(cur) => {
+                let k = State::key_of_slot(self.slots, cur);
+                State {
+                    ..self,
+                    last_seed_key: k,
+                    last_provision_slot: Some(cur),
+                    ever_had_key: if self.ever_had_key == None { k } else { self.ever_had_key },
+                }
+            }
+            None => match State::next_blank(self.slots) {
+                None => State {
+                    ..self,
+                    last_seed_key: None,
+                    last_provision_slot: None,
+                },
+                Some(idx) => {
+                    let k = self.next_key;
+                    let ns = self.slots.update(idx, Complete(k));
+                    State {
+                        slots: ns,
+                        next_key: k + 1,
+                        last_seed_key: Some(k),
+                        last_provision_slot: Some(idx),
+                        ever_had_key:
+                            if self.ever_had_key == None { Some(k) } else { self.ever_had_key },
+                    }
+                }
+            },
+        }
+    }
+
+    action provision_power_cut(self) -> State {
+        require self.next_key <= 12;
+        match State::highest_complete(self.slots) {
+            Some(cur) => {
+                let k = State::key_of_slot(self.slots, cur);
+                State {
+                    ..self,
+                    last_seed_key: k,
+                    last_provision_slot: Some(cur),
+                    ever_had_key: if self.ever_had_key == None { k } else { self.ever_had_key },
+                }
+            }
+            None => match State::next_blank(self.slots) {
+                None => State {
+                    ..self,
+                    last_seed_key: None,
+                    last_provision_slot: None,
+                },
+                Some(idx) => {
+                    let ns = self.slots.update(idx, Torn);
+                    let extra = if State::next_blank(ns) != None { 2 } else { 1 };
+                    State {
+                        ..self,
+                        slots: ns,
+                        next_key: self.next_key + extra,
+                        last_seed_key: None,
+                        last_provision_slot: None,
+                    }
+                }
+            },
+        }
+    }
+
+    action provision_write_ignored(self) -> State {
+        require self.next_key <= 12;
+        match State::highest_complete(self.slots) {
+            Some(cur) => {
+                let k = State::key_of_slot(self.slots, cur);
+                State {
+                    ..self,
+                    last_seed_key: k,
+                    last_provision_slot: Some(cur),
+                    ever_had_key: if self.ever_had_key == None { k } else { self.ever_had_key },
+                }
+            }
+            None => match State::next_blank(self.slots) {
+                None => State {
+                    ..self,
+                    last_seed_key: None,
+                    last_provision_slot: None,
+                },
+                Some(_) => State {
+                    ..self,
+                    next_key: self.next_key + 1,
+                    last_seed_key: None,
+                    last_provision_slot: None,
+                },
+            },
+        }
+    }
+
+    action foreign_slot(self, idx: SlotIdx) -> State {
+        require self.slots[idx] == Blank;
+        State {
+            ..self,
+            slots: self.slots.update(idx, Torn),
+            last_seed_key: self.current_key(),
+            last_provision_slot: None,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.provision_ok(),
+            self.provision_power_cut(),
+            self.provision_write_ignored(),
+            any i: SlotIdx {
+                self.foreign_slot(i)
+            },
+        }
+    }
+
+    fn key_is_immutable(self) -> Bool {
+        self.ever_had_key != None ==> self.current_key() == self.ever_had_key
+    }
+
+    fn provisioned_slot_is_complete(self) -> Bool {
+        match self.last_provision_slot {
+            None => true,
+            Some(i) => match self.slots[i] {
+                Complete(_) => true,
+                _ => false,
+            },
+        }
+    }
+
+    fn never_overwrites_non_blank(self, next: State) -> Bool {
+        all i: SlotIdx {
+            self.slots[i] != Blank ==> next.slots[i] == self.slots[i]
+        }
+    }
+}
+
+model uicr_faults {
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::key_is_immutable,
+        State::provisioned_slot_is_complete,
+    ];
+    step_properties = [State::never_overwrites_non_blank,];
+    deadlock = false;
+}
+
+test drive_key_slots {
+    model = uicr_faults;
+    mode = drive;
+    runtime = exec;
+    entry = "key_slots_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 25;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}

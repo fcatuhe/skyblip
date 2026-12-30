@@ -18,7 +18,7 @@ Tune tune_for(Voice voice, traffic::Level level) {
 
 Command Policy::update(const Situation& situation, uint32_t now_ms) {
     if (!situation.running || !situation.enabled) {
-        release();
+        release(now_ms);
         return emit();
     }
 
@@ -26,7 +26,7 @@ Command Policy::update(const Situation& situation, uint32_t now_ms) {
         if (voice_ != Voice::Traffic || level_ != situation.level || situation.announced)
             begin(Voice::Traffic, situation.level, now_ms);
     } else if (voice_ == Voice::Traffic) {
-        release();
+        release(now_ms);
     }
 
     if (situation.peer_lost && voice_ != Voice::Traffic)
@@ -44,18 +44,26 @@ void Policy::begin(Voice voice, traffic::Level level, uint32_t now_ms) {
     level_ = level;
     tune_ = tune_for(voice, level);
     if (tune_.count == 0) {
-        release();
+        release(now_ms);
         return;
     }
     note_index_ = 0;
     pitch_hz_ = tune_.notes[0].pitch_hz;
     if (cutting_in) {
         phase_ms_ = now_ms;
+        silenced_at_ms_ = now_ms;
+        silenced_ = true;
         phase_on_ = false;
         resting_before_tune_ = true;
     } else if (!resting_before_tune_) {
-        phase_ms_ = now_ms;
-        phase_on_ = true;
+        if (silenced_ && now_ms - silenced_at_ms_ < kReannounceRestMs) {
+            phase_ms_ = silenced_at_ms_;
+            phase_on_ = false;
+            resting_before_tune_ = true;
+        } else {
+            phase_ms_ = now_ms;
+            phase_on_ = true;
+        }
     }
 }
 
@@ -74,10 +82,12 @@ void Policy::advance(uint32_t now_ms) {
             if (now_ms - phase_ms_ < note.tone_ms) return;
             phase_ms_ += note.tone_ms;
             phase_on_ = false;
+            silenced_at_ms_ = phase_ms_;
+            silenced_ = true;
             continue;
         }
         if (note_index_ + 1 >= tune_.count) {
-            if (voice_ != Voice::Traffic) release();
+            if (voice_ != Voice::Traffic) release(now_ms);
             return;
         }
         if (now_ms - phase_ms_ < note.gap_ms) return;
@@ -88,7 +98,14 @@ void Policy::advance(uint32_t now_ms) {
     }
 }
 
-void Policy::release() {
+void Policy::release(uint32_t now_ms) {
+    if (phase_on_) {
+        silenced_at_ms_ = now_ms;
+        silenced_ = true;
+    } else if (resting_before_tune_) {
+        silenced_at_ms_ = phase_ms_;
+        silenced_ = true;
+    }
     voice_ = Voice::None;
     pitch_hz_ = 0;
     level_ = traffic::Level::None;

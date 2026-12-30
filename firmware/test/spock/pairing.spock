@@ -1,0 +1,244 @@
+type Go;
+
+const MAX_TIME: Int = 6;
+const WINDOW: Int = 2;
+
+type Heard =
+    | Pinned
+    | Committed
+    | Unpinned
+    | Asking
+    | Stranger
+    | Awaited
+
+struct State {
+    pinned: Option<Go>,
+    request_go: Option<Go>,
+    request_since: Int,
+    offer_go: Option<Go>,
+    offer_since: Int,
+    now: Int,
+    last_heard: Option<Heard>,
+    last_ok: Bool,
+}
+
+impl State {
+    fn expire(self, t: Int) -> State {
+        let req_expired = self.request_go != None && (t - self.request_since >= WINDOW);
+        let off_expired = self.offer_go != None && (t - self.offer_since >= WINDOW);
+        State {
+            ..self,
+            now: t,
+            request_go: if req_expired { None } else { self.request_go },
+            request_since: if req_expired { 0 } else { self.request_since },
+            offer_go: if off_expired { None } else { self.offer_go },
+            offer_since: if off_expired { 0 } else { self.offer_since },
+        }
+    }
+
+    action init() -> State {
+        State {
+            pinned: None,
+            request_go: None,
+            request_since: 0,
+            offer_go: None,
+            offer_since: 0,
+            now: 0,
+            last_heard: None,
+            last_ok: false,
+        }
+    }
+
+    action tick(self) -> State {
+        require self.now < MAX_TIME;
+        let s = self.expire(self.now + 1);
+        State {
+            ..s,
+            last_heard: None,
+            last_ok: true,
+        }
+    }
+
+    action hear(self, go: Go, go_paired: Bool, new_conn: Bool) -> State {
+        let s = self.expire(self.now);
+        if s.pinned == Some(go) {
+            if go_paired {
+                State {
+                    ..s,
+                    last_heard: Some(Pinned),
+                    last_ok: true,
+                }
+            } else {
+                State {
+                    ..s,
+                    pinned: None,
+                    last_heard: Some(Unpinned),
+                    last_ok: true,
+                }
+            }
+        } else {
+            let s2 = if s.offer_go == Some(go) && !go_paired && new_conn {
+                State {
+                    ..s,
+                    offer_go: None,
+                    offer_since: 0,
+                }
+            } else {
+                s
+            };
+            if s2.offer_go == Some(go) {
+                if !go_paired {
+                    State {
+                        ..s2,
+                        last_heard: Some(Awaited),
+                        last_ok: true,
+                    }
+                } else {
+                    let clear_req = s2.request_go == Some(go);
+                    State {
+                        ..s2,
+                        pinned: Some(go),
+                        offer_go: None,
+                        offer_since: 0,
+                        request_go: if clear_req { None } else { s2.request_go },
+                        request_since: if clear_req { 0 } else { s2.request_since },
+                        last_heard: Some(Committed),
+                        last_ok: true,
+                    }
+                }
+            } else {
+                let h = if go_paired { Stranger } else { Asking };
+                State {
+                    ..s2,
+                    last_heard: Some(h),
+                    last_ok: true,
+                }
+            }
+        }
+    }
+
+    action ask(self, go: Go) -> State {
+        require self.pinned != Some(go) && self.offer_go != Some(go);
+        let s = self.expire(self.now);
+        if s.request_go != None {
+            State {
+                ..s,
+                last_heard: None,
+                last_ok: false,
+            }
+        } else {
+            State {
+                ..s,
+                request_go: Some(go),
+                request_since: s.now,
+                last_heard: None,
+                last_ok: true,
+            }
+        }
+    }
+
+    action answer(self) -> State {
+        let s = self.expire(self.now);
+        match s.request_go {
+            None => State {
+                ..s,
+                last_heard: None,
+                last_ok: false,
+            },
+            Some(g) => State {
+                ..s,
+                offer_go: Some(g),
+                offer_since: s.now,
+                request_go: None,
+                request_since: 0,
+                last_heard: None,
+                last_ok: true,
+            },
+        }
+    }
+
+    action withdraw(self, go: Go) -> State {
+        if self.request_go == Some(go) {
+            State {
+                ..self,
+                request_go: None,
+                request_since: 0,
+                last_heard: None,
+                last_ok: true,
+            }
+        } else {
+            State {
+                ..self,
+                last_heard: None,
+                last_ok: false,
+            }
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.tick(),
+            any g: Go {
+                self.hear(g, false, false),
+                self.hear(g, false, true),
+                self.hear(g, true, false),
+                self.hear(g, true, true),
+                self.ask(g),
+                self.withdraw(g),
+            },
+            self.answer(),
+        }
+    }
+
+    fn windows_bounded(self) -> Bool {
+        (self.request_go != None ==> self.now - self.request_since < WINDOW)
+        && (self.offer_go != None ==> self.now - self.offer_since < WINDOW)
+    }
+
+    fn commit_requires_offer(self, next: State) -> Bool {
+        next.last_heard == Some(Committed) ==> (next.pinned != None && self.offer_go == next.pinned)
+    }
+
+    fn never_pinned_and_offered_same_go(self) -> Bool {
+        !(self.pinned != None && self.pinned == self.offer_go)
+    }
+
+    fn never_requested_and_offered_same_go(self) -> Bool {
+        !(self.request_go != None && self.request_go == self.offer_go)
+    }
+
+    fn pin_change_legitimate(self, next: State) -> Bool {
+        (self.pinned != next.pinned)
+        ==> (next.last_heard == Some(Unpinned) || next.last_heard == Some(Committed))
+    }
+}
+
+model two_gos {
+    type Go = {g1, g2};
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::windows_bounded,
+        State::never_pinned_and_offered_same_go,
+        State::never_requested_and_offered_same_go,
+    ];
+    step_properties = [
+        State::commit_requires_offer,
+        State::pin_change_legitimate,
+    ];
+    symmetry = [Go];
+    deadlock = false;
+}
+
+test drive_pairing {
+    model = two_gos;
+    mode = drive;
+    runtime = exec;
+    entry = "pairing_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}

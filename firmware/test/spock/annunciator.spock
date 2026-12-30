@@ -1,0 +1,163 @@
+const STEP_MS: Int = 30;
+const ON_CEILING_MS: Int = 450;
+const ALARM_REST_MS: Int = 90;
+
+type Voice =
+    | None
+    | FirstFix
+    | PeerLost
+    | Traffic
+
+struct State {
+    voice: Voice,
+    sounding: Bool,
+    vibrating: Bool,
+    on_ms: Int,
+    off_ms: Int,
+    had_sound: Bool,
+    last_gap_before_alarm_ms: Int,
+    enabled: Bool,
+    running: Bool,
+    level_advisory: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            voice: None,
+            sounding: false,
+            vibrating: false,
+            on_ms: 0,
+            off_ms: ALARM_REST_MS,
+            had_sound: false,
+            last_gap_before_alarm_ms: ALARM_REST_MS,
+            enabled: true,
+            running: true,
+            level_advisory: false,
+        }
+    }
+
+    action step(
+        self,
+        level_advisory: Bool,
+        announced: Bool,
+        first_fix: Bool,
+        peer_lost: Bool,
+        enabled: Bool,
+        running: Bool,
+    ) -> State {
+        let active = enabled && running;
+        let allowed_voices = if !active {
+            {None}
+        } else if level_advisory {
+            {Traffic}
+        } else if peer_lost {
+            {PeerLost}
+        } else if first_fix {
+            {PeerLost, FirstFix}
+        } else {
+            {None, FirstFix, PeerLost}
+        };
+        let next_voice = one_of(allowed_voices);
+        let allowed_sound = if !active || next_voice == None { {false} } else { {false, true} };
+        let next_sounding = one_of(allowed_sound);
+        let next_vibrating = next_sounding && next_voice == Traffic;
+        let started_sound = !self.sounding && next_sounding;
+        let next_on = if next_sounding {
+            if self.sounding { self.on_ms + STEP_MS } else { STEP_MS }
+        } else {
+            0
+        };
+        let next_off = if !next_sounding {
+            if self.sounding {
+                STEP_MS
+            } else if self.off_ms + STEP_MS >= ALARM_REST_MS {
+                ALARM_REST_MS
+            } else {
+                self.off_ms + STEP_MS
+            }
+        } else {
+            0
+        };
+        require next_on <= ON_CEILING_MS;
+        let is_alarm_onset = started_sound
+        && self.had_sound
+        && (next_voice == Traffic || next_voice == PeerLost);
+        require !is_alarm_onset || self.off_ms >= ALARM_REST_MS;
+        let gap = if is_alarm_onset { self.off_ms } else { self.last_gap_before_alarm_ms };
+        State {
+            voice: next_voice,
+            sounding: next_sounding,
+            vibrating: next_vibrating,
+            on_ms: next_on,
+            off_ms: next_off,
+            had_sound: self.had_sound || next_sounding,
+            last_gap_before_alarm_ms: gap,
+            enabled,
+            running,
+            level_advisory,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.step(false, false, false, false, true, true),
+            self.step(true, false, false, false, true, true),
+            self.step(true, true, false, false, true, true),
+            self.step(false, false, true, false, true, true),
+            self.step(false, false, false, true, true, true),
+            self.step(true, false, true, false, true, true),
+            self.step(true, false, false, true, true, true),
+            self.step(false, false, true, true, true, true),
+            self.step(true, false, false, false, false, true),
+            self.step(true, false, false, false, true, false),
+        }
+    }
+
+    fn silent_when_inactive(self) -> Bool {
+        (!self.enabled || !self.running)
+        ==> (!self.sounding && !self.vibrating && self.voice == None)
+    }
+
+    fn vibrate_iff_traffic_sounding(self) -> Bool {
+        self.vibrating == (self.sounding && self.voice == Traffic)
+    }
+
+    fn traffic_owns_voice(self) -> Bool {
+        (self.enabled && self.running && self.level_advisory) ==> self.voice == Traffic
+    }
+
+    fn continuous_on_bounded(self) -> Bool {
+        self.on_ms <= ON_CEILING_MS
+    }
+
+    fn alarm_onset_has_perceptible_gap(self) -> Bool {
+        self.last_gap_before_alarm_ms >= ALARM_REST_MS
+    }
+}
+
+model policy_invariants {
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::silent_when_inactive,
+        State::vibrate_iff_traffic_sounding,
+        State::traffic_owns_voice,
+        State::continuous_on_bounded,
+        State::alarm_onset_has_perceptible_gap,
+    ];
+    deadlock = false;
+}
+
+test drive_annunciator {
+    model = policy_invariants;
+    mode = drive;
+    runtime = exec;
+    entry = "annunciator_driver";
+    strategy = random;
+    seeds = 60;
+    steps = 35;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}

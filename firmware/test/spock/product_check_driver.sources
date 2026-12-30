@@ -1,0 +1,3 @@
+core/dfu/product_check.cpp
+core/dfu/image.cpp
+core/util/sha256.cpp

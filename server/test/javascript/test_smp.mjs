@@ -138,6 +138,22 @@ test('closing the link fails the request in flight', async () => {
   await assert.rejects(answer, /gone/);
 });
 
+test('closing the link drops a partial notification so the next reply frames cleanly', async () => {
+  const sent = [];
+  const client = new SmpClient(async bytes => sent.push(bytes));
+  const first = client.request(OP.read, GROUP.os, ID.osParams);
+  await new Promise(setImmediate);
+  const partial = reply(sent[0], { buf_size: 512 }).slice(0, 4);
+  client.receive(partial);
+  client.close(new Error('gone'));
+  await assert.rejects(first, /gone/);
+
+  const second = client.request(OP.read, GROUP.os, ID.osParams);
+  await new Promise(setImmediate);
+  client.receive(reply(sent[1], { buf_size: 1024 }));
+  assert.deepEqual(await second, { buf_size: 1024 });
+});
+
 const slicing = payload => {
   const client = new SmpClient(async bytes => {
     const answer = reply(bytes, { r: decode(bytes.subarray(HEADER_BYTES)).d });

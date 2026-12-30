@@ -127,6 +127,31 @@ jobs:
           path: ~/.cache/tla-results
           key: tla-results-server-main-${{ github.sha }}-${{ github.run_id }}
 
+  spock:
+    name: Spock models driven against server code
+    needs: changes
+    if: needs.changes.outputs.checks == 'true'
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: cache spock 0.21.0
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/spock
+          key: spock-v0.21.0-linux-arm64-ec0144b529917f64875a4a0ec9e1a4a56fe490cf6160307b74339dfcd02c7f10
+      - name: spock 0.21.0, held to its digest
+        run: |
+          mkdir -p ~/.cache/spock
+          if [ ! -x ~/.cache/spock/spock ]; then
+            curl -fsSL -o ~/.cache/spock/spock.tar.gz https://github.com/leostera/spock/releases/download/v0.21.0/spock-aarch64-unknown-linux-musl.tar.gz
+            echo "9f6770ac8f2036f5dc2661367d3854e2817a52d3cd92fa06dc5b78f63682258b  $HOME/.cache/spock/spock.tar.gz" | sha256sum -c -
+            tar -xzf ~/.cache/spock/spock.tar.gz -C ~/.cache/spock
+            rm -f ~/.cache/spock/spock.tar.gz
+          fi
+          echo "ec0144b529917f64875a4a0ec9e1a4a56fe490cf6160307b74339dfcd02c7f10  $HOME/.cache/spock/spock" | sha256sum -c -
+      - name: every Spock spec checks and drives its code
+        run: ruby ../scripts/check_spock.rb ~/.cache/spock/spock test/spock
+
   test:
     name: test
     needs: changes
@@ -213,7 +238,7 @@ jobs:
 
   deploy:
     name: deploy with Kamal
-    needs: [changes, checks, test, system-test, tla]
+    needs: [changes, checks, test, system-test, tla, spock]
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -259,7 +284,7 @@ jobs:
 
   passed:
     name: server passed
-    needs: [changes, checks, test, system-test, tla]
+    needs: [changes, checks, test, system-test, tla, spock]
     if: always()
     runs-on: ubuntu-26.04-arm
     steps:

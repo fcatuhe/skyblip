@@ -1,0 +1,133 @@
+const MAX_STEPS: Int = 12;
+
+struct State {
+    steps: Int,
+    in_flight: Bool,
+    expected_seq: Int,
+    next_seq: Int,
+    partial_buffered: Bool,
+    resolved_count: Int,
+    rejected_count: Int,
+    wrong_seq_accepted: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            steps: 0,
+            in_flight: false,
+            expected_seq: 0,
+            next_seq: 0,
+            partial_buffered: false,
+            resolved_count: 0,
+            rejected_count: 0,
+            wrong_seq_accepted: false,
+        }
+    }
+
+    action send_request(self) -> State {
+        require self.steps < MAX_STEPS && !self.in_flight;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            in_flight: true,
+            expected_seq: self.next_seq,
+            next_seq: (self.next_seq + 1) % 4,
+        }
+    }
+
+    action deliver_matching_whole(self) -> State {
+        require self.steps < MAX_STEPS && self.in_flight && !self.partial_buffered;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            in_flight: false,
+            resolved_count: self.resolved_count + 1,
+        }
+    }
+
+    action deliver_matching_split(self) -> State {
+        require self.steps < MAX_STEPS && self.in_flight && !self.partial_buffered;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            in_flight: false,
+            resolved_count: self.resolved_count + 1,
+        }
+    }
+
+    action deliver_wrong_seq(self) -> State {
+        require self.steps < MAX_STEPS && self.in_flight && !self.partial_buffered;
+        State {
+            ..self,
+            steps: self.steps + 1,
+        }
+    }
+
+    action deliver_error_rc(self) -> State {
+        require self.steps < MAX_STEPS && self.in_flight && !self.partial_buffered;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            in_flight: false,
+            rejected_count: self.rejected_count + 1,
+        }
+    }
+
+    action deliver_partial_only(self) -> State {
+        require self.steps < MAX_STEPS && self.in_flight && !self.partial_buffered;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            partial_buffered: true,
+        }
+    }
+
+    action close_link(self) -> State {
+        require self.steps < MAX_STEPS;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            in_flight: false,
+            partial_buffered: false,
+            rejected_count:
+                if self.in_flight { self.rejected_count + 1 } else { self.rejected_count },
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.send_request(),
+            self.deliver_matching_whole(),
+            self.deliver_matching_split(),
+            self.deliver_wrong_seq(),
+            self.deliver_error_rc(),
+            self.deliver_partial_only(),
+            self.close_link(),
+        }
+    }
+
+    fn wrong_seq_never_resolves(self) -> Bool {
+        !self.wrong_seq_accepted
+    }
+}
+
+model smp_protocol {
+    init = State::init;
+    next = State::next;
+    invariants = [State::wrong_seq_never_resolves,];
+    deadlock = false;
+}
+
+test drive_smp_client {
+    model = smp_protocol;
+    mode = drive;
+    runtime = node;
+    entry = "test/spock/smp_client_driver.mjs";
+    strategy = coverage;
+    seeds = 50;
+    steps = 12;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
