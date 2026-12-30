@@ -54,6 +54,11 @@ module PublishedPageAssertions
   def assert_published_page_images(page)
     css_select("img").each do |image|
       assert image["width"].present? && image["height"].present?, "#{page.url_path}: #{image.to_html}"
+      assert image.key?("alt"), "#{page.url_path}: #{image.to_html}"
+    end
+    css_select("figure img").each do |image|
+      next if image.ancestors(".article-card-visual").any?
+      assert image["alt"].present?, "#{page.url_path}: #{image.to_html}"
     end
   end
 
