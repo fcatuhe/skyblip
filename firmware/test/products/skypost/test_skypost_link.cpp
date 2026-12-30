@@ -618,6 +618,56 @@ TEST_CASE("skypost link: a finished upload keeps staging until its verdict, its 
     CHECK(rig.staging.erases == 0);
 }
 
+TEST_CASE(
+    "skypost link: a DFU request during the post-install reboot settle answers busy and keeps the "
+    "upload gate closed" *
+    doctest::test_suite("main")) {
+    TBeamRig usb;
+    usb.bring_up();
+    usb.link.raise_usb_link();
+    usb.run_ms(50);
+
+    send_config(usb, kUsbSession, kDfuRequest);
+    REQUIRE(usb.dfu.upload_allowed_published);
+    finish_upload(usb, kRequested);
+    usb.run_ms(50);
+    REQUIRE(last_reply(usb, kUsbSession) ==
+            "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"install\"}");
+    REQUIRE(usb.snapshot().update.stage == skypost::UpdateStage::Rebooting);
+    REQUIRE(usb.dfu.triggered == 0);
+    REQUIRE_FALSE(usb.dfu.upload_allowed_published);
+
+    send_config(usb, kUsbSession, kDfuRequest);
+    CHECK(last_reply(usb, kUsbSession) == config_refusal("busy"));
+    CHECK_FALSE(usb.product.link().upload_allowed());
+    CHECK_FALSE(usb.dfu.upload_allowed_published);
+    CHECK(usb.product.link().prompt() == skypost::PromptKind::None);
+
+    usb.rest(skypost::Station::kRebootSettleMs + 100);
+    CHECK(usb.dfu.triggered == 1);
+
+    TBeamRig ble;
+    ble.bring_up();
+    ble.link.raise_link(kBleSession);
+    ble.run_ms(50);
+
+    ask_for_dfu(ble);
+    approve(ble);
+    finish_upload(ble, kRequested);
+    ble.run_ms(50);
+    REQUIRE(ble.snapshot().update.stage == skypost::UpdateStage::Rebooting);
+    REQUIRE(ble.dfu.triggered == 0);
+
+    send_config(ble, kBleSession, kDfuRequest);
+    CHECK(last_reply(ble, kBleSession) == config_refusal("busy"));
+    CHECK_FALSE(ble.product.link().upload_allowed());
+    CHECK_FALSE(ble.dfu.upload_allowed_published);
+    CHECK(ble.product.link().prompt() == skypost::PromptKind::None);
+
+    ble.rest(skypost::Station::kRebootSettleMs + 100);
+    CHECK(ble.dfu.triggered == 1);
+}
+
 TEST_CASE("skypost link: an upload that finished earlier never holds staging for a later prompt") {
     TBeamRig rig;
     bring_up_with_wifi_about_to_start(rig);

@@ -16,7 +16,8 @@ CONSTANTS CHUNKS, TRUSTED, MAXQ, FLIGHTS, DROPS,
           WifiOta,                \* autonomous Wi-Fi OTA shares slot1 staging (skyPost)
           ReserveOnPrompt,        \* reserve staging atomically before showing ConfirmDfu
           CheckBusyOnWifi,        \* refuse local DFU with busy while Wi-Fi owns staging
-          ReleaseOnAbort          \* release staging on cancel, expiry, drop, or window expiry
+          ReleaseOnAbort,         \* release staging on cancel, expiry, drop, or window expiry
+          LockInstallCommit       \* refuse dfu once an install is committed and awaiting reboot
 
 VARIABLES
   \* unit
@@ -307,6 +308,28 @@ Reboot ==
   /\ stagingOwner' = "none" /\ wifiStage' = "idle"
   /\ UNCHANGED <<air, page, bounds>>
 
+\* a connected peer sends dfu during skyPost's post-install settle window (down = "park");
+\* before the fix, ConfigService::reserve_staging() returned true while stagingOwner = "local"
+\* and re-opened the upload window and MCUmgr gate (or staged a prompt) during reboot
+LateDfuRequest ==
+  /\ WifiOta /\ conn /\ down = "park" /\ unitUp
+  /\ IF pending # "none"
+       THEN Ack(FALSE, "prompt_pending") /\ UNCHANGED <<win, pending, held, owed, finished, gate, stagingOwner>>
+     ELSE IF LockInstallCommit /\ conf
+       THEN Ack(FALSE, "busy") /\ UNCHANGED <<win, pending, held, owed, finished, gate, stagingOwner>>
+     ELSE IF CheckBusyOnWifi /\ stagingOwner # "local" /\ (stagingOwner = "wifi" \/ wifiStage # "idle")
+       THEN Ack(FALSE, "busy") /\ UNCHANGED <<win, pending, held, owed, finished, gate, stagingOwner>>
+     ELSE IF TRUSTED
+       THEN /\ win' = TRUE /\ held' = FALSE /\ owed' = FALSE /\ finished' = FALSE /\ gate' = TRUE
+            /\ stagingOwner' = "local"
+            /\ Ack(TRUE, "dfu") /\ UNCHANGED pending
+       ELSE /\ pending' = "dfu"
+            /\ stagingOwner' = IF ReserveOnPrompt THEN "local" ELSE stagingOwner
+            /\ Send([k |-> "ack", ok |-> FALSE, r |-> "pending"])
+            /\ UNCHANGED <<win, held, owed, finished, gate>>
+  /\ UNCHANGED <<air, conf, down, staged, chunkAt, unitUp, wifiStage, conn, smpReq, smpResp,
+                 page, bounds>>
+
 \* a pilot's press comes after every pass, reply and chunk already under way
 FastQuiet == ~ENABLED (Publish \/ Mcumgr \/ Tick \/ OwedAnswered \/ PRecv \/ PChunkReply)
 PInstall == FastQuiet /\ PInstallAct
@@ -327,7 +350,7 @@ Next ==
   \/ PInstall \/ PChunk \/ PChunkReply \/ PTimeout \/ PRecv \/ PClosed \/ PReturn \/ PConnect \/ PNotBack
   \/ WifiStart \/ WifiVerify \/ WifiInstall \/ WifiAbort
   \/ Confirm \/ Cancel \/ PromptExpires \/ WindowExpires \/ OwedAnswered
-  \/ Publish \/ Tick \/ Mcumgr \/ TakeOff \/ Land \/ LinkDrop \/ Reboot
+  \/ Publish \/ Tick \/ Mcumgr \/ TakeOff \/ Land \/ LinkDrop \/ Reboot \/ LateDfuRequest
 
 Spec == Init /\ [][Next]_vars
 
@@ -367,5 +390,9 @@ StagingReleasedWhenIdle ==
 \* While Wi-Fi owns staging, local DFU never opens a window or stages a prompt.
 BusyRefusedForWifi ==
   (WifiOta /\ wifiStage \in {"downloading", "verifying"}) => (~win /\ pending # "dfu")
+
+\* Once an install is committed, no new DFU window, prompt or upload gate opens before reboot.
+NoUploadDuringReboot ==
+  (down = "park") => (~win /\ ~gate /\ pending # "dfu")
 
 =============================================================================
