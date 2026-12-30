@@ -439,3 +439,30 @@ TEST_CASE("annunciation: a lost Bravo is one low tone, never felt, and traffic c
     CHECK(cut.policy.voice() == Voice::Traffic);
     CHECK(cut.beeps == 1 + kAdvisoryCalls);
 }
+
+TEST_CASE("annunciation: releasing a resting traffic call keeps the rest before the next voice") {
+    Buzzer buzzer;
+    uint32_t now_ms = 1000;
+
+    Situation fix{};
+    fix.first_fix = true;
+    buzzer.apply(buzzer.policy.update(fix, now_ms), now_ms);
+    REQUIRE(buzzer.on);
+    now_ms += 30;
+
+    Situation traffic = standing(Level::Advisory);
+    traffic.peer_lost = true;
+    buzzer.apply(buzzer.policy.update(traffic, now_ms), now_ms);
+    REQUIRE_FALSE(buzzer.on);
+    now_ms += 30;
+
+    Situation lost{};
+    lost.peer_lost = true;
+    buzzer.apply(buzzer.policy.update(lost, now_ms), now_ms);
+    CHECK_FALSE(buzzer.on);
+    now_ms += kStepMs;
+
+    buzzer.run(Situation{}, now_ms, 500);
+    REQUIRE(buzzer.beeps == 2);
+    CHECK(buzzer.gap_before[1] == kReannounceRestMs);
+}

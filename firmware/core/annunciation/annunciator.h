@@ -150,7 +150,7 @@ class Policy {
    private:
     void begin(Voice voice, traffic::Level level, uint32_t now_ms);
     void advance(uint32_t now_ms);
-    void release();
+    void release(uint32_t now_ms);
     Command emit();
 
     Tune tune_{};
@@ -160,8 +160,10 @@ class Policy {
     traffic::Level level_{traffic::Level::None};
     uint8_t note_index_{0};
     uint32_t phase_ms_{0};
+    uint32_t silenced_at_ms_{0};
     bool phase_on_{false};
     bool resting_before_tune_{false};
+    bool silenced_{false};
     bool commanded_sounding_{false};
     bool commanded_vibrating_{false};
 };
