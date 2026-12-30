@@ -30,12 +30,12 @@ updated_on: "2026-12-30"
   <p>Go sendet Ihre Position weiterhin nur per ADS&#8209;L. Verbinden Sie Ihre Navigations-App mit Go, um den gesamten Verkehr zu sehen. Bravo belegt eine Bluetooth-Verbindung am Go. Zwei bleiben für Ihre Geräte frei.</p>
   <div class="feature">
     <div>
-      <h3 id="nearby">NEARBY: alle Quellen in einer Liste</h3>
-      <p>Gekoppelt mit Bravo ergänzt die Liste NEARBY eine Zeile für Akku, Satelliten und Verkehr von Bravo und zeigt ADS&#8209;B-Luftfahrzeuge (<span class="mono">B</span>) neben ADS&#8209;L (<span class="mono">L</span>), Bodenrelais (<span class="mono">U</span>) und FLARM (<span class="mono">F</span>). Warnungen stehen zuerst, danach Luftfahrzeuge nahe Ihrer Höhe.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Die Liste NEARBY lesen", anchor: "nearby" %> <small>(Aus der Anleitung »Radar und Verkehr«)</small></p>
+      <h3 id="nearby">Verkehrsliste: alle Quellen in einer Liste</h3>
+      <p>Gekoppelt mit Bravo ergänzt die Verkehrsliste eine Zeile für Akku, Satelliten und Verkehr von Bravo und zeigt ADS&#8209;B-Luftfahrzeuge (<span class="mono">B</span>) neben ADS&#8209;L (<span class="mono">L</span>), Bodenrelais (<span class="mono">U</span>) und FLARM (<span class="mono">F</span>). Warnungen stehen zuerst, danach Luftfahrzeuge nahe Ihrer Höhe.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Die Verkehrsliste lesen", anchor: "nearby" %> <small>(Aus der Anleitung »Radar und Verkehr«)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-tango.png", alt: "Die Ansicht NEARBY eines Tango: Zeilen für Go (93%, 9 Satelliten, 4 Luftfahrzeuge) und Bravo (77%, 14 Satelliten, 2 Luftfahrzeuge), darunter sechs Luftfahrzeuge aus ADS-B (B), ADS-L (L), Bodenrelais (U) und FLARM (F), fünf mit Rufzeichen und eines mit Hex-Adresse." %>
+      <%= screen_image_tag "nearby-tango.png", alt: "Die Verkehrsliste eines Tango: Zeilen für Go (93%, 9 Satelliten, 4 Luftfahrzeuge) und Bravo (77%, 14 Satelliten, 2 Luftfahrzeuge), darunter sechs Luftfahrzeuge aus ADS-B (B), ADS-L (L), Bodenrelais (U) und FLARM (F), fünf mit Rufzeichen und eines mit Hex-Adresse." %>
     </figure>
   </div>
 </section>
@@ -43,7 +43,7 @@ updated_on: "2026-12-30"
 <section id="alarm" class="band">
   <h2 class="section-title">Das Display zeigt, <span class="highlight">wohin Sie schauen sollten</span></h2>
   <p>Bei einer Warnung blinkt der entsprechende Bereich auf dem Display des Go in Richtung des Verkehrs. Verliert Go die Verbindung zu Bravo, steht rechts oben auf dem Display <strong>B NO LINK</strong>. Go zeigt weiterhin ADS&#8209;L- und FLARM-Verkehr. Bravo empfängt weiterhin ADS&#8209;B-Verkehr und warnt eigenständig. Schalten Sie eine Warnung an dem Gerät stumm, das sie ausgibt.</p>
-  <p>Verliert Go seine eigene GPS-Position, während Bravo eine hat, zeigen Radar und Nearby-Liste den Verkehr weiter um die Position von Bravo, und im Radar steht <strong>NO FIX / BRAVO GPS</strong>. Go warnt nicht und sendet nichts, bis seine eigene Position zurück ist.</p>
+  <p>Verliert Go seine eigene GPS-Position, während Bravo eine hat, zeigen Radar und Verkehrsliste den Verkehr weiter um die Position von Bravo, und im Radar steht <strong>NO FIX / BRAVO GPS</strong>. Go warnt nicht und sendet nichts, bis seine eigene Position zurück ist.</p>
   <p>Tango ist eine nicht zugelassene Hilfe für die Luftraumbeobachtung. Halten Sie auch bei leerem Display Ausschau.</p>
 </section>
 

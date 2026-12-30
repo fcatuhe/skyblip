@@ -30,12 +30,12 @@ updated_on: "2026-12-30"
   <p>Go fortsätter sända din position enbart i ADS&#8209;L. Anslut din navigeringsapp till Go för att se den samlade trafiken. Bravo använder en Bluetooth-anslutning på Go. Det lämnar två kvar för dina enheter.</p>
   <div class="feature">
     <div>
-      <h3 id="nearby">Nearby: alla källor i en och samma lista</h3>
-      <p>Ihopparad med Bravo lägger listan Nearby till en rad för Bravos batteri, satelliter och trafik och visar ADS&#8209;B-luftfartyg (<span class="mono">B</span>) tillsammans med ADS&#8209;L (<span class="mono">L</span>), markstationer (<span class="mono">U</span>) och FLARM (<span class="mono">F</span>). Varningar visas först, sedan luftfartyg nära din höjd.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av listan Nearby", anchor: "nearby" %> <small>(Från guiden "Radar och trafik")</small></p>
+      <h3 id="nearby">Trafik i närheten: alla källor i en och samma lista</h3>
+      <p>Ihopparad med Bravo lägger listan Trafik i närheten till en rad för Bravos batteri, satelliter och trafik och visar ADS&#8209;B-luftfartyg (<span class="mono">B</span>) tillsammans med ADS&#8209;L (<span class="mono">L</span>), markstationer (<span class="mono">U</span>) och FLARM (<span class="mono">F</span>). Varningar visas först, sedan luftfartyg nära din höjd.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av listan Trafik i närheten", anchor: "nearby" %> <small>(Från guiden "Radar och trafik")</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-tango.png", alt: "Tangos Nearby-skärm: rader för Go (93 %, 9 satelliter, 4 luftfartyg) och Bravo (77 %, 14 satelliter, 2 luftfartyg), följt av sex luftfartyg från ADS-B (B), ADS-L (L), markstation (U) och FLARM (F), fem med anropssignal och ett med hexadress." %>
+      <%= screen_image_tag "nearby-tango.png", alt: "Tangos skärm Trafik i närheten: rader för Go (93 %, 9 satelliter, 4 luftfartyg) och Bravo (77 %, 14 satelliter, 2 luftfartyg), följt av sex luftfartyg från ADS-B (B), ADS-L (L), markstation (U) och FLARM (F), fem med anropssignal och ett med hexadress." %>
     </figure>
   </div>
 </section>
@@ -43,7 +43,7 @@ updated_on: "2026-12-30"
 <section id="alarm" class="band">
   <h2 class="section-title">Skärmen visar <span class="highlight">vart du ska titta</span></h2>
   <p>När en varning utlöses blinkar en del av Gos skärm i riktning mot trafiken. Om Go tappar kontakten med Bravo visar den <strong>B NO LINK</strong> uppe till höger på skärmen. Go fortsätter visa ADS&#8209;L- och FLARM-trafik. Bravo fortsätter ta emot ADS&#8209;B-trafik och varnar på egen hand. Tysta en varning på den enhet som rapporterar den.</p>
-  <p>Om Go tappar sin egen GPS-position medan Bravo har en fortsätter radarn och NEARBY-listan att visa trafik runt Bravos position, och radarn visar <strong>NO FIX / BRAVO GPS</strong>. Go ger ingen varning och sänder ingenting förrän dess egen position är tillbaka.</p>
+  <p>Om Go tappar sin egen GPS-position medan Bravo har en fortsätter radarn och listan Trafik i närheten att visa trafik runt Bravos position, och radarn visar <strong>NO FIX / BRAVO GPS</strong>. Go ger ingen varning och sänder ingenting förrän dess egen position är tillbaka.</p>
   <p>Tango är ett ocertifierat hjälpmedel för visuell utkik. Fortsätt titta ut, även när skärmen är tom.</p>
 </section>
 

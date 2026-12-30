@@ -32,7 +32,7 @@ es:
     screen: "Pantalla:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Tráfico cercano"
       6-pack: "Seis instrumentos"
       g meter: "Medidor de carga"
       status: "Estado"

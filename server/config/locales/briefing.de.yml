@@ -85,7 +85,7 @@ de:
         all: "Alle"
         to_scale: "Maßstäblich"
       mode_s: "Mode S"
-      mode_s_hint: "Zeigt die Höhe von Mode-S-Verkehr auf dem Radar und der Seite für nahen Verkehr des Go. Eine kompatible Navigations-App empfängt diesen Verkehr auch bei ausgeschalteter Einstellung."
+      mode_s_hint: "Zeigt die Höhe von Mode-S-Verkehr auf dem Radar und in der Verkehrsliste des Go. Eine kompatible Navigations-App empfängt diesen Verkehr auch bei ausgeschalteter Einstellung."
       aircraft: Luftfahrzeug
       units: Einheiten
       unit_names:

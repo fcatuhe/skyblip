@@ -32,7 +32,7 @@ sv:
     screen: "Skärm:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Trafik i närheten"
       6-pack: "Sex instrument"
       g meter: "G-mätare"
       status: "Status"

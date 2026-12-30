@@ -32,7 +32,7 @@ it:
     screen: "Schermata:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Traffico vicino"
       6-pack: "Sei strumenti"
       g meter: "Accelerometro"
       status: "Stato"

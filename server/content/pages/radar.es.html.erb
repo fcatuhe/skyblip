@@ -2,17 +2,17 @@
 title: "Radar de tráfico ADS-L y FLARM y alertas"
 slug: radar
 nav_title: "Radar"
-description: "Lee los símbolos y la lista NEARBY de skyBlip Go. Entiende las alertas dentro de 3 km y 300 m y cómo PLOT ALL muestra el tráfico lejano."
+description: "Lee los símbolos y la lista de tráfico cercano de skyBlip Go. Entiende las alertas dentro de 3 km y 300 m y cómo PLOT ALL muestra el tráfico lejano."
 parent: guides
 share_image: radar
-updated_on: "2026-12-07"
+updated_on: "2026-12-30"
 ---
 
 <section>
   <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
-  <h1>Lee el radar, la alerta y la lista NEARBY.</h1>
+  <h1>Lee el radar, la alerta y la lista de tráfico cercano.</h1>
   <p class="lede">
-    El radar es la pantalla que dejas abierta en skyBlip Go. Aquí puedes ver cómo interpretar sus símbolos, la lista NEARBY y la alerta.
+    El radar es la pantalla que dejas abierta en skyBlip Go. Aquí puedes ver cómo interpretar sus símbolos, la lista de tráfico cercano y la alerta.
   </p>
 </section>
 
@@ -153,9 +153,9 @@ updated_on: "2026-12-07"
 
   <div class="feature">
     <div>
-      <h3 id="nearby">La lista NEARBY <span class="highlight">con el tráfico de tu altura primero</span>.</h3>
+      <h3 id="nearby">Tráfico cercano <span class="highlight">con el tráfico de tu altura primero</span>.</h3>
       <p>
-        El radar te indica dónde mirar. La lista NEARBY identifica las aeronaves con posición conocida. Cada fila muestra el indicativo de la aeronave o su dirección de radio si no transmite un indicativo. También muestra la distancia horizontal y la diferencia de altitud respecto a ti. Dos guiones sustituyen esa diferencia si la aeronave no envía su altitud. La dirección de radio aparece en letra pequeña para distinguirla del indicativo.
+        El radar te indica dónde mirar. La lista de tráfico cercano (<span class="mono">NEARBY</span> en su menú) identifica las aeronaves con posición conocida. Cada fila muestra el indicativo de la aeronave o su dirección de radio si no transmite un indicativo. También muestra la distancia horizontal y la diferencia de altitud respecto a ti. Dos guiones sustituyen esa diferencia si la aeronave no envía su altitud. La dirección de radio aparece en letra pequeña para distinguirla del indicativo.
       </p>
       <p>
         Sobre la lista, una fila indica el estado del Go y otra el de un Bravo emparejado. Cada una muestra la batería, el número de satélites usados para calcular la posición y el número de aeronaves recibidas por radio. Si un dispositivo no tiene posición o no funciona, un mensaje sustituye los datos de satélites y tráfico: <span class="mono">GPS OFF</span>,
@@ -174,8 +174,8 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "Pantalla NEARBY: una fila para el Go con la batería al 93 %, 9 satélites y 6 aeronaves recibidas. Debajo hay seis aeronaves, primero las que están a tu altura, con la letra de la fuente (ADS-L, repetidor de tierra o FLARM), el indicativo o la dirección en letra pequeña, la distancia horizontal y la altitud relativa" %>
-      <figcaption>NEARBY</figcaption>
+      <%= screen_image_tag "nearby.png", alt: "Pantalla Tráfico cercano: una fila para el Go con la batería al 93 %, 9 satélites y 6 aeronaves recibidas. Debajo hay seis aeronaves, primero las que están a tu altura, con la letra de la fuente (ADS-L, repetidor de tierra o FLARM), el indicativo o la dirección en letra pequeña, la distancia horizontal y la altitud relativa" %>
+      <figcaption>Tráfico cercano</figcaption>
     </figure>
   </div>
   <div class="feature">

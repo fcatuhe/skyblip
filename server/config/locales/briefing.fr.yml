@@ -85,7 +85,7 @@ fr:
         all: "Tout"
         to_scale: "À l\u2019échelle"
       mode_s: "Mode S"
-      mode_s_hint: "Affiche l\u2019altitude du trafic Mode S sur le radar et la page des proches du Go. Une application de navigation compatible reçoit aussi ce trafic quand ce réglage est désactivé."
+      mode_s_hint: "Affiche l\u2019altitude du trafic Mode S sur le radar et la page du trafic proche du Go. Une application de navigation compatible reçoit aussi ce trafic quand ce réglage est désactivé."
       aircraft: "Aéronef"
       units: "Unités"
       unit_names:

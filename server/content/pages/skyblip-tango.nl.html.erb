@@ -30,12 +30,12 @@ updated_on: "2026-12-30"
   <p>De Go blijft je positie alleen in ADS&#8209;L uitzenden. Verbind je navigatie-app met de Go om het gecombineerde verkeer te zien. Bravo gebruikt één Bluetooth-verbinding op de Go. Er blijven er dus twee over voor je eigen apparaten.</p>
   <div class="feature">
     <div>
-      <h3 id="nearby">Dichtbij: elke bron in één lijst</h3>
-      <p>Gekoppeld met Bravo voegt de lijst Dichtbij een regel toe voor de accu, satellieten en het verkeer van Bravo, en toont ADS&#8209;B-toestellen (<span class="mono">B</span>) naast ADS&#8209;L (<span class="mono">L</span>), grondstations (<span class="mono">U</span>) en FLARM (<span class="mono">F</span>). Waarschuwingen staan bovenaan, gevolgd door toestellen rond jouw hoogte.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lees de lijst Dichtbij", anchor: "nearby" %> <small>(Uit de handleiding &quot;Radar en verkeer&quot;)</small></p>
+      <h3 id="nearby">Verkeer dichtbij: elke bron in één lijst</h3>
+      <p>Gekoppeld met Bravo voegt de lijst Verkeer dichtbij een regel toe voor de accu, satellieten en het verkeer van Bravo, en toont ADS&#8209;B-toestellen (<span class="mono">B</span>) naast ADS&#8209;L (<span class="mono">L</span>), grondstations (<span class="mono">U</span>) en FLARM (<span class="mono">F</span>). Waarschuwingen staan bovenaan, gevolgd door toestellen rond jouw hoogte.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lees de lijst Verkeer dichtbij", anchor: "nearby" %> <small>(Uit de handleiding &quot;Radar en verkeer&quot;)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-tango.png", alt: "Het scherm Dichtbij van de Tango: regels voor Go (93%, 9 satellieten, 4 toestellen) en Bravo (77%, 14 satellieten, 2 toestellen), daarna zes luchtvaartuigen uit ADS-B (B), ADS-L (L), grondstation (U) en FLARM (F), vijf met roepnaam en één met hex-adres." %>
+      <%= screen_image_tag "nearby-tango.png", alt: "Het scherm Verkeer dichtbij van de Tango: regels voor Go (93%, 9 satellieten, 4 toestellen) en Bravo (77%, 14 satellieten, 2 toestellen), daarna zes luchtvaartuigen uit ADS-B (B), ADS-L (L), grondstation (U) en FLARM (F), vijf met roepnaam en één met hex-adres." %>
     </figure>
   </div>
 </section>
@@ -43,7 +43,7 @@ updated_on: "2026-12-30"
 <section id="alarm" class="band">
   <h2 class="section-title">Het scherm laat zien <span class="highlight">waar je moet kijken</span></h2>
   <p>Wanneer een waarschuwing afgaat, knippert een deel van het scherm van de Go in de richting van het verkeer. Verliest de Go de verbinding met Bravo, dan toont hij rechtsboven op het scherm <strong>B NO LINK</strong>. De Go blijft ADS&#8209;L- en FLARM-verkeer tonen. Bravo blijft ADS&#8209;B-verkeer ontvangen en waarschuwt zelfstandig. Om een waarschuwing stil te zetten, gebruik je het apparaat dat hem geeft.</p>
-  <p>Verliest de Go zijn eigen GPS-positie terwijl Bravo er wel een heeft, dan blijven de radar en de lijst NEARBY verkeer rond de positie van Bravo tonen, en staat er op de radar <strong>NO FIX / BRAVO GPS</strong>. De Go geeft geen waarschuwingen en zendt niets uit tot zijn eigen positie terug is.</p>
+  <p>Verliest de Go zijn eigen GPS-positie terwijl Bravo er wel een heeft, dan blijven de radar en de lijst Verkeer dichtbij verkeer rond de positie van Bravo tonen, en staat er op de radar <strong>NO FIX / BRAVO GPS</strong>. De Go geeft geen waarschuwingen en zendt niets uit tot zijn eigen positie terug is.</p>
   <p>Tango is een niet-gecertificeerd hulpmiddel bij het visueel uitkijken. Blijf naar buiten kijken, ook als het scherm leeg is.</p>
 </section>
 

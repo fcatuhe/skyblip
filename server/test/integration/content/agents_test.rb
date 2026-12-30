@@ -118,7 +118,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "noindex", response.headers["X-Robots-Tag"]
-    assert_includes response.body, "Source: https://skyblip.eu/radar\n\n[Guides](https://skyblip.eu/guides.md)\n\n# Read the radar, alarm and Nearby list."
+    assert_includes response.body, "Source: https://skyblip.eu/radar\n\n[Guides](https://skyblip.eu/guides.md)\n\n# Read the radar, alarm and nearby traffic list."
     assert_includes response.body, "Source: https://skyblip.eu/easa/ads-l/nmea\n"
     assert_not_includes response.body, "Source: https://skyblip.eu/legal-notice"
     assert_not_includes response.body, "Source: https://skyblip.eu/fr"

@@ -30,12 +30,12 @@ updated_on: "2026-12-30"
   <p>El Go sigue transmitiendo tu posición solo en ADS&#8209;L. Conecta tu aplicación de navegación al Go para ver todo el tráfico. Bravo ocupa una conexión Bluetooth del Go. Te quedan dos para tus dispositivos.</p>
   <div class="feature">
     <div>
-      <h3 id="nearby">NEARBY: todas las fuentes en una misma lista</h3>
-      <p>Emparejado con Bravo, la lista NEARBY añade una fila para la batería, los satélites y el tráfico de Bravo, y muestra aeronaves ADS&#8209;B (<span class="mono">B</span>) junto a ADS&#8209;L (<span class="mono">L</span>), repetidores de tierra (<span class="mono">U</span>) y FLARM (<span class="mono">F</span>). Las alertas aparecen primero y luego las aeronaves próximas a tu altitud.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Lee la lista NEARBY", anchor: "nearby" %> <small>(De la guía «Radar y tráfico»)</small></p>
+      <h3 id="nearby">Tráfico cercano: todas las fuentes en una misma lista</h3>
+      <p>Emparejado con Bravo, la lista de tráfico cercano añade una fila para la batería, los satélites y el tráfico de Bravo, y muestra aeronaves ADS&#8209;B (<span class="mono">B</span>) junto a ADS&#8209;L (<span class="mono">L</span>), repetidores de tierra (<span class="mono">U</span>) y FLARM (<span class="mono">F</span>). Las alertas aparecen primero y luego las aeronaves próximas a tu altitud.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lee la lista de tráfico cercano", anchor: "nearby" %> <small>(De la guía «Radar y tráfico»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-tango.png", alt: "Pantalla NEARBY de un Tango: filas para Go (93 %, 9 satélites, 4 aeronaves) y Bravo (77 %, 14 satélites, 2 aeronaves), y seis aeronaves de ADS-B (B), ADS-L (L), repetidor de tierra (U) y FLARM (F), cinco con indicativo y una con su dirección hexadecimal." %>
+      <%= screen_image_tag "nearby-tango.png", alt: "Pantalla Tráfico cercano de un Tango: filas para Go (93 %, 9 satélites, 4 aeronaves) y Bravo (77 %, 14 satélites, 2 aeronaves), y seis aeronaves de ADS-B (B), ADS-L (L), repetidor de tierra (U) y FLARM (F), cinco con indicativo y una con su dirección hexadecimal." %>
     </figure>
   </div>
 </section>
@@ -43,7 +43,7 @@ updated_on: "2026-12-30"
 <section id="alarm" class="band">
   <h2 class="section-title">La pantalla te indica <span class="highlight">dónde mirar</span></h2>
   <p>Cuando se activa una alerta, un sector de la pantalla del Go parpadea del lado del tráfico. Si el Go pierde la conexión con Bravo, muestra <strong>B NO LINK</strong> en la parte superior derecha de la pantalla. El Go sigue mostrando tráfico ADS&#8209;L y FLARM. Bravo sigue recibiendo tráfico ADS&#8209;B y avisando por su cuenta. Para silenciar una alerta, usa el dispositivo que la está dando.</p>
-  <p>Si el Go pierde su propia posición GPS mientras Bravo tiene una, el radar y la lista Nearby siguen mostrando el tráfico alrededor de la posición de Bravo, y el radar muestra <strong>NO FIX / BRAVO GPS</strong>. El Go no da alertas ni transmite nada hasta que vuelve su propia posición.</p>
+  <p>Si el Go pierde su propia posición GPS mientras Bravo tiene una, el radar y la lista de tráfico cercano siguen mostrando el tráfico alrededor de la posición de Bravo, y el radar muestra <strong>NO FIX / BRAVO GPS</strong>. El Go no da alertas ni transmite nada hasta que vuelve su propia posición.</p>
   <p>Tango es una ayuda no certificada para la vigilancia visual. Sigue mirando al exterior aunque no aparezca nada en la pantalla.</p>
 </section>
 

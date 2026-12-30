@@ -32,7 +32,7 @@ pl:
     screen: "Ekran:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Ruch w pobliżu"
       6-pack: "6 przyrządów"
       g meter: "G-metr"
       status: "Status"

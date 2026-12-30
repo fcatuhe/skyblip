@@ -30,12 +30,12 @@ updated_on: "2026-12-30"
   <p>Go still transmits your position in ADS&#8209;L only. Connect your navigation app to Go to see the combined traffic. Bravo uses one Bluetooth connection on Go. That leaves two for your devices.</p>
   <div class="feature">
     <div>
-      <h3 id="nearby">Nearby: every source on one list</h3>
-      <p>Paired with Bravo, the Nearby list adds a row for Bravo&rsquo;s battery, satellites and traffic count, and shows ADS&#8209;B aircraft (<span class="mono">B</span>) alongside ADS&#8209;L (<span class="mono">L</span>), ground relays (<span class="mono">U</span>) and FLARM (<span class="mono">F</span>). Alerts come first, then aircraft near your altitude.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Read the Nearby list", anchor: "nearby" %> <small>(From the guide &quot;Radar and traffic&quot;)</small></p>
+      <h3 id="nearby">Nearby traffic: every source on one list</h3>
+      <p>Paired with Bravo, the nearby traffic list adds a row for Bravo&rsquo;s battery, satellites and traffic count, and shows ADS&#8209;B aircraft (<span class="mono">B</span>) alongside ADS&#8209;L (<span class="mono">L</span>), ground relays (<span class="mono">U</span>) and FLARM (<span class="mono">F</span>). Alerts come first, then aircraft near your altitude.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Read the nearby traffic list", anchor: "nearby" %> <small>(From the guide &quot;Radar and traffic&quot;)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-tango.png", alt: "The Tango Nearby screen: rows for Go (93%, 9 satellites, 4 aircraft) and Bravo (77%, 14 satellites, 2 aircraft), then six aircraft across ADS-B (B), ADS-L (L), ground relay (U) and FLARM (F), five with callsigns and one with its hex address." %>
+      <%= screen_image_tag "nearby-tango.png", alt: "The Tango Nearby traffic screen: rows for Go (93%, 9 satellites, 4 aircraft) and Bravo (77%, 14 satellites, 2 aircraft), then six aircraft across ADS-B (B), ADS-L (L), ground relay (U) and FLARM (F), five with callsigns and one with its hex address." %>
     </figure>
   </div>
 </section>
@@ -43,7 +43,7 @@ updated_on: "2026-12-30"
 <section id="alarm" class="band">
   <h2 class="section-title">The screen shows you <span class="highlight">where to look</span></h2>
   <p>When an alert triggers, part of Go&rsquo;s screen flashes in the direction of the traffic. If Go loses its link to Bravo, it shows <strong>B NO LINK</strong> at the top right of the screen. Go still shows ADS&#8209;L and FLARM traffic. Bravo still receives ADS&#8209;B traffic and alerts on its own. To silence an alert, use the device reporting it.</p>
-  <p>If Go loses its own GPS position while Bravo has one, the radar and the Nearby list keep showing traffic around Bravo&rsquo;s position, and the radar shows <strong>NO FIX / BRAVO GPS</strong>. Go raises no alert and transmits nothing until its own position returns.</p>
+  <p>If Go loses its own GPS position while Bravo has one, the radar and the nearby traffic list keep showing traffic around Bravo&rsquo;s position, and the radar shows <strong>NO FIX / BRAVO GPS</strong>. Go raises no alert and transmits nothing until its own position returns.</p>
   <p>Tango is an uncertified aid to visual lookout. Keep looking outside, even when the screen is empty.</p>
 </section>
 

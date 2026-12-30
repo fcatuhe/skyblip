@@ -2,17 +2,17 @@
 title: "Trafikradar och varningar för ADS-L och FLARM"
 nav_title: Radar
 slug: radar
-description: "Läs av radar, symboler och NEARBY-listan på skyBlip Go. Varningar gäller inom 3 km och 300 m. PLOT ALL visar även avlägsen trafik."
+description: "Läs av radar, symboler och listan Trafik i närheten på skyBlip Go. Varningar gäller inom 3 km och 300 m. PLOT ALL visar även avlägsen trafik."
 parent: guides
 share_image: radar
-updated_on: "2026-12-07"
+updated_on: "2026-12-30"
 ---
 
 <section>
   <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
-  <h1>Läs av radarn, varningen och NEARBY-listan.</h1>
+  <h1>Läs av radarn, varningen och listan Trafik i närheten.</h1>
   <p class="lede">
-    Radarn är den sida du låter skyBlip Go stå på. Här ser du hur du läser symbolerna, NEARBY-listan och varningen.
+    Radarn är den sida du låter skyBlip Go stå på. Här ser du hur du läser symbolerna, listan Trafik i närheten och varningen.
   </p>
 </section>
 
@@ -161,9 +161,9 @@ updated_on: "2026-12-07"
 
   <div class="feature">
     <div>
-      <h3 id="nearby">NEARBY-listan, <span class="highlight">de på din höjd först</span>.</h3>
+      <h3 id="nearby">Trafik i närheten, <span class="highlight">de på din höjd först</span>.</h3>
       <p>
-        Radarn visar vart du ska titta. NEARBY-listan identifierar luftfartyg med känd position, ett per rad. Varje rad visar luftfartygets anropssignal, eller dess radioadress om det inte sänder någon anropssignal. Den visar också det horisontella avståndet mellan er och luftfartygets höjd i förhållande till dig. Två streck ersätter höjdskillnaden om luftfartyget inte sänder någon höjd. Radioadressen visas med mindre stil för att skilja den från en anropssignal.
+        Radarn visar vart du ska titta. Listan Trafik i närheten (<span class="mono">NEARBY</span> i menyn) identifierar luftfartyg med känd position, ett per rad. Varje rad visar luftfartygets anropssignal, eller dess radioadress om det inte sänder någon anropssignal. Den visar också det horisontella avståndet mellan er och luftfartygets höjd i förhållande till dig. Två streck ersätter höjdskillnaden om luftfartyget inte sänder någon höjd. Radioadressen visas med mindre stil för att skilja den från en anropssignal.
       </p>
       <p>
         Ovanför listan visar en rad status för Go och en annan för en parkopplad Bravo. Varje rad anger batteristatus, antalet satelliter som används för att beräkna positionen och antalet mottagna luftfartyg. När en enhet saknar position eller inte fungerar ersätter ett meddelande antalet satelliter och luftfartyg: <span class="mono">GPS OFF</span>,
@@ -183,8 +183,8 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "NEARBY-sidan: en rad för Go med 93 % batteri, 9 satelliter och 6 mottagna luftfartyg, följt av sex luftfartyg med dem på din höjd först, vart och ett med en bokstav för källan (ADS-L, markstation eller FLARM), anropssignal eller radioadress i mindre stil, horisontellt avstånd och relativ höjd" %>
-      <figcaption>NEARBY</figcaption>
+      <%= screen_image_tag "nearby.png", alt: "Sidan Trafik i närheten: en rad för Go med 93 % batteri, 9 satelliter och 6 mottagna luftfartyg, följt av sex luftfartyg med dem på din höjd först, vart och ett med en bokstav för källan (ADS-L, markstation eller FLARM), anropssignal eller radioadress i mindre stil, horisontellt avstånd och relativ höjd" %>
+      <figcaption>Trafik i närheten</figcaption>
     </figure>
   </div>
   <div class="feature">

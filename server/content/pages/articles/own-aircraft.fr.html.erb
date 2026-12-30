@@ -40,7 +40,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <h2 class="kicker">Ce que change un appui</h2>
   <h3>Tant que cette adresse est enregistrée, elle ne compte plus comme du trafic.</h3>
   <ul>
-    <li><strong>Le Go masque l&rsquo;adresse de votre avion.</strong> Elle disparaît du radar, des alertes et de la liste des aéronefs proches. Peu importe la source&nbsp;: Bravo, une station sol, un FLARM ou un équipement ADS&#8209;L qui émet cette même adresse.</li>
+    <li><strong>Le Go masque l&rsquo;adresse de votre avion.</strong> Elle disparaît du radar, des alertes et de la liste du trafic proche. Peu importe la source&nbsp;: Bravo, une station sol, un FLARM ou un équipement ADS&#8209;L qui émet cette même adresse.</li>
     <li><strong>Le Go émet son ADS&#8209;L sous la même adresse OACI.</strong> C&rsquo;est ce que demande le paragraphe F.2.3 de la norme ADS&#8209;L pour un aéronef équipé d&rsquo;un transpondeur. Un récepteur qui reçoit votre ADS&#8209;B et votre ADS&#8209;L affiche ainsi un seul aéronef.</li>
     <li><strong>Bravo conserve aussi l&rsquo;adresse.</strong> Il continue de filtrer votre transpondeur si sa liaison avec le Go est coupée.</li>
     <li><strong>Le Go refuse une adresse différente de celle repérée par Bravo.</strong> Tant que Bravo identifie votre transpondeur, vous ne pouvez pas saisir une autre adresse dans la ligne <span class="mono">ADS&#8209;B</span>. F.2.3 demande d&rsquo;interdire ces réglages incohérents. Pour effacer l&rsquo;adresse, un second appui est nécessaire sur un écran d&rsquo;avertissement&nbsp;: <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
@@ -84,7 +84,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
     <div>
       <h3>Les aéronefs qui volent avec vous restent visibles, sans alerte.</h3>
       <p>Le Go détecte aussi les aéronefs qui gardent leur place par rapport à vous. Il se fonde sur leurs mouvements, pas sur une intention de voler ensemble. En vol, un aéronef à moins de 1&nbsp;000&nbsp;m horizontalement et 100&nbsp;m verticalement rejoint la patrouille si sa position relative reste stable pendant 6&nbsp;secondes, à 60&nbsp;m près horizontalement et 30&nbsp;m verticalement. Un aéronef qui décolle avec vous est d&rsquo;abord traité comme un équipier, sans alerte.</p>
-      <p>À la place des symboles individuels, le radar dessine un carré autour de votre symbole, avec le nombre d&rsquo;équipiers dans chaque quart. Le compteur <span class="mono">TRAFFIC</span> les exclut. La liste des aéronefs proches les conserve.</p>
+      <p>À la place des symboles individuels, le radar dessine un carré autour de votre symbole, avec le nombre d&rsquo;équipiers dans chaque quart. Le compteur <span class="mono">TRAFFIC</span> les exclut. La liste du trafic proche les conserve.</p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "formation.png", alt: "Le radar avec trois aéronefs autour du cercle et, au centre, un carré autour du symbole de l'avion avec le chiffre 1 dans son quart inférieur droit. TRAFFIC indique 3" %>
@@ -94,7 +94,7 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <p>Ce filtre ne remplace pas celui de votre propre avion&nbsp;:</p>
   <ul>
     <li><strong>La patrouille est détectée à chaque vol.</strong> Elle dépend de la position relative des aéronefs. L&rsquo;adresse de votre avion, elle, reste enregistrée jusqu&rsquo;à ce que vous la changiez.</li>
-    <li><strong>Un équipier reste représenté.</strong> Il compte dans le carré du radar et figure dans la liste des aéronefs proches. Votre propre transpondeur disparaît de ces deux affichages.</li>
+    <li><strong>Un équipier reste représenté.</strong> Il compte dans le carré du radar et figure dans la liste du trafic proche. Votre propre transpondeur disparaît de ces deux affichages.</li>
     <li><strong>Un équipier qui se rapproche peut de nouveau déclencher une alerte.</strong> Dès qu&rsquo;il se rapproche à 3&nbsp;m/s ou plus sur deux réceptions consécutives, le Go réévalue son niveau de risque. L&rsquo;adresse enregistrée de votre propre avion reste exclue.</li>
     <li><strong>La patrouille exige une altitude reçue.</strong> Un aéronef sans altitude ne peut pas en faire partie. Le filtre prend fin à votre atterrissage.</li>
   </ul>

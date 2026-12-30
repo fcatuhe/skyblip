@@ -32,7 +32,7 @@ en:
     screen: "Screen:"
     screens:
       radar: "Radar"
-      nearby: "Nearby"
+      nearby: "Nearby traffic"
       6-pack: "Six-pack"
       g meter: "G-meter"
       status: "Status"

@@ -57,12 +57,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>In the <span class="mono">NEARBY</span> list, those transponders sit at the top above a dotted line, with the <span class="mono">S</span> tag, their hex address (or callsign if known), two dashes in place of distance and the altitude difference in hundreds of feet.</p>
+      <p>In the nearby traffic list (<span class="mono">NEARBY</span>), those transponders sit at the top above a dotted line, with the <span class="mono">S</span> tag, their hex address (or callsign if known), two dashes in place of distance and the altitude difference in hundreds of feet.</p>
       <p>To <%= link_to_page "navigation-apps", label: "navigation apps" %> over Bluetooth, the Go (in a <%= link_to_page "skyblip-tango", label: "Tango" %>) or a standalone Bravo sends only the single closest Mode&nbsp;S transponder in altitude every second, using the FLARM bearingless target format (<span class="mono">$PFLAA</span> with source&nbsp;6 and alarm level&nbsp;0). Following the PowerFLARM convention, the distance field always reads 7,408&nbsp;m (4&nbsp;NM) and the east field stays blank: that figure is a protocol placeholder, never a measured distance. The aircraft may be much closer, or much farther away.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "The Tango NEARBY page: Go (93%) and Bravo (77%) batteries at the top, then three bearingless Mode S transponders (3C4B12 at +04, 3A0001 at -06, +1 MORE) above an ADS-L aircraft and an ADS-B aircraft" %>
-      <figcaption>On the NEARBY page, Mode&nbsp;S targets stay separated from positioned traffic.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "The Tango Nearby traffic page: Go (93%) and Bravo (77%) batteries at the top, then three bearingless Mode S transponders (3C4B12 at +04, 3A0001 at -06, +1 MORE) above an ADS-L aircraft and an ADS-B aircraft" %>
+      <figcaption>On the Nearby traffic page, Mode&nbsp;S targets stay separated from positioned traffic.</figcaption>
     </figure>
   </div>
 </section>

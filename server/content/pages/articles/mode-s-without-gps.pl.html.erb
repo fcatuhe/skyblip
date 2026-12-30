@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>Na liście <span class="mono">NEARBY</span> te transpondery stoją u góry nad linią kropkowaną, ze znacznikiem <span class="mono">S</span>, adresem szesnastkowym (albo znakiem wywoławczym, jeśli jest znany), dwiema kreskami zamiast odległości i różnicą wysokości w setkach stóp.</p>
+      <p>Na liście ruchu w pobliżu (<span class="mono">NEARBY</span>) te transpondery stoją u góry nad linią kropkowaną, ze znacznikiem <span class="mono">S</span>, adresem szesnastkowym (albo znakiem wywoławczym, jeśli jest znany), dwiema kreskami zamiast odległości i różnicą wysokości w setkach stóp.</p>
       <p>Do <%= link_to_page "navigation-apps", label: "aplikacji nawigacyjnych" %> przez Bluetooth Go (w zestawie <%= link_to_page "skyblip-tango", label: "Tango" %>) lub samodzielne Bravo wysyła co sekundę tylko jeden transponder Mode&nbsp;S najbliższy wysokością, w formacie bezkierunkowego celu FLARM (<span class="mono">$PFLAA</span> ze źródłem&nbsp;6 i poziomem alarmu&nbsp;0). Zgodnie z konwencją PowerFLARM pole odległości zawsze ma wartość 7408&nbsp;m (4&nbsp;NM), a pole wschodu pozostaje puste: ta liczba to wyłącznie atrapa protokołu, nigdy zmierzony dystans. Samolot może być znacznie bliżej albo znacznie dalej.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "Ekran NEARBY zestawu Tango: u góry baterie Go (93%) i Bravo (77%), poniżej trzy bezkierunkowe transpondery Mode S (3C4B12 na +04, 3A0001 na -06, +1 MORE) nad samolotem ADS-L i ADS-B" %>
-      <figcaption>Na ekranie NEARBY cele Mode&nbsp;S pozostają oddzielone od ruchu z pozycją.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "Ekran Ruch w pobliżu zestawu Tango: u góry baterie Go (93%) i Bravo (77%), poniżej trzy bezkierunkowe transpondery Mode S (3C4B12 na +04, 3A0001 na -06, +1 MORE) nad samolotem ADS-L i ADS-B" %>
+      <figcaption>Na ekranie Ruch w pobliżu cele Mode&nbsp;S pozostają oddzielone od ruchu z pozycją.</figcaption>
     </figure>
   </div>
 </section>
