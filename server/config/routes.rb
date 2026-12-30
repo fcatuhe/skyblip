@@ -105,16 +105,16 @@ Rails.application.routes.draw do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
     resources :releases, only: :show, param: :product, defaults: { format: :json }, constraints: { product: Regexp.union(Briefing::Product.codes) }
-    resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo|post)-[0-9a-f]+/ } do
+    resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo|post)-[0-9a-f]{1,8}/ } do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
       end
       resource :diagnostics, only: :show, module: :devices
-      resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
+      resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]{1,8}/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resource :handoff, only: :show, module: :devices, defaults: { format: :svg }
-      resources :captures, only: :create, module: :devices, constraints: { device_slug: /(go|bravo)-[0-9a-f]+/ }
+      resources :captures, only: :create, module: :devices, constraints: { device_slug: /(go|bravo)-[0-9a-f]{1,8}/ }
     end
     resource :activation, only: :show, path: "activate"
     resource :setup, only: :show do
@@ -134,7 +134,7 @@ Rails.application.routes.draw do
     namespace :skypost do
       root to: redirect("/briefing")
       get "install", to: redirect { |_params, request| Briefing::SetupHints.station_path(request.query_parameters) }, as: :install
-      get "stations/:slug", to: redirect("/briefing/devices/%{slug}"), as: :station, constraints: { slug: /post-[0-9a-f]+/ }
+      get "stations/:slug", to: redirect("/briefing/devices/%{slug}"), as: :station, constraints: { slug: /post-[0-9a-f]{1,8}/ }
       resource :not_tracked, only: :show
       resource :metar, only: :show, defaults: { format: :json }
       resource :callsigns, only: :show, defaults: { format: :json }

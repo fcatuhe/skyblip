@@ -1,6 +1,7 @@
 class Briefing::Devices::HandoffsController < Briefing::ApplicationController
-  skip_before_action :track_ahoy_visit
-  skip_after_action :track_action
+  include MachineEndpoint
+
+  rate_limit to: 60, within: 1.minute, by: -> { client_network }, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   def show
     expires_in 1.day, public: true
