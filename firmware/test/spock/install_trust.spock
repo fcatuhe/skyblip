@@ -1,0 +1,211 @@
+const CAPACITY: Int = 8;
+
+type Key =
+    | K1
+    | K2
+    | K3
+    | InstallKey
+
+struct State {
+    count: Int,
+    holds_k1: Bool,
+    holds_k2: Bool,
+    holds_k3: Bool,
+    holds_install: Bool,
+    page_present: Bool,
+    adopted: Bool,
+    landed: Bool,
+    erase_due: Bool,
+    page_erases: Int,
+    blob_ok: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            count: 0,
+            holds_k1: false,
+            holds_k2: false,
+            holds_k3: false,
+            holds_install: false,
+            page_present: true,
+            adopted: false,
+            landed: false,
+            erase_due: false,
+            page_erases: 0,
+            blob_ok: true,
+        }
+    }
+
+    action store(self, k: Key) -> State {
+        require k != InstallKey;
+        let already = match k {
+            K1 => self.holds_k1,
+            K2 => self.holds_k2,
+            K3 => self.holds_k3,
+            InstallKey => self.holds_install,
+        };
+        if already {
+            self
+        } else {
+            let next_count = if self.count < CAPACITY { self.count + 1 } else { CAPACITY };
+            State {
+                ..self,
+                count: next_count,
+                holds_k1: self.holds_k1 || k == K1,
+                holds_k2: self.holds_k2 || k == K2,
+                holds_k3: self.holds_k3 || k == K3,
+            }
+        }
+    }
+
+    action forget(self, k: Key) -> State {
+        require k != InstallKey;
+        let present = match k {
+            K1 => self.holds_k1,
+            K2 => self.holds_k2,
+            K3 => self.holds_k3,
+            InstallKey => self.holds_install,
+        };
+        if !present {
+            self
+        } else {
+            State {
+                ..self,
+                count: self.count - 1,
+                holds_k1: if k == K1 { false } else { self.holds_k1 },
+                holds_k2: if k == K2 { false } else { self.holds_k2 },
+                holds_k3: if k == K3 { false } else { self.holds_k3 },
+            }
+        }
+    }
+
+    action adopt_install(self) -> State {
+        if !self.page_present {
+            self
+        } else {
+            let next_count = if self.holds_install {
+                self.count
+            } else if self.count < CAPACITY {
+                self.count + 1
+            } else {
+                CAPACITY
+            };
+            State {
+                ..self,
+                count: next_count,
+                holds_install: true,
+                adopted: true,
+                landed: false,
+                erase_due: false,
+            }
+        }
+    }
+
+    action mark_landed(self) -> State {
+        let next_landed = self.adopted;
+        State {
+            ..self,
+            landed: next_landed,
+            erase_due: self.adopted && next_landed,
+        }
+    }
+
+    action erase_ok(self) -> State {
+        if !self.erase_due {
+            self
+        } else {
+            State {
+                ..self,
+                page_present: false,
+                adopted: false,
+                landed: false,
+                erase_due: false,
+                page_erases: self.page_erases + 1,
+            }
+        }
+    }
+
+    action erase_fail(self) -> State {
+        self
+    }
+
+    action reboot(self) -> State {
+        State {
+            ..self,
+            adopted: false,
+            landed: false,
+            erase_due: false,
+        }
+    }
+
+    action roundtrip_blob(self) -> State {
+        State {
+            ..self,
+            blob_ok: true,
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.store(K1),
+            self.store(K2),
+            self.store(K3),
+            self.forget(K1),
+            self.forget(K2),
+            self.forget(K3),
+            self.adopt_install(),
+            self.mark_landed(),
+            self.erase_ok(),
+            self.erase_fail(),
+            self.reboot(),
+            self.roundtrip_blob(),
+        }
+    }
+
+    fn count_within_capacity(self) -> Bool {
+        self.count >= 0 && self.count <= CAPACITY
+    }
+
+    fn erased_at_most_once(self) -> Bool {
+        self.page_erases <= 1
+    }
+
+    fn erase_requires_adopted_and_landed(self) -> Bool {
+        self.erase_due == (self.adopted && self.landed)
+    }
+
+    fn erased_implies_key_stored(self) -> Bool {
+        !self.page_present ==> self.holds_install
+    }
+
+    fn blob_roundtrip_holds(self) -> Bool {
+        self.blob_ok
+    }
+}
+
+model trust_lifecycle {
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::count_within_capacity,
+        State::erased_at_most_once,
+        State::erase_requires_adopted_and_landed,
+        State::erased_implies_key_stored,
+        State::blob_roundtrip_holds,
+    ];
+    deadlock = false;
+}
+
+test drive_install_trust {
+    model = trust_lifecycle;
+    mode = drive;
+    runtime = exec;
+    entry = "install_trust_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 25;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}

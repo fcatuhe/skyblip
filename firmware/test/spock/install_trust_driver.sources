@@ -1,0 +1,7 @@
+core/comms/install_trust.cpp
+core/comms/trusted_browsers.cpp
+core/dfu/image.cpp
+core/settings/blob.cpp
+core/util/cbor.cpp
+core/util/crc32.cpp
+core/util/sha256.cpp
