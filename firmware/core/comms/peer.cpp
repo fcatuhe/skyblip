@@ -18,14 +18,23 @@ std::optional<uint32_t> draw_boot_epoch(ports::Random& random) {
     return wire::get_uint32(epoch);
 }
 
+namespace detail {
+
+bool typeable(const char* callsign) {
+    for (; *callsign != 0; callsign++)
+        if (!protocol::is_callsign_character(*callsign)) return false;
+    return true;
+}
+
+}
+
 namespace {
 
+using namespace detail;
+
 constexpr uint32_t kIntoCeilingMs = 999;
-constexpr uint32_t kTrackCeilingC9 = 511;
 constexpr uint32_t kAdsbVersionCeiling = 7;
 constexpr uint32_t kGvaCeiling = 3;
-constexpr int32_t kLatitudeCeiling1e7 = 900000000;
-constexpr int32_t kLongitudeCeiling1e7 = 1800000000;
 constexpr int32_t kPressureAltitudeFloorFt = -1200;
 constexpr int32_t kPressureAltitudeCeilingFt = 126700;
 constexpr int32_t kHeightDifferenceCeilingFt = 3125;
@@ -33,23 +42,6 @@ constexpr int32_t kAltitudeFloorM =
     to_metres(Feet(kPressureAltitudeFloorFt - kHeightDifferenceCeilingFt)).value;
 constexpr int32_t kAltitudeCeilingM =
     to_metres(Feet(kPressureAltitudeCeilingFt + kHeightDifferenceCeilingFt)).value;
-
-bool within(int32_t value, int32_t floor, int32_t ceiling) {
-    return value >= floor && value <= ceiling;
-}
-
-template <class T>
-bool take(Result<T> read, T& out, bool& present) {
-    present = read.ok();
-    if (present) out = read.value();
-    return present || read.status() == Status::NotFound;
-}
-
-template <class T>
-bool take(Result<T> read, T& out) {
-    bool present = false;
-    return take(read, out, present);
-}
 
 bool take_age(const cbor::Reader& reader, uint32_t key, bool present, int32_t& out) {
     bool aged = false;
@@ -138,12 +130,6 @@ bool read_identity(const cbor::Reader& reader, model::AircraftObservation& out) 
     out.aircraft_category = static_cast<uint8_t>(category);
     out.adsb_version = static_cast<uint8_t>(version);
     out.gva = static_cast<uint8_t>(gva);
-    return true;
-}
-
-bool typeable(const char* callsign) {
-    for (; *callsign != 0; callsign++)
-        if (!protocol::is_callsign_character(*callsign)) return false;
     return true;
 }
 
