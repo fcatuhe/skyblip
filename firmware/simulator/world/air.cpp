@@ -176,8 +176,8 @@ int Air::format(int index, char* out, int capacity) const {
             adsl_edge::CallsignRecord names[adsl_edge::kCallsignUplinkMaxTargets];
             adsl_edge::CallsignUplinkStatistics name_stats;
             if (names_codec.decode(packet, sizeof(packet), names,
-                                   adsl_edge::kCallsignUplinkMaxTargets, name_stats) ==
-                wire::Status::Ok)
+                                   adsl_edge::kCallsignUplinkMaxTargets,
+                                   name_stats) == wire::Status::Ok)
                 return head + std::snprintf(out + head, left, "UPLINK %d callsigns, %d corrected",
                                             name_stats.targets, name_stats.corrected);
             return head + std::snprintf(out + head, left, "UPLINK RS BAD");
