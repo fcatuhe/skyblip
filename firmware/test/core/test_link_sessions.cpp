@@ -310,6 +310,28 @@ TEST_CASE("link sessions: a slot is kept for a named central already among the c
     CHECK(full.reserve_peer_for(kGo) == Status::Full);
 }
 
+TEST_CASE("link sessions: a full table refuses even the named peer and unnamed re-reservation") {
+    constexpr events::BluetoothAddress kGo{1, {0x5B, 0x1C, 0x44, 0x55, 0x66, 0xD7}};
+    LinkSessions sessions;
+    REQUIRE(sessions.reserve_peer_for(kGo) == Status::Ok);
+    REQUIRE(sessions.connected(1, 244));
+    REQUIRE(sessions.connected(2, 244));
+    REQUIRE(sessions.connected(3, 244, kGo));
+
+    CHECK_FALSE(sessions.admits());
+    CHECK_FALSE(sessions.admits(kGo));
+    CHECK(sessions.reserve_peer(true) == Status::Full);
+    CHECK(sessions.phones() == 2);
+    CHECK(sessions.phone_ceiling() == 2);
+
+    CHECK(sessions.connected(3, 185));
+    events::BluetoothAddress central{};
+    CHECK(sessions.central({3, sessions.connection(3)}, central));
+    CHECK(central == kGo);
+    CHECK(sessions.phones() == 2);
+    CHECK_FALSE(sessions.admits());
+}
+
 TEST_CASE(
     "link sessions: a wired link connects on its dedicated session id and comes down cleanly") {
     LinkSessions sessions;

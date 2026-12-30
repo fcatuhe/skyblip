@@ -1,0 +1,233 @@
+type Central;
+
+const MAX_SESSIONS: Int = 3;
+const PEER_CONNS: Int = 1;
+const SIDS: Int = 4;
+const UNIQUE_CENTRAL: Bool;
+const ALLOW_RECONNECT_EXISTING_SID: Bool;
+const ALLOW_RESERVE_UNNAMED: Bool;
+const ALLOW_RESERVE_NAMED: Bool;
+
+type Sid = 1..=SIDS;
+
+struct State {
+    slots: Map<Sid, Option<Central>>,
+    peer_reserved: Bool,
+    peer_named: Bool,
+    peer: Option<Central>,
+    count: Int,
+    phones: Int,
+    phone_ceiling: Int,
+    admits: Bool,
+    admits_map: Map<Central, Bool>,
+}
+
+impl State {
+    fn calc_count(slots: Map<Sid, Option<Central>>) -> Int {
+        {s for s: Sid if slots[s] != None}.len()
+    }
+
+    fn is_named_peer(peer_named: Bool, peer: Option<Central>, c: Central) -> Bool {
+        peer_named && peer == Some(c)
+    }
+
+    fn calc_phones(
+        slots: Map<Sid, Option<Central>>,
+        peer_named: Bool,
+        peer: Option<Central>,
+    ) -> Int {
+        {
+            s for s: Sid if match slots[s] {
+                None => false,
+                Some(c) => !(peer_named && peer == Some(c)),
+            }
+        }.len()
+    }
+
+    fn calc_ceiling(peer_reserved: Bool) -> Int {
+        if peer_reserved { MAX_SESSIONS - PEER_CONNS } else { MAX_SESSIONS }
+    }
+
+    fn make(
+        slots: Map<Sid, Option<Central>>,
+        peer_reserved: Bool,
+        peer_named: Bool,
+        peer: Option<Central>,
+    ) -> State {
+        let cnt = State::calc_count(slots);
+        let ph = State::calc_phones(slots, peer_named, peer);
+        let ceil = State::calc_ceiling(peer_reserved);
+        let peer_here = cnt > ph;
+        let adm = cnt < MAX_SESSIONS && (ph < ceil || (peer_named && !peer_here));
+        let amap = {
+            c -> (
+                cnt < MAX_SESSIONS
+                && (State::is_named_peer(peer_named, peer, c) || ph < ceil)
+            ) for c: Central
+        };
+        State {
+            slots,
+            peer_reserved,
+            peer_named,
+            peer,
+            count: cnt,
+            phones: ph,
+            phone_ceiling: ceil,
+            admits: adm,
+            admits_map: amap,
+        }
+    }
+
+    fn central_connected(self, c: Central) -> Bool {
+        exists s: Sid {
+            self.slots[s] == Some(c)
+        }
+    }
+
+    action init() -> State {
+        State::make({s -> None for s: Sid}, false, false, None)
+    }
+
+    action connected(self, sid: Sid, c: Central) -> State {
+        let existing = self.slots[sid] != None;
+        require ALLOW_RECONNECT_EXISTING_SID || !existing;
+        require !UNIQUE_CENTRAL || existing || !self.central_connected(c);
+        if existing {
+            self
+        } else if self.admits_map[c] && self.count < MAX_SESSIONS {
+            State::make(
+                self.slots.update(sid, Some(c)),
+                self.peer_reserved,
+                self.peer_named,
+                self.peer,
+            )
+        } else {
+            self
+        }
+    }
+
+    action disconnected(self, sid: Sid) -> State {
+        require self.slots[sid] != None;
+        State::make(self.slots.update(sid, None), self.peer_reserved, self.peer_named, self.peer,)
+    }
+
+    action reserve_peer(self, reserved: Bool) -> State {
+        require !reserved || ALLOW_RESERVE_UNNAMED;
+        if reserved && self.count >= MAX_SESSIONS {
+            self
+        } else {
+            State::make(self.slots, reserved, false, None)
+        }
+    }
+
+    action reserve_peer_for(self, c: Central) -> State {
+        require ALLOW_RESERVE_NAMED;
+        let others = {
+            s for s: Sid if match self.slots[s] {
+                None => false,
+                Some(x) => x != c,
+            }
+        }.len();
+        if others >= MAX_SESSIONS { self } else { State::make(self.slots, true, true, Some(c)) }
+    }
+
+    action next(self) -> State {
+        any {
+            any sid: Sid {
+                any c: Central {
+                    self.connected(sid, c)
+                },
+                self.disconnected(sid),
+            },
+            self.reserve_peer(true),
+            self.reserve_peer(false),
+            any c: Central {
+                self.reserve_peer_for(c)
+            },
+        }
+    }
+
+    fn within_capacity(self) -> Bool {
+        self.count <= MAX_SESSIONS
+    }
+
+    fn phones_within_ceiling(self) -> Bool {
+        self.peer_reserved ==> self.phones <= self.phone_ceiling
+    }
+
+    fn reserved_peer_has_slot(self) -> Bool {
+        (self.peer_reserved && self.peer_named && self.count == self.phones)
+        ==> self.count < MAX_SESSIONS
+    }
+
+    fn admits_matches_availability(self) -> Bool {
+        self.admits == (
+            self.count < MAX_SESSIONS
+            && exists c: Central {
+                self.admits_map[c]
+            }
+        )
+    }
+
+    fn admits_central_implies_room(self) -> Bool {
+        all c: Central {
+            self.admits_map[c] ==> self.count < MAX_SESSIONS
+        }
+    }
+}
+
+model contract_bravo {
+    type Central = {p1, p2, p3, go1};
+    const UNIQUE_CENTRAL = true;
+    const ALLOW_RECONNECT_EXISTING_SID = false;
+    const ALLOW_RESERVE_UNNAMED = false;
+    const ALLOW_RESERVE_NAMED = true;
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::within_capacity,
+        State::phones_within_ceiling,
+        State::reserved_peer_has_slot,
+        State::admits_matches_availability,
+        State::admits_central_implies_room,
+    ];
+    symmetry = [Central];
+}
+
+model contract_mixed {
+    ..contract_bravo;
+    const ALLOW_RESERVE_UNNAMED = true;
+    const ALLOW_RESERVE_NAMED = true;
+}
+
+model contract_full {
+    ..contract_mixed;
+    const UNIQUE_CENTRAL = false;
+    const ALLOW_RECONNECT_EXISTING_SID = true;
+}
+
+test drive_link_sessions_bravo {
+    model = contract_bravo;
+    mode = drive;
+    runtime = exec;
+    entry = "link_sessions_driver";
+    strategy = coverage;
+    seeds = 40;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
+
+test drive_link_sessions_full {
+    model = contract_full;
+    mode = drive;
+    runtime = exec;
+    entry = "link_sessions_driver";
+    strategy = coverage;
+    seeds = 40;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
