@@ -170,4 +170,43 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  test "missing not_tracked or callsigns files enqueue one refresh job per cooldown window" do
+    Dir.mktmpdir do |dir|
+      not_tracked_path = File.join(dir, "skypost-not-tracked.bin")
+      identities_path = File.join(dir, "skypost-identities.bin")
+      with_memory_cache do
+        with_config(skypost_not_tracked_list: not_tracked_path, skypost_identity_directory: identities_path) do
+          assert_enqueued_jobs 1, only: Skypost::RefreshNotTrackedListJob do
+            get briefing_skypost_not_tracked_path
+            assert_response :service_unavailable
+
+            get briefing_skypost_not_tracked_path
+            assert_response :service_unavailable
+
+            get briefing_skypost_callsigns_path(ids: "063DD123", format: :json)
+            assert_response :service_unavailable
+          end
+
+          travel Skypost::RefreshNotTrackedListJob::ENQUEUE_COOLDOWN + 1.second do
+            assert_enqueued_jobs 1, only: Skypost::RefreshNotTrackedListJob do
+              get briefing_skypost_callsigns_path(ids: "063DD123", format: :json)
+              assert_response :service_unavailable
+            end
+          end
+
+          stub_request(:get, Skypost::NotTrackedList::SOURCE_URL).to_return(status: 200, body: SAMPLE_CSV)
+          Skypost::RefreshNotTrackedListJob.perform_now
+
+          assert_no_enqueued_jobs only: Skypost::RefreshNotTrackedListJob do
+            get briefing_skypost_not_tracked_path
+            assert_response :success
+
+            get briefing_skypost_callsigns_path(ids: "063DD123", format: :json)
+            assert_response :success
+          end
+        end
+      end
+    end
+  end
 end
