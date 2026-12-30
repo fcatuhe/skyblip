@@ -11,6 +11,7 @@
 #include "core/protocol/adsl.h"
 #include "core/protocol/adsl_uplink.h"
 #include "core/protocol/callsign.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 #include "core/timing/slot.h"
 #include "hardware/parts/gnss_truth.h"
 #include "hardware/platform/host/meshtracker_x1.h"
@@ -101,6 +102,7 @@ class Sky {
     void name_itself(const VirtualAircraft& aircraft, uint64_t epoch_us, uint32_t utc_s,
                      double range_m);
     void relay(uint64_t epoch_us, const model::Ownship& own);
+    void relay_callsigns(uint64_t epoch_us, const model::Ownship& own);
     model::AircraftObservation as_relayed(const VirtualAircraft& aircraft,
                                           const model::Ownship& own) const;
     void squitter(const VirtualAircraft& aircraft, uint64_t from_us, uint64_t to_us,
@@ -111,10 +113,13 @@ class Sky {
     static constexpr double kThreatSinkMps = -3;
     static constexpr double kGroundStationRangeM = 12000;
     static constexpr uint32_t kGroundStationAddress = 0x00FFFE;
+    static constexpr int kGroundCallsignEmitStartMs = timing::kGroundEmitStartMs + 120;
+    static constexpr uint32_t kGroundCallsignPeriodS = 5;
 
     const models::GnssTruth& own_;
     Air air_{};
     protocol::AdslUplink uplink_{};
+    adsl_edge::CallsignUplink callsign_uplink_{};
     VirtualAircraft aircraft_[kMaxAircraft]{};
     uint32_t aircraft_moved_ms_{0};
     int32_t origin_latitude_1e7_{0};

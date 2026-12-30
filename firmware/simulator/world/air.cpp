@@ -6,6 +6,7 @@
 
 #include "core/model/aircraft.h"
 #include "core/protocol/adsl_uplink.h"
+#include "protocols/adsl_edge/callsign_uplink.h"
 
 namespace skyblip::simulator {
 
@@ -170,8 +171,17 @@ int Air::format(int index, char* out, int capacity) const {
         adsl::Packet relayed[adsl::kUplinkMaxTargets];
         adsl::UplinkStatistics statistics;
         if (codec.decode(packet, sizeof(packet), relayed, adsl::kUplinkMaxTargets, statistics) !=
-            wire::Status::Ok)
+            wire::Status::Ok) {
+            adsl_edge::CallsignUplink names_codec;
+            adsl_edge::CallsignRecord names[adsl_edge::kCallsignUplinkMaxTargets];
+            adsl_edge::CallsignUplinkStatistics name_stats;
+            if (names_codec.decode(packet, sizeof(packet), names,
+                                   adsl_edge::kCallsignUplinkMaxTargets, name_stats) ==
+                wire::Status::Ok)
+                return head + std::snprintf(out + head, left, "UPLINK %d callsigns, %d corrected",
+                                            name_stats.targets, name_stats.corrected);
             return head + std::snprintf(out + head, left, "UPLINK RS BAD");
+        }
         return head + std::snprintf(out + head, left, "UPLINK %d aircraft, %d corrected",
                                     statistics.targets, statistics.corrected);
     }

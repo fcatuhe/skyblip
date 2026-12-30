@@ -261,6 +261,39 @@ void Sky::relay(uint64_t epoch_us, const model::Ownship& own) {
     air_.emit(epoch_us + static_cast<uint64_t>(timing::kGroundEmitStartMs) * 1000, adsl::kOBandHz,
               burst, static_cast<uint16_t>(burst_bytes), rssi_at(kGroundStationRangeM),
               adsl::kUplinkChipRateBps);
+    relay_callsigns(epoch_us, own);
+}
+
+void Sky::relay_callsigns(uint64_t epoch_us, const model::Ownship& own) {
+    const uint32_t utc_s = own.utc_valid ? own.utc_s : static_cast<uint32_t>(epoch_us / 1000000);
+    if (utc_s % kGroundCallsignPeriodS != 2) return;
+
+    adsl_edge::CallsignRecord records[adsl_edge::kCallsignUplinkMaxTargets]{};
+    int count = 0;
+    for (const auto& aircraft : aircraft_) {
+        if (!aircraft.used || aircraft.system != protocol::System::AdslUplink ||
+            aircraft.callsign[0] == 0)
+            continue;
+        if (count >= adsl_edge::kCallsignUplinkMaxTargets) break;
+        records[count].address = aircraft.address;
+        records[count].address_mapping_table = adsl::kAddressTableFlarm;
+        std::strncpy(records[count].callsign, aircraft.callsign,
+                     adsl_edge::kCallsignUplinkTextBytes);
+        records[count].callsign[adsl_edge::kCallsignUplinkTextBytes] = 0;
+        count++;
+    }
+    if (count == 0) return;
+
+    uint8_t packet[protocol::AdslUplink::kPacketBytes] = {0};
+    if (callsign_uplink_.encode(kGroundStationAddress, settings::kSkyblipAddressMappingTable,
+                                records, count, packet) != wire::Status::Ok)
+        return;
+    uint8_t burst[adsl::kUplinkMaxBurstBytes] = {0};
+    const size_t burst_bytes = adsl::encode_o_band(packet, burst);
+
+    air_.emit(epoch_us + static_cast<uint64_t>(kGroundCallsignEmitStartMs) * 1000, adsl::kOBandHz,
+              burst, static_cast<uint16_t>(burst_bytes), rssi_at(kGroundStationRangeM),
+              adsl::kUplinkChipRateBps);
 }
 
 int8_t Sky::rssi_at(double range_m) {
