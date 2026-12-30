@@ -5,7 +5,7 @@ slug: schermate
 description: "Vedi le schermate di skyBlip Go, dal radar alla diagnostica. Confronta PLOT ALL e PLOT TO SCALE nelle stesse situazioni di traffico."
 parent: guides
 share_image: radar
-updated_on: "2026-12-06"
+updated_on: "2026-12-30"
 ---
 
 <section>
@@ -113,8 +113,12 @@ updated_on: "2026-12-06"
       <figcaption>Avviso di traffico</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "La pagina degli aeromobili nelle vicinanze: una riga per il Go con batteria al 92%, 9 satelliti e 5 aeromobili ricevuti, poi cinque aeromobili, prima quelli alla tua quota, ciascuno con una lettera che ne identifica la fonte, il nominativo o l'indirizzo in caratteri piccoli, la distanza al suolo e la quota relativa a te" %>
+      <%= screen_image_tag "nearby.png", alt: "La pagina degli aeromobili nelle vicinanze: una riga per il Go con batteria al 93%, 9 satelliti e 6 aeromobili ricevuti, poi sei aeromobili, prima quelli alla tua quota, ciascuno con una lettera che ne identifica la fonte (ADS-L, stazione a terra o FLARM), il nominativo o l'indirizzo in caratteri piccoli, la distanza al suolo e la quota relativa a te" %>
       <figcaption>Nelle vicinanze</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "La pagina Nelle vicinanze del Tango: righe per Go (93%, 9 satelliti, 4 aeromobili) e Bravo (77%, 14 satelliti, 2 aeromobili), poi sei aeromobili fra ADS-B (B), ADS-L (L), stazione a terra (U) e FLARM (F), cinque con nominativo e uno con indirizzo in caratteri piccoli" %>
+      <figcaption>Nelle vicinanze, abbinato a Bravo</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "sixpack.png", alt: "La pagina dei sei strumenti: velocità al suolo, orizzonte con FL sopra (037 in grande e 50 in piccolo), altimetro GPS, coordinatore di virata con pallina, rotta al suolo rispetto al nord vero e velocità verticale" %>

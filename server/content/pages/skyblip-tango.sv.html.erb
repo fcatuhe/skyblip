@@ -4,7 +4,7 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Parkoppla Go och Bravo för att se ADS-L-, FLARM- och ADS-B-trafik på samma radar. Go fortsätter sända din position i ADS-L."
-updated_on: "2026-12-28"
+updated_on: "2026-12-30"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -28,6 +28,16 @@ updated_on: "2026-12-28"
   <p>De flesta lätta flygplan har en Mode&nbsp;S-transponder utan ADS&#8209;B. Den sänder höjd, inte position. Go visar upp till två sådana luftfartyg inom 2&nbsp;000&nbsp;ft från din höjd i radarns övre högra hörn. Ungefär en gång i sekunden skickar Go höjden för det luftfartyg som är närmast din höjd till en <%= link_to_page "navigation-apps", label: "kompatibel navigeringsapp" %> via Bluetooth. Appen får varken riktning eller uppmätt avstånd. Go rapporterar alltid 4&nbsp;NM (7,4&nbsp;km), men luftfartyget kan vara mycket närmare. Dessa luftfartyg utlöser ingen varning. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
   <%= render "shared/tango" %>
   <p>Go fortsätter sända din position enbart i ADS&#8209;L. Anslut din navigeringsapp till Go för att se den samlade trafiken. Bravo använder en Bluetooth-anslutning på Go. Det lämnar två kvar för dina enheter.</p>
+  <div class="feature">
+    <div>
+      <h3 id="nearby">Nearby: alla källor i en och samma lista</h3>
+      <p>Ihopparad med Bravo lägger listan Nearby till en rad för Bravos batteri, satelliter och trafik och visar ADS&#8209;B-luftfartyg (<span class="mono">B</span>) tillsammans med ADS&#8209;L (<span class="mono">L</span>), markstationer (<span class="mono">U</span>) och FLARM (<span class="mono">F</span>). Varningar visas först, sedan luftfartyg nära din höjd.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av listan Nearby", anchor: "nearby" %> <small>(Från guiden "Radar och trafik")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "Tangos Nearby-skärm: rader för Go (93 %, 9 satelliter, 4 luftfartyg) och Bravo (77 %, 14 satelliter, 2 luftfartyg), följt av sex luftfartyg från ADS-B (B), ADS-L (L), markstation (U) och FLARM (F), fem med anropssignal och ett med hexadress." %>
+    </figure>
+  </div>
 </section>
 
 <section id="alarm" class="band">

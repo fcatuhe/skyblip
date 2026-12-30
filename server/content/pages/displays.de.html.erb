@@ -5,7 +5,7 @@ slug: displayansichten
 description: "Sehen Sie die Ansichten von skyBlip Go, vom Radar bis zur Diagnose. Vergleichen Sie PLOT ALL und PLOT TO SCALE anhand desselben Verkehrs."
 parent: guides
 share_image: radar
-updated_on: "2026-12-06"
+updated_on: "2026-12-30"
 ---
 
 <section>
@@ -98,8 +98,12 @@ updated_on: "2026-12-06"
       <figcaption>Verkehrshinweis</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "Ansicht NEARBY: eine Zeile für Go mit 92% Akkustand, 9 Satelliten und 5 empfangenen Luftfahrzeugen. Dann folgen fünf Luftfahrzeuge, die auf Ihrer Höhe zuerst. Jeweils ein Buchstabe für die Quelle, das Rufzeichen oder klein gedruckt die Adresse, die horizontale Entfernung und die relative Höhe." %>
+      <%= screen_image_tag "nearby.png", alt: "Ansicht NEARBY: eine Zeile für Go mit 93% Akkustand, 9 Satelliten und 6 empfangenen Luftfahrzeugen. Dann folgen sechs Luftfahrzeuge, die auf Ihrer Höhe zuerst. Jeweils ein Buchstabe für die Quelle (ADS-L, Bodenrelais oder FLARM), das Rufzeichen oder klein gedruckt die Adresse, die horizontale Entfernung und die relative Höhe." %>
       <figcaption>NEARBY</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "Ansicht NEARBY im Tango: Zeilen für Go (93%, 9 Satelliten, 4 Luftfahrzeuge) und Bravo (77%, 14 Satelliten, 2 Luftfahrzeuge), darunter sechs Luftfahrzeuge aus ADS-B (B), ADS-L (L), Bodenrelais (U) und FLARM (F), fünf mit Rufzeichen und eines mit Adresse in kleiner Schrift." %>
+      <figcaption>NEARBY, mit Bravo gekoppelt</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "sixpack.png", alt: "Sechs Rundanzeigen: Geschwindigkeit über Grund, Horizont mit FL darüber (037 groß, 50 klein), GPS-Höhenmesser, Wendezeiger mit Kugel, rechtweisender Kurs über Grund und Vertikalgeschwindigkeit" %>

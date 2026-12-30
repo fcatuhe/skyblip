@@ -5,7 +5,7 @@ slug: ekrany
 description: "Zobacz wszystkie ekrany skyBlip Go, od radaru po diagnostykę. Porównaj tryby PLOT ALL i PLOT TO SCALE na tych samych sytuacjach ruchowych."
 parent: guides
 share_image: radar
-updated_on: "2026-12-06"
+updated_on: "2026-12-30"
 ---
 
 <section>
@@ -100,8 +100,12 @@ updated_on: "2026-12-06"
       <figcaption>Ostrzeżenie o ruchu</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu: wiersz dla Go z akumulatorem 92%, 9 satelitami i 5 odebranymi statkami, a poniżej pięć statków, zaczynając od tych na Twojej wysokości, z literą źródła, znakiem wywoławczym lub małym adresem, odległością poziomą i wysokością względną" %>
+      <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu: wiersz dla Go z akumulatorem 93%, 9 satelitami i 6 odebranymi statkami, a poniżej sześć statków, zaczynając od tych na Twojej wysokości, z literą źródła (ADS-L, stacja naziemna lub FLARM), znakiem wywoławczym lub małym adresem, odległością poziomą i wysokością względną" %>
       <figcaption>W pobliżu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "Ekran W pobliżu zestawu Tango: wiersze dla Go (93%, 9 satelitów, 4 statki) i Bravo (77%, 14 satelitów, 2 statki), a poniżej sześć statków z ADS-B (B), ADS-L (L), stacji naziemnej (U) i FLARM (F), pięć ze znakiem wywoławczym i jeden z małym adresem" %>
+      <figcaption>W pobliżu, sparowany z Bravo</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu przyrządów: prędkość względem ziemi, horyzont z poziomem lotu FL u góry (037 dużymi cyframi, 50 małymi), wysokościomierz GPS, zakrętomierz z kulką, kąt drogi rzeczywisty i prędkość pionowa" %>

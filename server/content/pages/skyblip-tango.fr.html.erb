@@ -4,7 +4,7 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Associez un Go et un Bravo pour afficher le trafic ADS-L, FLARM et ADS-B sur le même radar. Le Go continue d'émettre votre position en ADS-L."
-updated_on: "2026-12-28"
+updated_on: "2026-12-30"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -28,6 +28,16 @@ updated_on: "2026-12-28"
   <p>La plupart des avions légers ont un transpondeur Mode&nbsp;S sans ADS&#8209;B. Il envoie l&rsquo;altitude, pas la position. Le Go affiche jusqu&rsquo;à deux de ces avions dans le coin supérieur droit du radar si leur altitude est à 2&nbsp;000&nbsp;ft ou moins de la vôtre. Environ une fois par seconde, il transmet l&rsquo;altitude du plus proche en hauteur à une <%= link_to_page "navigation-apps", label: "application de navigation compatible" %> en Bluetooth. L&rsquo;application ne reçoit ni direction ni distance mesurée. Le Go indique toujours 4&nbsp;NM (7,4&nbsp;km), même si l&rsquo;avion est bien plus proche. Ces avions ne déclenchent aucune alarme. Le réglage <span class="mono">MODE S</span> du menu <span class="mono">SETUP</span> les masque uniquement sur l&rsquo;écran du Go.</p>
   <%= render "shared/tango" %>
   <p>Le Go continue d&rsquo;émettre votre position en ADS&#8209;L uniquement. Connectez votre application de navigation au Go pour retrouver le trafic réuni. Bravo occupe une connexion Bluetooth sur le Go. Il en reste deux pour vos appareils.</p>
+  <div class="feature">
+    <div>
+      <h3 id="nearby">Nearby : toutes les sources sur une même liste</h3>
+      <p>Appairé avec Bravo, la liste Nearby ajoute une ligne pour la batterie, les satellites et le trafic de Bravo, et affiche les aéronefs ADS&#8209;B (<span class="mono">B</span>) aux côtés de l&rsquo;ADS&#8209;L (<span class="mono">L</span>), des relais sol (<span class="mono">U</span>) et du FLARM (<span class="mono">F</span>). Les alertes passent en premier, puis les aéronefs proches de votre altitude.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lire la liste Nearby", anchor: "nearby" %> <small>(Extrait du guide «&nbsp;Radar et trafic&nbsp;»)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "La page Nearby du Tango : une ligne pour le Go (93 %, 9 satellites, 4 aéronefs) et une pour Bravo (77 %, 14 satellites, 2 aéronefs), puis six aéronefs en ADS-B (B), ADS-L (L), relais sol (U) et FLARM (F), cinq avec leur indicatif et un avec son adresse hexadécimale." %>
+    </figure>
+  </div>
 </section>
 
 <section id="alarm" class="band">

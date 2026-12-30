@@ -4,7 +4,7 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Sparuj Go i Bravo, aby widzieć ruch ADS-L, FLARM i ADS-B na jednym radarze. Go nadal nadaje Twoją pozycję w ADS-L."
-updated_on: "2026-12-28"
+updated_on: "2026-12-30"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -28,6 +28,16 @@ updated_on: "2026-12-28"
   <p>Większość lekkich statków powietrznych ma transponder Mode&nbsp;S bez ADS&#8209;B. Nadaje on wysokość, ale nie pozycję. Go pokazuje do dwóch takich maszyn w zakresie 2000&nbsp;ft od Twojej wysokości w prawym górnym rogu radaru. Mniej więcej raz na sekundę Go przesyła przez Bluetooth wysokość tej najbliższej Twojej wysokości do <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji nawigacyjnej" %>. Aplikacja nie dostaje kierunku ani zmierzonej odległości. Go zawsze raportuje 4&nbsp;NM (7,4&nbsp;km), ale statek powietrzny może być znacznie bliżej. Te obiekty nie wywołują alarmu. Opcja <span class="mono">MODE S</span> w menu <span class="mono">SETUP</span> ukrywa je wyłącznie na ekranie Go.</p>
   <%= render "shared/tango" %>
   <p>Go nadal nadaje Twoją pozycję wyłącznie w ADS&#8209;L. Podłącz aplikację nawigacyjną do Go, aby widzieć połączony ruch. Bravo zajmuje jedno połączenie Bluetooth na Go, zostawiając dwa dla Twoich urządzeń.</p>
+  <div class="feature">
+    <div>
+      <h3 id="nearby">W pobliżu: wszystkie źródła na jednej liście</h3>
+      <p>Po sparowaniu z Bravo lista W pobliżu dodaje wiersz z akumulatorem, satelitami i liczbą statków z Bravo oraz pokazuje ruch ADS&#8209;B (<span class="mono">B</span>) obok ADS&#8209;L (<span class="mono">L</span>), stacji naziemnych (<span class="mono">U</span>) i FLARM (<span class="mono">F</span>). Najpierw pojawiają się ostrzeżenia, a potem statki najbliżej Twojej wysokości.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać listę W pobliżu", anchor: "nearby" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-tango.png", alt: "Ekran W pobliżu zestawu Tango: wiersze dla Go (93%, 9 satelitów, 4 statki) i Bravo (77%, 14 satelitów, 2 statki), a poniżej sześć statków z ADS-B (B), ADS-L (L), stacji naziemnej (U) i FLARM (F), pięć ze znakiem wywoławczym i jeden z adresem szesnastkowym." %>
+    </figure>
+  </div>
 </section>
 
 <section id="alarm" class="band">
