@@ -1,0 +1,7 @@
+core/traffic/alarm.cpp
+core/flight/extrapolate.cpp
+core/flight/atmosphere.cpp
+core/flight/arc.cpp
+core/util/intmath.cpp
+protocols/adsl/flight_state.cpp
+protocols/common/geometry.cpp

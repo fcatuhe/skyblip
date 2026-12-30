@@ -1,0 +1,248 @@
+type Target;
+
+const MAX_TIME: Int = 6;
+const RENOTIFY_FLOOR: Int = 2;
+const ALERT_MAX_AGE: Int = 5;
+
+struct Slot {
+    used: Bool,
+    notified: Bool,
+    dismissed: Bool,
+    falling: Bool,
+    falling_since: Int,
+    seen_at: Int,
+}
+
+struct State {
+    now: Int,
+    slots: Map<Target, Slot>,
+    last_notify: Bool,
+    last_dismissed: Bool,
+    announced_advisory: Bool,
+    all_dismissed: Bool,
+}
+
+impl State {
+    fn empty_slot() -> Slot {
+        Slot {
+            used: false,
+            notified: false,
+            dismissed: false,
+            falling: false,
+            falling_since: 0,
+            seen_at: 0,
+        }
+    }
+
+    fn calc_announced(slots: Map<Target, Slot>, now: Int) -> Bool {
+        exists t: Target {
+            slots[t].used
+            && slots[t].notified
+            && !slots[t].dismissed
+            && (now - slots[t].seen_at <= ALERT_MAX_AGE)
+        }
+    }
+
+    fn calc_all_dismissed(slots: Map<Target, Slot>) -> Bool {
+        (
+            exists t: Target {
+                slots[t].used && slots[t].notified
+            }
+        )
+        && (
+            all t: Target {
+                (slots[t].used && slots[t].notified) ==> slots[t].dismissed
+            }
+        )
+    }
+
+    action init() -> State {
+        State {
+            now: 0,
+            slots: {t -> State::empty_slot() for t: Target},
+            last_notify: false,
+            last_dismissed: false,
+            announced_advisory: false,
+            all_dismissed: false,
+        }
+    }
+
+    action tick(self) -> State {
+        require self.now < MAX_TIME;
+        let next_now = self.now + 1;
+        State {
+            ..self,
+            now: next_now,
+            last_notify: false,
+            last_dismissed: false,
+            announced_advisory: State::calc_announced(self.slots, next_now),
+            all_dismissed: State::calc_all_dismissed(self.slots),
+        }
+    }
+
+    action update_near(self, t: Target) -> State {
+        let cur = self.slots[t];
+        let notify = !cur.notified;
+        let next_dismissed = if notify { false } else { cur.dismissed };
+        let next_slot = Slot {
+            used: true,
+            notified: true,
+            dismissed: next_dismissed,
+            falling: false,
+            falling_since: cur.falling_since,
+            seen_at: self.now,
+        };
+        let next_slots = self.slots.update(t, next_slot);
+        State {
+            ..self,
+            slots: next_slots,
+            last_notify: notify && !next_dismissed,
+            last_dismissed: next_dismissed,
+            announced_advisory: State::calc_announced(next_slots, self.now),
+            all_dismissed: State::calc_all_dismissed(next_slots),
+        }
+    }
+
+    action update_far(self, t: Target) -> State {
+        let cur = self.slots[t];
+        let next_slot = if !cur.notified {
+            Slot {
+                used: true,
+                notified: false,
+                dismissed: cur.dismissed,
+                falling: false,
+                falling_since: cur.falling_since,
+                seen_at: self.now,
+            }
+        } else if !cur.falling {
+            Slot {
+                used: true,
+                notified: true,
+                dismissed: cur.dismissed,
+                falling: true,
+                falling_since: self.now,
+                seen_at: self.now,
+            }
+        } else if self.now - cur.falling_since >= RENOTIFY_FLOOR {
+            Slot {
+                used: true,
+                notified: false,
+                dismissed: cur.dismissed,
+                falling: false,
+                falling_since: cur.falling_since,
+                seen_at: self.now,
+            }
+        } else {
+            Slot {
+                ..cur,
+                used: true,
+                seen_at: self.now,
+            }
+        };
+        let next_slots = self.slots.update(t, next_slot);
+        State {
+            ..self,
+            slots: next_slots,
+            last_notify: false,
+            last_dismissed: next_slot.dismissed,
+            announced_advisory: State::calc_announced(next_slots, self.now),
+            all_dismissed: State::calc_all_dismissed(next_slots),
+        }
+    }
+
+    action dismiss(self) -> State {
+        let next_slots = {
+            t -> if self.slots[t].used && self.slots[t].notified {
+                Slot {
+                    ..self.slots[t],
+                    dismissed: true,
+                }
+            } else {
+                self.slots[t]
+            } for t: Target
+        };
+        State {
+            ..self,
+            slots: next_slots,
+            last_notify: false,
+            last_dismissed: false,
+            announced_advisory: State::calc_announced(next_slots, self.now),
+            all_dismissed: State::calc_all_dismissed(next_slots),
+        }
+    }
+
+    action withdraw(self, t: Target) -> State {
+        let cur = self.slots[t];
+        let next_slot = if cur.used {
+            Slot {
+                ..cur,
+                notified: false,
+                falling: false,
+                dismissed: false,
+            }
+        } else {
+            cur
+        };
+        let next_slots = self.slots.update(t, next_slot);
+        State {
+            ..self,
+            slots: next_slots,
+            last_notify: false,
+            last_dismissed: false,
+            announced_advisory: State::calc_announced(next_slots, self.now),
+            all_dismissed: State::calc_all_dismissed(next_slots),
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.tick(),
+            self.dismiss(),
+            any t: Target { self.update_near(t), self.update_far(t), self.withdraw(t), },
+        }
+    }
+
+    fn dismissed_suppresses_announcement(self) -> Bool {
+        self.all_dismissed ==> !self.announced_advisory
+    }
+
+    fn notify_clears_dismissed(self) -> Bool {
+        self.last_notify ==> !self.last_dismissed
+    }
+
+    fn announced_requires_fresh_undismissed(self) -> Bool {
+        self.announced_advisory
+        ==> exists t: Target {
+            self.slots[t].used
+            && self.slots[t].notified
+            && !self.slots[t].dismissed
+            && (self.now - self.slots[t].seen_at <= ALERT_MAX_AGE)
+        }
+    }
+}
+
+model two_targets {
+    type Target = {a1, a2};
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::dismissed_suppresses_announcement,
+        State::notify_clears_dismissed,
+        State::announced_requires_fresh_undismissed,
+    ];
+    symmetry = [Target];
+    deadlock = false;
+}
+
+test drive_alarm_tracker {
+    model = two_targets;
+    mode = drive;
+    runtime = exec;
+    entry = "alarm_tracker_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
