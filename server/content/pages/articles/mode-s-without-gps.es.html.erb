@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>En la lista <span class="mono">NEARBY</span>, estos transpondedores figuran arriba sobre una línea de puntos, con la marca <span class="mono">S</span>, su dirección hexadecimal (o su indicativo si se conoce), dos guiones en lugar de la distancia y la diferencia de altitud en cientos de pies.</p>
+      <p>En la lista de tráfico cercano (<span class="mono">NEARBY</span>), estos transpondedores figuran arriba sobre una línea de puntos, con la marca <span class="mono">S</span>, su dirección hexadecimal (o su indicativo si se conoce), dos guiones en lugar de la distancia y la diferencia de altitud en cientos de pies.</p>
       <p>Hacia las <%= link_to_page "navigation-apps", label: "aplicaciones de navegación" %> por Bluetooth, el Go (en un <%= link_to_page "skyblip-tango", label: "Tango" %>) o un Bravo solo envía cada segundo únicamente el transpondedor Modo&nbsp;S más cercano en altura, en el formato FLARM de objetivo sin marcación (<span class="mono">$PFLAA</span> con origen&nbsp;6 y nivel de alarma&nbsp;0). Según la convención de PowerFLARM, el campo de distancia indica siempre 7408&nbsp;m (4&nbsp;NM) y el campo este queda vacío: esa cifra es una convención de protocolo, nunca una distancia medida. El avión puede estar mucho más cerca o mucho más lejos.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "La página NEARBY de un Tango: arriba las baterías de Go (93%) y Bravo (77%), luego tres transpondedores Modo S sin distancia (3C4B12 a +04, 3A0001 a -06, +1 MORE) sobre una aeronave ADS-L y otra ADS-B" %>
-      <figcaption>En la página NEARBY, los objetivos Modo&nbsp;S siguen separados del tráfico localizado.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "La página Tráfico cercano de un Tango: arriba las baterías de Go (93%) y Bravo (77%), luego tres transpondedores Modo S sin distancia (3C4B12 a +04, 3A0001 a -06, +1 MORE) sobre una aeronave ADS-L y otra ADS-B" %>
+      <figcaption>En la página Tráfico cercano, los objetivos Modo&nbsp;S siguen separados del tráfico localizado.</figcaption>
     </figure>
   </div>
 </section>

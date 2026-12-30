@@ -85,7 +85,7 @@ pl:
         all: "Wszystkie"
         to_scale: "W skali"
       mode_s: "Mode S"
-      mode_s_hint: "Pokazuje wysokości Mode S na radarze Go i na stronie NEARBY. Zgodna aplikacja nawigacyjna nadal odbiera ruch Mode S, nawet gdy ta opcja jest wyłączona."
+      mode_s_hint: "Pokazuje wysokości Mode S na radarze Go i na stronie Ruch w pobliżu. Zgodna aplikacja nawigacyjna nadal odbiera ruch Mode S, nawet gdy ta opcja jest wyłączona."
       aircraft: Statek powietrzny
       units: Jednostki
       unit_names:

@@ -129,6 +129,29 @@ TEST_CASE("simulator: an aircraft that names itself is named on the device" *
     CHECK(std::string(simulator.product().state().callsigns.find(6, address)) == "D-KXYZ");
 }
 
+TEST_CASE("simulator: a relayed uplink aircraft with a callsign is named on the device" *
+          doctest::test_suite("main")) {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    run(simulator, 0, 2000);
+    const int index = simulator.world().add_aircraft(4000, 1500, 200, 45, 90, -1, -1,
+                                                     protocol::System::AdslUplink);
+    REQUIRE(index >= 0);
+    simulator.world().name_aircraft(index, "F-CBAY");
+    const uint32_t address = simulator.world().aircraft_at(index)->address;
+
+    run(simulator, 2000, 12000);
+
+    const int slot = simulator.product().state().traffic.find(adsl::kAddressTableFlarm, address);
+    REQUIRE(slot >= 0);
+    CHECK(simulator.product().state().traffic.at(slot)->observation.source ==
+          model::Source::AdslUplink);
+    REQUIRE(simulator.product().state().callsigns.find(adsl::kAddressTableFlarm, address) !=
+            nullptr);
+    CHECK(std::string(simulator.product().state().callsigns.find(adsl::kAddressTableFlarm,
+                                                                 address)) == "F-CBAY");
+}
+
 TEST_CASE("simulator: a climbing aircraft broadcasts its rate and gains height as it flies") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

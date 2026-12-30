@@ -32,7 +32,7 @@ nl:
     screen: "Scherm:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Verkeer dichtbij"
       6-pack: "Six-pack"
       g meter: "G-meter"
       status: "Status"

@@ -1,17 +1,17 @@
 ---
 title: "ADS-L and FLARM traffic radar and alerts"
 nav_title: Radar
-description: "Read the skyBlip Go traffic display, symbols and Nearby list. Understand alerts within 3 km and 300 m and how PLOT ALL shows distant traffic."
+description: "Read the skyBlip Go traffic display, symbols and nearby traffic list. Understand alerts within 3 km and 300 m and how PLOT ALL shows distant traffic."
 parent: guides
 share_image: radar
-updated_on: "2026-12-07"
+updated_on: "2026-12-30"
 ---
 
 <section>
   <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
-  <h1>Read the radar, alarm and Nearby list.</h1>
+  <h1>Read the radar, alarm and nearby traffic list.</h1>
   <p class="lede">
-    The radar is the page you leave a skyBlip Go on. Here is how to read its symbols, the Nearby list and the alarm.
+    The radar is the page you leave a skyBlip Go on. Here is how to read its symbols, the nearby traffic list and the alarm.
   </p>
 </section>
 
@@ -160,9 +160,9 @@ updated_on: "2026-12-07"
 
   <div class="feature">
     <div>
-      <h3 id="nearby">The Nearby list, <span class="highlight">those at your height first</span>.</h3>
+      <h3 id="nearby">Nearby traffic, <span class="highlight">those at your height first</span>.</h3>
       <p>
-        The radar shows where to look. The Nearby list identifies aircraft with a known position, one per row. Each row shows the aircraft&rsquo;s callsign, or its radio address if it broadcasts no callsign. It also shows the horizontal distance between you and the aircraft&rsquo;s altitude relative to you. Two dashes replace the altitude difference if the aircraft sends no altitude. The radio address appears in small type to distinguish it from a callsign.
+        The radar shows where to look. The nearby traffic list (<span class="mono">NEARBY</span> in its menu) identifies aircraft with a known position, one per row. Each row shows the aircraft&rsquo;s callsign, or its radio address if it broadcasts no callsign. It also shows the horizontal distance between you and the aircraft&rsquo;s altitude relative to you. Two dashes replace the altitude difference if the aircraft sends no altitude. The radio address appears in small type to distinguish it from a callsign.
       </p>
       <p>
         Above the list, one row shows the Go&rsquo;s status and another shows a paired Bravo&rsquo;s. Each row gives the battery status, the number of satellites used to calculate its position and the number of aircraft received. When a unit has no position or does not work, a message replaces the satellite and traffic counts: <span class="mono">GPS OFF</span>,
@@ -182,15 +182,15 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "The nearby page: a line for the Go with its battery at 92%, 9 satellites and 5 aircraft received, then five aircraft, those at your height first, each with a letter showing the source of the information, its callsign, or its radio address in small type, its horizontal distance and its altitude relative to you" %>
-      <figcaption>Nearby</figcaption>
+      <%= screen_image_tag "nearby.png", alt: "The Nearby traffic page: a line for the Go with its battery at 93%, 9 satellites and 6 aircraft received, then six aircraft, those at your height first, each with a letter showing the source of the information (ADS-L, ground relay or FLARM), its callsign, or its radio address in small type, its horizontal distance and its altitude relative to you" %>
+      <figcaption>Nearby traffic</figcaption>
     </figure>
   </div>
   <div class="feature">
     <div>
       <h3 id="no-tx">When Go stops transmitting, <span class="highlight">it keeps warning you</span>.</h3>
       <p>
-        When Go stops transmitting your position, it keeps receiving traffic and warning you. It also keeps feeding your navigation app and recording your flight. After 10&nbsp;s without meeting a transmission requirement, the top-left corner shows <span class="mono">NO TX</span>, white on black. On the radar <span class="mono">NO TX</span> appears at double height. On the six-dial, G meter and diagnostic pages <span class="mono">NO TX</span> and the Bravo <span class="mono">B</span> badge each sit on one line so titles and readings stay clear, and on Nearby <span class="mono">NO TX</span> appears inside the <span class="mono">GO</span> row. While Go has no GPS fix, pages that already show its GPS stage (<span class="mono">GPS OFF</span>, <span class="mono">NO SIGNAL</span> or <span class="mono">NO FIX</span>) show that stage instead of duplicating <span class="mono">NO TX</span>. Pages without a GPS stage, such as the G meter and six-dial page, show <span class="mono">NO TX</span>.
+        When Go stops transmitting your position, it keeps receiving traffic and warning you. It also keeps feeding your navigation app and recording your flight. After 10&nbsp;s without meeting a transmission requirement, the top-left corner shows <span class="mono">NO TX</span>, white on black. On the radar <span class="mono">NO TX</span> appears at double height. On the six-dial, G meter and diagnostic pages <span class="mono">NO TX</span> and the Bravo <span class="mono">B</span> badge each sit on one line so titles and readings stay clear, and on Nearby traffic <span class="mono">NO TX</span> appears inside the <span class="mono">GO</span> row. While Go has no GPS fix, pages that already show its GPS stage (<span class="mono">GPS OFF</span>, <span class="mono">NO SIGNAL</span> or <span class="mono">NO FIX</span>) show that stage instead of duplicating <span class="mono">NO TX</span>. Pages without a GPS stage, such as the G meter and six-dial page, show <span class="mono">NO TX</span>.
       </p>
       <p>
         Transmission stops as soon as a requirement fails and resumes on its own when all requirements hold again. When Go has to hold positions for more than 5&nbsp;s because none can go out as ADS&#8209;L requires, it keeps trying and the status message still goes out. The mark stays until all requirements have been met for 10&nbsp;s. It can therefore remain briefly after transmission resumes. It does not appear over menus or prompts. In flight, Go vibrates once when the mark appears, or on takeoff if it is already shown. Before Go obtains its first GPS position, the radar shows the receiver&rsquo;s progress instead. Radio faults are checked from start-up. To see why transmission stopped, check the status page (whose traffic row shows <span class="mono">TX OFF</span> and the cause: <span class="mono">RADIO</span>, <span class="mono">GNSS</span>, <span class="mono">FIX</span>, <span class="mono">UTC</span>, <span class="mono">PPS</span> or <span class="mono">HELD</span>, without waiting 10&nbsp;s), the self test page (which marks the part preventing transmission with <span class="mono">NO TX</span>), or <%= link_to "Briefing", briefing_root_path %> while connected.

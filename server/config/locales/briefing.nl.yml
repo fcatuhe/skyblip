@@ -85,7 +85,7 @@ nl:
         all: "Alle"
         to_scale: "Op schaal"
       mode_s: "Mode S"
-      mode_s_hint: "Toont Mode S-hoogtes op de radar en de NEARBY-pagina van de Go. Een compatibele navigatie-app blijft Mode S-verkeer ontvangen wanneer dit uit staat."
+      mode_s_hint: "Toont Mode S-hoogtes op de radar en de pagina Verkeer dichtbij van de Go. Een compatibele navigatie-app blijft Mode S-verkeer ontvangen wanneer dit uit staat."
       aircraft: Luchtvaartuig
       units: Eenheden
       unit_names:

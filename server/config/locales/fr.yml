@@ -32,7 +32,7 @@ fr:
     screen: "Écran :"
     screens:
       radar: "Radar"
-      nearby: "Nearby"
+      nearby: "Trafic proche"
       6-pack: "Six-pack"
       g meter: "G-mètre"
       status: "État"

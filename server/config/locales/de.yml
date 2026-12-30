@@ -32,7 +32,7 @@ de:
     screen: "Ansicht:"
     screens:
       radar: "Radar"
-      nearby: "NEARBY"
+      nearby: "Verkehrsliste"
       6-pack: "Sechs Rundanzeigen"
       g meter: "g-Messer"
       status: "Status"

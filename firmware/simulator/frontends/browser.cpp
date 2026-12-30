@@ -21,6 +21,7 @@ simulator::Product g_flying = simulator::Product::Go;
 
 constexpr int kAlptas = 1;
 constexpr int kAdsb = 2;
+constexpr int kAdslUplink = 3;
 
 template <class Visit>
 decltype(auto) on_unit(Visit visit) {
@@ -125,6 +126,7 @@ KEEPALIVE void simulator_set_external_power(int on) {
 static protocol::System system_of(int equipment) {
     if (g_flying == simulator::Product::Bravo || equipment == kAdsb)
         return protocol::System::Unknown;
+    if (equipment == kAdslUplink) return protocol::System::AdslUplink;
     return equipment == kAlptas ? protocol::System::Alptas : protocol::System::AdslDirect;
 }
 

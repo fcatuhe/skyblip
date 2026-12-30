@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>In der Liste <span class="mono">NEARBY</span> stehen diese Transponder ganz oben über einer gepunkteten Trennlinie, mit der Markierung <span class="mono">S</span>, ihrer Hexadezimaladresse (oder ihrem Rufzeichen, falls bekannt), zwei Strichen anstelle der Entfernung und dem Höhenunterschied in hunderten Fuß.</p>
+      <p>In der Verkehrsliste (<span class="mono">NEARBY</span>) stehen diese Transponder ganz oben über einer gepunkteten Trennlinie, mit der Markierung <span class="mono">S</span>, ihrer Hexadezimaladresse (oder ihrem Rufzeichen, falls bekannt), zwei Strichen anstelle der Entfernung und dem Höhenunterschied in hunderten Fuß.</p>
       <p>An <%= link_to_page "navigation-apps", label: "Navigations-Apps" %> per Bluetooth sendet der Go (in einem <%= link_to_page "skyblip-tango", label: "Tango" %>) oder ein einzelner Bravo jede Sekunde ausschließlich den höhenmäßig nächsten Mode-S-Transponder im FLARM-Format für ungerichtete Ziele (<span class="mono">$PFLAA</span> mit Quelle&nbsp;6 und Alarmstufe&nbsp;0). Nach PowerFLARM-Konvention enthält das Entfernungsfeld immer 7.408&nbsp;m (4&nbsp;NM) und das Ost-Feld bleibt leer: Dieser Wert ist eine Protokollkonvention, niemals eine gemessene Entfernung. Das Flugzeug kann deutlich näher oder deutlich weiter weg sein.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "Die Seite NEARBY eines Tango: oben die Akkustände von Go (93%) und Bravo (77%), darunter drei Mode-S-Transponder ohne Entfernung (3C4B12 auf +04, 3A0001 auf -06, +1 MORE) über einem ADS-L- und einem ADS-B-Luftfahrzeug" %>
-      <figcaption>Auf der Seite NEARBY bleiben Mode-S-Ziele vom georteten Verkehr getrennt.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "Die Verkehrsliste eines Tango: oben die Akkustände von Go (93%) und Bravo (77%), darunter drei Mode-S-Transponder ohne Entfernung (3C4B12 auf +04, 3A0001 auf -06, +1 MORE) über einem ADS-L- und einem ADS-B-Luftfahrzeug" %>
+      <figcaption>In der Verkehrsliste bleiben Mode-S-Ziele vom georteten Verkehr getrennt.</figcaption>
     </figure>
   </div>
 </section>

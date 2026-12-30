@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>In de lijst <span class="mono">NEARBY</span> staan die transponders bovenaan boven een stippellijn, met het label <span class="mono">S</span>, hun hex-adres (of roepnaam indien bekend), twee streepjes in plaats van een afstand en het hoogteverschil in honderden voeten.</p>
+      <p>In de lijst Verkeer dichtbij (<span class="mono">NEARBY</span>) staan die transponders bovenaan boven een stippellijn, met het label <span class="mono">S</span>, hun hex-adres (of roepnaam indien bekend), twee streepjes in plaats van een afstand en het hoogteverschil in honderden voeten.</p>
       <p>Naar <%= link_to_page "navigation-apps", label: "navigatie-apps" %> via Bluetooth stuurt de Go (in een <%= link_to_page "skyblip-tango", label: "Tango" %>) of een losse Bravo elke seconde alleen de ene dichtstbijzijnde Mode&nbsp;S-transponder in hoogte door, in het richtingloze FLARM-doelformaat (<span class="mono">$PFLAA</span> met bron&nbsp;6 en alarmniveau&nbsp;0). Volgens de PowerFLARM-conventie staat in het afstandsveld altijd 7.408&nbsp;m (4&nbsp;NM) en blijft het oostveld leeg: dat getal is een plaatshouder in het protocol, nooit een gemeten afstand. Het toestel kan veel dichterbij of veel verder weg zijn.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "De NEARBY-pagina van de Tango: accu's van Go (93%) en Bravo (77%) bovenaan, daarna drie richtingloze Mode S-transponders (3C4B12 op +04, 3A0001 op -06, +1 MORE) boven een ADS-L-toestel en een ADS-B-toestel" %>
-      <figcaption>Op de pagina NEARBY blijven Mode&nbsp;S-doelen gescheiden van gepositioneerd verkeer.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "De pagina Verkeer dichtbij van de Tango: accu's van Go (93%) en Bravo (77%) bovenaan, daarna drie richtingloze Mode S-transponders (3C4B12 op +04, 3A0001 op -06, +1 MORE) boven een ADS-L-toestel en een ADS-B-toestel" %>
+      <figcaption>Op de pagina Verkeer dichtbij blijven Mode&nbsp;S-doelen gescheiden van gepositioneerd verkeer.</figcaption>
     </figure>
   </div>
 </section>

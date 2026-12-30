@@ -85,7 +85,7 @@ en:
         all: "All"
         to_scale: "To scale"
       mode_s: "Mode S"
-      mode_s_hint: "Shows Mode S altitudes on Go's radar and Nearby page. A compatible navigation app still receives Mode S traffic when this is off."
+      mode_s_hint: "Shows Mode S altitudes on Go's radar and Nearby traffic page. A compatible navigation app still receives Mode S traffic when this is off."
       aircraft: Aircraft
       units: Units
       unit_names:

@@ -85,7 +85,7 @@ sv:
         all: "Alla"
         to_scale: "Skalenlig"
       mode_s: "Mode S"
-      mode_s_hint: "Visar Mode S-höjder på Gos radar och NEARBY-sidan. En kompatibel navigeringsapp tar ändå emot Mode S-trafik när detta är avstängt."
+      mode_s_hint: "Visar Mode S-höjder på Gos radar och sidan Trafik i närheten. En kompatibel navigeringsapp tar ändå emot Mode S-trafik när detta är avstängt."
       aircraft: Luftfartyg
       units: Enheter
       unit_names:

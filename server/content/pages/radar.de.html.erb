@@ -2,17 +2,17 @@
 title: "Verkehrsradar und Warnungen für ADS-L und FLARM"
 nav_title: Radar
 slug: radar
-description: "Lesen Sie Radar, Symbole und die Liste NEARBY auf skyBlip Go. Warnungen gelten innerhalb von 3 km und 300 m. PLOT ALL zeigt auch entfernten Verkehr."
+description: "Lesen Sie Radar, Symbole und die Verkehrsliste auf skyBlip Go. Warnungen gelten innerhalb von 3 km und 300 m. PLOT ALL zeigt auch entfernten Verkehr."
 parent: guides
 share_image: radar
-updated_on: "2026-12-07"
+updated_on: "2026-12-30"
 ---
 
 <section>
   <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
-  <h1>Radar, Warnung und die Liste NEARBY lesen.</h1>
+  <h1>Radar, Warnung und die Verkehrsliste lesen.</h1>
   <p class="lede">
-    Das Radar ist die Ansicht, die auf skyBlip Go offen bleibt. Hier erfahren Sie, wie Sie die Symbole, die Liste NEARBY und die Warnung lesen.
+    Das Radar ist die Ansicht, die auf skyBlip Go offen bleibt. Hier erfahren Sie, wie Sie die Symbole, die Verkehrsliste und die Warnung lesen.
   </p>
 </section>
 
@@ -153,9 +153,9 @@ updated_on: "2026-12-07"
 
   <div class="feature">
     <div>
-      <h3 id="nearby">Die Liste NEARBY, <span class="highlight">zuerst auf Ihrer Höhe</span>.</h3>
+      <h3 id="nearby">Die Verkehrsliste, <span class="highlight">zuerst auf Ihrer Höhe</span>.</h3>
       <p>
-        Das Radar zeigt, wohin Sie schauen sollten. Die Liste NEARBY identifiziert die Luftfahrzeuge mit bekannter Position. Je Luftfahrzeug mit bekannter Position sehen Sie eine Zeile: das Rufzeichen, falls es eines sendet, sonst die Funkadresse, die horizontale Entfernung und die Höhe über oder unter Ihnen. Zwei Striche stehen für eine unbekannte Höhe. Die Funkadresse ist kleiner gedruckt, damit Sie sie vom Rufzeichen unterscheiden können.
+        Das Radar zeigt, wohin Sie schauen sollten. Die Verkehrsliste (<span class="mono">NEARBY</span> in ihrem Menü) identifiziert die Luftfahrzeuge mit bekannter Position. Je Luftfahrzeug mit bekannter Position sehen Sie eine Zeile: das Rufzeichen, falls es eines sendet, sonst die Funkadresse, die horizontale Entfernung und die Höhe über oder unter Ihnen. Zwei Striche stehen für eine unbekannte Höhe. Die Funkadresse ist kleiner gedruckt, damit Sie sie vom Rufzeichen unterscheiden können.
       </p>
       <p>
         Über der Liste steht eine Zeile für den Zustand des Go und eine weitere für einen gekoppelten Bravo. Jede zeigt den Akkustand, die Anzahl der für den Positionsfix verwendeten Satelliten und die Anzahl empfangener Luftfahrzeuge. Hat ein Gerät keine Position oder funktioniert es nicht, ersetzt eine Meldung die Angaben zu Satelliten und Verkehr: <span class="mono">GPS OFF</span>,
@@ -174,8 +174,8 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby.png", alt: "Ansicht NEARBY: eine Zeile für Go mit 92% Akkustand, 9 Satelliten und 5 empfangenen Luftfahrzeugen. Dann folgen fünf Luftfahrzeuge, die auf Ihrer Höhe zuerst. Jeweils ein Buchstabe für die Quelle, das Rufzeichen oder klein gedruckt die Funkadresse, die horizontale Entfernung und die relative Höhe." %>
-      <figcaption>NEARBY</figcaption>
+      <%= screen_image_tag "nearby.png", alt: "Verkehrsliste: eine Zeile für Go mit 93% Akkustand, 9 Satelliten und 6 empfangenen Luftfahrzeugen. Dann folgen sechs Luftfahrzeuge, die auf Ihrer Höhe zuerst. Jeweils ein Buchstabe für die Quelle (ADS-L, Bodenrelais oder FLARM), das Rufzeichen oder klein gedruckt die Funkadresse, die horizontale Entfernung und die relative Höhe." %>
+      <figcaption>Verkehrsliste</figcaption>
     </figure>
   </div>
   <div class="feature">

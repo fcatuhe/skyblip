@@ -108,8 +108,12 @@ class Device {
     return this;
   }
 
-  traffic({ bearing, range, ft = 0, kt = 110, track = 0, fpm = 0, addr, alptas = 0, callsign }) {
+  traffic({
+    bearing, range, ft = 0, kt = 110, track = 0, fpm = 0, addr,
+    alptas = 0, adsb = 0, uplink = 0, callsign
+  }) {
     const radians = (bearing * Math.PI) / 180;
+    const equipment = adsb ? 2 : uplink ? 3 : alptas ? 1 : 0;
     this.sim.addAircraft(
       Math.round(Math.cos(radians) * range),
       Math.round(Math.sin(radians) * range),
@@ -118,7 +122,7 @@ class Device {
       track,
       0,
       Math.round((fpm * FPM_TO_MM_S) / 1000),
-      alptas,
+      equipment,
       addr
     );
     if (callsign) this.sim.nameAircraft(this.sim.aircraftCount() - 1, callsign);
@@ -479,13 +483,70 @@ const scenes = [
     name: "nearby",
     page: PAGE.Nearby,
     shot(device) {
-      namedAndFlying(device)
-        .traffic({ bearing: 20, range: 6100, ft: 1700, kt: 95, track: 30, addr: 0x4dd903, alptas: 1 })
+      setCallsign(device, OWN_CALLSIGN)
+        .fly(CRUISE)
+        .run(LEG_MS)
         .traffic({
-          bearing: 160, range: 7000, ft: -2300, kt: 130, track: 150,
-          addr: 0x3ab1e4, callsign: "F-CBAY"
+          bearing: 215, range: 3900, ft: -200, kt: 95, track: 0,
+          addr: 0x300003, callsign: "D-KXYZ"
+        })
+        .traffic({
+          bearing: 120, range: 5400, ft: 400, kt: 95, track: 10,
+          addr: 0x3ab1e4, uplink: 1, callsign: "F-CBAY"
+        })
+        .traffic({
+          bearing: 320, range: 4100, ft: 1200, kt: 110, track: 310,
+          addr: 0x3fa21c, callsign: "HB-SBL"
+        })
+        .traffic({
+          bearing: 25, range: 6100, ft: 1700, kt: 95, track: 30,
+          addr: 0x4dd903, alptas: 1
+        })
+        .traffic({
+          bearing: 95, range: 7400, ft: -1400, kt: 115, track: 110,
+          addr: 0x4c11a0, uplink: 1, callsign: "SE-KLA"
+        })
+        .traffic({
+          bearing: 165, range: 9400, ft: -2300, kt: 120, track: 160,
+          addr: 0x440219, uplink: 1, callsign: "OE-KLM"
         })
         .run(HEARD_MS)
+        .walkTo(PAGE.Nearby);
+    }
+  },
+  {
+    name: "nearby-tango",
+    page: PAGE.Nearby,
+    scenario: "paired_quiet_sky.json",
+    shot(device) {
+      device
+        .run(2000)
+        .fly(CRUISE)
+        .traffic({
+          bearing: 40, range: 3900, ft: 400, kt: 95, track: 20,
+          addr: 0x39b412, adsb: 1, callsign: "FGBCD"
+        })
+        .traffic({
+          bearing: 220, range: 5000, ft: -200, kt: 95, track: 0,
+          addr: 0x300003, callsign: "D-KXYZ"
+        })
+        .traffic({
+          bearing: 125, range: 6300, ft: 600, kt: 95, track: 15,
+          addr: 0x3ab1e4, uplink: 1, callsign: "F-CBAY"
+        })
+        .traffic({
+          bearing: 25, range: 6100, ft: 1700, kt: 95, track: 30,
+          addr: 0x4dd903, alptas: 1
+        })
+        .traffic({
+          bearing: 310, range: 7800, ft: 3400, kt: 210, track: 300, fpm: 1200,
+          addr: 0x394a12, adsb: 1, callsign: "AFR412"
+        })
+        .traffic({
+          bearing: 160, range: 9400, ft: -1900, kt: 115, track: 150,
+          addr: 0x4c11a0, uplink: 1, callsign: "SE-KLA"
+        })
+        .run(25_000)
         .walkTo(PAGE.Nearby);
     }
   },

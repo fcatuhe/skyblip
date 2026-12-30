@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>Dans la liste <span class="mono">NEARBY</span>, ces transpondeurs figurent en tête au-dessus d&rsquo;un filet pointillé, avec le repère <span class="mono">S</span>, leur adresse hexadécimale (ou leur indicatif s&rsquo;il est connu), deux tirets à la place de la distance et l&rsquo;écart d&rsquo;altitude en centaines de pieds.</p>
+      <p>Dans la liste du trafic proche (<span class="mono">NEARBY</span>), ces transpondeurs figurent en tête au-dessus d&rsquo;un filet pointillé, avec le repère <span class="mono">S</span>, leur adresse hexadécimale (ou leur indicatif s&rsquo;il est connu), deux tirets à la place de la distance et l&rsquo;écart d&rsquo;altitude en centaines de pieds.</p>
       <p>Vers les <%= link_to_page "navigation-apps", label: "applications de navigation" %> en Bluetooth, le Go (dans un <%= link_to_page "skyblip-tango", label: "Tango" %>) ou un Bravo seul envoie chaque seconde uniquement le transpondeur Mode&nbsp;S le plus proche en hauteur, au format FLARM de cible non directionnelle (<span class="mono">$PFLAA</span> avec source&nbsp;6 et niveau d&rsquo;alarme&nbsp;0). Selon la convention PowerFLARM, le champ distance indique toujours 7&nbsp;408&nbsp;m (4&nbsp;NM) et le champ est reste vide&nbsp;: ce chiffre est une convention de protocole, jamais une distance mesurée. L&rsquo;avion peut se trouver beaucoup plus près, ou beaucoup plus loin.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "La page NEARBY d'un Tango : en haut les batteries de Go (93 %) et Bravo (77 %), puis trois transpondeurs Mode S sans distance (3C4B12 à +04, 3A0001 à -06, +1 MORE) au-dessus d'un aéronef ADS-L et d'un ADS-B" %>
-      <figcaption>Sur la page NEARBY, les cibles Mode&nbsp;S restent séparées du trafic localisé.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "La page Trafic proche d'un Tango : en haut les batteries de Go (93 %) et Bravo (77 %), puis trois transpondeurs Mode S sans distance (3C4B12 à +04, 3A0001 à -06, +1 MORE) au-dessus d'un aéronef ADS-L et d'un ADS-B" %>
+      <figcaption>Sur la page Trafic proche, les cibles Mode&nbsp;S restent séparées du trafic localisé.</figcaption>
     </figure>
   </div>
 </section>

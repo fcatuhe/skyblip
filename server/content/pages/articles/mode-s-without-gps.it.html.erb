@@ -58,12 +58,12 @@ card_screen: pages/skyblip-go/radar-mode-s.png
   </div>
   <div class="feature feature--reverse">
     <div>
-      <p>Nell&rsquo;elenco <span class="mono">NEARBY</span>, questi transponder compaiono in cima sopra una linea tratteggiata, con il simbolo <span class="mono">S</span>, il loro indirizzo esadecimale (o il nominativo, se noto), due trattini al posto della distanza e lo scarto di quota in centinaia di piedi.</p>
+      <p>Nella lista del traffico vicino (<span class="mono">NEARBY</span>), questi transponder compaiono in cima sopra una linea tratteggiata, con il simbolo <span class="mono">S</span>, il loro indirizzo esadecimale (o il nominativo, se noto), due trattini al posto della distanza e lo scarto di quota in centinaia di piedi.</p>
       <p>Verso le <%= link_to_page "navigation-apps", label: "app di navigazione" %> via Bluetooth, il Go (in un <%= link_to_page "skyblip-tango", label: "Tango" %>) o un Bravo da solo invia ogni secondo soltanto il transponder Mode&nbsp;S più vicino in quota, nel formato FLARM di bersaglio non direzionale (<span class="mono">$PFLAA</span> con sorgente&nbsp;6 e livello di allarme&nbsp;0). Secondo la convenzione PowerFLARM, il campo distanza riporta sempre 7.408&nbsp;m (4&nbsp;NM) e il campo est resta vuoto: quella cifra è una convenzione di protocollo, mai una distanza misurata. L&rsquo;aereo può trovarsi molto più vicino o molto più lontano.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "nearby-mode-s.png", alt: "La pagina NEARBY di un Tango: in alto le batterie di Go (93%) e Bravo (77%), poi tre transponder Mode S senza distanza (3C4B12 a +04, 3A0001 a -06, +1 MORE) sopra un aeromobile ADS-L e un ADS-B" %>
-      <figcaption>Nella pagina NEARBY, i bersagli Mode&nbsp;S restano separati dal traffico localizzato.</figcaption>
+      <%= screen_image_tag "nearby-mode-s.png", alt: "La pagina Traffico vicino di un Tango: in alto le batterie di Go (93%) e Bravo (77%), poi tre transponder Mode S senza distanza (3C4B12 a +04, 3A0001 a -06, +1 MORE) sopra un aeromobile ADS-L e un ADS-B" %>
+      <figcaption>Nella pagina Traffico vicino, i bersagli Mode&nbsp;S restano separati dal traffico localizzato.</figcaption>
     </figure>
   </div>
 </section>
