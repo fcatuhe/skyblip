@@ -43,6 +43,14 @@ module AdminHelper
     link_to support_code(browser), admin_events_path(browser:), class: "mono" if browser.present?
   end
 
+  def admin_form_errors(record)
+    if record.errors.any?
+      tag.ul(class: "admin-flash admin-flash--alert", role: "alert") do
+        safe_join(record.errors.full_messages.map { tag.li(it) })
+      end
+    end
+  end
+
   private
     def admin_day(time) = admin_time_tag(time, time.year == Time.current.year ? "%b %-d" : "%b %-d, %Y")
 

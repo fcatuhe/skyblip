@@ -39,4 +39,14 @@ class AdminHelperTest < ActionView::TestCase
     assert_dom_equal %(<a class="mono" href="#{admin_events_path(browser: "01AZ018Z")}">01AZ-018Z</a>), admin_support_link("01AZ018Z")
     assert_nil admin_support_link(nil)
   end
+
+  test "form errors render an alert list only when a record has errors" do
+    valid = User.new
+    assert_nil admin_form_errors(valid)
+
+    invalid = User.new
+    invalid.errors.add(:email, "can't be blank")
+    assert_dom_equal %(<ul class="admin-flash admin-flash--alert" role="alert"><li>Email can&#39;t be blank</li></ul>),
+      admin_form_errors(invalid)
+  end
 end

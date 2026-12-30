@@ -7,13 +7,7 @@
 <p>A network is an IPv4 address or an IPv6 /56. A private address counts toward no network, so only the caps for all networks limit it.</p>
 
 <%= form_with model: @cap, url: admin_activation_cap_path, class: "admin-form" do |form| %>
-  <% if @cap.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% @cap.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(@cap) %>
 
   <%= form.label :new_units_per_day, "Units activated a day" %>
   <%= form.number_field :new_units_per_day, required: true, min: 1, step: 1 %>

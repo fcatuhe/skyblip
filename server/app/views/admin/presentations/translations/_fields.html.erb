@@ -1,0 +1,7 @@
+<%# locals: (form:, rows: 22) %>
+<%= form.label :title %>
+<%= form.text_field :title, required: true, autocomplete: "off" %>
+
+<%= form.label :body, "Slides HTML" %>
+<p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
+<%= form.text_area :body, rows:, spellcheck: false %>

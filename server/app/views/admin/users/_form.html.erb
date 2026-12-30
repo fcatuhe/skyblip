@@ -1,11 +1,5 @@
 <%= form_with model: [ :admin, user ], class: "admin-form" do |form| %>
-  <% if user.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% user.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(user) %>
 
   <%= form.label :first_name %>
   <%= form.text_field :first_name, required: true, autocomplete: "off" %>

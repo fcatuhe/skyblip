@@ -3,24 +3,13 @@
 </header>
 
 <%= form_with model: [ :admin, @presentation ], class: "admin-form admin-form--wide" do |form| %>
-  <% if @presentation.errors.any? %>
-    <ul class="admin-flash admin-flash--alert" role="alert">
-      <% @presentation.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+  <%= admin_form_errors(@presentation) %>
 
   <%= form.fields_for :translations do |translation_form| %>
     <%= translation_form.label :locale, "Language" %>
     <%= translation_form.select :locale, I18n.available_locales.map { [ "#{t('language_name', locale: it)} (#{it})", it.to_s ] } %>
 
-    <%= translation_form.label :title %>
-    <%= translation_form.text_field :title, required: true, autocomplete: "off" %>
-
-    <%= translation_form.label :body, "Slides HTML" %>
-    <p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
-    <%= translation_form.text_area :body, rows: 22, spellcheck: false %>
+    <%= render "admin/presentations/translations/fields", form: translation_form %>
   <% end %>
 
   <%= form.label :css, "Presentation CSS (optional)" %>
