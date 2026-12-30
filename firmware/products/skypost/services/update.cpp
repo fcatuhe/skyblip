@@ -52,11 +52,19 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
         terms.idle_ms >= kIdleBeforeInstallMs && terms.power_allows && health.proven();
     switch (state_.stage) {
         case UpdateStage::Waiting:
-        case UpdateStage::Downloading:
             if (may_install) download(now_ms);
             return;
+        case UpdateStage::Downloading:
+            if (may_install)
+                download(now_ms);
+            else
+                yield_staging();
+            return;
         case UpdateStage::Verifying:
-            if (may_install) verify(now_ms);
+            if (may_install)
+                verify(now_ms);
+            else
+                yield_staging();
             return;
         case UpdateStage::Rebooting:
         case UpdateStage::RollingBack: return;
@@ -185,6 +193,16 @@ void UpdateService::verify(uint32_t now_ms) {
     } else {
         rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
     }
+}
+
+void UpdateService::yield_staging() {
+    filled_bytes_ = 0;
+    stored_bytes_ = 0;
+    hashed_bytes_ = 0;
+    hash_.reset();
+    product_check_ = {};
+    state_.stage = UpdateStage::Waiting;
+    state_.progress_percent = 0;
 }
 
 bool UpdateService::writes_staging() const {

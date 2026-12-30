@@ -969,6 +969,58 @@ TEST_CASE("skypost update: losing Wi-Fi ends a download, which starts over 10 mi
         std::equal(rig.server.image.begin(), rig.server.image.end(), rig.staging.bytes().begin()));
 }
 
+TEST_CASE(
+    "skypost update: losing install terms mid-download or verify yields staging to local DFU and "
+    "restarts cleanly" *
+    doctest::test_suite("main")) {
+    TBeamRig indoors;
+    indoors.offer(kNewer, 60000);
+    indoors.bring_up();
+    while (indoors.snapshot().update.stage != UpdateStage::Downloading && indoors.now_ms < kDayMs)
+        indoors.rest(100);
+    REQUIRE(indoors.snapshot().update.stage == UpdateStage::Downloading);
+    indoors.pps = false;
+    indoors.seconds(2);
+    CHECK(indoors.snapshot().update.stage == UpdateStage::Waiting);
+    CHECK(indoors.snapshot().update.progress_percent == 0);
+
+    indoors.link.raise_usb_link();
+    indoors.run_ms(50);
+    const std::string reply = usb_exchange(indoors, [](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Dfu);
+        w.add_text(link::dfu_key::kVersion, "0.5.0+200");
+    });
+    CHECK(reader_of(reply).read_boolean(link::acknowledgement_key::kAcknowledge).value());
+    CHECK(indoors.dfu.upload_allowed_published);
+
+    TBeamRig traffic;
+    traffic.offer(kNewer, 60000);
+    traffic.bring_up();
+    while (traffic.snapshot().update.stage != UpdateStage::Downloading && traffic.now_ms < kDayMs)
+        traffic.rest(100);
+    REQUIRE(traffic.snapshot().update.stage == UpdateStage::Downloading);
+    traffic.glider_second();
+    CHECK(traffic.snapshot().update.stage == UpdateStage::Waiting);
+    CHECK(traffic.snapshot().update.progress_percent == 0);
+
+    traffic.rest(kQuarterHourMs + 60000);
+    CHECK(traffic.dfu.triggered == 1);
+    CHECK(std::equal(traffic.server.image.begin(), traffic.server.image.end(),
+                     traffic.staging.bytes().begin()));
+
+    TBeamRig verifying;
+    verifying.offer(kNewer, 60000);
+    verifying.bring_up();
+    while (verifying.snapshot().update.stage != UpdateStage::Verifying && verifying.now_ms < kDayMs)
+        verifying.rest(100);
+    REQUIRE(verifying.snapshot().update.stage == UpdateStage::Verifying);
+    verifying.power.external_power = false;
+    verifying.power.soc_percent = 49;
+    verifying.rest(power::kBatteryPeriodMs * 2);
+    CHECK(verifying.snapshot().update.stage == UpdateStage::Waiting);
+    CHECK(verifying.snapshot().update.progress_percent == 0);
+}
+
 TEST_CASE("skypost update: an image whose hash differs is never booted" *
           doctest::test_suite("main")) {
     TBeamRig rig;
