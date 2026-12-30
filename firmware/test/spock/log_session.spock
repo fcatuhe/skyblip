@@ -36,6 +36,17 @@ impl State {
         }
     }
 
+    action fill_ground(self) -> State {
+        require self.steps < MAX_STEPS && !self.open && !self.closing && self.queued < RING_CAP;
+        State {
+            ..self,
+            steps: self.steps + 1,
+            queued: RING_CAP,
+            last_action: Idle,
+            peekable: false,
+        }
+    }
+
     action update_ground(self) -> State {
         require self.steps < MAX_STEPS;
         if self.open {
@@ -173,6 +184,7 @@ impl State {
 
     action next(self) -> State {
         any {
+            self.fill_ground(),
             self.update_ground(),
             self.update_airborne(),
             self.update_unusable(),
@@ -217,7 +229,7 @@ test drive_log_session {
     runtime = exec;
     entry = "log_session_driver";
     strategy = coverage;
-    seeds = 50;
+    seeds = 100;
     steps = 10;
     shrink = true;
     coverage = partial;

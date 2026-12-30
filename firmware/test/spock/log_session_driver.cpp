@@ -61,7 +61,13 @@ int main() {
         [&](const std::string& action, const std::vector<std::string>&) {
             steps++;
             last_action = LogAction::Idle;
-            if (action == "update_ground") {
+            if (action == "fill_ground") {
+                while (session.queued() < kLogPreTakeoffRecords) {
+                    now_ms += kLogRecordPeriodMs;
+                    utc_s++;
+                    last_action = session.update(make_own(utc_s, true, false), false, now_ms);
+                }
+            } else if (action == "update_ground") {
                 now_ms += kLogRecordPeriodMs;
                 utc_s++;
                 last_action = session.update(make_own(utc_s, true, false), false, now_ms);
