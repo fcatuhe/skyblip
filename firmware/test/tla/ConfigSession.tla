@@ -13,8 +13,8 @@
 EXTENDS Naturals, Sequences
 
 CONSTANTS MaxConnects, MaxQueue, MaxCommands, StaleHeld, SnapshotTrust, Cmds, LiveHeld,
-          CancelPromptKeepsWindow, WiredPeers, AllowAirborne, EnforceBackpressure, EnforceLockout,
-          UsbEnrollsBug, UsbBleBypassBug, UsbDestructiveBug
+          CancelPromptKeepsWindow, LiveFinishOnEntry, WiredPeers, AllowAirborne,
+          EnforceBackpressure, EnforceLockout, UsbEnrollsBug, UsbBleBypassBug, UsbDestructiveBug
 
 P == {"A", "B"}
 NoPeer == [p |-> "none", c |-> 0]
@@ -52,6 +52,7 @@ Init ==
   /\ destructiveBypassed = FALSE /\ airborneUsbBypassed = FALSE
 
 HeldNow == IF LiveHeld THEN open /\ finished ELSE heldCache
+HeldOnEntry == IF LiveFinishOnEntry THEN open /\ finished ELSE heldCache
 Peer(x) == [p |-> x, c |-> live[x]]
 IsLive(pr) == pr.p \in P /\ live[pr.p] = pr.c /\ pr.c /= 0
 Holds(pr) == claim /= NoPeer /\ claim = pr
@@ -254,16 +255,23 @@ RxOne ==
                    /\ UNCHANGED <<report, pending, proven, stagedEnrolls, open, finished,
                                   imageDropped, trusted, refusedPrompted, usbEnrolled, bleBypassed,
                                   destructiveBypassed, airborneUsbBypassed>>
+                 ELSE IF f.cmd = "dfu" /\ HeldOnEntry THEN
+                   /\ LET d == Deliver(pr, held) IN held' = d[1]
+                   /\ UNCHANGED <<report, pending, proven, stagedEnrolls, open, finished,
+                                  imageDropped, trusted, refusedPrompted, usbEnrolled, bleBypassed,
+                                  destructiveBypassed, airborneUsbBypassed>>
                  ELSE IF proven = pr /\ trusted THEN
                    /\ LET d == Deliver(pr, held) IN held' = d[1]
-                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE /\ UNCHANGED imageDropped
+                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE
+                                            /\ imageDropped' = (imageDropped \/ (open /\ finished))
                       ELSE UNCHANGED <<open, finished, imageDropped>>
                    /\ UNCHANGED <<report, pending, proven, stagedEnrolls, trusted, refusedPrompted,
                                   usbEnrolled, bleBypassed, destructiveBypassed,
                                   airborneUsbBypassed>>
                  ELSE IF WiredGround(pr) THEN
                    /\ LET d == Deliver(pr, held) IN held' = d[1]
-                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE /\ UNCHANGED imageDropped
+                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE
+                                            /\ imageDropped' = (imageDropped \/ (open /\ finished))
                       ELSE UNCHANGED <<open, finished, imageDropped>>
                    /\ IF UsbEnrollsBug /\ proven = pr /\ ~trusted THEN
                         /\ trusted' = TRUE /\ usbEnrolled' = TRUE
@@ -273,7 +281,8 @@ RxOne ==
                  ELSE IF UsbBleBypassBug /\ WiredConnected /\ ~air /\ ~(pr.p \in WiredPeers) THEN
                    /\ LET d == Deliver(pr, held) IN held' = d[1]
                    /\ bleBypassed' = TRUE
-                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE /\ UNCHANGED imageDropped
+                   /\ IF f.cmd = "dfu" THEN /\ open' = TRUE /\ finished' = FALSE
+                                            /\ imageDropped' = (imageDropped \/ (open /\ finished))
                       ELSE UNCHANGED <<open, finished, imageDropped>>
                    /\ UNCHANGED <<report, pending, proven, stagedEnrolls, trusted, refusedPrompted,
                                   usbEnrolled, destructiveBypassed, airborneUsbBypassed>>
@@ -282,7 +291,9 @@ RxOne ==
                    /\ stagedEnrolls' = (~(pr.p \in WiredPeers) /\ proven = pr /\ ~trusted)
                    /\ refusedPrompted' = (refusedPrompted \/ refusedOnDevice)
                    /\ LET d == Deliver(pr, held) IN held' = d[1]
-                   /\ UNCHANGED <<report, proven, open, finished, imageDropped, trusted,
+                   /\ IF f.cmd = "dfu" /\ ~CancelPromptKeepsWindow THEN CloseWindow(FALSE)
+                      ELSE UNCHANGED <<open, imageDropped>>
+                   /\ UNCHANGED <<report, proven, finished, trusted,
                                   usbEnrolled, bleBypassed, destructiveBypassed,
                                   airborneUsbBypassed>>
             [] f.cmd = "destructive" ->
@@ -370,7 +381,7 @@ Screen ==
         /\ UNCHANGED <<armedTrust, refusedOnDevice, owedRefusal, imageDropped, verdictLost>>
      \/ /\ Synced /\ pending.k /= "None" /\ armed
         /\ refusedOnDevice' = TRUE /\ pending' = [pending EXCEPT !.k = "None"] /\ asked' = [pending EXCEPT !.k = "None"] /\ armed' = FALSE
-        /\ IF CancelPromptKeepsWindow
+        /\ IF CancelPromptKeepsWindow \/ (LiveFinishOnEntry /\ open /\ finished)
              THEN UNCHANGED <<open, imageDropped>>
              ELSE CloseWindow(FALSE)
         /\ IF EnforceBackpressure THEN

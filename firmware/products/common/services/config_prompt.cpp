@@ -134,8 +134,10 @@ void ConfigService::request_log_erase() {
 }
 
 void ConfigService::confirm() {
+    note_upload_finished();
     if (!prompt_allowed()) {
-        if (pending_ == Pending::Dfu) close_upload_window();
+        if (pending_ == Pending::Dfu && !install_held_ && !install_committed_)
+            close_upload_window();
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
         acknowledge(false, link::Reason::InFlight);
@@ -166,7 +168,7 @@ void ConfigService::confirm() {
         apply_settings(staged);
     } else if (pending_ == Pending::Dfu && !swap_powered()) {
         pending_ = Pending::None;
-        close_upload_window();
+        if (!install_held_ && !install_committed_) close_upload_window();
         acknowledge(false, link::Reason::LowPower);
     } else if (pending_ == Pending::Dfu) {
         pending_ = Pending::None;
@@ -200,6 +202,7 @@ void ConfigService::confirm() {
 }
 
 void ConfigService::cancel() {
+    note_upload_finished();
     if (pending_ != Pending::None) {
         const Pending cancelled = pending_;
         refused_on_device_ = true;
