@@ -247,7 +247,7 @@ class Platform {
         wire_i2c();
     }
 
-    Status begin() { return Status::Ok; }
+    static Status begin() { return Status::Ok; }
     void wire(const io::PinMap& map) { gpio_.wire(map); }
 
     io::Spi& spi(io::BusId bus) {
