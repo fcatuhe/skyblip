@@ -472,9 +472,9 @@ DO-260B 2.2.10.7.2 Duplicate Address Condition
   - a candidate's own pair declares the duplicate and flags both reports
     not implemented: no duplicate address flag is reported
 DO-260B 2.2.17.4 TIS-B Message Processing and Report Generation
-# TODO: fc 18nov26 the decoder refuses DF18 as unsupported, until it reads TIS-B
+# TODO: fc 18nov26 the decoder refuses DF18 CF 2, 3 and 5 as unsupported, until it reads TIS-B
   - TIS-B messages are decoded into reports
-    not implemented: TIS-B rides DF18, which the decoder refuses as unsupported
+    not implemented: TIS-B rides DF18 CF 2, 3 and 5, which the decoder refuses as unsupported
 DO-260B 2.2.18.4 ADS-R Message Processing
 # TODO: fc 18nov26 the decoder refuses DF18 as unsupported, until it reads ADS-R
   - ADS-R messages are decoded

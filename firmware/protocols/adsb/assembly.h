@@ -50,6 +50,7 @@ struct Motion {
 
 struct Track {
     uint32_t address{0};
+    AddressQualifier address_qualifier{AddressQualifier::Icao};
     uint32_t at_ms{0};
     Receipt received;
     int8_t rssi_dbm{0};
@@ -93,7 +94,7 @@ class Assembly {
 
     void age_out(uint32_t now_ms);
     int count() const;
-    bool holds(uint32_t address) const;
+    bool holds(uint32_t address, AddressQualifier qualifier = AddressQualifier::Icao) const;
     uint32_t evictions() const { return evictions_; }
     uint32_t refusals() const { return refusals_; }
     uint32_t implausible() const { return implausible_; }
@@ -120,6 +121,7 @@ class Assembly {
 
     struct Aircraft {
         uint32_t address{0};
+        AddressQualifier address_qualifier{AddressQualifier::Icao};
         uint32_t heard_at_ms{0};
         Receipt received;
         CprPosition position;
@@ -176,7 +178,8 @@ class Assembly {
     static void fold_surface_motion(Aircraft& aircraft, const SurfacePosition& surface,
                                     uint32_t at_ms);
     static bool pairs(const CprHalf& newest, const CprHalf& other);
-    static void arrive(Aircraft& aircraft, uint32_t address, uint32_t at_ms);
+    static void arrive(Aircraft& aircraft, uint32_t address, AddressQualifier qualifier,
+                       uint32_t at_ms);
     static void expire(Aircraft& aircraft, uint32_t now_ms);
     static bool matters_less(const Weight& weight, const Weight& other);
     static Weight weight_of(const Aircraft& aircraft, uint32_t at_ms, bool ranked, bool referenced);

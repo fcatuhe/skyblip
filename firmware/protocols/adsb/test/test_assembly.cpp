@@ -406,3 +406,41 @@ TEST_CASE("adsb assembly: the highest Q-coded altitude and the fastest climb fol
     REQUIRE(bravo.heard.climb_valid);
     CHECK(bravo.heard.climb_fpm == -32576);
 }
+
+TEST_CASE(
+    "adsb assembly: DF18 CF 0 and CF 1 keep separate tracks for the same 24-bit address and "
+    "own-address filters only ICAO") {
+    Bravo bravo;
+    bravo.assembly.set_own_address(kAddress);
+
+    Message own_cf0{};
+    REQUIRE(
+        receive_sealed(
+            non_transponder(airborne_position(kAddress, 0, kLatitude, kLongitude, false, 3000), 0),
+            own_cf0) == Status::Ok);
+    CHECK_FALSE(bravo.assembly.fold(own_cf0, 0, Receipt{}, bravo.reference, bravo.heard));
+    CHECK(bravo.assembly.count() == 0);
+
+    REQUIRE(bravo.hear(
+        non_transponder(airborne_position(kAddress, 0, kLatitude, kLongitude, false, 2500), 1),
+        1000));
+    REQUIRE(bravo.hear(
+        non_transponder(airborne_position(kAddress, 0, kLatitude, kLongitude, true, 2500), 1),
+        1500));
+    CHECK(bravo.heard.position_valid);
+    CHECK(bravo.heard.address_qualifier == AddressQualifier::NonIcao);
+    CHECK(bravo.assembly.count() == 1);
+    CHECK(bravo.assembly.holds(kAddress, AddressQualifier::NonIcao));
+    CHECK_FALSE(bravo.assembly.holds(kAddress, AddressQualifier::Icao));
+
+    const uint32_t shared = 0x4CA2B1;
+    REQUIRE(bravo.hear(
+        non_transponder(airborne_position(shared, 0, kLatitude, kLongitude, false, 3000), 0),
+        2000));
+    REQUIRE(bravo.hear(
+        non_transponder(airborne_position(shared, 0, kLatitude, kLongitude, false, 4000), 1),
+        2100));
+    CHECK(bravo.assembly.count() == 3);
+    CHECK(bravo.assembly.holds(shared, AddressQualifier::Icao));
+    CHECK(bravo.assembly.holds(shared, AddressQualifier::NonIcao));
+}

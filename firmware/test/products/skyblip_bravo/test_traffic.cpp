@@ -238,3 +238,58 @@ TEST_CASE("bravo: a non-position frame for an aged-out aircraft does not evict a
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, kAircraft) < 0);
 }
+
+TEST_CASE(
+    "bravo: DF18 CF 0 reaches $PFLAA as ICAO and DF18 CF 1 as non-ICAO without bearingless "
+    "duplicates" *
+    doctest::test_suite("main")) {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.product.settings().aircraft_address = 0x400001;
+    rig.raise_link();
+    rig.seconds_with_fix(2);
+
+    const uint32_t cf0_address = 0x40621D;
+    const uint32_t cf1_address = 0xF12345;
+    rig.hear(adsb::non_transponder(adsb::identification(cf0_address, 0, 4, 1, "GABCD"), 0));
+    rig.hear(
+        adsb::non_transponder(adsb::airborne_position(cf0_address, 0, 48.51, 8.5, false, 2400), 0));
+    rig.hear(
+        adsb::non_transponder(adsb::airborne_position(cf0_address, 0, 48.51, 8.5, true, 2400), 0));
+
+    rig.hear(adsb::non_transponder(adsb::identification(cf1_address, 0, 4, 1, "GPORT"), 1));
+    rig.hear(adsb::non_transponder(
+        adsb::airborne_position(cf1_address, 0, 48.52, 8.5, false, BravoRig::kAltitudeFt), 1));
+    rig.hear(adsb::non_transponder(
+        adsb::airborne_position(cf1_address, 0, 48.52, 8.5, true, BravoRig::kAltitudeFt), 1));
+
+    rig.seconds_with_fix(6);
+
+    CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, cf0_address) >= 0);
+    CHECK(rig.state().traffic.find(adsl::kAddressTableRandom, cf1_address) >= 0);
+    CHECK(rig.product.adsb().transponders().count() == 1);
+
+    std::string cf0_pflaa;
+    std::string cf1_pflaa;
+    bool cf1_bearingless = false;
+    for (const std::string& sentence : rig.sentences()) {
+        if (sentence.rfind("$PFLAA,", 0) != 0) continue;
+        if (sentence.find("40621D") != std::string::npos) cf0_pflaa = sentence;
+        if (sentence.find("F12345") != std::string::npos) {
+            if (field(sentence, 13) == "6")
+                cf1_bearingless = true;
+            else
+                cf1_pflaa = sentence;
+        }
+    }
+    REQUIRE_FALSE(cf0_pflaa.empty());
+    CHECK(field(cf0_pflaa, 5) == "1");
+    CHECK(field(cf0_pflaa, 6) == "40621D!GABCD");
+    CHECK(field(cf0_pflaa, 13) == "1");
+
+    REQUIRE_FALSE(cf1_pflaa.empty());
+    CHECK(field(cf1_pflaa, 5) == "2");
+    CHECK(field(cf1_pflaa, 6) == "F12345!GPORT");
+    CHECK(field(cf1_pflaa, 13) == "1");
+    CHECK_FALSE(cf1_bearingless);
+}

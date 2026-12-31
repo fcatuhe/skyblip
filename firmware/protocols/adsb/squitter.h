@@ -55,6 +55,11 @@ inline Squitter squitter(uint32_t address, uint8_t capability, uint8_t type_code
     return frame;
 }
 
+inline Squitter non_transponder(Squitter frame, uint8_t control_field) {
+    frame.bytes[0] = static_cast<uint8_t>((18 << 3) | (control_field & 7));
+    return frame;
+}
+
 inline int longitude_zones_closed_form(double latitude) {
     const double absolute = std::fabs(latitude);
     if (absolute == 0) return 59;

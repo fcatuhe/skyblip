@@ -25,6 +25,8 @@ Status decode(const Squitter& frame) {
 TEST_CASE("adsb screen: each format the decoder reads is kept under its own name" *
           doctest::test_suite("main")) {
     CHECK(screen(sealed(squitter(kAddress, 5, 4)).bytes) == Screened::Squitter);
+    CHECK(screen(sealed(non_transponder(squitter(kAddress, 0, 4), 0)).bytes) == Screened::Squitter);
+    CHECK(screen(sealed(non_transponder(squitter(kAddress, 0, 4), 1)).bytes) == Screened::Squitter);
     CHECK(screen(all_call(kAddress, 5).bytes) == Screened::AllCall);
     CHECK(screen(all_call(kAddress, 5, 0x13).bytes) == Screened::AllCall);
     for (uint8_t format : {0, 4, 16, 20})
@@ -33,16 +35,22 @@ TEST_CASE("adsb screen: each format the decoder reads is kept under its own name
         CHECK(screen(reply(kAddress, format, 0).bytes) == Screened::Reply);
 }
 
-TEST_CASE("adsb screen: a damaged DF17 or DF11 fails the parity, an unread format the format") {
+TEST_CASE("adsb screen: a damaged squitter or DF11 fails the parity, an unread format the format") {
     Squitter extended = sealed(squitter(kAddress, 5, 4));
     flip_bit(extended, 60);
     CHECK(screen(extended.bytes) == Screened::Parity);
+    for (uint8_t cf : {0, 1}) {
+        Squitter es_nt = sealed(non_transponder(squitter(kAddress, 0, 4), cf));
+        flip_bit(es_nt, 60);
+        CHECK(screen(es_nt.bytes) == Screened::Parity);
+    }
     Squitter acquisition = all_call(kAddress, 5);
     flip_bit(acquisition, 20);
     CHECK(screen(acquisition.bytes) == Screened::Parity);
-    Squitter non_transponder = sealed(squitter(kAddress, 5, 4));
-    set_frame_bits(non_transponder, 1, 5, 18);
-    CHECK(screen(non_transponder.bytes) == Screened::Format);
+    for (uint8_t cf = 2; cf < 8; cf++) {
+        Squitter non_transponder_other = sealed(non_transponder(squitter(kAddress, 0, 4), cf));
+        CHECK(screen(non_transponder_other.bytes) == Screened::Format);
+    }
     for (uint8_t format : {1, 2, 3, 6, 7, 8, 9, 10, 12, 13, 14, 15, 19, 22, 23, 24, 31}) {
         Squitter frame;
         set_frame_bits(frame, 1, 5, format);
@@ -112,4 +120,33 @@ TEST_CASE("adsb screen: three flipped bits, a DF bit and an all-call are never r
     Squitter acquisition = all_call(kAddress, 5);
     flip_bit(acquisition, 20);
     CHECK(repair_bits(acquisition.bytes) == 0);
+}
+
+TEST_CASE(
+    "adsb screen: DF18 CF 0 and 1 repair one or two flipped bits without mutating into CF 2 to 7") {
+    for (uint8_t cf : {0, 1}) {
+        const Squitter sound = sealed(non_transponder(squitter(kAddress, 0, 4), cf));
+        Squitter one = sound;
+        flip_bit(one, 60);
+        REQUIRE(repair_bits(one.bytes) == 1);
+        CHECK(std::equal(std::begin(one.bytes), std::end(one.bytes), sound.bytes));
+
+        Squitter cf_bit = sound;
+        flip_bit(cf_bit, 8);
+        REQUIRE(repair_bits(cf_bit.bytes) == 1);
+        CHECK(std::equal(std::begin(cf_bit.bytes), std::end(cf_bit.bytes), sound.bytes));
+
+        Squitter two = sound;
+        flip_bit(two, 40);
+        flip_bit(two, 90);
+        REQUIRE(repair_bits(two.bytes) == 2);
+        CHECK(std::equal(std::begin(two.bytes), std::end(two.bytes), sound.bytes));
+    }
+    const Squitter tis_b = sealed(non_transponder(squitter(kAddress, 0, 4), 2));
+    Squitter looks_like_cf0 = tis_b;
+    flip_bit(looks_like_cf0, 7);
+    const Squitter before = looks_like_cf0;
+    CHECK(repair_bits(looks_like_cf0.bytes) == 0);
+    CHECK(
+        std::equal(std::begin(looks_like_cf0.bytes), std::end(looks_like_cf0.bytes), before.bytes));
 }

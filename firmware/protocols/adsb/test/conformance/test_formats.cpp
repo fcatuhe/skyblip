@@ -89,9 +89,26 @@ TEST_CASE("DO-260B 2.2.3.2.1: the baseline fields sit at message bits 1, 6, 9, 3
 }
 
 TEST_CASE(
-    "DO-260B 2.2.3.2.1.1: DF17 is read and DF11, DF16, DF18 and DF19 are never read as DF17") {
+    "DO-260B 2.2.3.2.1.1: DF17 and DF18 CF 0 or 1 are read, DF18 CF 2 to 7 and DF19 are refused") {
     CHECK(hear(airborne(11, q_field(1000))).status == Status::Ok);
-    for (uint8_t df : {11, 16, 18, 19}) {
+    for (uint8_t cf : {0, 1}) {
+        adsb::Squitter frame = non_transponder(airborne(11, q_field(1000)), cf);
+        const Heard heard = hear(frame);
+        REQUIRE(heard.status == Status::Ok);
+        CHECK(heard.message.downlink_format == 18);
+        CHECK(heard.message.control_field == cf);
+        CHECK(heard.message.capability == 0);
+        CHECK(heard.message.address_qualifier ==
+              (cf == 1 ? AddressQualifier::NonIcao : AddressQualifier::Icao));
+        CHECK(heard.message.kind == Kind::AirbornePosition);
+    }
+    for (uint8_t cf = 2; cf < 8; cf++) {
+        adsb::Squitter frame = non_transponder(airborne(11, q_field(1000)), cf);
+        const Heard heard = hear(frame);
+        CHECK(heard.message.downlink_format == 18);
+        CHECK(heard.status == Status::Unsupported);
+    }
+    for (uint8_t df : {11, 16, 19}) {
         adsb::Squitter frame = airborne(11, q_field(1000));
         frame.bytes[0] = static_cast<uint8_t>((df << 3) | 5);
         const Heard heard = hear(frame);
@@ -99,11 +116,9 @@ TEST_CASE(
         CHECK((heard.status != Status::Ok || heard.message.kind == Kind::AllCall ||
                heard.message.kind == Kind::Reply));
     }
-    for (uint8_t df : {18, 19}) {
-        adsb::Squitter frame = airborne(11, q_field(1000));
-        frame.bytes[0] = static_cast<uint8_t>(df << 3);
-        CHECK(hear(frame).status == Status::Unsupported);
-    }
+    adsb::Squitter military = airborne(11, q_field(1000));
+    military.bytes[0] = static_cast<uint8_t>(19 << 3);
+    CHECK(hear(military).status == Status::Unsupported);
 }
 
 TEST_CASE("DO-260B 2.2.3.2.1.2: every CA code of Table 2-8 is carried as sent") {

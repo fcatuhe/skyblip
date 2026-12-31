@@ -144,15 +144,16 @@ void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& he
     if (status != Status::Ok) refuse(status);
     if (status != Status::Ok && !unread_squitter) return;
     if (frame.repaired) {
-        if (!assembly_.holds(message.address)) {
+        if (!assembly_.holds(message.address, message.address_qualifier)) {
             repairs_refused_++;
             return;
         }
         repaired_++;
     }
-    if (!transponders_.hear(message, now_ms)) return;
+    const bool icao = message.address_qualifier == adsb::AddressQualifier::Icao;
+    if (icao && !transponders_.hear(message, now_ms)) return;
     if (!unread_squitter) {
-        if (on_ground()) own_transponder_.hear(message, now_ms);
+        if (icao && on_ground()) own_transponder_.hear(message, now_ms);
         if (message.kind != adsb::Kind::AllCall && message.kind != adsb::Kind::Reply)
             fold(frame, message, here, now_ms);
     }
@@ -169,7 +170,7 @@ void AdsbService::fold(const events::AdsbFrame& frame, const adsb::Message& mess
     if (!protocol::adsb_fold(assembly_, message, at_ms, received, here, observation_)) return;
     folded_++;
     if (message.kind == adsb::Kind::Identification && message.identification.callsign_valid)
-        context_.state.callsigns.learn(adsl::kAddressTableIcao, message.address,
+        context_.state.callsigns.learn(observation_.address_mapping_table, message.address,
                                        message.identification.callsign, now_s);
     (void)capture_.record(observation_, now_ms);
     if (!observation_.position_valid) return;
