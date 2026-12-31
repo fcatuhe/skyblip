@@ -271,5 +271,6 @@ class ReleaseTest < ActiveSupport::TestCase
     second = schedule.next_time(first)
     interval = second.to_t - first.to_t
     assert_operator interval, :<, Release::RELEASES_FRESH_FOR.to_i
+    assert_operator 3600.0 / interval, :<=, 30
   end
 end
