@@ -525,10 +525,10 @@ export class Fleet {
     return device ? this.connectDevice(device) : null;
   }
 
-  chooseBluetooth({ activation = false, names = [], namePrefixes = [] } = {}) {
+  chooseBluetooth({ activation = false, names = [], namePrefixes = [], services = [] } = {}) {
     this.#touched = true;
-    const options = activation ? { namePrefixes: ['activate'] } : { names, namePrefixes };
-    const filter = activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 ? 'installed' : 'new';
+    const options = activation ? { namePrefixes: ['activate'], services } : { names, namePrefixes, services };
+    const filter = activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 || services.length > 0 ? 'installed' : 'new';
     return this.#choose('bluetooth', filter, null, options);
   }
 

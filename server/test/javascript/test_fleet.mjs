@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { FakeSkyblip, signedImage } from './fake_skyblip.mjs';
-import { Fleet, namesOf, slugFromState, slugOf } from '#skyblip/fleet';
+import { UUID } from '#skyblip/ble';
+import { Fleet, installedNames, namesOf, slugFromState, slugOf } from '#skyblip/fleet';
 import { usbHandleFor } from '#skyblip/usb_link';
 import { take } from '../../app/javascript/controllers/briefing/shelf.js';
 
@@ -15,7 +16,7 @@ function airwaves(...fakes) {
   const devices = new Map(fakes.map(fake => [fake, fake.device()]));
   const asked = [];
   const matches = (fake, filters) => filters.some(({ name, namePrefix, services }) =>
-    (name && fake.name === name) || (namePrefix && fake.name.startsWith(namePrefix)) || (services && (fake.name.startsWith('skyBlip') || fake.product === 'skypost')));
+    (name && fake.name === name) || (namePrefix && fake.name.startsWith(namePrefix)) || (services && (fake.name.startsWith('skyBlip') || fake.product === 'skypost' || Boolean(fake.advertisedServices?.some(service => services.includes(service))))));
   const radio = {
     asked,
     picks: [],
@@ -1465,4 +1466,22 @@ test('Fleet serial connect watcher does not steal a returning 1209:5afe port fro
   assert.equal(unit.handle.port, returningPort);
   assert.equal(fleet.arrivals.length, 0);
   await fleet.disconnectAll();
+});
+
+test('connectNew forwards service UUID filters for an installed unit with a stale cached name and reconciles it to its pending slug', async () => {
+  const go = new FakeSkyblip({ name: 'Meshtastic_3f2a', address: null, bluetoothTag: 0x3f2a, bufSize: 300 });
+  go.advertisedServices = [UUID.nus];
+  const radio = airwaves(go);
+  const recorded = [];
+  const journal = { record: (name, properties, extra) => recorded.push({ name, properties, extra }) };
+  const fleet = new Fleet({ storage: storage(), journal });
+
+  const unit = await fleet.connectNew({ ...installedNames('go', 0x3f2a), services: [UUID.nus] });
+  assert.deepEqual(radio.asked, [[{ name: 'activate 3F2A skyBlip' }, { namePrefix: 'skyBlip Go' }, { services: [UUID.nus] }]]);
+  assert.equal(recorded.find(entry => entry.name === 'bluetooth.chooser_picked')?.properties.filter, 'installed');
+  assert.equal(unit.slug, 'activate-go-3f2a');
+  assert.equal(unit.product, 'go');
+  assert.equal(unit.tag, 0x3f2a);
+  assert.equal(unit.linked, true);
+  unit.disconnect();
 });

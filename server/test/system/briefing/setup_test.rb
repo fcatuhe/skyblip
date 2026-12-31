@@ -796,6 +796,27 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "after not_listed on Connect to verify, Continue here widens the Bluetooth chooser to the NUS service and finds a Go with a stale cached name" do
+    in_range
+    plugged_in a_meshtastic_go(mode: "bootloader", unit: a_new_go(name: "Meshtastic_3f2a"))
+    with_installers do
+      visit "/briefing/setup"
+      click_button "It is plugged in"
+      click_button "Choose the drive"
+      click_button "Connect to verify"
+      assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again."
+      assert_equal [ [ { "namePrefix" => "activate" }, { "namePrefix" => "skyBlip Go" } ] ], page.evaluate_script("fakeFleet.asked")
+
+      click_button "Continue here"
+      assert_text "Name your aircraft."
+      assert_equal [
+        { "namePrefix" => "activate" },
+        { "namePrefix" => "skyBlip Go" },
+        { "services" => [ "6e400001-b5a3-f393-e0a9-e50e24dcca9e" ] }
+      ], page.evaluate_script("fakeFleet.asked.at(-1)")
+    end
+  end
+
   private
     def install_and_connect
       visit "/briefing/setup" unless page.current_path == "/briefing/setup"
