@@ -630,7 +630,6 @@ pl:
       reconnect_partner: "Połącz ponownie %{partner}"
       connecting: Łączenie
       restarting: Ponowne uruchamianie
-      not_activated: Nieaktywowane
       seen: "ostatni odczyt %{date}"
       not_met: Jeszcze niewidziane w tej przeglądarce
       battery: "%{percent}%"
@@ -806,13 +805,10 @@ pl:
       unknown_browser: Urządzenie nie ufa już tej przeglądarce.
       untrusted: Urządzenie nie ufa już tej przeglądarce. Połącz ponownie.
     activation_notices:
-      activated: "Aktywowano: %{name}. Radio jest włączone. Dodaj znak wywoławczy i typ statku powietrznego."
       no_bluetooth: Ta przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge na Androidzie albo komputerze.
       not_skyblip: To urządzenie nie udostępnia usługi ustawień skyBlip. To nie jest skyBlip.
       link_lost: Połączenie zostało zerwane. Zbliż urządzenie i połącz ponownie. Aktywuj jeszcze raz.
       usb_link_lost: "Kabel USB został odłączony. Podłącz go ponownie, połącz i aktywuj jeszcze raz."
-      not_a_go: "%{name} to Bravo i nie wymaga aktywacji."
-      already_activated: "%{name} jest już aktywowany."
       failed: "Coś poszło nie tak:"
       refused: "Urządzenie odmówiło:"
       keyless: Urządzenie nie mogło odczytać ani utworzyć własnego klucza. Uruchom je ponownie i aktywuj jeszcze raz.

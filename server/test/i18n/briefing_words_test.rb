@@ -15,7 +15,7 @@ class BriefingWordsTest < ActiveSupport::TestCase
   SET_REFUSALS = %w[aircraft_changed aircraft_full aircraft_taken in_flight low_power expired cancelled prompt_pending refused_on_device small_mtu unknown_command out_of_range not_own_transponder not_own_flarm set_on_go].freeze
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
   SERVER_REFUSALS = %w[invalid unknown_server_key expired bad_signature other_key revoked_key daily_cap network_cap no_serial rate_limited unreachable failed].freeze
-  ACTIVATION_NOTICES = %w[activated no_bluetooth not_skyblip link_lost usb_link_lost not_a_go already_activated small_mtu_usb failed refused].freeze
+  ACTIVATION_NOTICES = %w[no_bluetooth not_skyblip link_lost usb_link_lost small_mtu_usb failed refused].freeze
   BROWSER_NOTICES = %w[untrusted invalid].freeze
   PAIR_NEVER_ASKED = %w[untrusted out_of_range].freeze
   PAIR_NOTICES = %w[timeout unlinked_go unlinked_bravo].freeze
