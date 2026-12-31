@@ -199,6 +199,7 @@ export class Updater {
   #identityPending = false;
   #reading = null;
   #windowVersion = null;
+  #uploadRun = 0;
   #leaving = false;
   #choice = 0;
   #connecting = null;
@@ -731,6 +732,9 @@ export class Updater {
     if (this.#identityPending && IDENTITY_REFUSALS.has(reply.reason)) return this.#identityRefusedAs(reply.reason);
     if (this.#dumpPending && ['small_mtu', 'no_statistics'].includes(reply.reason)) return (this.#dumpPending = false);
     if (reply.reason === 'small_mtu') return this.#narrow();
+    if (reply.acknowledge && reply.reason === 'install' && phase === 'ready' && this.#state.notice?.key === 'window_closed') {
+      return this.#granted('install');
+    }
     if (phase !== 'asking' && phase !== 'confirming' && phase !== 'uploading') return;
     if (reply.pending) return this.#set({ phase: 'confirming' });
     if (reply.acknowledge && task === 'set' && !reply.reason) return this.#saved();
@@ -769,7 +773,7 @@ export class Updater {
       return this.#upload();
     }
     this.#windowVersion = null;
-    return this.#set({ phase: task === 'install' ? 'installing' : 'recovering', task: null });
+    return this.#set({ phase: task === 'install' ? 'installing' : 'recovering', task: null, notice: null });
   }
 
   #pairing() {
@@ -799,18 +803,22 @@ export class Updater {
   }
 
   async #upload() {
-    if (!this.#packetBytes) return this.#set({ notice: { key: 'no_params' } });
+    if (!this.#packetBytes) return this.#set({ phase: 'ready', task: null, notice: { key: 'no_params' } });
+    const run = ++this.#uploadRun;
+    const active = () => this.#uploadRun === run && this.#state.phase === 'uploading';
     const total = this.#image.length;
     this.#set({ phase: 'uploading', task: 'install', progress: { sent: 0, total } });
     try {
       await this.#measureWrites();
-      await this.#sendImage(total);
+      if (!active()) return;
+      await this.#sendImage(total, active);
     } catch (error) {
+      if (this.#uploadRun !== run) return;
       if (error instanceof SmpError && error.rc === RC.accessDenied) this.#windowVersion = null;
       if (this.#state.phase === 'uploading') this.#fail(error);
       return;
     }
-    if (this.#state.phase === 'uploading') this.#set({ phase: 'asking' });
+    if (active()) this.#set({ phase: 'asking' });
   }
 
   async #measureWrites() {
@@ -825,7 +833,7 @@ export class Updater {
     this.#probed = true;
   }
 
-  async #sendImage(total) {
+  async #sendImage(total, active) {
     return uploadImage({
       smp: this.#smp,
       bytes: this.#image,
@@ -835,6 +843,7 @@ export class Updater {
       fixedWriteBytes: this.#device?.writeBytes ?? null,
       fallbackWriteBytes: GATT_WRITE_BYTES,
       connected: () => Boolean(this.#device),
+      active,
       onWriteBytes: size => {
         this.#writeBytes = size;
       },
@@ -911,6 +920,7 @@ export class Updater {
   }
 
   #set(patch) {
+    if ('phase' in patch && this.#state.phase === 'uploading' && patch.phase !== 'uploading') this.#uploadRun++;
     const state = { ...this.#state, ...patch };
     this.#state = { ...state, advice: adviceOf(state), upgrade: upgradeOf(state), settling: settlingOf(state), motionSensorWithoutFirmware: motionSensorWithoutFirmwareOf(state) };
     if ('phase' in patch) this.#awaitVerdict();

@@ -203,11 +203,12 @@ export function uploadBody(image, sha, off, packetBytes) {
   return body;
 }
 
-export async function upload(client, image, sha, packetBytes, onProgress) {
+export async function upload(client, image, sha, packetBytes, onProgress, active = () => true) {
   let off = 0;
   let stalled = 0;
-  while (off < image.length) {
+  while (off < image.length && active()) {
     const reply = await client.request(OP.write, GROUP.image, ID.imageUpload, uploadBody(image, sha, off, packetBytes));
+    if (!active()) return;
     if (!Number.isInteger(reply.off) || reply.off > image.length) throw new Error(`the device answered offset ${reply.off}`);
     stalled = reply.off === off ? stalled + 1 : 0;
     if (stalled > 1) throw new Error(`the device stopped at offset ${off}`);
@@ -244,18 +245,20 @@ export async function uploadImage({
   fixedWriteBytes = null,
   fallbackWriteBytes = DEFAULT_WRITE_BYTES,
   connected = () => true,
+  active = () => true,
   onWriteBytes = () => {},
   onProgress = () => {},
 }) {
   let currentWriteBytes = writeBytes;
   for (;;) {
+    if (!active()) return;
     const oneWrite = !fixedWriteBytes && currentWriteBytes > fallbackWriteBytes && dataRoom(bytes, sha, 0, currentWriteBytes) > 0;
     const uploadBytes = oneWrite ? Math.min(packetBytes, currentWriteBytes) : packetBytes;
     try {
-      return await upload(smp, bytes, sha, uploadBytes, onProgress);
+      return await upload(smp, bytes, sha, uploadBytes, onProgress, active);
     } catch (error) {
       const smaller = fixedWriteBytes ? null : SMALLER_WRITES.find(size => size < currentWriteBytes);
-      if (!(error instanceof SmpWriteRejected) || !connected() || !smaller) throw error;
+      if (!(error instanceof SmpWriteRejected) || !connected() || !active() || !smaller) throw error;
       currentWriteBytes = smaller;
       onWriteBytes(smaller);
     }
