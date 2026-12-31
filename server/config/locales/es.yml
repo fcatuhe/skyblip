@@ -51,13 +51,8 @@ es:
   tango:
     title: "skyBlip Tango"
     description: "skyBlip Bravo recibe ADS-B y lo pasa a skyBlip Go por Bluetooth. El Go recibe ADS-L y FLARM, transmite tu posición en ADS-L y envía todo el tráfico a tu móvil en un solo flujo."
-    adsb: "ADS-B 1090 MHz"
-    adsl_flarm: "ADS-L, FLARM"
-    adsl: "ADS-L"
     bluetooth: "Bluetooth"
     stream: "un solo flujo"
-    phone: "Móvil"
-    app: "aplicación de navegación"
     received: "recibido"
     transmitted: "transmitido"
   devices:
