@@ -769,3 +769,102 @@ test('identity usb_link flag is read from the frame rather than inferred from th
   assert.equal(stateB.identity.usbLink, true);
 });
 
+test('a cancelled upload stops sending chunks even when its in-flight chunk reply arrives after the cancel', async () => {
+  const { device, updater, until } = await chosen();
+  const originalAnswerSmp = device.answerSmp.bind(device);
+  let held = null;
+  let onHeld;
+  const heldReady = new Promise(resolve => (onHeld = resolve));
+  let uploadsSeen = 0;
+  device.answerSmp = (request, transport) => {
+    const isUpload = (request[0] & 0x07) === 2 && ((request[4] << 8) | request[5]) === 1 && request[7] === 1;
+    if (isUpload && ++uploadsSeen === 2) {
+      held = () => originalAnswerSmp(request, transport);
+      onHeld();
+      return;
+    }
+    return originalAnswerSmp(request, transport);
+  };
+
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await heldReady;
+
+  device.refuse();
+  const cancelled = await until(settled);
+  assert.equal(cancelled.notice.key, 'cancelled');
+
+  device.windowOpen = true;
+  held();
+  device.windowOpen = false;
+  await new Promise(resolve => setImmediate(() => setImmediate(() => setImmediate(resolve))));
+
+  assert.equal(uploadsSeen, 2, 'the cancelled upload must not send any further SMP upload packet');
+  assert.equal(updater.state.phase, 'ready');
+  assert.equal(updater.state.notice.key, 'cancelled');
+});
+
+test('a stale accessDenied from a cancelled upload never aborts a second upload started after it', async () => {
+  const { device, updater, until } = await chosen();
+  const originalAnswerSmp = device.answerSmp.bind(device);
+  let held = null;
+  let onHeld;
+  const heldReady = new Promise(resolve => (onHeld = resolve));
+  let uploadsSeen = 0;
+  device.answerSmp = (request, transport) => {
+    const isUpload = (request[0] & 0x07) === 2 && ((request[4] << 8) | request[5]) === 1 && request[7] === 1;
+    if (isUpload && ++uploadsSeen === 2) {
+      held = () => device.sendSmp(request, { rc: 11 }, transport);
+      onHeld();
+      return;
+    }
+    return originalAnswerSmp(request, transport);
+  };
+
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await heldReady;
+
+  device.refuse();
+  const cancelled = await until(settled);
+  assert.equal(cancelled.notice.key, 'cancelled');
+
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await until(state => state.phase === 'uploading');
+
+  held();
+  const outcome = await until(state => installing(state) || settled(state));
+  assert.equal(outcome.phase, 'installing', `expected installing, got ${outcome.phase} (${outcome.notice?.key})`);
+  assert.equal(outcome.notice, null);
+  assert.deepEqual(device.slot, signedImage(NEWER, IMAGE_BYTES));
+});
+
+test('an install verdict arriving after an SMP accessDenied still enters installing and clears window_closed', async () => {
+  const { device, updater, until } = await chosen();
+  const originalAnswerSmp = device.answerSmp.bind(device);
+  let uploadsSeen = 0;
+  device.answerSmp = (request, transport) => {
+    const isUpload = (request[0] & 0x07) === 2 && ((request[4] << 8) | request[5]) === 1 && request[7] === 1;
+    if (isUpload && ++uploadsSeen === 2) {
+      device.sendSmp(request, { rc: 11 }, transport);
+      return;
+    }
+    return originalAnswerSmp(request, transport);
+  };
+
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  const closed = await until(settled);
+  assert.equal(closed.notice.key, 'window_closed');
+
+  device.acknowledge(true, 'install');
+  const outcome = await until(installing);
+  assert.equal(outcome.phase, 'installing');
+  assert.equal(outcome.notice, null);
+});
+
