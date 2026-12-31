@@ -3,7 +3,7 @@ title: "SkyDemon, SDVFR, EasyVFR & XCSoar with skyBlip"
 nav_title: Navigation apps
 description: "SkyDemon, SDVFR Next, EasyVFR, XCSoar, LK8000, ForeFlight: which navigation apps receive ADS-L, FLARM and ADS-B traffic over Bluetooth."
 parent: compare
-updated_on: "2026-12-27"
+updated_on: "2026-12-31"
 card_diagram: sdvfr_next_tablet
 ---
 
@@ -21,19 +21,20 @@ card_diagram: sdvfr_next_tablet
         <tr><th scope="col">App</th><th scope="col">ADS&#8209;L, from a Go</th><th scope="col">FLARM, from a Go</th><th scope="col">ADS&#8209;B, from a Bravo or a Tango</th><th scope="col">Mode S, from a Bravo or a Tango</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">SDVFR Next</th><td>Reported to work <small>By pilots</small></td><td>Reported to work <small>By pilots</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
+        <tr><th scope="row">SDVFR Next</th><td>Available in January 2027</td><td>Available in January 2027</td><td>Available in January 2027</td><td>Available in January 2027</td></tr>
         <tr><th scope="row">SkyDemon</th><td>Reported to work <small>By a pilot, December 2026</small></td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Should work</td></tr>
         <tr><th scope="row">EasyVFR&nbsp;4</th><td>Not tested yet</td><td>Not tested yet</td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Not tested yet</td></tr>
         <tr><th scope="row">VFRnav</th><td>Reported to work <small>By a pilot, November 2026</small></td><td>Reported to work <small>By a pilot, November 2026</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
         <tr><th scope="row">XCSoar</th><td>Works <small>Tested by us</small></td><td>Works <small>Tested by us</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
         <tr><th scope="row">LK8000</th><td>Works <small>Tested by us</small></td><td>Works <small>Tested by us</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
+        <tr><th scope="row">Aviation GPS</th><td>Not tested yet</td><td>Not tested yet</td><td>Works <small>Tested by the developer, December 2026</small></td><td>Not tested yet</td></tr>
         <tr><th scope="row">XCTrack</th><td>Should work</td><td>Should work</td><td>Should work</td><td>Not tested yet</td></tr>
         <tr><th scope="row">Enroute Flight Navigation</th><td>Should work</td><td>Should work</td><td>Should work</td><td>Not tested yet</td></tr>
         <tr><th scope="row">SeeYou Navigator</th><td>Should work</td><td>Should work</td><td>Should work</td><td>Not tested yet</td></tr>
         <tr><th scope="row">ForeFlight</th><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">A Go sends ADS&#8209;L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 9 December 2026.</td></tr>
+        <tr><td colspan="5">A Go sends ADS&#8209;L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 31 December 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -52,7 +53,7 @@ card_diagram: sdvfr_next_tablet
   <div class="systems">
     <article id="sdvfr-next" class="system">
       <h3>SDVFR Next</h3>
-      <p>Pilots report that SDVFR Next shows the traffic of a Go. We have not tested it ourselves yet.</p>
+      <p>skyBlip traffic over Bluetooth will be available in SDVFR Next in January 2027.</p>
     </article>
 
     <article id="skydemon" class="system">
@@ -73,6 +74,11 @@ card_diagram: sdvfr_next_tablet
     <article id="xcsoar" class="system">
       <h3>XCSoar and LK8000</h3>
       <p>Both gliding computers read the FLARM data stream, and both read the battery level of the Go. In XCSoar, choose the Go as a Bluetooth sensor with the FLARM driver.</p>
+    </article>
+
+    <article id="aviation-gps" class="system">
+      <h3>Aviation GPS</h3>
+      <p>Since version 2.7.3, <a href="https://aviationgps.pages.dev/">Aviation GPS</a> for iPhone, iPad and Android reads traffic from a <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> over Bluetooth. Under SET &gt; TRAFFIC, turn on TRAFFIC and BLUETOOTH RECEIVER. The app connects automatically when a skyBlip receiver is the only one nearby. Its developer tested it on iPhone and Android with a MeshTracker&nbsp;X1 running Bravo and flew with it in the UK in December 2026. It has not been tested with a Go yet.</p>
     </article>
 
     <article id="should-work" class="system">
@@ -96,6 +102,7 @@ card_diagram: sdvfr_next_tablet
 <section id="sources" class="band band--tint">
   <h2 class="section-title">Where the facts come from</h2>
   <ul>
+    <li>Aviation GPS: <a href="https://aviationgps.pages.dev/">Pilot&rsquo;s Guide</a> (version 2.7.4), read 31 December 2026.</li>
     <li>FLARM: the <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">electronic flight bag guide</a> for the PowerFLARM Flex and Fusion, FTD-115 version 1.02.</li>
     <li>ForeFlight: <a href="https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM">Does ForeFlight support FLARM?</a>, updated 4 November 2024.</li>
     <li>SkyDemon: <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.</li>

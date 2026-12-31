@@ -20,12 +20,13 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 
 | App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
 |---|---|---|---|---|---|---|
-| SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
+| SDVFR Next | planned for January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | earlier pilot reports proved wrong; support scheduled for January 2027 (31 December 2026) |
 | SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
 | EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | pilot email (7 December 2026) |
 | VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
 | LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
+| Aviation GPS | yes | not tested | not tested | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide |
 | SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
 | Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
 | XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
@@ -36,9 +37,15 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 
 A Go sends ADS-L and FLARM targets with the same 11-field `$PFLAA`, so an app that draws one draws the other. Mode S targets with no position go out as FLARM non-directional `$PFLAA`, with RelativeEast empty, Source 6 and no alarm, from a Go in a Tango or a Bravo alone (#719, merged 7 December 2026, not in 0.8.2).
 
-To do: test SDVFR Next and SkyDemon with a Go ourselves, and record the pilot reports for both with their links. Confirm the device François used for the XCSoar and LK8000 tests.
+To do: test SkyDemon with a Go ourselves, and record the pilot report with its link. Confirm the device François used for the XCSoar and LK8000 tests. Test SDVFR Next once its January 2027 release ships.
 
 ## Sources
+
+### Aviation GPS
+
+Developer email (Marian, 31 December 2026): Aviation GPS (iPhone, iPad and Android) reads traffic from a Bravo over Bluetooth LE since version 2.7.3. Tested by the developer on iPhone and Android with a MeshTracker X1 running Bravo and flown in the UK.
+
+[Pilot's Guide](https://aviationgps.pages.dev/) (version 2.7.4, read 31 December 2026): documents Bluetooth receiver support for a Seeed SenseCAP MeshTracker X1 running skyBlip Bravo (tested with 0.8.5), enabled under SET > TRAFFIC > BLUETOOTH RECEIVER, auto-connecting when it is the only skyBlip receiver nearby, with App Store and Google Play links.
 
 ### FLARM, EFB guide FTD-115 version 1.02
 

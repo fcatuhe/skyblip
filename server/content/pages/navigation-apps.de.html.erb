@@ -4,7 +4,7 @@ nav_title: Navigations-Apps
 slug: navigations-apps
 description: "SkyDemon, SDVFR Next, EasyVFR, XCSoar, LK8000, ForeFlight: welche Apps ADS-L-, FLARM- und ADS-B-Verkehr per Bluetooth empfangen."
 parent: compare
-updated_on: "2026-12-27"
+updated_on: "2026-12-31"
 card_diagram: sdvfr_next_tablet
 ---
 
@@ -22,19 +22,20 @@ card_diagram: sdvfr_next_tablet
         <tr><th scope="col">App</th><th scope="col">ADS&#8209;L, von einem Go</th><th scope="col">FLARM, von einem Go</th><th scope="col">ADS&#8209;B, von einem Bravo oder Tango</th><th scope="col">Mode S, von einem Bravo oder Tango</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">SDVFR Next</th><td>Funktioniert laut Piloten</td><td>Funktioniert laut Piloten</td><td>Noch nicht getestet</td><td>Noch nicht getestet</td></tr>
+        <tr><th scope="row">SDVFR Next</th><td>Verfügbar im Januar 2027</td><td>Verfügbar im Januar 2027</td><td>Verfügbar im Januar 2027</td><td>Verfügbar im Januar 2027</td></tr>
         <tr><th scope="row">SkyDemon</th><td>Funktioniert laut einem Piloten <small>Dezember 2026</small></td><td>Funktioniert laut einem Piloten <small>Dezember 2026</small></td><td>Funktioniert laut einem Piloten <small>Dezember 2026</small></td><td>Sollte funktionieren</td></tr>
         <tr><th scope="row">EasyVFR&nbsp;4</th><td>Noch nicht getestet</td><td>Noch nicht getestet</td><td>Funktioniert laut einem Piloten <small>Dezember 2026</small></td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">VFRnav</th><td>Funktioniert laut einem Piloten <small>November 2026</small></td><td>Funktioniert laut einem Piloten <small>November 2026</small></td><td>Noch nicht getestet</td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">XCSoar</th><td>Funktioniert <small>Von uns getestet</small></td><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht getestet</td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">LK8000</th><td>Funktioniert <small>Von uns getestet</small></td><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht getestet</td><td>Noch nicht getestet</td></tr>
+        <tr><th scope="row">Aviation GPS</th><td>Noch nicht getestet</td><td>Noch nicht getestet</td><td>Funktioniert <small>Vom Entwickler getestet, Dezember 2026</small></td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">XCTrack</th><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">Enroute Flight Navigation</th><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">SeeYou Navigator</th><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Sollte funktionieren</td><td>Noch nicht getestet</td></tr>
         <tr><th scope="row">ForeFlight</th><td>Verbindet sich nicht</td><td>Verbindet sich nicht</td><td>Verbindet sich nicht</td><td>Verbindet sich nicht</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">Ein Go sendet ADS&#8209;L- und FLARM-Verkehr im selben Format: Eine App, die das eine zeigt, zeigt auch das andere. Go und Bravo senden Mode-S-Flugzeuge ohne Position. &bdquo;Laut Piloten&ldquo; heißt: Ein Pilot hat uns gesagt, dass er den Verkehr gesehen hat, aber wir haben ihn selbst noch nicht gesehen. &bdquo;Sollte funktionieren&ldquo; heißt: Die App liest FLARM-Verkehr per Bluetooth von anderen Geräten, aber noch niemand hat sie mit skyBlip ausprobiert. Stand 9. Dezember 2026.</td></tr>
+        <tr><td colspan="5">Ein Go sendet ADS&#8209;L- und FLARM-Verkehr im selben Format: Eine App, die das eine zeigt, zeigt auch das andere. Go und Bravo senden Mode-S-Flugzeuge ohne Position. &bdquo;Laut Piloten&ldquo; heißt: Ein Pilot hat uns gesagt, dass er den Verkehr gesehen hat, aber wir haben ihn selbst noch nicht gesehen. &bdquo;Sollte funktionieren&ldquo; heißt: Die App liest FLARM-Verkehr per Bluetooth von anderen Geräten, aber noch niemand hat sie mit skyBlip ausprobiert. Stand 31. Dezember 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -53,7 +54,7 @@ card_diagram: sdvfr_next_tablet
   <div class="systems">
     <article id="sdvfr-next" class="system">
       <h3>SDVFR Next</h3>
-      <p>Piloten berichten, dass SDVFR Next den Verkehr eines Go zeigt. Wir haben es selbst noch nicht getestet.</p>
+      <p>skyBlip-Verkehr per Bluetooth wird in SDVFR Next im Januar 2027 verfügbar sein.</p>
     </article>
 
     <article id="skydemon" class="system">
@@ -74,6 +75,11 @@ card_diagram: sdvfr_next_tablet
     <article id="xcsoar" class="system">
       <h3>XCSoar und LK8000</h3>
       <p>Beide Segelflugrechner lesen den FLARM-Datenstrom, und beide lesen den Akkustand des Go. Wählen Sie in XCSoar den Go als Bluetooth-Sensor mit dem FLARM-Treiber.</p>
+    </article>
+
+    <article id="aviation-gps" class="system">
+      <h3>Aviation GPS</h3>
+      <p>Seit Version 2.7.3 liest <a href="https://aviationgps.pages.dev/">Aviation GPS</a> für iPhone, iPad und Android Verkehr von einem <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> per Bluetooth. Schalten Sie unter SET &gt; TRAFFIC die Optionen TRAFFIC und BLUETOOTH RECEIVER ein. Die App verbindet sich automatisch, wenn ein skyBlip-Empfänger der einzige in der Nähe ist. Der Entwickler hat sie im Dezember 2026 auf iPhone und Android mit einem MeshTracker&nbsp;X1 mit Bravo-Firmware getestet und ist damit im Vereinigten Königreich geflogen. Mit einem Go wurde sie noch nicht getestet.</p>
     </article>
 
     <article id="should-work" class="system">
@@ -97,6 +103,7 @@ card_diagram: sdvfr_next_tablet
 <section id="sources" class="band band--tint">
   <h2 class="section-title">Woher die Fakten stammen</h2>
   <ul>
+    <li>Aviation GPS: <a href="https://aviationgps.pages.dev/">Pilot&rsquo;s Guide</a> (Version 2.7.4), abgerufen am 31. Dezember 2026.</li>
     <li>FLARM: der <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">EFB-Leitfaden</a> für PowerFLARM Flex und Fusion, FTD-115 Version 1.02.</li>
     <li>ForeFlight: <a href="https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM">Does ForeFlight support FLARM?</a>, aktualisiert am 4. November 2024.</li>
     <li>SkyDemon: <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.</li>
