@@ -366,10 +366,12 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 1G
+      PRODUCT: ${{ matrix.product }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: install the host build tools
         run: |
@@ -406,7 +408,7 @@ jobs:
           restore-keys: ccache-zephyr-${{ matrix.product }}-${{ runner.arch }}-
 
       - name: set up Zephyr
-        run: scripts/setup_zephyr_ci.sh build ${{ matrix.product }}
+        run: scripts/setup_zephyr_ci.sh build "$PRODUCT"
 
       - name: provision the signing key
         working-directory: firmware
@@ -426,7 +428,11 @@ jobs:
           fi
 
       - name: build, sign and check the image
-        run: scripts/build_image.sh ${{ matrix.product }} "$RUNNER_TEMP/signing.pem" "${PUBLIC_KEY:-}"
+        run: scripts/build_image.sh "$PRODUCT" "$RUNNER_TEMP/signing.pem" "${PUBLIC_KEY:-}"
+
+      - name: remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/signing.pem"
 
       - name: name the artifact after the product and its version
         if: env.PUBLIC_KEY != ''

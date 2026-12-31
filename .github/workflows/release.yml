@@ -99,6 +99,12 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends cmake ninja-build device-tree-compiler gperf
 
+      - name: set up Zephyr
+        env:
+          SKYBLIP_REF: ${{ github.sha }}
+          SKYBLIP_WORKSPACE: ${{ runner.temp }}/west
+        run: scripts/build_local.sh --setup-only "$PRODUCT"
+
       - name: provision the signing key
         env:
           PRODUCTION_KEY: ${{ secrets.MCUBOOT_PRODUCTION_SIGNING_KEY }}
@@ -114,7 +120,11 @@ jobs:
           SKYBLIP_SIGNING_KEY: ${{ runner.temp }}/signing.pem
           SKYBLIP_PUBLIC_KEY: ${{ github.workspace }}/firmware/keys/production.pub.pem
           SKYBLIP_CHANNEL: production
-        run: scripts/build_local.sh "$PRODUCT"
+        run: scripts/build_local.sh --skip-setup "$PRODUCT"
+
+      - name: remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/signing.pem"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

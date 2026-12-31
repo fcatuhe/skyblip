@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+mode=full
+case "${1:-}" in
+  --setup-only) mode=setup; shift ;;
+  --skip-setup) mode=build; shift ;;
+  --*) echo "FAIL: unknown option: $1" >&2; exit 2 ;;
+esac
+
 if [ $# -gt 0 ]; then products=("$@"); else products=(skyblip_go); fi
 
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -35,7 +42,7 @@ checkout_ref() {
 }
 
 setup_workspace() {
-  (cd "$workspace" && GITHUB_PATH= GITHUB_ENV= CCACHE_DIR= \
+  (cd "$workspace" && env -u SKYBLIP_SIGNING_KEY GITHUB_PATH= GITHUB_ENV= CCACHE_DIR= \
     SKYBLIP_VENV="$workspace/.venv" SKYBLIP_SDK_BASE="$sdk_base" \
     "$repo/scripts/setup_zephyr_ci.sh" build "${products[@]}")
 }
@@ -50,8 +57,15 @@ create_signing_key() {
 }
 
 require_host_tools
-checkout_ref
-setup_workspace
+if [ "$mode" = build ]; then
+  test -e "$workspace/.git" && test -x "$west" && test -x "$python" \
+    || { echo "FAIL: workspace $workspace is not set up; run with --setup-only first" >&2; exit 1; }
+  checkout_ref
+else
+  checkout_ref
+  setup_workspace
+  if [ "$mode" = setup ]; then exit 0; fi
+fi
 create_signing_key
 
 mkdir -p "$repo/builds"
