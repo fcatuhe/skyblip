@@ -186,7 +186,7 @@ class ReleaseTest < ActiveSupport::TestCase
                   "assets" => assets.map { |asset| { "name" => asset } }, "body" => body)
     end
 
-  test "the release list is asked of GitHub once within a minute, then revalidated with its ETag" do
+  test "the release list is asked of GitHub once within its freshness window, then revalidated with its ETag" do
     first_body = [ { "tag_name" => "v0.9.0", "name" => "skyBlip 0.9.0+4000", "prerelease" => false, "draft" => false, "created_at" => "2026-12-25T00:00:00Z", "assets" => [], "body" => "" } ].to_json
     second_body = [ { "tag_name" => "v0.9.1", "name" => "skyBlip 0.9.1+4001", "prerelease" => false, "draft" => false, "created_at" => "2026-12-26T00:00:00Z", "assets" => [], "body" => "" } ].to_json
 
@@ -260,11 +260,16 @@ class ReleaseTest < ActiveSupport::TestCase
     end
   end
 
-  test "production schedules a recurring refresh of the release list" do
+  test "production schedules a recurring refresh of the release list within its freshness window" do
     recurring = YAML.safe_load(ERB.new(Rails.root.join("config/recurring.yml").read).result).fetch("production")
     task = recurring.fetch("refresh_releases")
+    schedule = Fugit.parse(task.fetch("schedule"))
 
     assert_equal "Release.refresh", task.fetch("command")
-    assert Fugit.parse(task.fetch("schedule")), "Expected a valid schedule"
+    assert schedule, "Expected a valid schedule"
+    first = schedule.next_time(Time.utc(2026, 12, 31, 0, 0, 0))
+    second = schedule.next_time(first)
+    interval = second.to_t - first.to_t
+    assert_operator interval, :<, Release::RELEASES_FRESH_FOR.to_i
   end
 end

@@ -26,7 +26,7 @@ class Release
   RELEASES_CACHE_KEY = "github/releases".freeze
   RELEASES_FRESH_KEY = "github/releases/fresh".freeze
   RELEASES_CACHE_TTL = 1.hour
-  RELEASES_FRESH_FOR = 1.minute
+  RELEASES_FRESH_FOR = 2.minutes
   ASSET_CACHE_TTL = 7.days
   RACE_CONDITION_TTL = 10.seconds
 
