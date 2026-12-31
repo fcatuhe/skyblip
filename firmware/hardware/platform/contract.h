@@ -12,7 +12,6 @@
 #include "core/util/sha256.h"
 #include "core/util/span.h"
 #include "hardware/io/io.h"
-#include "hardware/parts/bme280/bme280.h"
 #include "hardware/parts/ssd1681/panel.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
 #include "ports/annunciator.h"
@@ -29,12 +28,6 @@
 #include "ports/random.h"
 
 namespace skyblip::platform {
-
-struct BarometerReading {
-    uint32_t pressure_mpa{0};
-    int16_t temperature_dc{0};
-    bool temperature_valid{false};
-};
 
 template <class Platform>
 constexpr bool fills_the_platform_contract() {
@@ -138,20 +131,6 @@ constexpr bool fills_the_platform_contract() {
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().random()), ports::Random&>,
                   "platform: random() -> ports::Random&, the RNG nonces and boot epochs draw from");
 
-    static_assert(
-        std::is_same_v<decltype(std::declval<Self>().probe_barometer()), parts::Bme280::Probe>,
-        "platform: probe_barometer() -> parts::Bme280::Probe, the board's probe of the "
-        "BME280");
-    static_assert(std::is_convertible_v<decltype(std::declval<Self>().trigger_barometer()), bool>,
-                  "platform: trigger_barometer() -> bool, one conversion started, never waited on");
-    static_assert(
-        std::is_convertible_v<
-            decltype(std::declval<Self>().read_barometer(std::declval<BarometerReading&>())), bool>,
-        "platform: read_barometer(BarometerReading&) -> bool, the started conversion once it is "
-        "done, "
-        "which becomes events::BarometerSample. False while it is still converting. Temperature "
-        "carries its own validity: a part that answers with pressure and no temperature "
-        "still answers true");
     static_assert(
         std::is_convertible_v<
             decltype(std::declval<Self>().read_divider_mv(std::declval<uint16_t&>())), bool>,

@@ -23,7 +23,6 @@
 #include "hardware/parts/l76k/l76k.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
 #include "hardware/parts/sx1262/sx1262.h"
-#include "hardware/platform/contract.h"
 #include "ports/inventory.h"
 #include "ports/null.h"
 #include "ports/roles.h"
@@ -63,6 +62,7 @@ class TEchoPlus {
                    t_echo_plus::kEpdBusy, &platform.backlight(), platform.glass_rotation()),
           gnss_(solution_rate, platform.uart(io::BusId::Gnss), platform.uart_rate(io::BusId::Gnss),
                 &platform.gpio(), t_echo_plus::kGnssReset),
+          barometer_(platform.i2c(io::BusId::Sensor)),
           haptic_(platform.i2c(io::BusId::Sensor), platform.gpio(), platform.delay(),
                   t_echo_plus::kHapticEnable, parts::Drv2605::Actuator::Erm),
           imu_(platform.i2c(io::BusId::Sensor)),
@@ -93,6 +93,7 @@ class TEchoPlus {
             return status;
         }
         establish_inclinometer();
+        if (ports::has(capabilities_, ports::Capability::Barometer)) (void)barometer_.begin();
         if (ports::has(capabilities_, ports::Capability::Display)) display_.begin();
         read_stored_imu_image();
         if (!ports::has(capabilities_, ports::Capability::Rf)) return Status::Ok;
@@ -156,18 +157,18 @@ class TEchoPlus {
 
     void trigger_barometer(uint32_t now_ms) {
         barometer_triggered_ms_ = now_ms;
-        barometer_converting_ = platform_.trigger_barometer();
+        barometer_converting_ = barometer_.trigger();
         if (!barometer_converting_) barometer_faults_++;
     }
 
     void collect_barometer(uint32_t now_ms) {
-        platform::BarometerReading reading{};
-        if (platform_.read_barometer(reading)) {
+        parts::Bme280::Reading reading{};
+        if (barometer_.read(reading)) {
             barometer_converting_ = false;
             bus_.barometer.push(events::BarometerSample{
                 reading.pressure_mpa,
                 barometer_triggered_ms_ + parts::Bme280::kConversionMidpointMs,
-                reading.temperature_dc, reading.temperature_valid});
+                reading.temperature_dc, true});
             return;
         }
         if (now_ms - barometer_triggered_ms_ < kBarometerConversionCeilingMs) return;
@@ -308,7 +309,7 @@ class TEchoPlus {
     }
 
     void establish_barometer() {
-        barometer_probe_ = platform_.probe_barometer();
+        barometer_probe_ = barometer_.probe();
         capabilities_ = barometer_probe_.outcome == parts::Bme280::ProbeOutcome::Ok
                             ? capabilities_ | ports::Capability::Barometer
                             : without(ports::Capability::Barometer);
@@ -412,6 +413,7 @@ class TEchoPlus {
     parts::Sx1262 radio_;
     parts::Ssd1681 display_;
     Gnss gnss_;
+    parts::Bme280 barometer_;
     parts::Drv2605 haptic_;
     parts::Bhi260 imu_;
     parts::Bhi260ImageStore imu_store_;

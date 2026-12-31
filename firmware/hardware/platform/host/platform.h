@@ -8,7 +8,6 @@
 #include "core/timing/slot.h"
 #include "core/util/sha256.h"
 #include "core/util/span.h"
-#include "hardware/parts/bme280/bme280.h"
 #include "hardware/parts/bme280/model.h"
 #include "hardware/parts/ssd1681/panel.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
@@ -248,10 +247,7 @@ class Platform {
         wire_i2c();
     }
 
-    Status begin() {
-        (void)bme280_.begin();
-        return Status::Ok;
-    }
+    Status begin() { return Status::Ok; }
     void wire(const io::PinMap& map) { gpio_.wire(map); }
 
     io::Spi& spi(io::BusId bus) {
@@ -303,15 +299,6 @@ class Platform {
 
     bool buzzer_pin_held_low() const { return buzzer_pin_held_low_; }
     void set_buzzer_pin_held_low(bool held) { buzzer_pin_held_low_ = held; }
-    bool trigger_barometer() { return bme280_.trigger(); }
-    bool read_barometer(BarometerReading& out) {
-        parts::Bme280::Reading reading{};
-        if (!bme280_.read(reading)) return false;
-        out.pressure_mpa = reading.pressure_mpa;
-        out.temperature_dc = reading.temperature_dc;
-        out.temperature_valid = true;
-        return true;
-    }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() const { return battery_.external_power; }
     events::ChargerLine charger_line() const { return battery_.charger; }
@@ -322,7 +309,6 @@ class Platform {
     ports::Capabilities capabilities() const {
         return ports::without(fitted_, ports::Capability::Barometer);
     }
-    parts::Bme280::Probe probe_barometer() const { return bme280_.probe(); }
 
    private:
     void wire_i2c() {
@@ -348,7 +334,6 @@ class Platform {
     Gpio gpio_{chips_};
     Delay delay_{chips_};
     I2cBus i2c_{};
-    parts::Bme280 bme280_{i2c_};
     host::Clock clock_{};
     host::Link link_{};
     host::Central central_{};
