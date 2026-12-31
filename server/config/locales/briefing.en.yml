@@ -630,7 +630,6 @@ en:
       reconnect_partner: "Reconnect %{partner}"
       connecting: Connecting
       restarting: Restarting
-      not_activated: Not activated
       seen: "last read %{date}"
       not_met: Not seen in this browser yet
       battery: "%{percent} %"
@@ -806,13 +805,10 @@ en:
       unknown_browser: The device no longer trusts that browser.
       untrusted: The device no longer trusts this browser. Reconnect.
     activation_notices:
-      activated: "Activated: %{name}. Its radio is on. Add your callsign and aircraft type."
       no_bluetooth: This browser does not support Web Bluetooth. Use Chrome or Edge on Android or a computer.
       not_skyblip: That device has no skyBlip settings service. It is not a skyBlip.
       link_lost: The connection dropped. Bring the device closer and reconnect. Activate again.
       usb_link_lost: "The USB cable came out. Plug it back in, reconnect, then activate again."
-      not_a_go: "%{name} is a Bravo and does not need activation."
-      already_activated: "%{name} is already activated."
       failed: "Something failed:"
       refused: "The device refused:"
       keyless: The device could not read or create its own key. Restart it and activate again.

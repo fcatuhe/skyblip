@@ -630,7 +630,6 @@ sv:
       reconnect_partner: "Återanslut %{partner}"
       connecting: Ansluter
       restarting: Startar om
-      not_activated: Inte aktiverad
       seen: "senast läst %{date}"
       not_met: Inte sedd i den här webbläsaren ännu
       battery: "%{percent} %"
@@ -806,13 +805,10 @@ sv:
       unknown_browser: Enheten litar inte längre på den webbläsaren.
       untrusted: Enheten litar inte längre på den här webbläsaren. Återanslut.
     activation_notices:
-      activated: "Aktiverad: %{name}. Dess radio är på. Lägg till din anropssignal och luftfartygstyp."
       no_bluetooth: Den här webbläsaren stöder inte Web Bluetooth. Använd Chrome eller Edge på Android eller en dator.
       not_skyblip: Den enheten har ingen skyBlip-inställningstjänst. Det är inte en skyBlip.
       link_lost: Anslutningen bröts. Flytta enheten närmare och återanslut. Aktivera igen.
       usb_link_lost: "USB-kabeln drogs ur. Sätt tillbaka den, anslut igen och aktivera på nytt."
-      not_a_go: "%{name} är en Bravo och behöver inte aktiveras."
-      already_activated: "%{name} är redan aktiverad."
       failed: "Något misslyckades:"
       refused: "Enheten avvisade:"
       keyless: Enheten kunde inte läsa eller skapa sin egen nyckel. Starta om den och aktivera igen.

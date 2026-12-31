@@ -630,7 +630,6 @@ de:
       reconnect_partner: "%{partner} erneut verbinden"
       connecting: Verbindung wird hergestellt
       restarting: Gerät startet neu
-      not_activated: Nicht aktiviert
       seen: "zuletzt gelesen %{date}"
       not_met: In diesem Browser noch nicht erkannt
       battery: "%{percent} %"
@@ -806,13 +805,10 @@ de:
       unknown_browser: Das Gerät vertraut diesem Browser nicht mehr.
       untrusted: Das Gerät vertraut diesem Browser nicht mehr. Verbinden Sie es erneut.
     activation_notices:
-      activated: "Aktiviert: %{name}. Das Funkmodul ist eingeschaltet. Geben Sie Rufzeichen und Luftfahrzeugtyp ein."
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Einstellungen. Es ist kein skyBlip.
       link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Aktivieren Sie es nochmals.
       usb_link_lost: "Das USB-Kabel wurde getrennt. Stecke es wieder ein, verbinde erneut und aktiviere noch einmal."
-      not_a_go: "%{name} ist ein Bravo und braucht keine Aktivierung."
-      already_activated: "%{name} ist bereits aktiviert."
       failed: "Ein Fehler ist aufgetreten:"
       refused: "Das Gerät hat die Anfrage abgelehnt:"
       keyless: Das Gerät konnte seinen Schlüssel nicht lesen oder erstellen. Starten Sie es neu und aktivieren Sie es erneut.

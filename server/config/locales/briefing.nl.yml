@@ -630,7 +630,6 @@ nl:
       reconnect_partner: "%{partner} opnieuw verbinden"
       connecting: Verbinden
       restarting: Opnieuw opstarten
-      not_activated: Niet geactiveerd
       seen: "laatst uitgelezen %{date}"
       not_met: Nog niet gezien in deze browser
       battery: "%{percent} %"
@@ -806,13 +805,10 @@ nl:
       unknown_browser: Het apparaat vertrouwt die browser al niet meer.
       untrusted: Het apparaat vertrouwt deze browser niet meer. Verbind opnieuw.
     activation_notices:
-      activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
       no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
       not_skyblip: Dat apparaat heeft geen skyBlip-instellingenservice. Het is geen skyBlip.
       link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw. Activeer opnieuw.
       usb_link_lost: "De USB-kabel is losgeraakt. Sluit deze weer aan, verbind opnieuw en activeer nogmaals."
-      not_a_go: "%{name} is een Bravo en hoeft niet te worden geactiveerd."
-      already_activated: "%{name} is al geactiveerd."
       failed: "Er is iets misgegaan:"
       refused: "Het apparaat weigerde:"
       keyless: Het apparaat kon zijn eigen sleutel niet lezen of aanmaken. Start het opnieuw op en activeer nog eens.
