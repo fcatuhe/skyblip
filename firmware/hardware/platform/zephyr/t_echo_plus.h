@@ -11,7 +11,6 @@
 #include <cstddef>
 
 #include "core/util/span.h"
-#include "hardware/parts/bme280/bme280.h"
 #include "hardware/parts/ssd1681/panel.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
 #include "hardware/platform/contract.h"
@@ -73,7 +72,6 @@ class TEchoPlus : public BoardLines {
         indicator_.begin();
         (void)identity_.begin();
         (void)link_.begin();
-        (void)bme280_.begin();
         gpio_pin_configure_dt(&button_, GPIO_INPUT);
         gpio_pin_configure_dt(&pad_, GPIO_INPUT);
         (void)wake_on_edges(button_, button_edges_);
@@ -123,15 +121,6 @@ class TEchoPlus : public BoardLines {
     static const Sha256::Digest& imu_firmware_digest() { return kImuFirmwareDigest; }
 
     bool buzzer_pin_held_low() const { return board_buzzer_pin_held_low() != 0; }
-    bool trigger_barometer() { return bme280_.trigger(); }
-    bool read_barometer(BarometerReading& out) {
-        parts::Bme280::Reading reading{};
-        if (!bme280_.read(reading)) return false;
-        out.pressure_mpa = reading.pressure_mpa;
-        out.temperature_dc = reading.temperature_dc;
-        out.temperature_valid = true;
-        return true;
-    }
     static events::ChargerLine charger_line() { return events::ChargerLine::Unread; }
 
     ports::Capabilities capabilities() const {
@@ -143,8 +132,6 @@ class TEchoPlus : public BoardLines {
         if (device_is_ready(gnss_uart_device_)) found |= ports::Capability::Gnss;
         return found;
     }
-
-    parts::Bme280::Probe probe_barometer() const { return bme280_.probe(); }
 
    private:
     static constexpr struct spi_config kSpiConfig = {
@@ -169,7 +156,6 @@ class TEchoPlus : public BoardLines {
     Spi epd_spi_{epd_spi_device_, kSpiConfig, epd_cs_};
     PanelDataLine panel_data_line_{};
     Uart gnss_uart_{gnss_uart_device_};
-    parts::Bme280 bme280_{sensor_i2c_};
     FlashRegion log_flash_{PARTITION_ID(log_partition)};
     FlashRegion imu_flash_{PARTITION_ID(imu_image_partition)};
     Dfu dfu_{};
