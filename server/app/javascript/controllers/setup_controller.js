@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
+import { UUID } from "#skyblip/ble"
 import { bluetoothReadiness, hasUsbLink, installedNames, joinFleet } from "#skyblip/fleet"
 import { DRIVE_NAMES, Installer } from "#skyblip/installer"
 import { sharedJournal } from "#skyblip/journal"
@@ -161,21 +162,24 @@ export default class extends Controller {
     const waiting = this.#awaiting() ?? { product: this.unit?.product ?? null, tag: this.unit?.tag ?? null, build: null }
     const activating = waiting.from === "activate"
     const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink() && this.#imageHasUsb(waiting))
+    const services = this.missedList ? [UUID.nus] : []
     this.connecting = true
     this.#setConnectButtons(true)
     try {
       const unit = useUsb
         ? await this.fleet.connectNewUsb({ filter: activating ? "activation" : "installed" })
-        : await this.fleet.connectNew(activating ? { activation: true } : installedNames(waiting.product, waiting.tag))
+        : await this.fleet.connectNew(activating ? { activation: true, services } : { ...installedNames(waiting.product, waiting.tag), services })
       if (!unit) {
         this.#notListed(useUsb)
       } else if (!unit.linked || unit.state?.notice?.key === "claimed") {
         this.#connectFailed(this.#unreached(unit), unit.slug)
       } else if (activating) {
         this.connectFailed = false
+        this.missedList = false
         this.#enterUnit(unit)
       } else if (this.#verified(unit, waiting)) {
         this.connectFailed = false
+        this.missedList = false
         this.onboarding = null
         this.#onboard(unit)
       }
@@ -273,6 +277,7 @@ export default class extends Controller {
     } else {
       this.failure = failure
       this.connectFailed = true
+      if (!useUsb) this.missedList = true
       this.installer.releaseGuard()
     }
     sharedJournal().record("installer.noticed", { key: failure.key, phase: "connect" })
@@ -790,6 +795,7 @@ export default class extends Controller {
     }
     if (state.phase === "written" && state.wrote) {
       this.connectFailed = false
+      this.missedList = false
       this.resumedHere = false
       const { product, tag, trusted, build, usbLink } = state
       this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: Boolean(usbLink) }))
@@ -811,6 +817,7 @@ export default class extends Controller {
     this.resumed = null
     this.handedOff = false
     this.connectFailed = false
+    this.missedList = false
     this.resumedHere = false
     this.abandoned = true
     this.#storage()?.removeItem(INSTALLED_KEY)

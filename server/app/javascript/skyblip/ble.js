@@ -136,9 +136,13 @@ const DEVICE_FILTERS = [
 ];
 const OPTIONAL_SERVICES = [UUID.nus, UUID.hm10, UUID.skyblip, UUID.smp];
 
-export function requestDevice({ names = [], namePrefixes = [] } = {}) {
+export function requestDevice({ names = [], namePrefixes = [], services = [] } = {}) {
   if (!hasWebBluetooth()) throw new Error('This browser has no Web Bluetooth: use Chrome or Edge.');
-  const filters = [...names.map(name => ({ name })), ...namePrefixes.map(namePrefix => ({ namePrefix }))];
+  const filters = [
+    ...names.map(name => ({ name })),
+    ...namePrefixes.map(namePrefix => ({ namePrefix })),
+    ...services.map(service => ({ services: [service] })),
+  ];
   return navigator.bluetooth.requestDevice({ filters: filters.length > 0 ? filters : DEVICE_FILTERS, optionalServices: OPTIONAL_SERVICES });
 }
 
