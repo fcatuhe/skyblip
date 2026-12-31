@@ -1190,3 +1190,59 @@ TEST_CASE(
     CHECK(reset_get.find("\"adsbfi_host\"") == std::string::npos);
     CHECK(reset_get.find("\"adsbfi_port\"") == std::string::npos);
 }
+
+TEST_CASE(
+    "skypost link: cancelling a standing prompt in the same pass a finished upload lands still "
+    "installs it") {
+    TBeamRig rig;
+    bring_up_with_wifi_about_to_start(rig);
+    ask_for_dfu(rig);
+    approve(rig);
+    REQUIRE(rig.dfu.upload_allowed_published);
+
+    send_config(rig, kBleSession, "{\"command\":\"set\",\"station_name\":\"LATER\"}");
+    REQUIRE(rig.product.link().prompt() == skypost::PromptKind::Settings);
+    settle_prompt(rig);
+    rig.contact(true);
+    rig.rest(power::kLongPressHoldMs + 100);
+
+    finish_upload(rig, kRequested);
+    rig.contact(false);
+    rig.run_ms(50);
+
+    CHECK(rig.product.link().prompt() == skypost::PromptKind::None);
+    CHECK(rig.dfu.swap_requests == 1);
+    CHECK(rig.snapshot().update.stage == skypost::UpdateStage::Rebooting);
+    rig.rest(skypost::Station::kRebootSettleMs + 100);
+    CHECK(rig.dfu.triggered == 1);
+    CHECK(rig.staging.erases == 0);
+}
+
+TEST_CASE(
+    "skypost link: a DFU request arriving in the same pass a finished upload lands answers busy "
+    "and installs the finished image") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
+
+    send_config(rig, kUsbSession, kDfuRequest);
+    REQUIRE(rig.dfu.upload_allowed_published);
+
+    rig.link.clear();
+    finish_upload(rig, kRequested);
+    REQUIRE(rig.link.push_rx(link_frame(events::Endpoint::Config, kUsbSession,
+                                        "{\"command\":\"dfu\",\"version\":\"0.5.1+201\"}")));
+    rig.run_ms(50);
+
+    CHECK(rig.link.sent.size() >= 2);
+    if (rig.link.sent.size() >= 2) {
+        CHECK(link_text(rig.link.sent[0].bytes) == config_refusal("busy"));
+        CHECK(link_text(rig.link.sent[1].bytes) ==
+              "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"install\"}");
+    }
+    CHECK(rig.dfu.swap_requests == 1);
+    CHECK(rig.snapshot().update.stage == skypost::UpdateStage::Rebooting);
+    rig.rest(skypost::Station::kRebootSettleMs + 100);
+    CHECK(rig.dfu.triggered == 1);
+}

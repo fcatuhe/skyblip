@@ -723,3 +723,35 @@ TEST_CASE("product: a revert puts back the settings the pilot had when the swap 
     CHECK(frame.find("\"image\":\"reverted\"") != std::string::npos);
     CHECK(frame.find("\"settings\":\"prior\"") != std::string::npos);
 }
+
+TEST_CASE(
+    "product: a finished upload that lands before cancel or a second DFU request in the same pass "
+    "still installs") {
+    Rig cancelled;
+    stage_versions(cancelled);
+    REQUIRE(cancelled.setup() == Status::Ok);
+    open_upload_window(cancelled);
+    pass(cancelled);
+
+    cancelled.platform.dfu().finished_upload = true;
+    config(cancelled).cancel();
+    cancelled.run_for(200);
+    CHECK(cancelled.product.shutdown().reason() == power::ShutdownReason::Install);
+    cancelled.run(cancelled.now_ms,
+                  cancelled.now_ms + power::kParkSettleMs + power::kReleaseSettleMs + 5000);
+    CHECK(cancelled.platform.dfu().triggered == 1);
+
+    Rig second_dfu;
+    stage_versions(second_dfu);
+    REQUIRE(second_dfu.setup() == Status::Ok);
+    open_upload_window(second_dfu);
+    pass(second_dfu);
+
+    second_dfu.platform.dfu().finished_upload = true;
+    second_dfu.send("{\"command\":\"dfu\",\"version\":\"0.3.0+20\"}");
+    pass(second_dfu);
+    CHECK(second_dfu.product.shutdown().reason() == power::ShutdownReason::Install);
+    second_dfu.run(second_dfu.now_ms,
+                   second_dfu.now_ms + power::kParkSettleMs + power::kReleaseSettleMs + 5000);
+    CHECK(second_dfu.platform.dfu().triggered == 1);
+}

@@ -221,6 +221,7 @@ void ConfigService::request_firmware(const cbor::Reader& frame) {
         acknowledge(false, link::Reason::NoVersion);
         return;
     }
+    note_upload_finished();
     if (install_held_ || install_committed_ || !reserve_staging()) {
         acknowledge(false, link::Reason::Busy);
         return;
@@ -500,6 +501,7 @@ void ConfigService::open_upload_window() {
     approved_version_ = requested_version_;
     upload_peer_ = channel_.claim().peer();
     upload_window_open_ = true;
+    install_held_ = false;
     upload_window_opened_ms_ = channel_.now_ms();
     landing_.reset();
     if (dfu_) dfu_->forget_upload();
