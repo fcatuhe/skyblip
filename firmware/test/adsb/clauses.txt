@@ -2,6 +2,7 @@ DO-260B 2.2.3.2 ADS-B and TIS-B Message Baseline Format and Structures
 DO-260B 2.2.3.2.1 ADS-B Message Baseline Field Descriptions
 DO-260B 2.2.3.2.1.1 "DF" Downlink Format Field
 DO-260B 2.2.3.2.1.2 "CA" Capability Field (used in DF=17)
+DO-260B 2.2.3.2.1.3 "CF" Field (used in DF=18)
 DO-260B 2.2.3.2.1.5 "AA" Address Field, Announced
 DO-260B 2.2.3.2.1.6 "ME" Message, Extended Squitter
 DO-260B 2.2.3.2.1.7 "PI" Parity / Identity
@@ -476,11 +477,11 @@ DO-260B 2.2.17.4 TIS-B Message Processing and Report Generation
   - TIS-B messages are decoded into reports
     not implemented: TIS-B rides DF18 CF 2, 3 and 5, which the decoder refuses as unsupported
 DO-260B 2.2.18.4 ADS-R Message Processing
-# TODO: fc 18nov26 the decoder refuses DF18 as unsupported, until it reads ADS-R
+# TODO: fc 18nov26 the decoder refuses DF18 CF 6 as unsupported, until it reads ADS-R
   - ADS-R messages are decoded
     not implemented: ADS-R rides DF18 CF 6, which the decoder refuses as unsupported
 DO-260B 2.2.18.5 ADS-R Report Processing
-# TODO: fc 18nov26 the decoder refuses DF18 as unsupported, until it reads ADS-R
+# TODO: fc 18nov26 the decoder refuses DF18 CF 6 as unsupported, until it reads ADS-R
   - ADS-R reports are kept apart from ADS-B reports
     not implemented: no ADS-R message is ever heard, so no ADS-R report is kept
 DO-260B A.1.7 Latitude/Longitude Coding Using Compact Position Reporting (CPR)

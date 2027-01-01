@@ -129,6 +129,25 @@ TEST_CASE("DO-260B 2.2.3.2.1.2: every CA code of Table 2-8 is carried as sent") 
     }
 }
 
+TEST_CASE(
+    "DO-260B 2.2.3.2.1.3: Table 2-11 CF 0 and 1 qualify ICAO and non-ICAO, CF 2 to 7 are "
+    "refused") {
+    const Message icao = heard_ok(non_transponder(airborne(11, q_field(1000)), 0));
+    CHECK(icao.downlink_format == 18);
+    CHECK(icao.control_field == 0);
+    CHECK(icao.capability == 0);
+    CHECK(icao.address_qualifier == AddressQualifier::Icao);
+
+    const Message non_icao = heard_ok(non_transponder(airborne(11, q_field(1000)), 1));
+    CHECK(non_icao.downlink_format == 18);
+    CHECK(non_icao.control_field == 1);
+    CHECK(non_icao.capability == 0);
+    CHECK(non_icao.address_qualifier == AddressQualifier::NonIcao);
+
+    for (uint8_t cf = 2; cf < 8; cf++)
+        CHECK(hear(non_transponder(airborne(11, q_field(1000)), cf)).status == Status::Unsupported);
+}
+
 TEST_CASE("DO-260B 2.2.3.2.1.5: the AA field is the sender's 24-bit ICAO address") {
     for (uint32_t address : {0x000001u, 0x3C4D5Eu, 0xFFFFFEu}) {
         adsb::Squitter frame = adsb::airborne_position(address, 5, 48.0, 8.0, false, 3000);
