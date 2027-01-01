@@ -301,3 +301,23 @@ test('clearImage and choose keep a section notice from another task, while holdC
   assert.equal(updater.state.notice, null);
 });
 
+test('a base image needing the full one keeps the section notice of a save across upgrade to full', async () => {
+  const { device, updater, until } = await withSettings({ imu: 'missing' });
+  updater.saveSettings({ ...FLOWN_SHOWN, callsign: 'F-JXYZ' });
+  await until(asking('set'));
+  device.press();
+  await until(state => state.notice?.key === 'saved' && state.notice?.during === 'set');
+
+  updater.clearImage();
+  assert.deepEqual(updater.state.notice, { key: 'saved', during: 'set' });
+
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES, { imu: BASE }), 'skyblip-go-0.2.0+15.signed.bin');
+  assert.deepEqual(updater.state.notice, { key: 'needs_full' });
+
+  updater.clearImage();
+  assert.deepEqual(updater.state.notice, { key: 'saved', during: 'set' });
+
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES, { imu: FULL }), 'skyblip-go-0.2.0+15.full.signed.bin');
+  assert.deepEqual(updater.state.notice, { key: 'saved', during: 'set' });
+});
+

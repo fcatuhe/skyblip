@@ -24,8 +24,8 @@ Init ==
              shelf |-> None, fileFromShelf |-> FALSE, inputHeld |-> FALSE, disk |-> d,
              clicked |-> None, restartedSinceClick |-> FALSE, pickedSinceClick |-> FALSE,
              target |-> IF NoticeMode = "none" THEN Newest ELSE "b1",
-             offeredTarget |-> None, secNotice |-> FALSE, fwNotice |-> FALSE,
-             secWiped |-> FALSE]
+             offeredTarget |-> None, secNotice |-> FALSE, secOwed |-> FALSE, fwNotice |-> FALSE,
+             needsFull |-> FALSE, stashedSec |-> FALSE]
 
 OfferInit ==
     s = [running |-> "b1", image |-> "confirmed", staged |-> None, flight |-> "ground",
@@ -34,8 +34,8 @@ OfferInit ==
          open |-> TRUE, picked |-> FALSE, taking |-> None, takingDisk |-> FALSE,
          shelf |-> None, fileFromShelf |-> FALSE, inputHeld |-> FALSE, disk |-> "b1",
          clicked |-> None, restartedSinceClick |-> FALSE, pickedSinceClick |-> FALSE,
-         target |-> "b1", offeredTarget |-> None, secNotice |-> FALSE, fwNotice |-> FALSE,
-         secWiped |-> FALSE]
+         target |-> "b1", offeredTarget |-> None, secNotice |-> FALSE, secOwed |-> FALSE,
+         fwNotice |-> FALSE, needsFull |-> FALSE, stashedSec |-> FALSE]
 
 Idle == s.phase = "ready" /\ s.flight = "ground"
 Asks == Idle /\ ~s.refused
@@ -78,7 +78,8 @@ Fetched ==
                       !.takingDisk = FALSE])
 
 OfferAllowed ==
-    IF NoticeMode = "as_was" THEN ~s.secNotice /\ ~s.fwNotice ELSE ~s.fwNotice
+    IF NoticeMode = "as_was" THEN ~s.secNotice /\ ~s.fwNotice /\ ~s.needsFull
+    ELSE ~s.fwNotice /\ ~s.needsFull
 
 OfferNewest ==
     IF NoticeMode = "none" THEN
@@ -91,12 +92,24 @@ OfferNewest ==
         /\ Step([Taking(s, s.target, FALSE) EXCEPT !.offered = TRUE,
                                                    !.offeredTarget = s.target,
                                                    !.picked = FALSE,
-                                                   !.secNotice = IF NoticeMode = "wipe_as_was" THEN FALSE ELSE s.secNotice,
-                                                   !.secWiped = s.secWiped \/ (NoticeMode = "wipe_as_was" /\ s.secNotice)])
+                                                   !.secNotice = IF NoticeMode = "wipe_as_was" THEN FALSE ELSE s.secNotice])
+
+FetchedNeedsFull ==
+    /\ NoticeMode # "none" /\ s.taking = "b2" /\ ~s.needsFull
+    /\ Step([s EXCEPT !.file = "b2", !.fileFromShelf = TRUE, !.taking = None, !.takingDisk = FALSE,
+                      !.needsFull = TRUE,
+                      !.stashedSec = IF NoticeMode = "fixed" THEN s.secNotice ELSE FALSE,
+                      !.secNotice = FALSE])
+
+UpgradeToFull ==
+    /\ NoticeMode # "none" /\ s.phase = "ready" /\ s.needsFull /\ s.taking = None
+    /\ Step([Taking(s, "f2", FALSE) EXCEPT !.needsFull = FALSE,
+                                           !.secNotice = s.stashedSec,
+                                           !.stashedSec = FALSE])
 
 SaveSetting ==
-    /\ NoticeMode # "none" /\ s.phase = "ready" /\ ~s.secNotice
-    /\ Step([s EXCEPT !.secNotice = TRUE])
+    /\ NoticeMode # "none" /\ s.phase = "ready" /\ ~s.secNotice /\ ~s.needsFull
+    /\ Step([s EXCEPT !.secNotice = TRUE, !.secOwed = TRUE])
 
 FirmwareNotice ==
     /\ NoticeMode # "none" /\ s.phase = "ready" /\ ~s.fwNotice
@@ -163,7 +176,8 @@ Settle == s.image = "probation" /\ Step([s EXCEPT !.image = "confirmed"])
 Drop ==
     /\ s.phase \in Linked /\ ~AwaitingRestart
     /\ Step([s EXCEPT !.phase = "offline", !.task = None, !.refused = FALSE, !.offered = FALSE,
-                      !.offeredTarget = None, !.secNotice = FALSE, !.fwNotice = FALSE])
+                      !.offeredTarget = None, !.secNotice = FALSE, !.secOwed = FALSE, !.fwNotice = FALSE,
+                      !.needsFull = FALSE, !.stashedSec = FALSE])
 
 Connect == s.phase = "offline" /\ Step([s EXCEPT !.phase = "ready"])
 
@@ -211,16 +225,17 @@ FailureIsSaid ==
     => NoRecord
 
 OfferNext ==
-    \/ OfferNewest \/ Fetched \/ SaveSetting \/ FirmwareNotice \/ SwitchChannel
+    \/ OfferNewest \/ Fetched \/ FetchedNeedsFull \/ UpgradeToFull
+    \/ SaveSetting \/ FirmwareNotice \/ SwitchChannel
     \/ (\E i \in {"b1", "b2"} : Pick(i))
     \/ Drop \/ Connect
 
 OfferSpec == OfferInit /\ [][OfferNext]_s
 
-SectionNoticeKept == ~s.secWiped
+SectionNoticeKept == (s.secOwed /\ ~s.needsFull) => s.secNotice
 
 ChannelOfferEnabled ==
-    (s.phase = "ready" /\ s.taking = None /\ ~s.picked /\ ~s.fwNotice /\ s.offeredTarget # s.target)
+    (s.phase = "ready" /\ s.taking = None /\ ~s.picked /\ ~s.fwNotice /\ ~s.needsFull /\ s.offeredTarget # s.target)
     => OfferAllowed
 
 =============================================================================
