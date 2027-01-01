@@ -209,7 +209,7 @@ export async function upload(client, image, sha, packetBytes, onProgress, active
   while (off < image.length && active()) {
     const reply = await client.request(OP.write, GROUP.image, ID.imageUpload, uploadBody(image, sha, off, packetBytes));
     if (!active()) return;
-    if (!Number.isInteger(reply.off) || reply.off > image.length) throw new Error(`the device answered offset ${reply.off}`);
+    if (!Number.isInteger(reply.off) || reply.off < off || reply.off > image.length) throw new Error(`the device answered offset ${reply.off}`);
     stalled = reply.off === off ? stalled + 1 : 0;
     if (stalled > 1) throw new Error(`the device stopped at offset ${off}`);
     off = reply.off;
