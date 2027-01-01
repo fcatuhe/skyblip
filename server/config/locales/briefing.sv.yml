@@ -167,10 +167,12 @@ sv:
         one: 1 månad
         other: "%{count} månader"
       send: Hämta och skicka
-      send_hint: "Stoppa inspelningen och skicka den till skyBlip härifrån. Den innehåller dina positioner och luftfartygen du hört. Vi sparar en fullständig eller Mode S-inspelning i %{full} och en effekt- eller flygkörning i %{run}, och raderar den sedan."
+      download: Hämta och ladda ner
+      send_hint: "Stoppa inspelningen och skicka den till skyBlip eller ladda ner den som NDJSON härifrån. Den innehåller dina positioner och luftfartygen du hört. Vi sparar en fullständig eller Mode S-inspelning i %{full} och en effekt- eller flygkörning i %{run}, och raderar den sedan."
       fetching: "Läser inspelningen: %{at} av %{total} poster."
       uploading: Skickar inspelningen.
       sent: "Skickat. Ange din supportkod %{code} när du skriver till oss."
+      downloaded: "Nedladdad: %{file}."
       kept: "Skärmtestet är sparat hos skyBlip, men några frågor är fortfarande obesvarade. Besvara de markerade frågorna och skicka sedan dina svar."
       empty: Enheten innehåller ingen inspelning.
       not_sent: "Inspelningen kunde inte skickas: %{detail}. Försök igen senare."

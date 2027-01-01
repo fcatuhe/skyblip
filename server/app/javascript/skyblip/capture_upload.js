@@ -1,5 +1,15 @@
 import { ndjson } from '#skyblip/diagnostics';
 
+export const NDJSON_TYPE = 'application/x-ndjson';
+
+export function captureFilename(session) {
+  return `diagnostics-${session.session}.ndjson`;
+}
+
+export function captureBlob(fetched) {
+  return new Blob([ndjson(fetched.lines)], { type: NDJSON_TYPE });
+}
+
 export async function gzipped(text) {
   const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
   return new Blob([await new Response(stream).arrayBuffer()], { type: 'application/gzip' });
@@ -21,7 +31,7 @@ export async function sendCapture({ url, fetched, browser, scores = {}, observat
       }
     }
   }
-  form.append('capture[body]', await gzipped(ndjson(fetched.lines)), `diagnostics-${fetched.session.session}.ndjson.gz`);
+  form.append('capture[body]', await gzipped(ndjson(fetched.lines)), `${captureFilename(fetched.session)}.gz`);
   const response = await fetch(url, {
     method: 'POST',
     credentials: 'same-origin',

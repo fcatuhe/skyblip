@@ -167,10 +167,12 @@ it:
         one: 1 mese
         other: "%{count} mesi"
       send: Recupera e invia
-      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa o Mode S per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
+      download: Recupera e scarica
+      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip o scaricala in NDJSON da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa o Mode S per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
       fetching: "Lettura dell'acquisizione: %{at} di %{total} record."
       uploading: Invio dell'acquisizione.
       sent: "Inviata. Comunica il codice di assistenza %{code} quando ci scrivi."
+      downloaded: "Scaricata: %{file}."
       kept: "Il test dello schermo è salvato su skyBlip, ma alcune domande sono ancora senza risposta. Completa le domande evidenziate, poi invia le tue risposte."
       empty: Il dispositivo non contiene acquisizioni.
       not_sent: "Impossibile inviare l'acquisizione: %{detail}. Riprova più tardi."

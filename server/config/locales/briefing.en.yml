@@ -167,10 +167,12 @@ en:
         one: 1 month
         other: "%{count} months"
       send: Fetch and send
-      send_hint: "Stop the capture, then send it to skyBlip from here. It holds your positions and the aircraft you heard. We keep a full or Mode S capture %{full} and a power run or a flight run %{run}, then delete it."
+      download: Fetch and download
+      send_hint: "Stop the capture, then send it to skyBlip or download it as NDJSON from here. It holds your positions and the aircraft you heard. We keep a full or Mode S capture %{full} and a power run or a flight run %{run}, then delete it."
       fetching: "Reading the capture: %{at} of %{total} records."
       uploading: Sending the capture.
       sent: "Sent. Give your support code %{code} when you write to us."
+      downloaded: "Downloaded %{file}."
       kept: "The screen test is saved on skyBlip, but some questions are still unanswered. Finish the highlighted questions, then send your answers."
       empty: The device holds no capture.
       not_sent: "The capture could not be sent: %{detail}. Try again later."

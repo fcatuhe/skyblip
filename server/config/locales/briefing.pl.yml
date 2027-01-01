@@ -167,10 +167,12 @@ pl:
         one: 1 miesiąc
         other: "%{count} mies."
       send: Pobierz i wyślij
-      send_hint: "Zatrzymaj zapis, a potem wyślij go stąd do skyBlip. Zawiera Twoje pozycje i odebrane statki powietrzne. Pełny zapis lub zapis Mode S przechowujemy przez %{full}, a test zasilania lub zapis lotu przez %{run}, po czym go usuwamy."
+      download: Odczytaj i pobierz
+      send_hint: "Zatrzymaj zapis, a potem wyślij go stąd do skyBlip lub pobierz jako NDJSON. Zawiera Twoje pozycje i odebrane statki powietrzne. Pełny zapis lub zapis Mode S przechowujemy przez %{full}, a test zasilania lub zapis lotu przez %{run}, po czym go usuwamy."
       fetching: "Odczytywanie zapisu: %{at} z %{total} rekordów."
       uploading: Wysyłanie zapisu.
       sent: "Wysłano. Podaj swój kod wsparcia %{code}, gdy będziesz do nas pisać."
+      downloaded: "Pobrano: %{file}."
       kept: "Test ekranu jest zapisany w skyBlip, ale część pytań pozostała bez odpowiedzi. Uzupełnij wyróżnione pytania i wyślij odpowiedzi."
       empty: Urządzenie nie zawiera żadnego zapisu.
       not_sent: "Nie udało się wysłać zapisu: %{detail}. Spróbuj ponownie później."

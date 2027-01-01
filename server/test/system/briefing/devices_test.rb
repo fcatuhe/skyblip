@@ -334,6 +334,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_no_button "Arm"
       assert_button "Stop the capture"
       assert_no_button "Fetch and send"
+      assert_no_button "Fetch and download"
     end
   end
 
@@ -362,6 +363,41 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       capture = Capture.sole
       assert_equal [ "go-00012a", 1_785_628_800, 5, "full" ], [ capture.device, capture.session, capture.records, capture.profile ]
       assert_match(/\A[0-9A-HJKMNP-TV-Z]{8}\z/, capture.browser)
+    end
+  end
+
+  test "a stopped capture is fetched off the device and downloaded as NDJSON without sending it to skyBlip" do
+    in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ])
+    Dir.mktmpdir do |downloads|
+      page.driver.browser.command("Browser.setDownloadBehavior", behavior: "allow", downloadPath: downloads)
+      on_the_shelf do
+        connect_device
+        click_link "Diagnostics"
+        click_button "Fetch and download"
+        assert_selector ".unit-message.is-good", text: "Downloaded diagnostics-1785628800.ndjson."
+        screen "18b-diagnostics-downloaded"
+        file = Pathname(downloads).join("diagnostics-1785628800.ndjson")
+        page.document.synchronize { raise Capybara::ExpectationNotMet, "no file downloaded" unless file.exist? && file.size > 0 }
+        lines = file.read.lines.map { JSON.parse(it) }
+        assert_equal 6, lines.size
+        assert_equal "session", lines.first["type"]
+        assert_equal 1_785_628_800, lines.first["session"]
+        assert_equal 0, Capture.count
+      end
+    end
+  end
+
+  test "downloading when the device holds no capture says so beside the download button" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      click_link "Diagnostics"
+      click_button "Fetch and download"
+      within("[data-diagnostics-target=captureSendSection]") do
+        assert_selector ".unit-message", text: "The device holds no capture."
+      end
+      screen "18c-diagnostics-empty"
+      assert_equal 0, Capture.count
     end
   end
 

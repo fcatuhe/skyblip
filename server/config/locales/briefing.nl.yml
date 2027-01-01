@@ -167,10 +167,12 @@ nl:
         one: 1 maand
         other: "%{count} maanden"
       send: Ophalen en verzenden
-      send_hint: "Stop de opname en verstuur haar vanaf hier naar skyBlip. Ze bevat jouw posities en de gehoorde luchtvaartuigen. We bewaren een volledige of Mode S-opname %{full} en een energie- of vluchtprofiel %{run}, en verwijderen haar daarna."
+      download: Ophalen en downloaden
+      send_hint: "Stop de opname en verstuur haar vanaf hier naar skyBlip of download haar als NDJSON. Ze bevat jouw posities en de gehoorde luchtvaartuigen. We bewaren een volledige of Mode S-opname %{full} en een energie- of vluchtprofiel %{run}, en verwijderen haar daarna."
       fetching: "Opname uitlezen: %{at} van %{total} records."
       uploading: Opname wordt verzonden.
       sent: "Verzonden. Vermeld je supportcode %{code} wanneer je ons schrijft."
+      downloaded: "Gedownload: %{file}."
       kept: "De schermtest is opgeslagen bij skyBlip, maar enkele vragen zijn nog niet beantwoord. Vul de gemarkeerde vragen in en verstuur je antwoorden."
       empty: Het apparaat bevat geen opname.
       not_sent: "De opname kon niet worden verzonden: %{detail}. Probeer het later opnieuw."

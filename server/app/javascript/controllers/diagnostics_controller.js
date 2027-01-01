@@ -5,7 +5,7 @@ import { say } from "controllers/briefing/words"
 
 export default class extends DeviceController {
   static targets = ["capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
-                    "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
+                    "captureSendSection", "captureSend", "captureDownload", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
                     "report", "reportMessage"]
 
   connect() {
@@ -33,6 +33,10 @@ export default class extends DeviceController {
 
   send() {
     return this.captureCard.send()
+  }
+
+  download() {
+    return this.captureCard.download()
   }
 
   async report() {
