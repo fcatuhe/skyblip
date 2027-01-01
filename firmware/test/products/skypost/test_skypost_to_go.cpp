@@ -27,14 +27,15 @@ const std::string kCapturedTowPlane =
     "-395fpm +0.1rot 9.5dB 0e +0.8kHz gps2x3";
 
 std::string adsbfi_answer(uint32_t utc_s, const std::string& position) {
-    return "{\"now\":" + std::to_string(utc_s) +
-           ".5,\"aircraft\":[{\"hex\":\"4ca123\",\"type\":\"adsb_icao\",\"flight\":\"RYR123  \","
+    const std::string now_ms = std::to_string(uint64_t{utc_s} * 1000 + 500);
+    return "{\"ac\":[{\"hex\":\"4ca123\",\"type\":\"adsb_icao\",\"flight\":\"RYR123  \","
            "\"r\":\"EI-DWL\",\"t\":\"B738\",\"alt_baro\":6000,\"alt_geom\":6350,\"gs\":245.4,"
            "\"track\":182.3,\"baro_rate\":0,\"geom_rate\":0,\"squawk\":\"1000\",\"category\":"
            "\"A3\"," +
            position +
            ",\"nic\":8,\"mlat\":[],\"tisb\":[],\"messages\":4242,\"seen\":0.1,\"rssi\":-12.3,"
-           "\"seen_pos\":0.4}],\"resultCount\":1,\"ptime\":0.082}";
+           "\"seen_pos\":0.4}],\"msg\":\"No error\",\"now\":" +
+           now_ms + ",\"total\":1,\"ctime\":" + now_ms + ",\"ptime\":0}";
 }
 
 struct Position {

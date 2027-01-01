@@ -128,11 +128,11 @@ If no feed that is turned on can be reached, the station stops relaying and says
 
 adsb.fi gives the transponder aircraft its volunteers receive, as JSON over HTTPS. The owner chooses OGN, adsb.fi or both. OGN is the default.
 
-- **Asking.** The station asks `opendata.adsb.fi` for `/api/v2/lat/<lat>/lon/<lon>/dist/<nautical miles>` every 5 s, one request at a time. adsb.fi allows one request a second.
+- **Asking.** The station asks `opendata.adsb.fi` for `/api/v3/lat/<lat>/lon/<lon>/dist/<nautical miles>` every 5 s, one request at a time. adsb.fi allows one request a second.
 - **Age.** The answer gives its own time and how many seconds ago each position was heard. The station works out the age of each fix from both and drops what is older than 10 s.
 - **Altitude.** `alt_geom` is already height above the WGS-84 ellipsoid.
 - **The same rules.** These aircraft go through the same table as OGN's: the not-tracked list, the ceiling, the freshest record for each address and the airtime budget.
-- **Before turning it on at a site.** adsb.fi's documentation calls version 2 of this address deprecated, and version 3 names its fields differently. Move the parser to version 3 first, and check adsb.fi's terms for redistribution.
+- **Before turning it on at a site.** Check adsb.fi's terms for redistribution.
 
 ### The not-tracked list
 

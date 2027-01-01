@@ -5,8 +5,8 @@
 
 namespace skyblip::adsbfi {
 
-inline constexpr char kVersion[] = "0.1.0";
-inline constexpr char kSpecification[] = "adsb.fi v2 OpenData JSON aircraft records";
+inline constexpr char kVersion[] = "0.8.6";
+inline constexpr char kSpecification[] = "adsb.fi v3 OpenData JSON aircraft records";
 
 static_assert(wire::is_version_triple(kVersion), "lib/radio_protocols.rb reads major.minor.patch");
 static_assert(sizeof(kSpecification) > 1);

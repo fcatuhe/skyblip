@@ -20,9 +20,9 @@ constexpr const char* kFlarmLine =
     "FLRDDF99F>APRS,qAS,EDKA:/083448h5156.01N/00112.51W'096/076/A=001302 !W56! id06DDF99F "
     "-039fpm -0.2rot 6.0dB";
 constexpr const char* kAnswer =
-    R"({"now":1785659690.5,"aircraft":[{"hex":"4ca123","alt_baro":12000,"alt_geom":12350,)"
+    R"({"ac":[{"hex":"4ca123","alt_baro":12000,"alt_geom":12350,)"
     R"("gs":245.4,"track":182.3,"geom_rate":-512,"category":"A3","lat":44.8283,"lon":-0.7155,)"
-    R"("seen_pos":0.4}]})";
+    R"("seen_pos":0.4}],"now":1785659690500})";
 static_assert(kMidnightUtcS % 86400 == 0);
 
 ogn_aprs::Frame frame_at(uint8_t hh, uint8_t mm, uint8_t ss) {

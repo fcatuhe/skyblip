@@ -374,7 +374,7 @@ bool read_now(Reader& reader, bool& timed, int64_t& now_ms) {
     if (!is_digit(reader.peek())) return reader.skip();
     Decimal decimal;
     if (!reader.number(decimal)) return false;
-    timed = scaled(decimal, 3, now_ms) && now_ms <= kUtcCeilingMs;
+    timed = scaled(decimal, 0, now_ms) && now_ms <= kUtcCeilingMs;
     return true;
 }
 
@@ -387,7 +387,7 @@ bool read_response(Reader& reader, Batch& batch, bool& timed, int64_t& now_ms) {
         bool read = false;
         if (key == "now") {
             read = read_now(reader, timed, now_ms);
-        } else if (key == "aircraft" && !batch.listed) {
+        } else if (key == "ac" && !batch.listed) {
             batch.listed = true;
             read = read_aircraft(reader, batch);
         } else {

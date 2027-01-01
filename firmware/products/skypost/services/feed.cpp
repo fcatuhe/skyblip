@@ -40,7 +40,7 @@ void format_ogn_filter(char* out, const uplink::StationPosition& centre, uplink:
 }
 
 void format_adsbfi_path(char* out, const uplink::StationPosition& centre, uplink::RelayMode mode) {
-    int at = format_string(out, "/api/v2/lat/");
+    int at = format_string(out, "/api/v3/lat/");
     at += format_degrees(out + at, centre.latitude_1e7);
     at += format_string(out + at, "/lon/");
     at += format_degrees(out + at, centre.longitude_1e7);

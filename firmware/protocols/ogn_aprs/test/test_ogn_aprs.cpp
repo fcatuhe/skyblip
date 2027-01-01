@@ -271,6 +271,6 @@ TEST_CASE("ogn_aprs frame: an ADS-L callsign prefix carries the 6-bit address ta
 }
 
 TEST_CASE("ogn_aprs version: the stack names what it reads") {
-    CHECK(std::strcmp(kVersion, "0.1.0") == 0);
+    CHECK(std::strcmp(kVersion, "0.8.6") == 0);
     CHECK(std::strcmp(kSpecification, "OGN APRS aircraft position lines") == 0);
 }
