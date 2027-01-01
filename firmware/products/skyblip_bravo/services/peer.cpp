@@ -270,10 +270,17 @@ std::optional<comms::BravoPosition> PeerService::position_of(const model::Ownshi
     const int32_t altitude_m = to_metres(Millimetres(own.altitude_hae_mm)).value;
     if (own.altitude_hae_valid && altitude_m >= INT16_MIN && altitude_m <= INT16_MAX)
         position.altitude_m = static_cast<int16_t>(altitude_m);
+    const int32_t altitude_msl_m = to_metres(Millimetres(own.altitude_msl_mm)).value;
+    if (altitude_msl_m >= INT16_MIN && altitude_msl_m <= INT16_MAX)
+        position.altitude_msl_m = static_cast<int16_t>(altitude_msl_m);
     if (own.speed_valid && own.track_valid) {
         position.speed_q = to_speed_q(MillimetresPerSecond(own.speed_mm_s)).value;
         position.track_c9 = to_cordic9(CentiDegrees(own.track_cdeg)).value;
     }
+    if (own.utc_valid && own.utc_ms == 0 && own.utc_s != 0) position.utc_s = own.utc_s;
+    if (own.hdop_e2 != 0) position.hdop_e2 = own.hdop_e2;
+    if (own.vdop_e2 != 0) position.vdop_e2 = own.vdop_e2;
+    if (own.flight_state != 0) position.flight_state = own.flight_state;
     return position;
 }
 

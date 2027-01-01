@@ -51,6 +51,7 @@ void NmeaService::tick(uint32_t now_ms) {
         cursor_ = 0;
         passed_once_ = false;
         sent_solution_ = false;
+        sent_fix_valid_ = false;
         held_ = false;
         pass_bytes_ = pass_sent_ = resume_count_ = 0;
         return;
@@ -109,7 +110,7 @@ void NmeaService::run_pass(uint32_t now_ms) {
     if (pass_sent_ < pass_bytes_) abandon_pass();
     pass_bytes_ = pass_sent_ = resume_count_ = 0;
     emit_status(now_ms);
-    emit_ownship();
+    emit_ownship(now_ms);
     emit_altitude();
     emit_vario_and_battery();
     emit_targets(now_ms);
@@ -117,7 +118,9 @@ void NmeaService::run_pass(uint32_t now_ms) {
 }
 
 void NmeaService::emit_status(uint32_t now_ms) {
-    const model::Ownship& own = context_.state.own;
+    const comms::ResolvedOwnship resolved =
+        context_.state.peer_own.resolve(context_.state.own, now_ms);
+    const model::Ownship& own = resolved.own;
     const traffic::Target* threat = nullptr;
     traffic::AlarmAssessment worst{};
     traffic::Level worst_level = traffic::Level::None;
@@ -153,7 +156,25 @@ void NmeaService::emit_status(uint32_t now_ms) {
     write(sentence_, length);
 }
 
-void NmeaService::emit_ownship() {
+void NmeaService::emit_ownship(uint32_t now_ms) {
+    const comms::ResolvedOwnship resolved =
+        context_.state.peer_own.resolve(context_.state.own, now_ms);
+    if (resolved.source == comms::OwnshipSource::Peer) {
+        const model::Ownship& peer = resolved.own;
+        if (!peer.utc_valid) return;
+        const bool changed = !sent_solution_ || !sent_fix_valid_ || peer.utc_s != sent_utc_s_ ||
+                             peer.utc_ms != sent_utc_ms_;
+        if (!changed) return;
+        write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), peer));
+        write(sentence_, protocol::format_gpgga(sentence_, sizeof(sentence_), peer));
+        write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), peer));
+        if (peer.utc_ms == 0) sent_second_s_ = peer.utc_s;
+        sent_solution_ = true;
+        sent_fix_valid_ = true;
+        sent_utc_s_ = peer.utc_s;
+        sent_utc_ms_ = peer.utc_ms;
+        return;
+    }
     const model::Ownship* solution = unsent_solution();
     if (solution == nullptr) return;
     write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), *solution));
@@ -161,6 +182,7 @@ void NmeaService::emit_ownship() {
     write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), *solution));
     if (solution == &context_.state.own_second) sent_second_s_ = solution->utc_s;
     sent_solution_ = true;
+    sent_fix_valid_ = solution->fix_valid;
     sent_utc_s_ = solution->utc_s;
     sent_utc_ms_ = solution->utc_ms;
 }
@@ -169,8 +191,8 @@ const model::Ownship* NmeaService::unsent_solution() const {
     const model::Ownship& second = context_.state.own_second;
     if (second.utc_valid && (!sent_solution_ || second.utc_s != sent_second_s_)) return &second;
     const model::Ownship& newest = context_.state.own;
-    if (newest.utc_valid &&
-        (!sent_solution_ || newest.utc_s != sent_utc_s_ || newest.utc_ms != sent_utc_ms_))
+    if (newest.utc_valid && (!sent_solution_ || newest.utc_s != sent_utc_s_ ||
+                             newest.utc_ms != sent_utc_ms_ || newest.fix_valid != sent_fix_valid_))
         return &newest;
     return nullptr;
 }
@@ -217,7 +239,9 @@ void NmeaService::emit_vario_and_battery() {
 }
 
 void NmeaService::emit_targets(uint32_t now_ms) {
-    const model::Ownship own = flight::carried_to(context_.state.own, now_ms);
+    const comms::ResolvedOwnship resolved =
+        context_.state.peer_own.resolve(context_.state.own, now_ms);
+    const model::Ownship own = flight::carried_to(resolved.own, now_ms);
     if (!own.fix_valid) return;
 
     int sent = 0;

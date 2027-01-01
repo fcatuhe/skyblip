@@ -176,6 +176,7 @@ export default class extends Controller {
       } else if (activating) {
         this.connectFailed = false
         this.missedList = false
+        if (unit.needsActivation || unit.pending) this.onboarding = null
         this.#enterUnit(unit)
       } else if (this.#verified(unit, waiting)) {
         this.connectFailed = false

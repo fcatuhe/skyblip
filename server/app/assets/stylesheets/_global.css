@@ -67,6 +67,15 @@
   --lamp-white: #FFFFFF;
   --photo: #FFFFFF;
 
+  --status-tested-bg: #E5F5EC;
+  --status-tested-text: #0F5C34;
+  --status-expected-bg: #E7F0FD;
+  --status-expected-text: #1B4F9E;
+  --status-unknown-bg: #FDF2DC;
+  --status-unknown-text: #7A4700;
+  --status-unsupported-bg: #FDE8E8;
+  --status-unsupported-text: #9E1C1C;
+
   --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "B612 Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -127,5 +136,14 @@
 
     --glass: oklch(83.45% 0.0069 106.55);
     --glass-bezel: oklch(96.03% 0.004 106.47);
+
+    --status-tested-bg: oklch(94.5% 0.032 155);
+    --status-tested-text: oklch(41% 0.115 155);
+    --status-expected-bg: oklch(94.5% 0.025 255);
+    --status-expected-text: oklch(43% 0.13 255);
+    --status-unknown-bg: oklch(95.2% 0.036 80);
+    --status-unknown-text: oklch(43% 0.11 68);
+    --status-unsupported-bg: oklch(94.2% 0.028 22);
+    --status-unsupported-text: oklch(43% 0.155 24);
   }
 }

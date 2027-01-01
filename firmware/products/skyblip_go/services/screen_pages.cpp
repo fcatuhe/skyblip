@@ -187,7 +187,7 @@ void ScreenService::render(uint32_t now_ms) {
     framebuffer_.clear(true);
 
     const model::Ownship& own = context_.state.own;
-    const std::optional<model::Ownship> plotted = plotted_own();
+    const std::optional<model::Ownship> plotted = plotted_own(now_ms);
     const bool bravo_fix = plotted && !own.fix_valid;
     const go::Settings& settings = settings_;
     const timing::NoTx no_tx = no_tx_for(page_);

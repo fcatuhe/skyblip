@@ -27,7 +27,7 @@ class CheckTlaTest < Minitest::Test
         [ config, File.readlines(path, chomp: true) ]
       end
 
-      assert_equal 218, recorded.size
+      assert_equal 219, recorded.size
       tmpdirs = recorded.values.map(&:first)
       recorded.each do |config, (tmpdir, metadir, tmp_exists, meta_exists, tla_library, spec, pwd)|
         refute_empty tmpdir, "expected -Djava.io.tmpdir for #{config}"

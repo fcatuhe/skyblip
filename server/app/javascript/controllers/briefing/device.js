@@ -6,13 +6,20 @@ export class DeviceController extends Controller {
   static values = { slug: String }
 
   connect() {
+    this.framed = () => this.frameLoaded()
+    this.element.addEventListener("turbo:frame-load", this.framed)
     this.session = joinFleet(() => this.render())
     this.fleet = this.session.fleet
     this.render()
   }
 
   disconnect() {
+    this.element.removeEventListener("turbo:frame-load", this.framed)
     this.session.leave()
+  }
+
+  frameLoaded() {
+    this.render()
   }
 
   glassOutletConnected(glass) {

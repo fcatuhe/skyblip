@@ -57,7 +57,7 @@ class NmeaService : public runtime::Service {
     uint32_t wait_for_pass_ms(uint32_t now_ms) const;
     void run_pass(uint32_t now_ms);
     void emit_status(uint32_t now_ms);
-    void emit_ownship();
+    void emit_ownship(uint32_t now_ms);
     const model::Ownship* unsent_solution() const;
     void emit_altitude();
     void emit_vario_and_battery();
@@ -92,6 +92,7 @@ class NmeaService : public runtime::Service {
     int cursor_{0};
     bool passed_once_{false};
     bool sent_solution_{false};
+    bool sent_fix_valid_{false};
     bool held_{false};
     bool enabled_{false};
 };

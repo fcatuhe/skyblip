@@ -5,6 +5,7 @@
 
 #include "core/annunciation/call.h"
 #include "core/comms/peer.h"
+#include "core/comms/peer_ownship.h"
 #include "core/comms/screen_test.h"
 #include "core/dfu/update.h"
 #include "core/events/rf.h"
@@ -201,6 +202,7 @@ struct CaptureState {
 struct State {
     model::Ownship own{};
     model::Ownship own_second{};
+    comms::PeerOwnship peer_own{};
     timing::ClockState clock{};
     traffic::TrafficTable traffic{};
     traffic::BearinglessTable bearingless{};
@@ -269,7 +271,9 @@ struct State {
         if (!own.utc_valid) {
             const std::optional<timing::UtcReference> claimed =
                 timing::claimed_reference(clock, now_ms);
-            return claimed ? timing::carried_utc_s(*claimed, now_ms) : now_ms / 1000;
+            if (claimed) return timing::carried_utc_s(*claimed, now_ms);
+            const std::optional<timing::UtcReference> peer = peer_own.utc_reference(now_ms);
+            return peer ? timing::carried_utc_s(*peer, now_ms) : now_ms / 1000;
         }
         const std::optional<timing::UtcReference> reference = timing::utc_reference(clock, now_ms);
         return reference ? timing::carried_utc_s(*reference, now_ms) : own.utc_s;
