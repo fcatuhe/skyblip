@@ -136,7 +136,7 @@ class L76k : public ports::Gnss {
     uint32_t baud_rate() const { return kBaudCandidates[baud_index_]; }
 
     uint16_t pps_latency_ms() const {
-        return static_cast<uint16_t>(io::wire_ms(kBurstBytes, baud_rate()));
+        return static_cast<uint16_t>(kBurstStartMs + io::wire_ms(kBurstBytes, baud_rate()));
     }
 
     uint32_t port_overruns() const { return uart_.overruns(); }

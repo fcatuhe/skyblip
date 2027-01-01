@@ -164,7 +164,7 @@ TEST_CASE("l76k: bring-up raises the receiver and the port together") {
     CHECK(chip.baud == parts::L76k::kTargetBaudRate);
     CHECK(chip.port_baud() == parts::L76k::kTargetBaudRate);
     CHECK(gnss.solution().fix_valid);
-    CHECK(gnss.solution().pps_latency_ms == parts::L76k::kBurstMs);
+    CHECK(gnss.solution().pps_latency_ms == parts::L76k::kBurstStartMs + parts::L76k::kBurstMs);
     CHECK(gnss.baud_raises() == 1);
     CHECK(gnss.raise_fallbacks() == 0);
 }

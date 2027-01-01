@@ -116,7 +116,7 @@ uint32_t Policy::into_cycle_ms(const Indication& indication, uint32_t now_ms,
     const uint32_t cycle = cycle_ms(indication);
     if (cycle == 0) return 0;
     uint32_t into = (now_ms - cycle_start_ms_) % cycle;
-    const std::optional<uint64_t> utc_ms = timing::utc_ms(clock);
+    const std::optional<uint64_t> utc_ms = timing::utc_ms(clock, now_ms);
     if (!utc_ms) {
         on_grid_ = false;
     } else {

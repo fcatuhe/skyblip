@@ -392,6 +392,61 @@ TEST_CASE("indication: a lost PPS lock keeps the rhythm it was winking on") {
     CHECK(lamp.shown == indication::Colour::Green);
 }
 
+TEST_CASE("indication: two units with NMEA UTC and no PPS wink blue together on the UTC grid") {
+    constexpr uint32_t kMinuteS = static_cast<uint32_t>(kMinuteMs / 1000);
+    Situation no_fix{};
+    no_fix.power_level = power::PowerLevel::Normal;
+    no_fix.fix_valid = false;
+
+    LampRig early;
+    LampRig late;
+    int together = 0;
+    for (uint32_t now_ms = 0; now_ms <= 30000; now_ms += kStepMs) {
+        timing::ClockState clock{};
+        clock.utc_valid = true;
+        clock.solution_utc_s = kMinuteS + 1;
+        clock.solution_opened_ms = 0;
+        early.clock = clock;
+        early.step(no_fix, now_ms);
+        if (now_ms >= 1700) {
+            clock.solution_opened_ms = 0;
+            late.clock = clock;
+            late.step(no_fix, now_ms);
+        }
+        if (now_ms < 10000) continue;
+        CHECK(early.shown == late.shown);
+        if (early.shown == indication::Colour::Blue) together++;
+    }
+    CHECK(early.policy.on_utc_grid());
+    CHECK(late.policy.on_utc_grid());
+    CHECK(together == 7 * 3);
+}
+
+TEST_CASE("indication: losing fix and PPS keeps a unit on the UTC grid from its held edge") {
+    constexpr uint32_t kMinuteS = static_cast<uint32_t>(kMinuteMs / 1000);
+    Situation situation{};
+    situation.power_level = power::PowerLevel::Normal;
+    situation.fix_valid = true;
+
+    LampRig lamp;
+    for (uint32_t now_ms = 0; now_ms <= 4000; now_ms += kStepMs) {
+        lamp.clock = locked_at(kMinuteMs + 1000 + now_ms);
+        lamp.clock.utc_edge_us = uint64_t{now_ms / 1000 * 1000} * 1000;
+        lamp.step(situation, now_ms);
+    }
+    REQUIRE(lamp.policy.on_utc_grid());
+
+    situation.fix_valid = false;
+    lamp.clock.pps_locked = false;
+    lamp.clock.utc_s = kMinuteS + 5;
+    lamp.clock.utc_edge_us = 4'000'000;
+    lamp.run(situation, 4010, 7990);
+    CHECK(lamp.policy.on_utc_grid());
+    CHECK(lamp.shown == indication::Colour::None);
+    lamp.step(situation, 8000);
+    CHECK(lamp.shown == indication::Colour::Blue);
+}
+
 TEST_CASE("indication: the lamp is told only when the answer changes") {
     Situation situation{};
     situation.power_level = power::PowerLevel::Normal;

@@ -193,3 +193,37 @@ TEST_CASE("timing: an edge latched after now was read is no age at all, not an u
     CHECK(since_edge_us(28000000, 27999990) == 0);
     CHECK(since_edge_us(28000000, 28000000) == 0);
 }
+
+TEST_CASE(
+    "timing: utc_ms carries a held PPS edge and NMEA UTC without PPS, up to the drift bound") {
+    ClockState live{};
+    live.utc_valid = true;
+    live.pps_locked = true;
+    live.utc_s = 1000;
+    live.since_edge_ms = 250;
+    CHECK(utc_ms(live, 5000) == std::optional<uint64_t>(1'000'250));
+
+    ClockState held{};
+    held.utc_valid = true;
+    held.utc_s = 1000;
+    held.utc_edge_us = 10'000'000;
+    CHECK(utc_ms(held, 12'345) == std::optional<uint64_t>(1'002'345));
+    CHECK(utc_ms(held, 10'000 + kUtcReferenceMaxAgeMs) ==
+          std::optional<uint64_t>(1'000'000 + kUtcReferenceMaxAgeMs));
+    CHECK_FALSE(utc_ms(held, 10'000 + kUtcReferenceMaxAgeMs + 1).has_value());
+
+    ClockState nmea{};
+    nmea.utc_valid = true;
+    nmea.solution_utc_s = 2000;
+    nmea.solution_opened_ms = 4'000;
+    CHECK(utc_ms(nmea, 4'650) == std::optional<uint64_t>(2'000'650));
+    CHECK_FALSE(utc_ms(nmea, 4'000 + kUtcReferenceMaxAgeMs + 1).has_value());
+
+    nmea.utc_valid = false;
+    CHECK_FALSE(utc_ms(nmea, 4'650).has_value());
+
+    ClockState claimed{};
+    claimed.claimed_utc_s = 3000;
+    claimed.claimed_opened_ms = 1'000;
+    CHECK_FALSE(utc_ms(claimed, 1'500).has_value());
+}
