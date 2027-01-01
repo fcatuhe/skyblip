@@ -74,8 +74,8 @@ class Release
 
   def self.changelog(releases, locale)
     releases.sort_by(&:committed_at).reverse.filter_map do |release|
-      changes = release.changes(locale)
-      [ release, changes ] if release.version && changes.any?
+      groups = release.changes_by_group(locale)
+      [ release, groups ] if release.version && groups.any?
     end
   end
 
@@ -239,13 +239,14 @@ class Release
     @notes = Notes.new(entry.fetch("body").to_s)
   end
 
-  def changes(locale)
+  def changes_by_group(locale)
     if stable? || beta?
-      notes.news(locale)
+      notes.news_by_group(locale)
     elsif main_development?
-      notes.technical
+      technical = notes.technical
+      technical.any? ? { nil => technical } : {}
     else
-      []
+      {}
     end
   end
 

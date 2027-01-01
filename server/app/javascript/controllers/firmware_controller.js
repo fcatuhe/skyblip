@@ -321,11 +321,11 @@ export default class extends DeviceController {
   #changes(unit, state, partner) {
     const changelog = this.element.querySelector("template[data-changes]")
     const entries = changelog ? [...changelog.content.querySelectorAll("section[data-version]")] : []
-    let sections = entries.length ? changesSince(entries, { track: trackOfImage(state.file, unit, this.betas), running: state.running, offered: state.file?.version }) : []
+    let sections = entries.length ? changesSince(entries, { track: trackOfImage(state.file, unit, this.betas), running: state.running, offered: state.file?.version, product: unit.product }) : []
     if (sections.length === 0 && partner?.linked && partner.state?.file) {
-      sections = changesSince(entries, { track: trackOfImage(partner.state.file, partner, this.betas), running: partner.state.running, offered: partner.state.file.version })
+      sections = changesSince(entries, { track: trackOfImage(partner.state.file, partner, this.betas), running: partner.state.running, offered: partner.state.file.version, product: partner.product })
     }
-    const shown = sections.map(section => section.dataset.version).join(" ")
+    const shown = sections.map(section => `${section.dataset.version}:${section.dataset.group ?? ""}`).join(" ")
     if (shown !== this.changesShown) this.changeListTarget.replaceChildren(...sections.map(section => document.importNode(section, true)))
     this.changesShown = shown
     this.changesTarget.hidden = sections.length === 0 || busy(state)

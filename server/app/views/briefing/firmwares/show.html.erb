@@ -17,15 +17,17 @@
   <% end %>
   <% unless @unavailable %>
     <template data-changes>
-      <% @changelog.each do |release, changes| %>
-        <section class="firmware-change" data-version="<%= release.version %>" data-build="<%= release.build %>" data-track="<%= release.track %>">
-          <h3><%= version_name(release) %></h3>
-          <ul>
-            <% changes.each do |change| %>
-              <li><%= change.url ? link_to(change.text, change.url, target: "_blank") : change.text %></li>
-            <% end %>
-          </ul>
-        </section>
+      <% @changelog.each do |release, groups| %>
+        <% groups.each do |group, changes| %>
+          <%= tag.section class: "firmware-change", data: { version: release.version, build: release.build, track: release.track, group: } do %>
+            <h3><%= version_name(release) %></h3>
+            <ul>
+              <% changes.each do |change| %>
+                <li><%= change.url ? link_to(change.text, change.url, target: "_blank") : change.text %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        <% end %>
       <% end %>
     </template>
   <% end %>

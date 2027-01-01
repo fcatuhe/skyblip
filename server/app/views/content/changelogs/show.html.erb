@@ -22,16 +22,21 @@
           <div class="release-title">
             <h2><%= entry.title %></h2>
             <span class="release-badge<%= " release-badge--site" if entry.kind == :site %>">
-              <%= t "changelog.badges.#{entry.kind}" %>
+              <%= t "changelog.badges.#{entry.badge_key}" %>
             </span>
           </div>
           <time class="release-date" datetime="<%= entry.date.iso8601 %>"><%= l entry.date, format: :long_date %></time>
         </div>
-        <ul>
-          <% entry.changes.each do |change| %>
-            <li><%= change %></li>
+        <% entry.groups.each do |group, changes| %>
+          <% if entry.grouped? %>
+            <h3><%= Release::Notes::GROUP_HEADINGS.fetch(group) %></h3>
           <% end %>
-        </ul>
+          <ul>
+            <% changes.each do |change| %>
+              <li><%= change %></li>
+            <% end %>
+          </ul>
+        <% end %>
         <% if entry.kind == :firmware %>
           <div class="release-foot">
             <%= link_to t("changelog.update_in_briefing"), briefing_root_path %>

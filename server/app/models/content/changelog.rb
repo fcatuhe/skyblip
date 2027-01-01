@@ -10,7 +10,10 @@ class Content::Changelog
     sv: "nyheter"
   }.freeze
 
-  Entry = Data.define(:kind, :date, :title, :changes, :url)
+  Entry = Data.define(:kind, :date, :title, :groups, :url) do
+    def grouped? = groups.key?(:skypost)
+    def badge_key = kind == :firmware && grouped? ? :firmware_all : kind
+  end
 
   def self.path_for(locale = I18n.locale)
     locale = locale.to_sym
@@ -43,12 +46,12 @@ class Content::Changelog
 
     def firmware_entries
       stable = Release.published.select(&:stable?)
-      Release.changelog(stable, locale).map do |release, changes|
+      Release.changelog(stable, locale).map do |release, groups|
         Entry.new(
           kind: :firmware,
           date: release.committed_at.to_date,
           title: "skyBlip #{release.version}",
-          changes: changes.map(&:text),
+          groups: groups.transform_values { |changes| changes.map(&:text) },
           url: release.url
         )
       end
@@ -63,7 +66,7 @@ class Content::Changelog
           kind: :site,
           date: Date.iso8601(item.fetch(:date)),
           title: item.fetch(:title),
-          changes: Array(item.fetch(:changes)),
+          groups: { nil => Array(item.fetch(:changes)) },
           url: nil
         )
       end

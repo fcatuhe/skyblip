@@ -64,6 +64,13 @@
     white-space: nowrap;
   }
 
+  .release-entry h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    margin: 0 0 var(--space-xs);
+    color: var(--ink);
+  }
+
   .release-entry ul {
     margin: 0 0 var(--space-m);
     padding-inline-start: 1.25rem;

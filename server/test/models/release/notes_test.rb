@@ -51,6 +51,59 @@ class Release::NotesTest < ActiveSupport::TestCase
     require Rails.root.join("../lib/release_draft").to_s
 
     assert_equal Release::Notes::NEWS_HEADINGS.values, ReleaseDraft::NEWS.keys
+    assert_equal Release::Notes::GROUP_HEADINGS, ReleaseDraft::GROUPS
+  end
+
+  test "skyBlip and skyPost subheadings split the news per group, while unheaded bullets belong to skyBlip" do
+    split = Release::Notes.new(<<~MARKDOWN)
+      ## What's new
+
+      ### skyBlip
+      - Connect over USB cable.
+
+      ### skyPost
+      - Display METAR QNH on the station.
+
+      ## Nouveautés
+
+      ### skyBlip
+      - Connexion par câble USB.
+
+      ### skyPost
+      - Affichage du QNH METAR sur la station.
+    MARKDOWN
+
+    assert_equal %i[skyblip skypost], split.news_by_group(:en).keys
+    assert_equal [ "Connect over USB cable." ], split.news(:en, group: :skyblip).map(&:text)
+    assert_equal [ "Display METAR QNH on the station." ], split.news(:en, group: :skypost).map(&:text)
+    assert_equal [ "Connexion par câble USB." ], split.news(:fr, group: :skyblip).map(&:text)
+    assert_equal [ "Affichage du QNH METAR sur la station." ], split.news(:fr, group: :skypost).map(&:text)
+    assert_equal [ "Connect over USB cable.", "Display METAR QNH on the station." ], split.news(:en).map(&:text)
+
+    legacy = Release::Notes.new(NOTES)
+    assert_equal [ :skyblip ], legacy.news_by_group(:en).keys
+    assert_equal [ "The alarm warbles across 4 kHz.", "Traffic is drawn over the readings." ], legacy.news(:en, group: :skyblip).map(&:text)
+    assert_empty legacy.news(:en, group: :skypost)
+  end
+
+  test "a missing group translation falls back to English per group, and heading case is forgiven" do
+    partial = Release::Notes.new(<<~MARKDOWN)
+      ## What's new
+
+      ### skyblip
+      - USB link.
+
+      ### SkyPost
+      - METAR QNH.
+
+      ## Nouveautés
+
+      ### skyBlip
+      - Lien USB.
+    MARKDOWN
+
+    assert_equal [ "Lien USB." ], partial.news(:fr, group: :skyblip).map(&:text)
+    assert_equal [ "METAR QNH." ], partial.news(:fr, group: :skypost).map(&:text)
   end
 
   test "the technical changes link each pull request, and keep a line written by hand as it is" do
