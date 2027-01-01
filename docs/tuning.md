@@ -57,6 +57,9 @@ period are four different things that all read as "a delay" in conversation:
 | `kIntoCeilingMs` | 999 | milliseconds | Ceiling |
 | `kAltitudeFloorM` | `to_metres(Feet(kPressureAltitudeFloorFt - kHeightDifferenceCeilingFt)).value` | metres | Floor |
 | `kAltitudeCeilingM` | `to_metres(Feet(kPressureAltitudeCeilingFt + kHeightDifferenceCeilingFt)).value` | metres | Ceiling |
+| `kPositionMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge |
+| `kHealthMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
+| `kUtcMaxAgeMs` | `timing::kUtcReferenceMaxAgeMs` = 2000000 (33.3333 min) | milliseconds | MaxAge |
 
 ## `firmware/core/diagnostics`
 
