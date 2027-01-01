@@ -89,8 +89,7 @@ bool L76k::poll(uint32_t now_ms) {
     solution_.backlogged = pairs > 1;
     solution_.relabeled = relabeled_;
     relabeled_ = false;
-    solution_.delivery_ms =
-        static_cast<uint16_t>(kBurstStartMs + io::wire_ms(kBurstBytes, baud_rate()));
+    solution_.delivery_ms = solution_.pps_latency_ms;
     return true;
 }
 
