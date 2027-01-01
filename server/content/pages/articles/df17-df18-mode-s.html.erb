@@ -1,0 +1,199 @@
+---
+title: "DF17, DF18 and Mode S on 1090 MHz"
+question: "What is the difference between DF17, DF18 and Mode S?"
+nav_title: DF17, DF18 and Mode S
+description: "How DF17 transponders, DF18 non-transponder emitters and Mode S replies share 1090 MHz, why DF18 is widespread in the UK, and what skyBlip Bravo decodes."
+published_on: "2027-01-01"
+parent: articles
+updated_on: "2027-01-01"
+card_diagram: downlink_formats
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "articles", label_type: :nav, class: "cta" %> &middot; 1 January 2027</p>
+  <h1>DF17, DF18 and Mode&nbsp;S: what flies on 1090&nbsp;MHz</h1>
+  <p class="lede">Every ADS&#8209;B receiver listens on 1090&nbsp;MHz, yet not every dot on the screen comes from a certified panel transponder. Fly across the English Channel or around UK Class&nbsp;G airspace and a large share of light aircraft transmit from portable battery boxes using DF18 instead of DF17, alongside classic Mode&nbsp;S transponders that send altitude with no GPS position at all. Here is how those formats differ on the wire, why DF18 took off in the United Kingdom, and how skyBlip Bravo decodes them.</p>
+</section>
+
+<section>
+  <h2 class="kicker">One frequency, three kinds of traffic</h2>
+  <h3>The first five bits of every 1090&nbsp;MHz frame declare its Downlink Format.</h3>
+  <p>Every Mode&nbsp;S and 1090&nbsp;MHz ADS&#8209;B transmission opens with a 5-bit Downlink Format field (<strong>DF</strong>, bits 1 to 5). That number tells a receiver whether the frame is 56&nbsp;bits or 112&nbsp;bits long and how to read every bit that follows.</p>
+  <p>In light aviation, those frames fall into three practical families: certified ADS&#8209;B transponders (<strong>DF17</strong>), non-transponder ADS&#8209;B emitters (<strong>DF18</strong>), and classic Mode&nbsp;S all-call and radar replies (<strong>DF0, 4, 5, 11, 16, 20 and 21</strong>).</p>
+  <%= render "shared/downlink_formats" %>
+</section>
+
+<section>
+  <h2 class="kicker">DF17 vs DF18</h2>
+  <h3>Same GPS payload, different emitter: DF17 answers radar and TCAS, DF18 does not.</h3>
+  <p><strong>DF17</strong> is an Extended Squitter transmitted by a certified Mode&nbsp;S transponder (1090ES). It is 112&nbsp;bits long: bits 6 to 8 carry a 3-bit Capability field (<code>CA</code>) describing the transponder's level and ground or airborne state, bits 9 to 32 carry the aircraft's registered 24-bit ICAO address, bits 33 to 88 carry the 56-bit <code>ME</code> payload (position, altitude, velocity, callsign or operational status), and bits 89 to 112 carry a 24-bit CRC parity check. Because it is a real transponder, it also replies to 1030&nbsp;MHz secondary radar and TCAS interrogations.</p>
+  <p><strong>DF18</strong> is an Extended Squitter transmitted by a <strong>non-transponder device</strong> that broadcasts unsolicited 1090&nbsp;MHz squitters without answering 1030&nbsp;MHz radar or TCAS interrogations. The 56-bit <code>ME</code> payload and 24-bit CRC are identical to DF17. The difference sits in bits 6 to 8, where a 3-bit Control Field (<strong>CF</strong>) replaces <code>CA</code> and defines both the source and the address type in bits 9 to 32:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">DF18 CF</th>
+          <th scope="col">Meaning (RTCA DO-260B)</th>
+          <th scope="col">Address in bits 9 to 32</th>
+          <th scope="col">skyBlip Bravo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">CF = 0</th>
+          <td>ADS&#8209;B non-transponder device</td>
+          <td>Registered 24-bit ICAO address</td>
+          <td>Decoded into a 3D track</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 1</th>
+          <td>ADS&#8209;B non-transponder device</td>
+          <td>Non-ICAO, self-assigned or anonymous address</td>
+          <td>Decoded into a 3D track</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 2, 3, 5</th>
+          <td>TIS&#8209;B ground-station radar rebroadcast (US)</td>
+          <td>ICAO or track-file address</td>
+          <td>Ignored</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 4</th>
+          <td>TIS&#8209;B and ADS&#8209;R management message</td>
+          <td>Management payload</td>
+          <td>Ignored</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 6</th>
+          <td>ADS&#8209;R rebroadcast of 978&nbsp;MHz UAT traffic (US)</td>
+          <td>ICAO or non-ICAO address</td>
+          <td>Ignored</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 7</th>
+          <td>Reserved</td>
+          <td>Reserved</td>
+          <td>Ignored</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Receivers that only accept DF17 silently drop every DF18 aircraft in the sky, even though the position, altitude and velocity bits inside the frame follow the exact same encoding.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Classic Mode&nbsp;S formats</h2>
+  <h3>Seven other downlink formats carry altitude or squawk, never GPS coordinates.</h3>
+  <p>Most light aircraft in Europe still fly with a Mode&nbsp;S transponder that has no ADS&#8209;B Out. Those transponders never broadcast DF17. Instead, they emit short acquisition squitters and reply to ground radar and TCAS interrogations using seven Mode&nbsp;S downlink formats:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Format</th>
+          <th scope="col">Length</th>
+          <th scope="col">What it sends</th>
+          <th scope="col">Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">DF11</th>
+          <td>56&nbsp;bits</td>
+          <td>All-call reply or 1&nbsp;Hz acquisition squitter, no altitude</td>
+          <td>ICAO in clear</td>
+        </tr>
+        <tr>
+          <th scope="row">DF0</th>
+          <td>56&nbsp;bits</td>
+          <td>Short air-to-air TCAS reply with pressure altitude</td>
+          <td>XORed into parity</td>
+        </tr>
+        <tr>
+          <th scope="row">DF4</th>
+          <td>56&nbsp;bits</td>
+          <td>Ground radar surveillance reply with pressure altitude</td>
+          <td>XORed into parity</td>
+        </tr>
+        <tr>
+          <th scope="row">DF5</th>
+          <td>56&nbsp;bits</td>
+          <td>Ground radar surveillance reply with Mode&nbsp;A squawk, no altitude</td>
+          <td>XORed into parity</td>
+        </tr>
+        <tr>
+          <th scope="row">DF16</th>
+          <td>112&nbsp;bits</td>
+          <td>Long air-to-air TCAS reply with pressure altitude and ACAS data</td>
+          <td>XORed into parity</td>
+        </tr>
+        <tr>
+          <th scope="row">DF20</th>
+          <td>112&nbsp;bits</td>
+          <td>Comm&#8209;B reply with pressure altitude and EHS register</td>
+          <td>XORed into parity</td>
+        </tr>
+        <tr>
+          <th scope="row">DF21</th>
+          <td>112&nbsp;bits</td>
+          <td>Comm&#8209;B reply with Mode&nbsp;A squawk and EHS register</td>
+          <td>XORed into parity</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>On every reply except DF11, the aircraft's 24-bit ICAO address is XORed into the 24-bit parity field rather than sent in the clear. A receiver recovers that address from the CRC remainder, which means a single corrupted bit looks like a random new aircraft unless the address was already verified in a clean DF11 or DF17 frame. Our article <%= link_to_page "articles/mode-s-without-gps", label: "Mode S without GPS" %> details how Bravo filters those replies and why Go shows altitude without guessing distance.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Why DF18 is everywhere in the UK</h2>
+  <h3>CAP&nbsp;1391, low-power self-declaration and CAA rebates put thousands of portable DF18 boxes in UK cockpits.</h3>
+  <p>Outside the United States (where DF18 mostly carries ground-station TIS&#8209;B and ADS&#8209;R), portable airborne DF18 transmitters are heavily concentrated in the United Kingdom. Three policy choices created that landscape:</p>
+  <ul>
+    <li><strong>UK CAA CAP&nbsp;1391 opened 1090&nbsp;MHz to portable units.</strong> Rather than requiring full aviation certification, CAP&nbsp;1391 lets manufacturers self-declare compliance (DoCC) for low-power portable ADS&#8209;B Out transceivers at roughly 20&nbsp;W nominal power, compared with 100 to 250&nbsp;W for a certified Mode&nbsp;S transponder.</li>
+    <li><strong>CAP&nbsp;1391 requires DF18.</strong> Because these battery-powered devices do not reply to 1030&nbsp;MHz radar or TCAS interrogations, broadcasting DF18 tells air traffic services and airborne receivers that the signal comes from an uncertified non-transponder Electronic Conspicuity device (typically reporting lower integrity values such as SIL=1 and SDA=1). CAP&nbsp;1391 also forbids transmitting from a DF18 device while an onboard Mode&nbsp;S transponder is active so the two never conflict.</li>
+    <li><strong>Government rebates accelerated adoption.</strong> UK CAA Electronic Conspicuity rebate schemes refunded 50% of the purchase price up to &pound;250 per aircraft. Thousands of UK pilots in Class&nbsp;G airspace equipped light aircraft, microlights, vintage types and gliders with portable CAP&nbsp;1391 units such as the uAvionix SkyEcho&nbsp;2.</li>
+  </ul>
+  <p>Across the Channel, EASA took a different route. Concerned about 1090&nbsp;MHz frequency congestion, continental European regulators did not create an equivalent blanket approval for uncertified portable 1090&nbsp;MHz transmitters and instead placed voluntary VFR conspicuity on <%= link_to_page "ads-l", label: "ADS-L on 868 MHz" %>. That split explains why a pilot flying in France or Germany rarely meets airborne DF18 targets, while a pilot flying in UK Class&nbsp;G meets them on almost every flight. See <%= link_to_page "articles/adsb-sil-and-layers", label: "SIL=0 vs SIL=3" %> and <%= link_to_page "articles/non-certified-e-conspicuity", label: "why non-certified e-conspicuity matters" %> for how Europe separates those layers.</p>
+</section>
+
+<section>
+  <h2 class="kicker">How skyBlip Bravo handles DF18</h2>
+  <h3>CF&nbsp;0 and CF&nbsp;1 enter the traffic picture without ever colliding with Mode&nbsp;S or your ownship.</h3>
+  <p>skyBlip Bravo decodes DF18 Control Field 0 and Control Field 1 alongside DF17, using the same screening, 1-bit and 2-bit CRC error repair, CPR position assembly and NMEA output. DF18 Control Field 2 to 7 stay refused so ground-station management or rebroadcast formats are never misread as direct aircraft squitters.</p>
+  <p>Supporting non-ICAO DF18 targets requires two specific guards inside the firmware:</p>
+  <ul>
+    <li><strong>Tracks are keyed by address and qualifier.</strong> Bravo keeps ICAO addresses (DF17 and DF18 CF&nbsp;0) in a separate namespace from non-ICAO addresses (DF18 CF&nbsp;1). A self-assigned hex code from a CF&nbsp;1 device can never merge with, overwrite or mask a registered ICAO aircraft or your ownship.</li>
+    <li><strong>CF&nbsp;1 stays out of Mode&nbsp;S transponder tracking.</strong> Only verified ICAO messages feed Bravo's bearingless Mode&nbsp;S table and ground own-transponder detector. A non-ICAO portable emitter can never create a phantom Mode&nbsp;S row or trick Bravo into proposing its hex code as your panel transponder.</li>
+  </ul>
+  <p>For a pilot flying in the UK or crossing the Channel with a <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> or a paired <%= link_to_page "skyblip-tango", label: "Tango" %>, that brings certified DF17 transponders, UK CAP&nbsp;1391 DF18 boxes, bearingless Mode&nbsp;S altitudes, ADS&#8209;L and FLARM together on one screen.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>UK CAA</strong> &middot; <a href="https://www.caa.co.uk/data-and-publications/publications/documents/content/cap1391/">CAP&nbsp;1391: Electronic Conspicuity Devices</a> and <a href="https://www.caa.co.uk/general-aviation/aircraft-ownership-and-maintenance/electronic-conspicuity-devices/">Electronic Conspicuity guidance</a>.
+      <span class="support">Technical specification, manufacturer self-declaration, 20&nbsp;W low-power DF18 transmission rules and UK rebate context.</span>
+    </li>
+    <li>
+      <strong>RTCA and ICAO</strong> &middot; DO&#8209;260B (clauses 2.2.3.2.1.1, 2.2.8.1.3 and 2.2.8.2.3) and ICAO Annex&nbsp;10 Volume&nbsp;IV.
+      <span class="support">Definitions of DF17 Capability, DF18 Control Field 0 to 7, address qualifiers and Mode&nbsp;S downlink formats DF0, 4, 5, 11, 16, 20 and 21.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a>.
+      <span class="support">European separation between certified 1090ES surveillance and uncertified ADS&#8209;L on 868&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Source code (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/protocols/adsb/message.cpp">message.cpp</a>) and <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">ADS&#8209;B conformance suite</a>.
+      <span class="support">Downlink format screening, CRC repair and address-qualified track assembly tested against DO&#8209;260B clauses.</span>
+    </li>
+  </ul>
+</section>
