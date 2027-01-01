@@ -18,7 +18,7 @@ class DevReleaseTest < Minitest::Test
   BRAVO_NOTES = <<~NOTES.chomp
     ## skyBlip Bravo
 
-    Radio protocols: ADS-B 0.8.3.
+    Radio protocols: ADS-B 0.8.6.
 
     - `.signed.bin` installs over Bluetooth or USB on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
     - `.uf2` installs on any unit by drag-and-drop, and moves it to the development key.
