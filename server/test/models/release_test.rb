@@ -153,8 +153,8 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_nil Release.simulator([ release("dev-1005", prerelease: true, assets: %w[skyblip-simulator-embed.js]) ])
   end
 
-  test "the changelog holds a stable release's news and a main build's technical changes, newest first" do
-    stable = release("v0.2.0", committed_at: "2026-10-10T00:00:00Z", body: "## What's new\n\n- The alarm warbles.\n\n## What's Changed\n* feat: warble by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/130\n")
+  test "the changelog holds a stable release's grouped news and a main build's technical changes, newest first" do
+    stable = release("v0.2.0", committed_at: "2026-10-10T00:00:00Z", body: "## What's new\n\n### skyBlip\n\n- The alarm warbles.\n\n### skyPost\n\n- Show QNH.\n\n## What's Changed\n* feat: warble by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/130\n")
     main = release("dev-1005", name: "skyBlip dev 0.1.0+1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z",
                                body: "## What's Changed\n* ui: draw traffic by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/127\n")
     branch = release("dev-1010-feat-x", name: "skyBlip dev 0.1.0+1010 (feat-x)", prerelease: true, body: "## What's Changed\n* feat: x\n")
@@ -163,7 +163,8 @@ class ReleaseTest < ActiveSupport::TestCase
     changelog = Release.changelog([ stable, branch, silent, main ], :en)
 
     assert_equal [ [ "0.1.0+1005", "development" ], [ "0.2.0", "release" ] ], changelog.map { |release, _| [ release.version, release.track ] }
-    assert_equal [ [ "ui: draw traffic" ], [ "The alarm warbles." ] ], changelog.map { |_, changes| changes.map(&:text) }
+    assert_equal [ { nil => [ "ui: draw traffic" ] }, { skyblip: [ "The alarm warbles." ], skypost: [ "Show QNH." ] } ],
+                 changelog.map { |_, groups| groups.transform_values { |changes| changes.map(&:text) } }
   end
 
   test "usb_link? trusts the release notes for development builds and the release triple for tagged releases" do

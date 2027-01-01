@@ -160,6 +160,45 @@ class Briefing::SkypostDeviceTest < ApplicationSystemTestCase
     end
   end
 
+  test "a station and a Go offered the same release each see only their own release notes" do
+    in_chrome_on "Linux"
+    in_range a_go(running: "0.8.4+3552", key: "88A4BEF5", downgrade: false),
+             a_station(running: "0.8.4+3552", key: "88A4BEF5", downgrade: false)
+    go_image = signed_app(0, 8, 6, 4320)
+    station_image = signed_app(0, 8, 6, 4320)
+    go_asset = release_asset("skyblip-go-0.8.6.signed.bin", size: go_image.bytesize, sha256: Digest::SHA256.hexdigest(go_image))
+    station_asset = release_asset("skypost-0.8.6.signed.bin", size: station_image.bytesize, sha256: Digest::SHA256.hexdigest(station_image))
+    entries = [
+      release_entry("v0.8.6", build: "0.8.6+4320", at: "2027-01-01T12:00:00Z", assets: [ go_asset, station_asset ],
+                    body: "## What's new\n\n### skyBlip\n\n- Connect Go over USB cable.\n\n### skyPost\n\n- Compare station barometer against closest METAR QNH.\n"),
+      release_entry("v0.8.5", build: "0.8.5+3795", at: "2026-12-23T12:00:00Z",
+                    body: "## What's new\n\n- Three front light levels on Go.\n")
+    ]
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: entries.to_json)
+    stub_request(:get, "https://github.com/#{Release::REPOSITORY}/releases/download/v0.8.6/#{go_asset["name"]}").to_return(status: 200, body: go_image)
+    stub_request(:get, "https://github.com/#{Release::REPOSITORY}/releases/download/v0.8.6/#{station_asset["name"]}").to_return(status: 200, body: station_image)
+
+    visit "/briefing/devices/go-00012a/firmware"
+    page.execute_script("fakeFleet.pick = 'skyBlip Go 00012A'")
+    click_button "Connect"
+    assert_button "Install v0.8.6"
+    within(".firmware-changes") do
+      assert_text "Connect Go over USB cable."
+      assert_text "Three front light levels on Go."
+      assert_no_text "Compare station barometer against closest METAR QNH."
+    end
+
+    visit "/briefing/devices/post-000020/firmware"
+    page.execute_script("fakeFleet.pick = 'skyPost Deck 000020'")
+    within(".unit-offline") { click_button "Connect" }
+    assert_button "Install v0.8.6"
+    within(".firmware-changes") do
+      assert_text "Compare station barometer against closest METAR QNH."
+      assert_no_text "Connect Go over USB cable."
+      assert_no_text "Three front light levels on Go."
+    end
+  end
+
   test "a station that went back to its previous firmware names the proof it missed" do
     in_chrome_on "Linux"
     in_range a_station(image: "reverted", from: "0.8.5+3950", to: "0.9.0+4000",

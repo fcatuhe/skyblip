@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { changesSince } from '../../app/javascript/controllers/briefing/changelog.js';
 
-const section = (version, track = 'release', build = '') => ({ dataset: { version, track, build } });
+const section = (version, track = 'release', build = '', group = '') => ({ dataset: { version, track, build, ...(group ? { group } : {}) } });
 
 test('the changes are those of every release past the running version, up to the offered one', () => {
   const sections = [section('0.4.0'), section('0.3.0'), section('0.2.0'), section('0.1.0')];
@@ -39,4 +39,23 @@ test('a beta offered lists the news of the betas and the releases since the runn
   const shown = changesSince(sections, { track: 'beta', running: '0.8.1+2708', offered: '0.8.3+3246' });
 
   assert.deepEqual(shown.map(({ dataset }) => dataset.version), ['0.8.3-beta.1', '0.8.2']);
+});
+
+test('each product sees only its group\'s release notes, while development notes stay shared', () => {
+  const sections = [
+    section('0.8.6', 'release', '0.8.6+4320', 'skyblip'),
+    section('0.8.6', 'release', '0.8.6+4320', 'skypost'),
+    section('0.8.5', 'release', '0.8.5+3795', 'skyblip'),
+    section('0.8.5+4315', 'development')
+  ];
+
+  const forGo = changesSince(sections, { track: 'release', running: '0.8.4+3552', offered: '0.8.6+4320', product: 'go' });
+  const forBravo = changesSince(sections, { track: 'release', running: '0.8.4+3552', offered: '0.8.6+4320', product: 'bravo' });
+  const forSkypost = changesSince(sections, { track: 'release', running: '0.8.4+3552', offered: '0.8.6+4320', product: 'skypost' });
+  const devForSkypost = changesSince(sections, { track: 'development', running: '0.8.5+4200', offered: '0.8.5+4315', product: 'skypost' });
+
+  assert.deepEqual(forGo.map(({ dataset }) => [dataset.version, dataset.group]), [['0.8.6', 'skyblip'], ['0.8.5', 'skyblip']]);
+  assert.deepEqual(forBravo.map(({ dataset }) => [dataset.version, dataset.group]), [['0.8.6', 'skyblip'], ['0.8.5', 'skyblip']]);
+  assert.deepEqual(forSkypost.map(({ dataset }) => [dataset.version, dataset.group]), [['0.8.6', 'skypost']]);
+  assert.deepEqual(devForSkypost.map(({ dataset }) => dataset.version), ['0.8.5+4315']);
 });

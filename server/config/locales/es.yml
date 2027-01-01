@@ -735,6 +735,7 @@ es:
     description: "Versiones estables del firmware de skyBlip Go y Bravo, y novedades de Briefing y del sitio."
     badges:
       firmware: "Firmware Go y Bravo"
+      firmware_all: "Firmware"
       site: "Briefing y web"
     update_in_briefing: "Actualizar en Briefing"
     github_notes: "Archivos y notas técnicas en GitHub"

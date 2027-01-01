@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../test_helpers/release_entries"
 
 class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
+  include ReleaseEntries
+
   test "the firmware page renders the file picker and a separate shelf request without GitHub" do
     get "/briefing/devices/go-00012a/firmware"
 
@@ -55,7 +58,20 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
 
     sections = css_select("template[data-changes] section[data-track=development]")
     assert_equal %w[0.1.0+1765 0.1.0+1758 0.1.0+1748], sections.map { |section| section["data-version"] }
+    assert_equal [ nil, nil, nil ], sections.map { |section| section["data-group"] }
     assert_select sections.first, "li a[href='https://github.com/fcatuhe/skyblip/pull/351']", text: "infra(deps): track emsdk, doctest and Zephyr with Dependabot"
+  end
+
+  test "the shelf separates skyBlip and skyPost release notes by data-group" do
+    body = "## What's new\n\n### skyBlip\n\n- USB cable link.\n\n### skyPost\n\n- METAR QNH page.\n"
+    entries = [ release_entry("v0.8.6", build: "0.8.6+4320", body:, assets: %w[skyblip-go-0.8.6.signed.bin skypost-0.8.6.signed.bin]) ]
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: entries.to_json)
+
+    get "/briefing/firmwares"
+
+    assert_response :success
+    assert_select "template[data-changes] section[data-version='0.8.6'][data-group='skyblip'] li", text: "USB cable link."
+    assert_select "template[data-changes] section[data-version='0.8.6'][data-group='skypost'] li", text: "METAR QNH page."
   end
 
   test "a GitHub failure leaves an explicit message instead of an empty shelf" do
