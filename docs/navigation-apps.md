@@ -22,11 +22,11 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran√
 |---|---|---|---|---|---|---|
 | SDVFR Next | planned for January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | earlier pilot reports proved wrong; support scheduled for January 2027 (31 December 2026) |
 | SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to Fran√ßois (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
-| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | pilot email (7 December 2026) |
-| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
-| XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
-| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
-| Aviation GPS | yes | not tested | not tested | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide |
+| EasyVFR 4 | yes, per one pilot | should work | should work | reported by one pilot | not tested | pilot email (7 December 2026); reads `$PFLAA` over BLE from Bravo |
+| VFRnav | yes | reported by one pilot, on the ground | same | should work | not tested | zx900ee on ULforum.de, SoftRF wiki; reads `$PFLAA` over BLE from Go |
+| Aviation GPS | yes | should work | should work | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide; reads `$PFLAA` over BLE from Bravo |
+| XCSoar | yes | works, tested by us | works, tested by us | should work | not tested | FLARM FTD-115, XCSoar source (`StaticParser.cpp` reads NoTrack, Source and RSSI) |
+| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | should work | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md`; reads `$PFLAA` over BLE HM-10 |
 | SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
 | Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
 | XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |

@@ -1,6 +1,44 @@
 @layer components {
   .systems-table :is(th, td) { min-inline-size: 8rem; }
 
+  .systems-table td[class*="app-status--"] {
+    background: var(--status-bg);
+    color: var(--status-text);
+    box-shadow: inset 0 0 0 2px var(--sky-soft);
+  }
+
+  .systems-table td[class*="app-status--"] small {
+    color: color-mix(in srgb, var(--status-text) 78%, transparent);
+  }
+
+  .systems-table td.app-status--tested {
+    --status-bg: var(--status-tested-bg);
+    --status-text: var(--status-tested-text);
+  }
+
+  .systems-table td.app-status--expected {
+    --status-bg: var(--status-expected-bg);
+    --status-text: var(--status-expected-text);
+  }
+
+  .systems-table td.app-status--untested {
+    --status-bg: var(--status-untested-bg);
+    --status-text: var(--status-untested-text);
+  }
+
+  .systems-table td.app-status--unsupported {
+    --status-bg: var(--status-unsupported-bg);
+    --status-text: var(--status-unsupported-text);
+  }
+
+  @media (max-width: 40rem) {
+    .table-scroll .systems-table.stacked > tbody > tr > td[class*="app-status--"] {
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--space-2xs);
+      box-shadow: none;
+    }
+  }
+
   .systems-intro {
     max-inline-size: 46rem;
     margin: 0 auto var(--space-2xl);
