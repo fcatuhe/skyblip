@@ -82,7 +82,7 @@ void BravoService::tick(uint32_t now_ms) {
     if (leaving_ && now_ms - farewell_ms_ >= kFarewellCeilingMs) leave();
     if (health_heard_ && now_ms - health_heard_ms_ > kHealthMaxAgeMs) health_heard_ = false;
     if (context_.state.flight.rolling && now_ms - started_ms_ >= kBootSettleMs) rolled_ = true;
-    context_.state.bravo = state_now();
+    context_.state.bravo = state_now(now_ms);
     context_.state.own_transponder = own_transponder_on_ground();
     context_.state.aircraft_transponder = aircraft_transponder();
     config_.set_paired_tag(paired(settings_)
@@ -326,6 +326,7 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     if (health_.utc_valid) utc_heard_ = true;
     health_heard_ = true;
     health_heard_ms_ = now_ms;
+    context_.state.peer_own.observe(health_, now_ms);
 }
 
 std::optional<comms::OwnTransponderHeard> BravoService::own_transponder_on_ground() const {
@@ -346,7 +347,7 @@ bus::AircraftTransponder BravoService::aircraft_transponder() const {
     return kept_for_entered ? kept : bus::AircraftTransponder{};
 }
 
-comms::BravoState BravoService::state_now() const {
+comms::BravoState BravoService::state_now(uint32_t now_ms) const {
     using comms::BravoState;
     if (!paired(settings_)) return BravoState::Unpaired;
     if (!health_heard_) return counted_on() ? BravoState::LinkDown : BravoState::Waiting;
@@ -357,7 +358,7 @@ comms::BravoState BravoService::state_now() const {
         return counted_on() ? BravoState::GpsOff : BravoState::WaitingGpsOff;
     if (!dated) return counted_on() ? BravoState::NoUtc : BravoState::WaitingUtc;
     if (!placed) return BravoState::FindsFix;
-    if (!times_bravo_traffic()) return BravoState::Untimed;
+    if (!times_bravo_traffic(now_ms)) return BravoState::Untimed;
     return power::needs_charge(health_.power_level) ? BravoState::CellLow : BravoState::Live;
 }
 
@@ -373,6 +374,7 @@ void BravoService::refuse_protocol() {
     }
     if (!paired(settings_)) return;
     link_ = BravoLink::Unsupported;
+    context_.state.peer_own.clear();
     aircraft_address_warning_.unpaired();
     if (connecting_ || up_) central_.disconnect();
 }
@@ -396,6 +398,7 @@ void BravoService::drop_pin() {
     health_heard_ = false;
     utc_heard_ = false;
     rolled_ = false;
+    context_.state.peer_own.clear();
     aircraft_address_warning_.unpaired();
 }
 

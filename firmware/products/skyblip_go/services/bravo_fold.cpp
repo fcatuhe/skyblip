@@ -66,20 +66,26 @@ void BravoService::log(BravoVerdict verdict, const comms::PeerObservation* peer,
     log_.record(entry);
 }
 
-bool BravoService::times_bravo_traffic() const {
+bool BravoService::times_bravo_traffic(uint32_t now_ms) const {
     const timing::ClockState& clock = context_.state.clock;
-    return (clock.pps_locked && clock.utc_s != 0) || context_.state.own.utc_valid;
+    return (clock.pps_locked && clock.utc_s != 0) || context_.state.own.utc_valid ||
+           context_.state.peer_own.utc_reference(now_ms).has_value();
 }
 
 std::optional<uint32_t> BravoService::second_edge_ms(uint32_t at_s, uint32_t now_ms) const {
     const timing::ClockState& clock = context_.state.clock;
     const model::Ownship& own = context_.state.own;
-    if (!times_bravo_traffic()) return std::nullopt;
     if (clock.pps_locked && clock.utc_s != 0)
         return seconds_later_ms(static_cast<uint32_t>(clock.utc_edge_us / 1000), at_s, clock.utc_s);
-    const std::optional<timing::UtcReference> reference = timing::utc_reference(clock, now_ms);
-    if (reference) return seconds_later_ms(reference->opened_ms, at_s, reference->utc_s);
-    return seconds_later_ms(own.fix_at_ms - own.utc_ms, at_s, own.utc_s);
+    if (own.utc_valid) {
+        const std::optional<timing::UtcReference> reference = timing::utc_reference(clock, now_ms);
+        if (reference) return seconds_later_ms(reference->opened_ms, at_s, reference->utc_s);
+        return seconds_later_ms(own.fix_at_ms - own.utc_ms, at_s, own.utc_s);
+    }
+    if (const std::optional<timing::UtcReference> peer =
+            context_.state.peer_own.utc_reference(now_ms))
+        return seconds_later_ms(peer->opened_ms, at_s, peer->utc_s);
+    return std::nullopt;
 }
 
 }

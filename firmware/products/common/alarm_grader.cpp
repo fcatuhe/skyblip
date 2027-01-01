@@ -31,6 +31,13 @@ Announcement AlarmGrader::grade(Alarm alarm, uint32_t now_ms) {
             if (!decision.dismissed) live = std::max(decision.assessment.level, live);
             announced = announced || decision.notify;
         }
+    } else {
+        for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++) {
+            traffic::Target* target = context_.state.traffic.at(i);
+            if (!target || !target->used) continue;
+            target->alarm_level = traffic::Level::None;
+            target->alarm_dismissed = false;
+        }
     }
     tracker_.forget_stale(now_ms);
     formation_.forget_stale(now_ms);

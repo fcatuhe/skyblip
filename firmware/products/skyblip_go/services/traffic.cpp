@@ -23,7 +23,9 @@ bool utc_dated(const bus::State& state) {
 }
 
 void TrafficService::tick(uint32_t now_ms) {
-    context_.state.traffic.set_own_reference(context_.state.own);
+    const comms::ResolvedOwnship resolved =
+        context_.state.peer_own.resolve(context_.state.own, now_ms);
+    context_.state.traffic.set_own_reference(resolved.own);
     versions_.set_own_reference(context_.state.own);
     context_.state.traffic.set_own_address(settings::kSkyblipAddressMappingTable,
                                            context_.state.activation.address().value_or(0));
