@@ -40,6 +40,10 @@ module PagesHelper
     html.gsub(%r{<table\b.*?</table>}m) { stack_table(it) }.html_safe
   end
 
+  def open_outbound_links(html)
+    html.gsub(/<a\b[^>]*>/i) { open_outbound_link(it) }.html_safe
+  end
+
   def tech_meta(page, include_date: false)
     parts = [ t("sheets.minutes", count: page.reading_minutes) ]
     parts << t("sheets.sources", count: page.sources_count) if page.sources_count.positive?
@@ -162,6 +166,18 @@ module PagesHelper
           tag.span(t("promo_code.copy"), class: "promo-code-copy"),
           tag.span(t("promo_code.copied"), class: "promo-code-copied", aria: { live: "polite" })
         ]
+      end
+    end
+
+    def open_outbound_link(opening_tag)
+      return opening_tag unless opening_tag.match?(/href\s*=\s*["']?(?:https?:)?\/\//i)
+
+      link = Nokogiri::HTML5.fragment("#{opening_tag}</a>").at_css("a")
+      if link && Content.outbound_url?(link["href"])
+        link["target"] = "_blank"
+        link.to_html.delete_suffix("</a>")
+      else
+        opening_tag
       end
     end
 

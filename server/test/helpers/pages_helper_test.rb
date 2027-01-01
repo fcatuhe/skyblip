@@ -34,4 +34,27 @@ class PagesHelperTest < ActionView::TestCase
 
     assert_equal html, stack_wide_tables(html)
   end
+
+  test "outbound links open in a new tab while site, relative, and mail links stay in place" do
+    html = <<~HTML
+      <a href="https://www.skydemon.aero/">SkyDemon</a>
+      <a href="http://forums.skydemon.aero/Topic1.aspx">Forum</a>
+      <a href="https://s.click.aliexpress.com/e/abc" target="_blank" rel="sponsored">Part</a>
+      <a href="https://skyblip.eu/activate">Activate</a>
+      <a href="https://www.skyblip.eu/guides">Guides</a>
+      <a href="/go">Go</a>
+      <a href="#table">Table</a>
+      <a href="mailto:contact@skyblip.eu">Email</a>
+    HTML
+
+    links = Nokogiri::HTML5.fragment(open_outbound_links(html)).css("a")
+
+    assert_equal [ "_blank", nil ], [ links[0]["target"], links[0]["rel"] ]
+    assert_equal [ "_blank", nil ], [ links[1]["target"], links[1]["rel"] ]
+    assert_equal [ "_blank", "sponsored" ], [ links[2]["target"], links[2]["rel"] ]
+    links[3..].each do |link|
+      assert_nil link["target"], link.to_html
+      assert_nil link["rel"], link.to_html
+    end
+  end
 end
