@@ -24,12 +24,12 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran√
 | SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to Fran√ßois (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
 | EasyVFR 4 | yes, per one pilot | should work | should work | reported by one pilot | not tested | pilot email (7 December 2026); reads `$PFLAA` over BLE from Bravo |
 | VFRnav | yes | reported by one pilot, on the ground | same | should work | not tested | zx900ee on ULforum.de, SoftRF wiki; reads `$PFLAA` over BLE from Go |
-| Aviation GPS | yes | should work | should work | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide; reads `$PFLAA` over BLE from Bravo |
-| XCSoar | yes | works, tested by us | works, tested by us | should work | not tested | FLARM FTD-115, XCSoar source (`StaticParser.cpp` reads NoTrack, Source and RSSI) |
-| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | should work | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md`; reads `$PFLAA` over BLE HM-10 |
-| SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
-| Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
-| XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
+| Aviation GPS | yes | works | works | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide; reads `$PFLAA` over BLE |
+| XCSoar | yes | works, tested by us | works, tested by us | should work | should work | FLARM FTD-115, XCSoar source (`StaticParser.cpp` reads NoTrack, Source 6 and empty RelativeEast; `MapWindowTraffic.cpp` draws non-directional targets as a circle on the radar) |
+| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | should work | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md`, LK8000 source (`LKFlarm.cpp` reads `$PFLAA` over HM-10 but converts empty RelativeEast to 0 via `strtod` and ignores Source) |
+| SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 (no documented non-directional Mode S `$PFLAA` support) |
+| Enroute Flight Navigation | yes | should work | should work | should work | should work | FLARM FTD-115, SoftRF wiki, Enroute source (`TrafficDataSource_Abstract_FLARM.cpp` handles empty RelativeEast via `factorWithoutPosition`) |
+| XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki, XCTrack manual (no documented non-directional Mode S `$PFLAA` support) |
 | ForeFlight | no | does not connect | does not connect | does not connect | does not connect | ForeFlight support, FLARM FTD-115 |
 | Air Navigation Pro | Wi-Fi TCP only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
 | Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
@@ -112,11 +112,15 @@ The [Badge Edition](https://github.com/lyusupov/SoftRF/wiki/Badge-Edition) page 
 
 ### XCSoar
 
-`src/Device/Driver/FLARM/StaticParser.cpp` reads NoTrack, Source and RSSI whenever they are present, with no version check, and reads a missing Source as FLARM (#175). The generic parser reads all seven of our sentence types whatever driver the pilot selects (`docs/adsl-nmea-proposal.md`).
+`src/Device/Driver/FLARM/StaticParser.cpp` reads NoTrack, Source (including `6` = `SourceType::MODES`) and RSSI whenever they are present, with no version check, reads a missing Source as FLARM (#175), and accepts an empty RelativeEast as a non-directional target (`relative_east = 0`). `src/MapWindow/MapWindowTraffic.cpp` skips plotting no-position targets on the map and displays them as a circle on the FLARM radar (read 1 January 2027). The generic parser reads all seven of our sentence types whatever driver the pilot selects (`docs/adsl-nmea-proposal.md`).
+
+### LK8000
+
+`Common/Source/Comm/LKFlarm.cpp` (`NMEAParser::PFLAA`, read 1 January 2027) reads the first 11 fields of `$PFLAA` and does not check for an empty RelativeEast (`strtod` turns it into `0`) or read field 12 (`Source`). Bearingless Mode S targets are therefore not marked "should work" pending testing.
 
 ### Enroute Flight Navigation
 
-`processFLARMMessagePFLAA` reads the first 11 fields and ignores the rest (#175).
+`src/traffic/TrafficDataSource_Abstract_FLARM.cpp` (`processFLARMMessagePFLAA`, read 1 January 2027) reads the first 11 fields and ignores the rest (#175). When `arguments[2]` (RelativeEast) is empty, it takes horizontal distance from `arguments[1]` (RelativeNorth) and emits `factorWithoutPosition` for non-directional targets.
 
 ### ADSBee
 
