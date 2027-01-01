@@ -8,7 +8,7 @@
   }
 
   .systems-table td[class*="app-status--"] small {
-    color: color-mix(in srgb, var(--status-text) 78%, transparent);
+    color: color-mix(in srgb, var(--status-text) 84%, transparent);
   }
 
   .systems-table td.app-status--tested {
@@ -21,9 +21,9 @@
     --status-text: var(--status-expected-text);
   }
 
-  .systems-table td.app-status--untested {
-    --status-bg: var(--status-untested-bg);
-    --status-text: var(--status-untested-text);
+  .systems-table td.app-status--unknown {
+    --status-bg: var(--status-unknown-bg);
+    --status-text: var(--status-unknown-text);
   }
 
   .systems-table td.app-status--unsupported {

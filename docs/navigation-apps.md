@@ -22,15 +22,15 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 |---|---|---|---|---|---|---|
 | SDVFR Next | planned for January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | available in January 2027 | earlier pilot reports proved wrong; support scheduled for January 2027 (31 December 2026) |
 | SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
-| EasyVFR 4 | yes, per one pilot | should work | should work | reported by one pilot | not tested | pilot email (7 December 2026); reads `$PFLAA` over BLE from Bravo |
-| VFRnav | yes | reported by one pilot, on the ground | same | should work | not tested | zx900ee on ULforum.de, SoftRF wiki; reads `$PFLAA` over BLE from Go |
-| Aviation GPS | yes | works | works | works, tested by the developer, December 2026 | not tested | developer email (31 December 2026), Aviation GPS Pilot's Guide; reads `$PFLAA` over BLE |
+| EasyVFR 4 | yes, per one pilot | should work | should work | reported by one pilot | compatibility unknown | pilot email (7 December 2026); reads `$PFLAA` over BLE from Bravo |
+| VFRnav | yes | reported by one pilot, on the ground | same | should work | compatibility unknown | zx900ee on ULforum.de, SoftRF wiki; reads `$PFLAA` over BLE from Go |
+| Aviation GPS | yes | works, tested by us, January 2027 | works, tested by us, January 2027 | works, tested by the developer, December 2026 | compatibility unknown | developer email (31 December 2026), François tested with a Go (January 2027), Aviation GPS Pilot's Guide; reads `$PFLAA` over BLE |
 | XCSoar | yes | works, tested by us | works, tested by us | should work | should work | FLARM FTD-115, XCSoar source (`StaticParser.cpp` reads NoTrack, Source 6 and empty RelativeEast; `MapWindowTraffic.cpp` draws non-directional targets as a circle on the radar) |
-| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | should work | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md`, LK8000 source (`LKFlarm.cpp` reads `$PFLAA` over HM-10 but converts empty RelativeEast to 0 via `strtod` and ignores Source) |
-| SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 (no documented non-directional Mode S `$PFLAA` support) |
+| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | should work | compatibility unknown | SoftRF wiki, `docs/adsl-nmea-proposal.md`, LK8000 source (`LKFlarm.cpp` reads `$PFLAA` over HM-10 but converts empty RelativeEast to 0 via `strtod` and ignores Source) |
+| SeeYou Navigator | yes | should work | should work | should work | compatibility unknown | FLARM FTD-115 (no documented non-directional Mode S `$PFLAA` support) |
 | Enroute Flight Navigation | yes | should work | should work | should work | should work | FLARM FTD-115, SoftRF wiki, Enroute source (`TrafficDataSource_Abstract_FLARM.cpp` handles empty RelativeEast via `factorWithoutPosition`) |
-| XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki, XCTrack manual (no documented non-directional Mode S `$PFLAA` support) |
-| ForeFlight | no | does not connect | does not connect | does not connect | does not connect | ForeFlight support, FLARM FTD-115 |
+| XCTrack | yes | should work | should work | should work | compatibility unknown | SoftRF wiki, XCTrack manual (no documented non-directional Mode S `$PFLAA` support) |
+| ForeFlight | no | not compatible (no Bluetooth) | not compatible (no Bluetooth) | not compatible (no Bluetooth) | not compatible (no Bluetooth) | ForeFlight support, FLARM FTD-115 |
 | Air Navigation Pro | Wi-Fi TCP only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
 | Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
 | Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
@@ -43,7 +43,7 @@ To do: test SkyDemon with a Go ourselves, and record the pilot report with its l
 
 ### Aviation GPS
 
-Developer email (Marian, 31 December 2026): Aviation GPS (iPhone, iPad and Android) reads traffic from a Bravo over Bluetooth LE since version 2.7.3. Tested by the developer on iPhone and Android with a MeshTracker X1 running Bravo and flown in the UK.
+Developer email (Marian, 31 December 2026): Aviation GPS (iPhone, iPad and Android) reads traffic from a Bravo over Bluetooth LE since version 2.7.3. Tested by the developer on iPhone and Android with a MeshTracker X1 running Bravo and flown in the UK. François tested it with a Go in January 2027 (ADS-L and FLARM; Mode S not tested).
 
 [Pilot's Guide](https://aviationgps.pages.dev/) (version 2.7.4, read 31 December 2026): documents Bluetooth receiver support for a Seeed SenseCAP MeshTracker X1 running skyBlip Bravo (tested with 0.8.5), enabled under SET > TRAFFIC > BLUETOOTH RECEIVER, auto-connecting when it is the only skyBlip receiver nearby, with App Store and Google Play links.
 
