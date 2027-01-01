@@ -1,7 +1,7 @@
 ---------------------------- MODULE FirmwarePage ----------------------------
 EXTENDS Naturals
 
-CONSTANT Fixed
+CONSTANT Fixed, NoticeMode
 
 None == "none"
 NoVersion == 0
@@ -22,7 +22,20 @@ Init ==
              attempted |-> NoVersion, restarted |-> FALSE, offered |-> FALSE,
              open |-> TRUE, picked |-> FALSE, taking |-> None, takingDisk |-> FALSE,
              shelf |-> None, fileFromShelf |-> FALSE, inputHeld |-> FALSE, disk |-> d,
-             clicked |-> None, restartedSinceClick |-> FALSE, pickedSinceClick |-> FALSE]
+             clicked |-> None, restartedSinceClick |-> FALSE, pickedSinceClick |-> FALSE,
+             target |-> IF NoticeMode = "none" THEN Newest ELSE "b1",
+             offeredTarget |-> None, secNotice |-> FALSE, fwNotice |-> FALSE,
+             secWiped |-> FALSE]
+
+OfferInit ==
+    s = [running |-> "b1", image |-> "confirmed", staged |-> None, flight |-> "ground",
+         phase |-> "ready", task |-> None, file |-> None, refused |-> FALSE,
+         attempted |-> NoVersion, restarted |-> FALSE, offered |-> FALSE,
+         open |-> TRUE, picked |-> FALSE, taking |-> None, takingDisk |-> FALSE,
+         shelf |-> None, fileFromShelf |-> FALSE, inputHeld |-> FALSE, disk |-> "b1",
+         clicked |-> None, restartedSinceClick |-> FALSE, pickedSinceClick |-> FALSE,
+         target |-> "b1", offeredTarget |-> None, secNotice |-> FALSE, fwNotice |-> FALSE,
+         secWiped |-> FALSE]
 
 Idle == s.phase = "ready" /\ s.flight = "ground"
 Asks == Idle /\ ~s.refused
@@ -64,10 +77,35 @@ Fetched ==
     /\ Step([s EXCEPT !.file = s.taking, !.fileFromShelf = ~s.takingDisk, !.taking = None,
                       !.takingDisk = FALSE])
 
+OfferAllowed ==
+    IF NoticeMode = "as_was" THEN ~s.secNotice /\ ~s.fwNotice ELSE ~s.fwNotice
+
 OfferNewest ==
-    /\ s.phase \in Linked /\ s.file = None /\ s.taking = None /\ ~s.offered
-    /\ Step([Taking(s, Newest, FALSE) EXCEPT !.offered = TRUE,
-                                             !.picked = IF Fixed THEN FALSE ELSE s.picked])
+    IF NoticeMode = "none" THEN
+        /\ s.phase \in Linked /\ s.file = None /\ s.taking = None /\ ~s.offered
+        /\ Step([Taking(s, Newest, FALSE) EXCEPT !.offered = TRUE,
+                                                 !.picked = IF Fixed THEN FALSE ELSE s.picked])
+    ELSE
+        /\ s.phase = "ready" /\ s.taking = None /\ ~s.picked
+        /\ s.offeredTarget # s.target /\ OfferAllowed
+        /\ Step([Taking(s, s.target, FALSE) EXCEPT !.offered = TRUE,
+                                                   !.offeredTarget = s.target,
+                                                   !.picked = FALSE,
+                                                   !.secNotice = IF NoticeMode = "wipe_as_was" THEN FALSE ELSE s.secNotice,
+                                                   !.secWiped = s.secWiped \/ (NoticeMode = "wipe_as_was" /\ s.secNotice)])
+
+SaveSetting ==
+    /\ NoticeMode # "none" /\ s.phase = "ready" /\ ~s.secNotice
+    /\ Step([s EXCEPT !.secNotice = TRUE])
+
+FirmwareNotice ==
+    /\ NoticeMode # "none" /\ s.phase = "ready" /\ ~s.fwNotice
+    /\ Step([s EXCEPT !.fwNotice = TRUE])
+
+SwitchChannel ==
+    /\ NoticeMode # "none" /\ s.phase = "ready" /\ s.target = "b1"
+    /\ Step([s EXCEPT !.target = "b2",
+                      !.fwNotice = IF NoticeMode = "fixed" THEN FALSE ELSE s.fwNotice])
 
 ClickInstall ==
     /\ Offered
@@ -124,7 +162,8 @@ Settle == s.image = "probation" /\ Step([s EXCEPT !.image = "confirmed"])
 
 Drop ==
     /\ s.phase \in Linked /\ ~AwaitingRestart
-    /\ Step([s EXCEPT !.phase = "offline", !.task = None, !.refused = FALSE, !.offered = FALSE])
+    /\ Step([s EXCEPT !.phase = "offline", !.task = None, !.refused = FALSE, !.offered = FALSE,
+                      !.offeredTarget = None, !.secNotice = FALSE, !.fwNotice = FALSE])
 
 Connect == s.phase = "offline" /\ Step([s EXCEPT !.phase = "ready"])
 
@@ -170,5 +209,18 @@ FailureIsSaid ==
     s.open /\ s.phase = "ready" /\ s.clicked # None /\ s.restartedSinceClick /\ ~s.pickedSinceClick
     /\ Version(s.running) # Version(s.clicked) /\ s.image = "confirmed"
     => NoRecord
+
+OfferNext ==
+    \/ OfferNewest \/ Fetched \/ SaveSetting \/ FirmwareNotice \/ SwitchChannel
+    \/ (\E i \in {"b1", "b2"} : Pick(i))
+    \/ Drop \/ Connect
+
+OfferSpec == OfferInit /\ [][OfferNext]_s
+
+SectionNoticeKept == ~s.secWiped
+
+ChannelOfferEnabled ==
+    (s.phase = "ready" /\ s.taking = None /\ ~s.picked /\ ~s.fwNotice /\ s.offeredTarget # s.target)
+    => OfferAllowed
 
 =============================================================================

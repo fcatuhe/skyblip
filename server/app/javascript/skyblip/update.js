@@ -435,7 +435,7 @@ export class Updater {
   clearImage() {
     this.#choice++;
     this.#image = null;
-    this.#set({ file: null, attempt: null, notice: null });
+    this.#set({ file: null, attempt: null, notice: this.#keptNotice() });
   }
 
   async choose(bytes, name, { track = null } = {}) {
@@ -453,7 +453,7 @@ export class Updater {
     const file = { name, version: versionText(image.version), track, bytes: bytes.length, key: image.key, sha: hex(sha.subarray(0, 8)), ...image.imu };
     this.#key = image.key;
     this.#product = image.product;
-    this.#set({ file, attempt: null, notice: this.#needsFull(file) ? { key: 'needs_full' } : null });
+    this.#set({ file, attempt: null, notice: this.#needsFull(file) ? { key: 'needs_full' } : this.#keptNotice() });
   }
 
   async install() {
@@ -508,7 +508,7 @@ export class Updater {
     const tried = `${channel}@${at}`;
     if (this.#channelTried === tried) return;
     this.#channelTried = tried;
-    this.#set({ phase: 'asking', task: 'channel', asked });
+    this.#set({ phase: 'asking', task: 'channel', asked, notice: this.#keptNotice() });
     return this.#send(asked);
   }
 
@@ -618,6 +618,10 @@ export class Updater {
   #needsFull({ full, pin }) {
     const { image } = this.#state;
     return full === false && Boolean(image) && fullImageNeeded(image.imu, pin);
+  }
+
+  #keptNotice() {
+    return this.#state.notice?.during ? this.#state.notice : null;
   }
 
   async #send(command) {

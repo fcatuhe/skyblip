@@ -90,4 +90,25 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
       screen "63-channel-development"
     end
   end
+
+  test "choosing a new channel after saving settings still offers the new channel's image on Firmware" do
+    in_range a_go(running: "0.1.0+1700", key: RELEASE, downgrade: false, bootloaderKeys: [ DEVELOPMENT, RELEASE ], channel: { held: nil, at: 0 })
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_button "Disconnect", wait: 15
+      select "Loud sound + visual", from: "Alarm"
+      click_button "Apply 1 change"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".unit-message", text: "Applied on the device."
+
+      click_link "Firmware"
+      find(".unit-row", text: "Channel").click
+      choose "Development"
+      assert_selector ".channel-said", text: "0.1.0+1765"
+
+      click_link "Go to Firmware"
+      assert_button "Install 0.1.0+1765"
+    end
+  end
 end
