@@ -2,11 +2,10 @@ import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
 import { connectDevice, unreachableNotice } from "controllers/briefing/connect"
 import { DeviceController } from "controllers/briefing/device"
-import { shortName } from "controllers/briefing/facts"
+import { PRODUCT_WORDS, shortName } from "controllers/briefing/facts"
 import { heldForLanding, inNotes, prompting, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
 
-const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const PAIR_NOTICES = ["pair_notices", "notices"]
 
 export default class extends DeviceController {

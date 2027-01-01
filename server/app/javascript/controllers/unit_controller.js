@@ -5,7 +5,7 @@ import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_updat
 import { settingsFrame } from "#skyblip/settings"
 import { connectDevice } from "controllers/briefing/connect"
 import { DeviceController } from "controllers/briefing/device"
-import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
+import { imageName, newsOf, productWord, protocolsLine, renderFacts, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
 import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
@@ -20,17 +20,6 @@ export default class extends DeviceController {
                     "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion", "gated", "unsupported"]
   static values = { home: String, activation: String, named: Boolean, prompts: Array, needs: String }
   static outlets = ["glass"]
-
-  connect() {
-    this.framed = () => this.render()
-    this.element.addEventListener("turbo:frame-load", this.framed)
-    super.connect()
-  }
-
-  disconnect() {
-    this.element.removeEventListener("turbo:frame-load", this.framed)
-    super.disconnect()
-  }
 
   async link({ params: { via } = {} } = {}) {
     this.failure = null
@@ -97,7 +86,7 @@ export default class extends DeviceController {
     const working = WORKING.has(state?.phase)
     const asks = this.promptsValue.includes(state?.task)
     if (named) this.nameTarget.textContent = unit?.name ?? nameOf(this.slugValue)
-    this.#facts(unit, state)
+    renderFacts(this.factsTarget, unit, state, this.betas, "words.not_met")
     this.#protocols(linked, state)
     const settling = !named && state?.image?.state === "probation"
     this.menuTarget.hidden = !unit || settling || (working && !asks)
@@ -129,16 +118,6 @@ export default class extends DeviceController {
       this.browsersRowTarget.hidden = !browsers
       this.browsersCountTarget.textContent = browsers ? browsers.length : ""
     }
-  }
-
-  #facts(unit, state) {
-    const facts = unit ? factsOf(unit, this.betas) : [say("words.not_met")]
-    const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
-    this.factsTarget.replaceChildren(...facts.flatMap((fact, index) => {
-      const item = Object.assign(document.createElement("span"), { textContent: fact })
-      if (fact === airborne) item.className = "is-airborne"
-      return index === 0 ? [item] : [" · ", item]
-    }))
   }
 
   #protocols(linked, state) {

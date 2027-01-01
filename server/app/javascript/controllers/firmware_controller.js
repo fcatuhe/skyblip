@@ -4,7 +4,7 @@ import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_updat
 import { partnerSlugOf } from "#skyblip/tango"
 import { DeviceController } from "controllers/briefing/device"
 import { changesSince } from "controllers/briefing/changelog"
-import { factsOf, imageName, productWord, runningName, shortName, startedText, trackOf } from "controllers/briefing/facts"
+import { imageName, productWord, renderFacts, runningName, shortName, startedText, trackOf } from "controllers/briefing/facts"
 import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
 import { byCable, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -37,20 +37,19 @@ export default class extends DeviceController {
     this.pairUpdate = sharedPairUpdate()
     this.estimates = new WeakMap()
     this.shelfFailed = new WeakMap()
-    this.framed = () => {
-      this.shelfLanded = true
-      this.render()
-    }
-    this.element.addEventListener("turbo:frame-load", this.framed)
-    this.element.addEventListener("turbo:fetch-request-error", this.framed)
     super.connect()
+    this.element.addEventListener("turbo:fetch-request-error", this.framed)
   }
 
   disconnect() {
     if (!this.preview && !location.pathname.endsWith("/firmware")) this.pairUpdate.clear()
-    this.element.removeEventListener("turbo:frame-load", this.framed)
     this.element.removeEventListener("turbo:fetch-request-error", this.framed)
     super.disconnect()
+  }
+
+  frameLoaded() {
+    this.shelfLanded = true
+    this.render()
   }
 
   get shelf() {
@@ -216,7 +215,7 @@ export default class extends DeviceController {
 
     this.partnerLinkTarget.textContent = label
     this.partnerLinkTarget.href = `${this.devicesValue}/${partnerSlug}/firmware`
-    this.#partnerFacts(partner, state)
+    renderFacts(this.partnerFactsTarget, partner, state, this.betas, "words.not_connected")
 
     if (linked) offerNewest(partner, this.shelf, this.betas)?.then(() => this.render())
     if (state) this.#upgradeToFull(partner, state)
@@ -272,16 +271,6 @@ export default class extends DeviceController {
     if (showInstall) {
       this.partnerInstallTarget.textContent = say(state.file.full && state.advice === "full" ? "words.install_full" : "words.install_version", { version: imageName(state.file) })
     }
-  }
-
-  #partnerFacts(partner, state) {
-    const facts = partner ? factsOf(partner, this.betas) : [say("words.not_connected")]
-    const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
-    this.partnerFactsTarget.replaceChildren(...facts.flatMap((fact, index) => {
-      const item = Object.assign(document.createElement("span"), { textContent: fact })
-      if (fact === airborne) item.className = "is-airborne"
-      return index === 0 ? [item] : [" · ", item]
-    }))
   }
 
   #partnerOfflineMessage(state) {
