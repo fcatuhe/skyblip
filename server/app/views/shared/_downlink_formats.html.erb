@@ -1,0 +1,97 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="downlink-formats" class="diagram <%= compact ? "diagram--compact" : "diagram--layers" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "680 340" %>" role="img" aria-labelledby="downlink-formats-title downlink-formats-description">
+    <title id="downlink-formats-title"><%= t "downlink_formats.title" %></title>
+    <desc id="downlink-formats-description"><%= t "downlink_formats.description" %></desc>
+
+    <% if compact %>
+      <rect class="diagram-panel" x="4" y="6" width="272" height="38" rx="6"/>
+      <rect class="diagram-app" x="10" y="12" width="54" height="26" rx="4"/>
+      <text class="diagram-cell-title" x="37" y="29">DF17</text>
+      <text class="diagram-label diagram-label--start" x="74" y="22"><%= t "downlink_formats.compact_df17_title" %></text>
+      <text class="diagram-cell-sub diagram-label--start" x="74" y="36"><%= t "downlink_formats.compact_df17_sub" %></text>
+
+      <rect class="diagram-panel diagram-panel--target" x="4" y="51" width="272" height="38" rx="6"/>
+      <rect class="diagram-app diagram-app--accent" x="10" y="57" width="54" height="26" rx="4"/>
+      <text class="diagram-cell-title" x="37" y="74">DF18</text>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="74" y="67"><%= t "downlink_formats.compact_df18_title" %></text>
+      <text class="diagram-cell-sub diagram-label--start" x="74" y="81"><%= t "downlink_formats.compact_df18_sub" %></text>
+
+      <rect class="diagram-track" x="4" y="96" width="272" height="38" rx="6"/>
+      <rect class="diagram-silo" x="10" y="102" width="54" height="26" rx="4"/>
+      <text class="diagram-cell-title" x="37" y="119">Mode S</text>
+      <text class="diagram-label diagram-label--start" x="74" y="112"><%= t "downlink_formats.compact_modes_title" %></text>
+      <text class="diagram-cell-sub diagram-label--start" x="74" y="126"><%= t "downlink_formats.compact_modes_sub" %></text>
+    <% else %>
+      <rect class="diagram-panel" x="4" y="10" width="672" height="98" rx="10"/>
+      <text class="diagram-label diagram-label--start" x="18" y="30"><%= t "downlink_formats.df17_heading" %></text>
+      <text class="diagram-cell-sub diagram-label--end" x="662" y="30"><%= t "downlink_formats.df17_tag" %></text>
+
+      <rect class="diagram-app" x="18" y="40" width="72" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="54" y="56">DF = 17</text>
+      <text class="diagram-cell-sub" x="54" y="70"><%= t "downlink_formats.bits_1_5" %></text>
+
+      <rect class="diagram-app" x="94" y="40" width="68" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="128" y="56">CA</text>
+      <text class="diagram-cell-sub" x="128" y="70"><%= t "downlink_formats.bits_6_8" %></text>
+
+      <rect class="diagram-app" x="166" y="40" width="132" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="232" y="56"><%= t "downlink_formats.df17_addr_title" %></text>
+      <text class="diagram-cell-sub" x="232" y="70"><%= t "downlink_formats.bits_9_32" %></text>
+
+      <rect class="diagram-app" x="302" y="40" width="268" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="436" y="56"><%= t "downlink_formats.df17_me_title" %></text>
+      <text class="diagram-cell-sub" x="436" y="70"><%= t "downlink_formats.bits_33_88" %></text>
+
+      <rect class="diagram-app" x="574" y="40" width="88" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="618" y="56">CRC-24</text>
+      <text class="diagram-cell-sub" x="618" y="70"><%= t "downlink_formats.bits_89_112" %></text>
+
+      <text class="diagram-note diagram-note--start" x="18" y="96"><%= t "downlink_formats.df17_caption" %></text>
+
+      <rect class="diagram-panel diagram-panel--target" x="4" y="118" width="672" height="102" rx="10"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="138"><%= t "downlink_formats.df18_heading" %></text>
+      <text class="diagram-cell-sub diagram-label--end" x="662" y="138"><%= t "downlink_formats.df18_tag" %></text>
+
+      <rect class="diagram-app" x="18" y="148" width="72" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="54" y="164">DF = 18</text>
+      <text class="diagram-cell-sub" x="54" y="178"><%= t "downlink_formats.bits_1_5" %></text>
+
+      <rect class="diagram-app diagram-app--accent" x="94" y="148" width="68" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="128" y="164">CF</text>
+      <text class="diagram-cell-sub" x="128" y="178"><%= t "downlink_formats.bits_6_8" %></text>
+
+      <rect class="diagram-app diagram-app--accent" x="166" y="148" width="132" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="232" y="164"><%= t "downlink_formats.df18_addr_title" %></text>
+      <text class="diagram-cell-sub" x="232" y="178"><%= t "downlink_formats.df18_addr_sub" %></text>
+
+      <rect class="diagram-app" x="302" y="148" width="268" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="436" y="164"><%= t "downlink_formats.df18_me_title" %></text>
+      <text class="diagram-cell-sub" x="436" y="178"><%= t "downlink_formats.bits_33_88" %></text>
+
+      <rect class="diagram-app" x="574" y="148" width="88" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="618" y="164">CRC-24</text>
+      <text class="diagram-cell-sub" x="618" y="178"><%= t "downlink_formats.bits_89_112" %></text>
+
+      <text class="diagram-note diagram-note--start" x="18" y="206"><%= t "downlink_formats.df18_caption" %></text>
+
+      <rect class="diagram-track" x="4" y="230" width="672" height="100" rx="10"/>
+      <text class="diagram-label diagram-label--start" x="18" y="250"><%= t "downlink_formats.modes_heading" %></text>
+      <text class="diagram-cell-sub diagram-label--end" x="662" y="250"><%= t "downlink_formats.modes_tag" %></text>
+
+      <rect class="diagram-silo" x="18" y="260" width="180" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="108" y="276"><%= t "downlink_formats.modes_df11_title" %></text>
+      <text class="diagram-cell-sub" x="108" y="290"><%= t "downlink_formats.modes_df11_sub" %></text>
+
+      <rect class="diagram-silo" x="206" y="260" width="244" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="328" y="276"><%= t "downlink_formats.modes_alt_title" %></text>
+      <text class="diagram-cell-sub" x="328" y="290"><%= t "downlink_formats.modes_alt_sub" %></text>
+
+      <rect class="diagram-silo" x="458" y="260" width="204" height="38" rx="5"/>
+      <text class="diagram-cell-title" x="560" y="276"><%= t "downlink_formats.modes_id_title" %></text>
+      <text class="diagram-cell-sub" x="560" y="290"><%= t "downlink_formats.modes_id_sub" %></text>
+
+      <text class="diagram-note diagram-note--start" x="18" y="317"><%= t "downlink_formats.modes_caption" %></text>
+    <% end %>
+  </svg>
+</figure>

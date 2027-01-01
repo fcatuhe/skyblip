@@ -81,7 +81,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
   test "an article offers its call to action before the next article and its sources" do
     get "/fr/articles/flotte-de-club"
 
-    assert_select ".pager-place", text: "Tout comprendre · 5 sur 33"
+    assert_select ".pager-place", text: "Tout comprendre · 5 sur 34"
     assert_select ".pager-link--previous[href='/fr/articles/reseau-ou-radio']", text: /Précédent/
     assert_select ".pager-link--next[href='/fr/articles/poche-ou-installe']", text: /Suivant/
     assert_equal %w[div nav], css_select(".cta-pair, nav.pager").map(&:name)
@@ -263,6 +263,15 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
         target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
         assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
       end
+    end
+  end
+
+  test "Bravo pages link to their localized DF17, DF18 and Mode S article" do
+    Content::Page.all.select { it.base_slug == "skyblip-bravo" }.each do |page|
+      get page.url_path
+
+      article_path = Content::Page.find_by(base_slug: "articles/df17-df18-mode-s", locale: page.locale).url_path
+      assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
     end
   end
 end

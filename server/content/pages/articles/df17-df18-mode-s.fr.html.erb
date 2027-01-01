@@ -1,0 +1,200 @@
+---
+title: "DF17, DF18 et Mode S sur 1090 MHz"
+question: "Quelle différence entre DF17, DF18 et Mode S ?"
+nav_title: DF17, DF18 et Mode S
+slug: articles/df17-df18-et-mode-s
+description: "Comment DF17, DF18 hors transpondeur et Mode S partagent le 1090 MHz, pourquoi DF18 domine au Royaume-Uni et ce que décode skyBlip Bravo."
+published_on: "2027-01-01"
+parent: articles
+updated_on: "2027-01-01"
+card_diagram: downlink_formats
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "articles", label_type: :nav, class: "cta" %> &middot; 1er janvier 2027</p>
+  <h1>DF17, DF18 et Mode&nbsp;S&nbsp;: ce qui vole sur 1090&nbsp;MHz</h1>
+  <p class="lede">Tout récepteur ADS&#8209;B écoute sur 1090&nbsp;MHz, mais chaque point à l'écran ne vient pas d'un transpondeur de tableau de bord certifié. Traversez la Manche ou volez en espace de classe&nbsp;G au Royaume-Uni et une grande part de l'aviation légère émet depuis des boîtiers portables sur batterie en DF18 plutôt qu'en DF17, aux côtés de transpondeurs Mode&nbsp;S classiques qui envoient leur altitude sans aucune position GPS. Voici ce qui distingue ces formats sur les ondes, pourquoi le DF18 s'est imposé au Royaume-Uni et comment skyBlip Bravo les décode.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Une fréquence, trois familles de trafic</h2>
+  <h3>Les cinq premiers bits de chaque trame 1090&nbsp;MHz annoncent son format descendant.</h3>
+  <p>Toute transmission Mode&nbsp;S ou ADS&#8209;B sur 1090&nbsp;MHz commence par un champ Downlink Format de 5&nbsp;bits (<strong>DF</strong>, bits 1 à 5). Ce numéro indique au récepteur si la trame mesure 56&nbsp;bits ou 112&nbsp;bits et comment lire chacun des bits suivants.</p>
+  <p>En aviation légère, ces trames se répartissent en trois familles pratiques&nbsp;: les transpondeurs ADS&#8209;B certifiés (<strong>DF17</strong>), les émetteurs ADS&#8209;B hors transpondeur (<strong>DF18</strong>) et les appels ou réponses Mode&nbsp;S classiques (<strong>DF0, 4, 5, 11, 16, 20 et 21</strong>).</p>
+  <%= render "shared/downlink_formats" %>
+</section>
+
+<section>
+  <h2 class="kicker">DF17 contre DF18</h2>
+  <h3>Même charge utile GPS, émetteur différent&nbsp;: le DF17 répond au radar et au TCAS, pas le DF18.</h3>
+  <p>Le <strong>DF17</strong> est un squitter étendu émis par un transpondeur Mode&nbsp;S certifié (1090ES). Il mesure 112&nbsp;bits&nbsp;: les bits 6 à 8 portent un champ Capability de 3&nbsp;bits (<code>CA</code>) indiquant le niveau du transpondeur et l'état sol ou vol, les bits 9 à 32 l'adresse OACI 24&nbsp;bits enregistrée de l'aéronef, les bits 33 à 88 la charge utile <code>ME</code> de 56&nbsp;bits (position, altitude, vitesse, indicatif ou état opérationnel) et les bits 89 à 112 le contrôle de parité CRC-24. Comme il s'agit d'un vrai transpondeur, il répond aussi aux interrogations radar secondaire et TCAS sur 1030&nbsp;MHz.</p>
+  <p>Le <strong>DF18</strong> est un squitter étendu émis par un <strong>équipement hors transpondeur</strong> qui diffuse des squitters spontanés sur 1090&nbsp;MHz sans jamais répondre aux interrogations 1030&nbsp;MHz du radar ni du TCAS. La charge utile <code>ME</code> de 56&nbsp;bits et le CRC-24 sont identiques au DF17. La différence se trouve dans les bits 6 à 8, où un champ de contrôle de 3&nbsp;bits (<strong>CF</strong>) remplace <code>CA</code> et définit à la fois la source et le type d'adresse contenu dans les bits 9 à 32&nbsp;:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">DF18 CF</th>
+          <th scope="col">Signification (RTCA DO-260B)</th>
+          <th scope="col">Adresse dans les bits 9 à 32</th>
+          <th scope="col">skyBlip Bravo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">CF = 0</th>
+          <td>Émetteur ADS&#8209;B hors transpondeur</td>
+          <td>Adresse OACI 24&nbsp;bits enregistrée</td>
+          <td>Décodé en piste 3D</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 1</th>
+          <td>Émetteur ADS&#8209;B hors transpondeur</td>
+          <td>Adresse non-OACI, auto-attribuée ou anonyme</td>
+          <td>Décodé en piste 3D</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 2, 3, 5</th>
+          <td>Rediffusion radar sol TIS&#8209;B (États-Unis)</td>
+          <td>Adresse OACI ou numéro de piste</td>
+          <td>Ignoré</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 4</th>
+          <td>Message de gestion TIS&#8209;B et ADS&#8209;R</td>
+          <td>Données de gestion</td>
+          <td>Ignoré</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 6</th>
+          <td>Rediffusion ADS&#8209;R du trafic UAT 978&nbsp;MHz (États-Unis)</td>
+          <td>Adresse OACI ou non-OACI</td>
+          <td>Ignoré</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 7</th>
+          <td>Réservé</td>
+          <td>Réservé</td>
+          <td>Ignoré</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Les récepteurs qui n'acceptent que le DF17 écartent en silence tous les aéronefs en DF18, alors même que les bits de position, d'altitude et de vitesse suivent exactement le même codage.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Les formats Mode&nbsp;S classiques</h2>
+  <h3>Sept autres formats descendants transmettent l'altitude ou le squawk, jamais les coordonnées GPS.</h3>
+  <p>En Europe, la majorité des avions légers volent encore avec un transpondeur Mode&nbsp;S sans ADS&#8209;B Out. Ces transpondeurs n'émettent jamais de DF17. Ils envoient des squitters d'acquisition courts et répondent aux interrogations radar et TCAS avec sept formats descendants Mode&nbsp;S&nbsp;:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Format</th>
+          <th scope="col">Longueur</th>
+          <th scope="col">Ce qu'il envoie</th>
+          <th scope="col">Adresse</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">DF11</th>
+          <td>56&nbsp;bits</td>
+          <td>Réponse all-call ou squitter d'acquisition à 1&nbsp;Hz, sans altitude</td>
+          <td>OACI en clair</td>
+        </tr>
+        <tr>
+          <th scope="row">DF0</th>
+          <td>56&nbsp;bits</td>
+          <td>Réponse air-air TCAS courte avec altitude pression</td>
+          <td>XOR dans la parité</td>
+        </tr>
+        <tr>
+          <th scope="row">DF4</th>
+          <td>56&nbsp;bits</td>
+          <td>Réponse radar sol de surveillance avec altitude pression</td>
+          <td>XOR dans la parité</td>
+        </tr>
+        <tr>
+          <th scope="row">DF5</th>
+          <td>56&nbsp;bits</td>
+          <td>Réponse radar sol avec code squawk Mode&nbsp;A, sans altitude</td>
+          <td>XOR dans la parité</td>
+        </tr>
+        <tr>
+          <th scope="row">DF16</th>
+          <td>112&nbsp;bits</td>
+          <td>Réponse air-air TCAS longue avec altitude pression et données ACAS</td>
+          <td>XOR dans la parité</td>
+        </tr>
+        <tr>
+          <th scope="row">DF20</th>
+          <td>112&nbsp;bits</td>
+          <td>Réponse Comm&#8209;B avec altitude pression et registre EHS</td>
+          <td>XOR dans la parité</td>
+        </tr>
+        <tr>
+          <th scope="row">DF21</th>
+          <td>112&nbsp;bits</td>
+          <td>Réponse Comm&#8209;B avec code squawk Mode&nbsp;A et registre EHS</td>
+          <td>XOR dans la parité</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Sur toutes ces réponses sauf le DF11, l'adresse OACI 24&nbsp;bits de l'avion est combinée par XOR dans les 24&nbsp;bits de parité plutôt que transmise en clair. Le récepteur retrouve cette adresse dans le reste du CRC, si bien qu'un seul bit corrompu ressemblerait à un nouvel avion aléatoire si l'adresse n'avait pas d'abord été vérifiée dans une trame DF11 ou DF17 propre. Notre article <%= link_to_page "articles/mode-s-without-gps", label: "Mode S sans GPS" %> détaille comment Bravo filtre ces réponses et pourquoi le Go affiche l'altitude sans deviner la distance.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pourquoi le DF18 est partout au Royaume-Uni</h2>
+  <h3>La norme CAP&nbsp;1391, l'autodéclaration basse puissance et les aides de la CAA ont équipé des milliers de cockpits britanniques.</h3>
+  <p>En dehors des États-Unis (où le DF18 sert surtout aux rediffusions sol TIS&#8209;B et ADS&#8209;R), les émetteurs DF18 portables en vol se concentrent massivement au Royaume-Uni. Trois choix réglementaires expliquent cette situation&nbsp;:</p>
+  <ul>
+    <li><strong>La norme britannique CAP&nbsp;1391 a ouvert le 1090&nbsp;MHz aux boîtiers portables.</strong> Au lieu d'imposer une certification aéronautique complète, la CAP&nbsp;1391 autorise les fabricants à autodéclarer la conformité (DoCC) d'émetteurs-récepteurs ADS&#8209;B Out portables basse puissance, autour de 20&nbsp;W nominaux contre 100 à 250&nbsp;W pour un transpondeur Mode&nbsp;S certifié.</li>
+    <li><strong>La CAP&nbsp;1391 impose le DF18.</strong> Comme ces boîtiers sur batterie ne répondent pas aux interrogations radar ni TCAS sur 1030&nbsp;MHz, émettre en DF18 signale aux services de la circulation aérienne et aux récepteurs embarqués que le signal provient d'un équipement d'Electronic Conspicuity non certifié hors transpondeur (annonçant en général des indices d'intégrité plus bas, comme SIL=1 et SDA=1). La CAP&nbsp;1391 interdit aussi de faire émettre un appareil DF18 lorsqu'un transpondeur Mode&nbsp;S de bord est actif afin d'éviter tout conflit.</li>
+    <li><strong>Les subventions publiques ont accéléré l'adoption.</strong> Les programmes d'aide Electronic Conspicuity de la CAA britannique ont remboursé 50&nbsp;% du prix d'achat jusqu'à 250&nbsp;&pound; par aéronef. Des milliers de pilotes britanniques volant en classe&nbsp;G ont équipé avions légers, ULM, avions anciens et planeurs avec des unités portables CAP&nbsp;1391 comme l'uAvionix SkyEcho&nbsp;2.</li>
+  </ul>
+  <p>De l'autre côté de la Manche, l'EASA a choisi une autre voie. Soucieux d'éviter la saturation de la fréquence 1090&nbsp;MHz, les régulateurs d'Europe continentale n'ont pas ouvert d'autorisation générale pour les émetteurs 1090&nbsp;MHz portables non certifiés et ont placé la visibilité électronique VFR volontaire sur <%= link_to_page "ads-l", label: "l'ADS-L sur 868 MHz" %>. Cette divergence explique pourquoi un pilote en France ou en Allemagne croise rarement des cibles DF18 en vol, tandis qu'un pilote en classe&nbsp;G britannique en rencontre presque à chaque sortie. Voir <%= link_to_page "articles/adsb-sil-and-layers", label: "SIL=0 et SIL=3" %> et <%= link_to_page "articles/non-certified-e-conspicuity", label: "pourquoi la visibilité électronique non certifiée compte" %> sur la séparation de ces deux couches en Europe.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Comment skyBlip Bravo traite le DF18</h2>
+  <h3>CF&nbsp;0 et CF&nbsp;1 entrent sur le radar sans jamais interférer avec le Mode&nbsp;S ni votre propre avion.</h3>
+  <p>skyBlip Bravo décode les trames DF18 avec champ de contrôle CF&nbsp;0 et CF&nbsp;1 au même titre que le DF17, avec le même filtrage, la même réparation d'erreurs CRC sur 1 et 2&nbsp;bits, le même assemblage de position CPR et la même sortie NMEA. Les champs CF&nbsp;2 à 7 restent refusés afin qu'aucun message de gestion ou de rediffusion sol ne soit pris pour un squitter d'aéronef direct.</p>
+  <p>Prendre en charge des cibles DF18 sans adresse OACI impose deux garde-fous précis dans le firmware&nbsp;:</p>
+  <ul>
+    <li><strong>Les pistes sont indexées par adresse et par qualificateur.</strong> Bravo sépare l'espace des adresses OACI (DF17 et DF18 CF&nbsp;0) de celui des adresses non-OACI (DF18 CF&nbsp;1). Un code hexadécimal auto-attribué en CF&nbsp;1 ne peut jamais fusionner avec un aéronef OACI enregistré, l'écraser ou masquer votre propre appareil.</li>
+    <li><strong>Le CF&nbsp;1 reste exclu du suivi Mode&nbsp;S.</strong> Seuls les messages OACI vérifiés alimentent la table Mode&nbsp;S sans relèvement et le détecteur de votre propre transpondeur au sol. Un émetteur portable non-OACI ne peut jamais créer une fausse ligne Mode&nbsp;S ni amener Bravo à vous proposer son adresse comme celle de votre transpondeur de bord.</li>
+  </ul>
+  <p>Pour un pilote volant au Royaume-Uni ou traversant la Manche avec un <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> ou un <%= link_to_page "skyblip-tango", label: "Tango" %>, cela rassemble sur un seul écran les transpondeurs DF17 certifiés, les boîtiers DF18 CAP&nbsp;1391 britanniques, les altitudes Mode&nbsp;S sans relèvement, l'ADS&#8209;L et le FLARM.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>UK CAA</strong> &middot; <a href="https://www.caa.co.uk/data-and-publications/publications/documents/content/cap1391/">CAP&nbsp;1391&nbsp;: Electronic Conspicuity Devices</a> et <a href="https://www.caa.co.uk/general-aviation/aircraft-ownership-and-maintenance/electronic-conspicuity-devices/">guide Electronic Conspicuity</a>.
+      <span class="support">Spécification technique, autodéclaration fabricant, règles d'émission DF18 basse puissance (20&nbsp;W) et dispositif d'aide britannique.</span>
+    </li>
+    <li>
+      <strong>RTCA et OACI</strong> &middot; DO&#8209;260B (clauses 2.2.3.2.1.1, 2.2.8.1.3 et 2.2.8.2.3) et Annexe&nbsp;10 OACI Volume&nbsp;IV.
+      <span class="support">Définitions du champ CA en DF17, des champs CF&nbsp;0 à 7 en DF18, des qualificateurs d'adresse et des formats Mode&nbsp;S DF0, 4, 5, 11, 16, 20 et 21.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a>.
+      <span class="support">Séparation européenne entre la surveillance certifiée 1090ES et l'ADS&#8209;L non certifié sur 868&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Code source (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/protocols/adsb/message.cpp">message.cpp</a>) et <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">suite de conformité ADS&#8209;B</a>.
+      <span class="support">Filtrage des formats descendants, réparation CRC et assemblage de pistes par adresse qualifiée testés selon DO&#8209;260B.</span>
+    </li>
+  </ul>
+</section>

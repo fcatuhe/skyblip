@@ -1,0 +1,200 @@
+---
+title: "DF17, DF18 och Mode S på 1090 MHz"
+question: "Vad är skillnaden mellan DF17, DF18 och Mode S?"
+nav_title: DF17, DF18 och Mode S
+slug: articles/df17-df18-och-mode-s
+description: "Hur DF17-transpondrar, DF18-sändare utan transponder och Mode S delar 1090 MHz, varför DF18 är vanligt i Storbritannien och vad skyBlip Bravo avkodar."
+published_on: "2027-01-01"
+parent: articles
+updated_on: "2027-01-01"
+card_diagram: downlink_formats
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "articles", label_type: :nav, class: "cta" %> &middot; 1 januari 2027</p>
+  <h1>DF17, DF18 och Mode&nbsp;S: vad som sänder på 1090&nbsp;MHz</h1>
+  <p class="lede">Varje ADS&#8209;B-mottagare lyssnar på 1090&nbsp;MHz, men inte varje prick på skärmen kommer från en certifierad paneltransponder. Flyger du över Engelska kanalen eller i brittiskt klass&nbsp;G-luftrum sänder en stor del av allmänflyget från bärbara batterienheter med DF18 i stället för DF17, vid sidan av klassiska Mode S-transpondrar som bara skickar höjd utan någon GPS-position. Här går vi igenom skillnaderna i radioprotokollet, varför DF18 fick stort genomslag i Storbritannien och hur skyBlip Bravo avkodar dem.</p>
+</section>
+
+<section>
+  <h2 class="kicker">En frekvens, tre sorters trafik</h2>
+  <h3>De fem första bitarna i varje 1090 MHz-ram anger dess Downlink Format.</h3>
+  <p>Varje Mode S- och 1090 MHz ADS&#8209;B-sändning inleds med ett 5-bitars Downlink Format-fält (<strong>DF</strong>, bit 1 till 5). Det talet talar om för mottagaren om ramen är 56&nbsp;bitar eller 112&nbsp;bitar lång och hur resten av bitarna ska tolkas.</p>
+  <p>Inom allmänflyget delas ramarna in i tre praktiska grupper: certifierade ADS&#8209;B-transpondrar (<strong>DF17</strong>), ADS&#8209;B-sändare utan transponder (<strong>DF18</strong>) samt klassiska Mode S all-call- och radarsvar (<strong>DF0, 4, 5, 11, 16, 20 och 21</strong>).</p>
+  <%= render "shared/downlink_formats" %>
+</section>
+
+<section>
+  <h2 class="kicker">DF17 mot DF18</h2>
+  <h3>Samma GPS-nyttolast, olika sändare: DF17 svarar radar och TCAS, DF18 gör det inte.</h3>
+  <p><strong>DF17</strong> är en Extended Squitter från en certifierad Mode S-transponder (1090ES). Ramen är 112&nbsp;bitar lång: bit 6 till 8 bär ett 3-bitars Capability-fält (<code>CA</code>) om transpondernivå samt mark- eller luftläge, bit 9 till 32 luftfartygets registrerade 24-bitars ICAO-adress, bit 33 till 88 den 56-bitars <code>ME</code>-nyttolasten (position, höjd, fart, anropssignal eller driftstatus) och bit 89 till 112 en 24-bitars CRC-kontroll. Eftersom den är en riktig transponder svarar den också på 1030 MHz-frågor från sekundärradar och TCAS.</p>
+  <p><strong>DF18</strong> är en Extended Squitter från en <strong>enhet utan transponder</strong> som sänder oombedda squitters på 1090&nbsp;MHz utan att svara på 1030 MHz-frågor från radar eller TCAS. Den 56-bitars <code>ME</code>-nyttolasten och 24-bitars CRC är identiska med DF17. Skillnaden sitter i bit 6 till 8, där ett 3-bitars Control Field (<strong>CF</strong>) ersätter <code>CA</code> och anger både typ av källa och typ av adress i bit 9 till 32:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">DF18 CF</th>
+          <th scope="col">Betydelse (RTCA DO-260B)</th>
+          <th scope="col">Adress i bit 9 till 32</th>
+          <th scope="col">skyBlip Bravo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">CF = 0</th>
+          <td>ADS&#8209;B-sändare utan transponder</td>
+          <td>Registrerad 24-bitars ICAO-adress</td>
+          <td>Avkodas till 3D-bana</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 1</th>
+          <td>ADS&#8209;B-sändare utan transponder</td>
+          <td>Icke-ICAO-, självvald eller anonym adress</td>
+          <td>Avkodas till 3D-bana</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 2, 3, 5</th>
+          <td>TIS&#8209;B-radarsändning från markstation (USA)</td>
+          <td>ICAO- eller spåradress</td>
+          <td>Ignoreras</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 4</th>
+          <td>Styrningsmeddelande för TIS&#8209;B och ADS&#8209;R</td>
+          <td>Styrdata</td>
+          <td>Ignoreras</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 6</th>
+          <td>ADS&#8209;R-vidarebefordran av 978 MHz UAT-trafik (USA)</td>
+          <td>ICAO- eller icke-ICAO-adress</td>
+          <td>Ignoreras</td>
+        </tr>
+        <tr>
+          <th scope="row">CF = 7</th>
+          <td>Reserverat</td>
+          <td>Reserverat</td>
+          <td>Ignoreras</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Mottagare som bara tar emot DF17 kastar tyst bort varje DF18-flygplan i luften, trots att bitarna för position, höjd och fart har exakt samma kodning.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Klassiska Mode S-format</h2>
+  <h3>Sju andra nedlänksformat skickar höjd eller squawk, aldrig GPS-koordinater.</h3>
+  <p>De flesta lättare flygplan i Europa flyger fortfarande med en Mode S-transponder utan ADS&#8209;B Out. De sänder aldrig DF17. I stället skickar de korta förvärvssquitters och svarar på radar- och TCAS-frågor i sju Mode S-nedlänksformat:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Format</th>
+          <th scope="col">Längd</th>
+          <th scope="col">Vad det sänder</th>
+          <th scope="col">Adress</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">DF11</th>
+          <td>56&nbsp;bitar</td>
+          <td>All-call-svar eller 1&nbsp;Hz förvärvssquitter, ingen höjd</td>
+          <td>ICAO i klartext</td>
+        </tr>
+        <tr>
+          <th scope="row">DF0</th>
+          <td>56&nbsp;bitar</td>
+          <td>Kort luft-till-luft TCAS-svar med tryckhöjd</td>
+          <td>XOR i paritet</td>
+        </tr>
+        <tr>
+          <th scope="row">DF4</th>
+          <td>56&nbsp;bitar</td>
+          <td>Markradarsvar med tryckhöjd</td>
+          <td>XOR i paritet</td>
+        </tr>
+        <tr>
+          <th scope="row">DF5</th>
+          <td>56&nbsp;bitar</td>
+          <td>Markradarsvar med Mode A-squawk, ingen höjd</td>
+          <td>XOR i paritet</td>
+        </tr>
+        <tr>
+          <th scope="row">DF16</th>
+          <td>112&nbsp;bitar</td>
+          <td>Långt luft-till-luft TCAS-svar med tryckhöjd och ACAS-data</td>
+          <td>XOR i paritet</td>
+        </tr>
+        <tr>
+          <th scope="row">DF20</th>
+          <td>112&nbsp;bitar</td>
+          <td>Comm&#8209;B-svar med tryckhöjd och EHS-register</td>
+          <td>XOR i paritet</td>
+        </tr>
+        <tr>
+          <th scope="row">DF21</th>
+          <td>112&nbsp;bitar</td>
+          <td>Comm&#8209;B-svar med Mode A-squawk och EHS-register</td>
+          <td>XOR i paritet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>I alla svar utom DF11 är den 24-bitars ICAO-adressen XOR-blandad i paritetsfältet i stället för att sändas i klartext. Mottagaren räknar fram adressen ur CRC-resten, vilket innebär att ett enda bitfel ser ut som ett nytt slumpmässigt flygplan om adressen inte först bekräftats i en ren DF11- eller DF17-ram. Vår artikel <%= link_to_page "articles/mode-s-without-gps", label: "Mode S utan GPS" %> förklarar hur Bravo filtrerar de svaren och varför Go visar höjd utan att gissa avstånd.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Varför DF18 är så vanligt i Storbritannien</h2>
+  <h3>CAP&nbsp;1391, tillverkardeklaration med låg effekt och CAA-bidrag satte tusentals bärbara DF18-enheter i brittiska cockpit.</h3>
+  <p>Utanför USA (där DF18 främst används för markbaserad TIS&#8209;B och ADS&#8209;R) finns bärbara luftburna DF18-sändare framför allt i Storbritannien. Tre regelval skapade det landskapet:</p>
+  <ul>
+    <li><strong>Brittiska CAA CAP&nbsp;1391 öppnade 1090&nbsp;MHz för bärbara enheter.</strong> I stället för full flygcertifiering låter CAP&nbsp;1391 tillverkare självdeklarera överensstämmelse (DoCC) för bärbara ADS&#8209;B Out-sändare på omkring 20&nbsp;W nominell effekt, jämfört med 100 till 250&nbsp;W för en certifierad Mode S-transponder.</li>
+    <li><strong>CAP&nbsp;1391 kräver DF18.</strong> Eftersom de batteridrivna enheterna inte svarar på 1030 MHz-frågor från radar eller TCAS visar DF18 för flygtrafikledning och mottagare att signalen kommer från en ocertifierad Electronic Conspicuity-enhet utan transponder (oftast med lägre integritetsvärden som SIL=1 och SDA=1). CAP&nbsp;1391 förbjuder också sändning från en DF18-enhet när en inbyggd Mode S-transponder är igång.</li>
+    <li><strong>Statliga rabatter satte fart på spridningen.</strong> Brittiska CAA:s bidragsprogram för Electronic Conspicuity återbetalade 50% av inköpspriset upp till &pound;250 per luftfartyg. Tusentals brittiska piloter i klass&nbsp;G utrustade sportflygplan, ultralätt, veteranflygplan och segelflygplan med bärbara CAP&nbsp;1391-enheter som uAvionix SkyEcho&nbsp;2.</li>
+  </ul>
+  <p>På andra sidan kanalen valde EASA en annan väg. Av oro för trängsel på 1090&nbsp;MHz öppnade kontinentaleuropeiska myndigheter inte någon generell väg för ocertifierade bärbara 1090 MHz-sändare utan lade frivillig VFR-synlighet på <%= link_to_page "ads-l", label: "ADS-L på 868 MHz" %>. Därför möter piloter i Sverige, Tyskland eller Frankrike sällan luftburna DF18-mål, medan piloter i brittiskt klass&nbsp;G-luftrum ser dem under nästan varje flygning. Se <%= link_to_page "articles/adsb-sil-and-layers", label: "SIL=0 och SIL=3" %> samt <%= link_to_page "articles/non-certified-e-conspicuity", label: "varför ocertifierad e-conspicuity spelar roll" %> om hur Europa skiljer lagren åt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Så hanterar skyBlip Bravo DF18</h2>
+  <h3>CF&nbsp;0 och CF&nbsp;1 kommer in på radarn utan att någonsin krocka med Mode&nbsp;S eller det egna flygplanet.</h3>
+  <p>skyBlip Bravo avkodar DF18 Control Field 0 och Control Field 1 sida vid sida med DF17, med samma kontroll, 1- och 2-bitars CRC-felrättning, CPR-positionsberäkning och NMEA-utdata. DF18 CF&nbsp;2 till 7 avvisas fortfarande så att markstationer eller vidarebefordrade format aldrig feltolkas som direkta flygplanssquitters.</p>
+  <p>Stöd för DF18-mål utan ICAO-adress bygger på två skydd i mjukvaran:</p>
+  <ul>
+    <li><strong>Banor separeras med adress och kvalificerare.</strong> Bravo håller ICAO-adresser (DF17 och DF18 CF&nbsp;0) åtskilda från icke-ICAO-adresser (DF18 CF&nbsp;1). En självvald hex-kod från en CF&nbsp;1-enhet kan aldrig slås ihop med, skriva över eller dölja ett registrerat ICAO-flygplan eller det egna luftfartyget.</li>
+    <li><strong>CF&nbsp;1 hålls utanför Mode S-transponderlistan.</strong> Endast verifierade ICAO-meddelanden matar Bravos riktningslösa Mode S-tabell och avkänningen av den egna transpondern på marken. En bärbar icke-ICAO-sändare kan aldrig skapa en spökrad i Mode&nbsp;S eller föreslås som din paneltransponder.</li>
+  </ul>
+  <p>För en pilot som flyger i Storbritannien eller korsar Engelska kanalen med en <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> eller en parkopplad <%= link_to_page "skyblip-tango", label: "Tango" %> samlar det certifierade DF17-transpondrar, brittiska CAP&nbsp;1391 DF18-enheter, Mode S-höjder, ADS&#8209;L och FLARM på samma skärm.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>UK CAA</strong> &middot; <a href="https://www.caa.co.uk/data-and-publications/publications/documents/content/cap1391/">CAP&nbsp;1391: Electronic Conspicuity Devices</a> och <a href="https://www.caa.co.uk/general-aviation/aircraft-ownership-and-maintenance/electronic-conspicuity-devices/">vägledning om Electronic Conspicuity</a>.
+      <span class="support">Teknisk specifikation, tillverkardeklaration, regler för 20&nbsp;W DF18-sändning och brittiska bidragsprogram.</span>
+    </li>
+    <li>
+      <strong>RTCA och ICAO</strong> &middot; DO&#8209;260B (avsnitt 2.2.3.2.1.1, 2.2.8.1.3 och 2.2.8.2.3) samt ICAO Annex&nbsp;10 Volym&nbsp;IV.
+      <span class="support">Definitioner av DF17 CA, DF18 CF&nbsp;0 till 7, adresskvalificerare och Mode S-formaten DF0, 4, 5, 11, 16, 20 och 21.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a>.
+      <span class="support">Europeisk uppdelning mellan certifierad 1090ES-övervakning och ocertifierad ADS&#8209;L på 868&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Källkod (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/protocols/adsb/message.cpp">message.cpp</a>) och <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">ADS&#8209;B-överensstämmelsesvit</a>.
+      <span class="support">Formatkontroll, CRC-rättning och adresskvalificerad banhantering testad mot DO&#8209;260B.</span>
+    </li>
+  </ul>
+</section>
