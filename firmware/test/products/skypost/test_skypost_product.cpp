@@ -686,9 +686,10 @@ TEST_CASE("skypost feed: adsb.fi is asked every 5 s, one request at a time" *
     CHECK(rig.ogn.connects == 0);
     CHECK(rig.adsbfi.connects == 1);
     CHECK(rig.adsbfi.host == "opendata.adsb.fi");
-    CHECK(rig.adsbfi.filter == "/api/v2/lat/48.5000/lon/8.5000/dist/17");
+    CHECK(rig.adsbfi.filter == "/api/v3/lat/48.5000/lon/8.5000/dist/17");
     CHECK(rig.product.status() == RelayStatusReason::NoFeedSource);
-    REQUIRE(rig.adsbfi.deliver("{\"now\":" + std::to_string(rig.utc_s()) + ",\"aircraft\":[]}"));
+    REQUIRE(rig.adsbfi.deliver(
+        "{\"ac\":[],\"now\":" + std::to_string(uint64_t{rig.utc_s()} * 1000) + "}"));
     rig.seconds(1);
     CHECK(rig.product.status() == RelayStatusReason::IdleNoAircraft);
     rig.seconds(4);

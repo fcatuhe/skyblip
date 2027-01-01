@@ -38,7 +38,8 @@ const std::string kAirborne =
     R"("mlat":[],"tisb":[],"messages":4242,"seen":0.1,"rssi":-12.3,"seen_pos":0.4})";
 
 std::string answer_of(const std::string& aircraft) {
-    return R"({"now":1700000000.5,"aircraft":[)" + aircraft + R"(],"resultCount":1,"ptime":0.082})";
+    return R"({"ac":[)" + aircraft +
+           R"(],"msg":"No error","now":1700000000500,"total":1,"ctime":1700000000500,"ptime":0})";
 }
 
 Record only(const std::string& aircraft) {
@@ -194,7 +195,7 @@ TEST_CASE("adsbfi frame: an empty sky and a time that comes last are both answer
     const Answer empty = read(answer_of(""));
     CHECK(empty.status == Status::Ok);
     CHECK(empty.count == 0);
-    const Answer late = read(" { \"aircraft\" : [ " + kAirborne + " ] , \"now\" : 1700000001 } \n");
+    const Answer late = read(" { \"ac\" : [ " + kAirborne + " ] , \"now\" : 1700000001000 } \n");
     CHECK(late.status == Status::Ok);
     CHECK(late.count == 1);
     CHECK(late.now_utc_s == 1700000001);
@@ -225,16 +226,16 @@ TEST_CASE("adsbfi frame: what is not the answer's JSON is refused") {
     const std::string nested_beyond_reach = std::string(40, '[') + std::string(40, ']');
     for (const std::string& json :
          {std::string("<html>502 Bad Gateway</html>"), std::string("[]"), std::string("{}"),
-          std::string(R"({"aircraft":[]})"), std::string(R"({"now":1700000000})"),
-          std::string(R"({"now":"soon","aircraft":[]})"),
-          std::string(R"({"now":-1,"aircraft":[]})"),
-          std::string(R"({"now":1700000000,"aircraft":[}})"),
-          std::string(R"({"now":1700000000,"aircraft":[],"x":[1})"),
-          std::string(R"({"now":1700000000,"aircraft":[],"x":tru})"),
-          std::string(R"({"now":1700000000,"aircraft":[]} x)"),
-          std::string(R"({"now":1700000000.,"aircraft":[]})"),
-          std::string(R"({"now":1700000000,"aircraft":null})"),
-          R"({"now":1700000000,"aircraft":[],"x":)" + nested_beyond_reach + "}"}) {
+          std::string(R"({"ac":[]})"), std::string(R"({"now":1700000000000})"),
+          std::string(R"({"now":1700000000.5,"aircraft":[]})"),
+          std::string(R"({"now":"soon","ac":[]})"), std::string(R"({"now":-1,"ac":[]})"),
+          std::string(R"({"now":1700000000000,"ac":[}})"),
+          std::string(R"({"now":1700000000000,"ac":[],"x":[1})"),
+          std::string(R"({"now":1700000000000,"ac":[],"x":tru})"),
+          std::string(R"({"now":1700000000000,"ac":[]} x)"),
+          std::string(R"({"now":1700000000000.,"ac":[]})"),
+          std::string(R"({"now":1700000000000,"ac":null})"),
+          R"({"now":1700000000000,"ac":[],"x":)" + nested_beyond_reach + "}"}) {
         CAPTURE(json);
         CHECK(read(json).status == Status::Invalid);
     }
@@ -246,11 +247,11 @@ TEST_CASE("adsbfi frame: what is not the answer's JSON is refused") {
 
 TEST_CASE("adsbfi: reads flight callsign, trims spaces, and falls back to registration r" *
           doctest::test_suite("main")) {
-    const std::string json = R"({"now":1700000000,"aircraft":[)"
+    const std::string json = R"({"ac":[)"
                              R"({"hex":"4ca123","flight":" ryr123  ","r":"EI-DWL"},)"
                              R"({"hex":"4b0e3a","flight":"   ","r":"HB-1234"},)"
                              R"({"hex":"3c6586","flight":"BAD/CHAR","r":"D-EABC"},)"
-                             R"({"hex":"3dd123","r":"TOOLONG99"}]})";
+                             R"({"hex":"3dd123","r":"TOOLONG99"}],"now":1700000000000})";
     const Answer parsed = read(json);
     REQUIRE(parsed.status == Status::Ok);
     REQUIRE(parsed.count == 4);
@@ -262,5 +263,5 @@ TEST_CASE("adsbfi: reads flight callsign, trims spaces, and falls back to regist
 
 TEST_CASE("adsbfi version: the stack names what it reads") {
     CHECK(std::strcmp(kVersion, "0.8.6") == 0);
-    CHECK(std::strcmp(kSpecification, "adsb.fi v2 OpenData JSON aircraft records") == 0);
+    CHECK(std::strcmp(kSpecification, "adsb.fi v3 OpenData JSON aircraft records") == 0);
 }
