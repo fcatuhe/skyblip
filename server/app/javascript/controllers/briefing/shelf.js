@@ -48,7 +48,7 @@ export function offerNewest(unit, shelf, betas) {
   const { device, settings, notice, file, phase } = unit.state ?? {}
   if (!device) offered.delete(unit)
   const last = offered.get(unit)
-  if (!device || !settings || notice || phase !== "ready" || taking.has(unit)) return null
+  if (!device || !settings || (notice && !notice.during) || phase !== "ready" || taking.has(unit)) return null
   if (file && (picked(unit) || last?.device !== device)) return null
   const { target, offer } = planFor(unit, shelf, betas)
   const value = offer?.value ?? null

@@ -131,3 +131,26 @@ test('a page whose shelf has not landed keeps the image another page offered', a
   assert.equal(offerNewest(go, shelf()), null);
   assert.equal(go.state.file.name, '0.8.3+3246');
 });
+
+test('a section notice from saving settings does not block offering the chosen channel\'s newest image', async () => {
+  const go = linkedGo();
+  const shelved = shelf(base('0.8.3+3246', RELEASE, 'release'), base('0.8.3+3347', DEVELOPMENT, 'development'));
+
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file.name, '0.8.3+3246');
+  go.updater.state = { ...go.state, notice: { key: 'saved', during: 'set' } };
+  choose(go, 'development');
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file.name, '0.8.3+3347');
+});
+
+test('a firmware notice still blocks offerNewest so it does not wipe the notice', async () => {
+  const go = linkedGo();
+  const shelved = shelf(base('0.8.3+3246', RELEASE, 'release'), base('0.8.3+3347', DEVELOPMENT, 'development'));
+
+  await offerNewest(go, shelved);
+  go.updater.state = { ...go.state, notice: { key: 'older' } };
+  choose(go, 'development');
+  assert.equal(offerNewest(go, shelved), null);
+  assert.equal(go.state.file.name, '0.8.3+3246');
+});
