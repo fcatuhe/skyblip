@@ -1,6 +1,6 @@
 import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
-import { browserSupport } from "#skyblip/readiness"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
+import { connectDevice, unreachableNotice } from "controllers/briefing/connect"
 import { DeviceController } from "controllers/briefing/device"
 import { shortName } from "controllers/briefing/facts"
 import { heldForLanding, inNotes, prompting, refusedHere } from "controllers/briefing/notices"
@@ -33,55 +33,34 @@ export default class extends DeviceController {
     this.failure = null
     const view = tangoView(this.unit, this.fleet.units)
     if (!view?.partner) return
-    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
-    try {
-      const connected = await this.fleet.connect(view.partner.slug, via ? { via } : {})
-      if (!connected) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.failure = { key }
-      } else if (connected !== view.partner) {
-        this.failure = connected.linked
-          ? { key: "wrong_device", picked: shortName(connected), expected: shortName(view.partner) }
-          : (connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" })
-      } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
-        const notice = connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
-        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(notice.key)) this.bleFailed = true
-        this.failure = notice
-      } else {
-        this.bleFailed = false
+    const { failure, bleFailed } = await connectDevice(
+      () => this.fleet.connect(view.partner.slug, via ? { via } : {}),
+      {
+        via, bleFailed: this.bleFailed,
+        mismatch: (unit, useUsb) => unit !== view.partner
+          ? (unit.linked ? { key: "wrong_device", picked: shortName(unit), expected: shortName(view.partner) } : unreachableNotice(unit, useUsb))
+          : undefined
       }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.failure = { key: "failed", detail: error.message }
-    }
+    )
+    this.bleFailed = bleFailed
+    this.failure = failure
     this.render()
   }
 
   async connectNew({ params: { via } = {} } = {}) {
     this.failure = null
     const product = PARTNER[this.unit.product]
-    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
-    try {
-      const connected = useUsb
-        ? await this.fleet.connectNewUsb()
-        : await this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] })
-      if (!connected) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.failure = { key }
-      } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
-        const notice = connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
-        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(notice.key)) this.bleFailed = true
-        this.failure = notice
-      } else if (connected.product && connected.product !== product) {
-        this.failure = { key: "wrong_device", picked: shortName(connected), expected: PRODUCT_WORDS[product] }
-      } else {
-        this.bleFailed = false
-      }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.failure = { key: "failed", detail: error.message }
+    const { unit, failure, bleFailed } = await connectDevice(
+      useUsb => useUsb
+        ? this.fleet.connectNewUsb()
+        : this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] }),
+      { via, bleFailed: this.bleFailed }
+    )
+    if (!failure && unit.product && unit.product !== product) {
+      this.failure = { key: "wrong_device", picked: shortName(unit), expected: PRODUCT_WORDS[product] }
+    } else {
+      this.bleFailed = bleFailed
+      this.failure = failure
     }
     this.render()
   }

@@ -1,9 +1,9 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
-import { browserSupport } from "#skyblip/readiness"
 import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { settingsFrame } from "#skyblip/settings"
+import { connectDevice } from "controllers/briefing/connect"
 import { DeviceController } from "controllers/briefing/device"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
@@ -34,28 +34,19 @@ export default class extends DeviceController {
 
   async link({ params: { via } = {} } = {}) {
     this.failure = null
-    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
-    try {
-      const connected = await this.fleet.connect(this.slugValue, via ? { via } : {})
-      if (!connected) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.failure = { key }
-      } else if (connected !== this.unit) {
-        if (connected.linked) {
-          this.failure = { key: "wrong_device", picked: shortName(connected), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
-        } else if (connected.state?.notice) {
-          this.failure = connected.state.notice
+    const { failure, bleFailed } = await connectDevice(
+      () => this.fleet.connect(this.slugValue, via ? { via } : {}),
+      {
+        via, bleFailed: this.bleFailed, checkClaimed: false, quietUnlinked: true,
+        mismatch: unit => {
+          if (unit === this.unit) return undefined
+          if (unit.linked) return { key: "wrong_device", picked: shortName(unit), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
+          return unit.state?.notice ?? null
         }
-      } else if (!connected.linked) {
-        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(connected.state?.notice?.key)) this.bleFailed = true
-      } else {
-        this.bleFailed = false
       }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.failure = { key: "failed", detail: error.message }
-    }
+    )
+    this.bleFailed = bleFailed
+    this.failure = failure
     this.render()
   }
 
