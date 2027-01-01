@@ -84,9 +84,10 @@ class ReleaseFilesTest < Minitest::Test
   def test_a_skypost_ships_a_factory_image_beside_its_update_image
     within do |images, simulator, source, release|
       write_product_image(images, "skypost", hub_image: false)
-      ReleaseFiles.new(images).stage(into: release, name: "dev-1010", simulator:, source:)
+      ReleaseFiles.new(images, products: %w[skyblip_go skyblip_bravo skypost]).stage(into: release, name: "0.8.6", simulator:, source:, protocols: true)
 
-      assert_equal %w[skypost-dev-1010.factory.bin skypost-dev-1010.signed.bin], Dir.children(release).grep(/\Askypost/).sort
+      assert_equal %w[skypost-deck-0.8.6.factory.bin skypost-deck-0.8.6.signed.bin], Dir.children(release).grep(/\Askypost/).sort
+      assert_includes File.read(File.join(release, "PROTOCOLS.md")), "- `skypost-deck`: ADS-L "
       assert_checksums release
     end
   end
