@@ -200,6 +200,30 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal 420.5, requests[:slowest_p90_ms]["Releases::AssetsController#show"][:p90]
   end
 
+  test "requests read metrics from a covering index without looking up event rows" do
+    request_completed "Content::PagesController", "show", status: 200, duration_ms: 15.0
+    request_completed "Briefing::ReleasesController", "show", status: 503, duration_ms: nil
+
+    sql = capture_events_sql { Event::Review.new.requests }.first
+    plan = EventsRecord.connection.explain(sql)
+
+    assert_includes plan, "COVERING INDEX index_events_on_request_completed_metrics"
+    assert_not_includes plan, "index_events_on_name_and_occurred_at"
+  end
+
+  test "jobs count only failed jobs by class using a covering index" do
+    2.times { job_completed "Skypost::RefreshNotTrackedListJob", exception_class: "Net::ReadTimeout" }
+    job_completed "Analytics::Visit::ComputeJob", exception_class: "RuntimeError"
+    3.times { job_completed "Analytics::Visit::ComputeJob" }
+
+    queries = capture_events_sql { @jobs = Event::Review.new.jobs }
+    plan = EventsRecord.connection.explain(queries.first)
+
+    assert_equal({ "Skypost::RefreshNotTrackedListJob" => 2, "Analytics::Visit::ComputeJob" => 1 }, @jobs[:failed])
+    assert_includes plan, "COVERING INDEX index_events_on_failed_jobs"
+    assert_not_includes plan, "index_events_on_name_and_occurred_at"
+  end
+
   private
     def answered(method, tool: nil, path: "/admin/mcp")
       Event.create! name: "mcp.answered", payload: { method:, tool: }.compact, context: { path: }, occurred_at: 1.minute.ago
@@ -209,7 +233,18 @@ class Event::ReviewTest < ActiveSupport::TestCase
       Event.create! name: "action_controller.request_completed", payload: { controller:, action:, status:, duration_ms: }, occurred_at: 1.minute.ago
     end
 
+    def job_completed(job_class, exception_class: nil)
+      Event.create! name: "active_job.completed", payload: { job_class:, exception_class: }.compact, occurred_at: 1.minute.ago
+    end
+
     def journey(browser, name, at, device: "go-00012a", **payload)
       Event.create! name:, payload:, context: { browser:, device: }, occurred_at: at
+    end
+
+    def capture_events_sql(&block)
+      queries = []
+      callback = ->(_name, _start, _finish, _id, payload) { queries << payload[:sql] if payload[:sql]&.start_with?("SELECT") }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record", &block)
+      queries
     end
 end
