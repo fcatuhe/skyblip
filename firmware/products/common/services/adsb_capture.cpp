@@ -11,7 +11,7 @@ static_assert(AdsbCapture::kBudgetCeilingRecords * AdsbCapture::kRecordPeriodMs 
 
 bool AdsbCapture::record(const model::AircraftObservation& observation, uint32_t now_ms) {
     if (observation.source != model::Source::Adsb || !context_.diagnostics.armed()) return false;
-    Recorded* last = find(observation.address);
+    Recorded* last = find(observation.address_mapping_table, observation.address);
     if (last != nullptr && now_ms - last->at_ms < kRecordPeriodMs) return false;
     if (last == nullptr) last = vacancy(now_ms);
     if (last == nullptr || !affordable(now_ms)) {
@@ -23,6 +23,7 @@ bool AdsbCapture::record(const model::AircraftObservation& observation, uint32_t
         return false;
     if (last == recorded_.data() + held_) held_++;
     last->address = observation.address;
+    last->address_mapping_table = observation.address_mapping_table;
     last->at_ms = now_ms;
     spend(now_ms);
     return true;
@@ -39,9 +40,11 @@ void AdsbCapture::spend(uint32_t now_ms) {
     if (spent_ < kBudgetCeilingRecords) spent_++;
 }
 
-AdsbCapture::Recorded* AdsbCapture::find(uint32_t address) {
+AdsbCapture::Recorded* AdsbCapture::find(uint8_t address_mapping_table, uint32_t address) {
     for (int i = 0; i < held_; i++)
-        if (recorded_[i].address == address) return &recorded_[i];
+        if (recorded_[i].address == address &&
+            recorded_[i].address_mapping_table == address_mapping_table)
+            return &recorded_[i];
     return nullptr;
 }
 

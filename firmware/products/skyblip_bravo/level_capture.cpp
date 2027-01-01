@@ -23,7 +23,9 @@ bool LevelCapture::record(const events::AdsbFrame& frame, const adsb::Message& m
     level.rssi_avg_raw = frame.rssi_avg_raw;
     level.lqi_raw = frame.lqi_raw;
     level.frames_in_read = frame.frames_in_read;
-    level.emitter = transponders_.emitter(message.address);
+    level.emitter = message.address_qualifier == adsb::AddressQualifier::Icao
+                        ? transponders_.emitter(message.address)
+                        : 0;
     level.frame_repaired = frame.repaired;
     level.by_parity = message.kind == adsb::Kind::Reply;
     level.own = aircraft_address != 0 &&
