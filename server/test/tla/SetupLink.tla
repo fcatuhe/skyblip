@@ -85,12 +85,20 @@ FleetLinks ==
 
 Click(v) ==
     /\ v \in Ways \cap {"usb", "ble"}
-    /\ picking' = v /\ notice' = Quiet /\ owed' = Quiet
+    /\ picking' = v
+    /\ IF stage = "activating" /\ v = "usb" /\ notice.via = "ble"
+       THEN UNCHANGED <<notice, owed>>
+       ELSE notice' = Quiet /\ owed' = Quiet
     /\ UNCHANGED <<world, granted, starts, cable, pulled, boot, link, phone, handed, stage>>
 
 Joins(v) ==
     /\ link' = v
-    /\ IF stage = "activating" THEN notice' = Quiet /\ owed' = Quiet /\ picking' = None /\ UNCHANGED stage ELSE Onboard
+    /\ IF stage = "activating"
+       THEN /\ picking' = None /\ UNCHANGED stage
+            /\ IF v = "usb" /\ notice.via = "ble" /\ ~Fix("reenter")
+               THEN UNCHANGED <<notice, owed>>
+               ELSE notice' = Quiet /\ owed' = Quiet
+       ELSE Onboard
 
 PickUsb ==
     /\ picking = "usb" /\ Port
@@ -220,6 +228,8 @@ AccurateNotice ==
     /\ notice.key = "not_listed" /\ notice.via = "usb" => image = "new"
 
 CableBeforePhone == notice.key = "small_mtu" /\ "usb" \in Works /\ picking = None => "usb" \in Ways
+
+UsbSwitchActivates == stage = "activating" /\ link = "usb" /\ picking = None => notice.via # "ble"
 
 Finishes == <>(stage \in {"done", "phone", "elsewhere"})
 
