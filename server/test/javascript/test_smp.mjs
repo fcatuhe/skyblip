@@ -86,6 +86,23 @@ test('a device that stops moving the offset ends the upload', async () => {
   await assert.rejects(upload(client, new Uint8Array(1000), new Uint8Array(32), 300, () => {}), /stopped at offset 0/);
 });
 
+test('a device that answers a negative or backwards offset ends the upload', async () => {
+  const negative = echoing(() => ({ off: -1 }));
+  await assert.rejects(
+    upload(negative.client, new Uint8Array(1000), new Uint8Array(32), 300, () => {}),
+    /answered offset -1/,
+  );
+  assert.equal(negative.sent.length, 1);
+
+  let step = 0;
+  const backwards = echoing(() => ({ off: step++ % 2 === 0 ? 300 : 0 }));
+  await assert.rejects(
+    upload(backwards.client, new Uint8Array(1000), new Uint8Array(32), 300, () => {}),
+    /answered offset 0/,
+  );
+  assert.equal(step, 2);
+});
+
 test('a refusal in the header rc and one in the group err are both errors', async () => {
   const hook = echoing(() => ({ rc: 11 }));
   await assert.rejects(hook.client.request(OP.write, GROUP.image, ID.imageUpload, {}), error => {
