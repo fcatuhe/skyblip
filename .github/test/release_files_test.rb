@@ -47,7 +47,7 @@ class ReleaseFilesTest < Minitest::Test
       versions = %w[adsl adsb alptas].to_h { |stem| [ stem, File.read(File.join(ROOT, "firmware/protocols/#{stem}/version.h"))[RadioProtocols::DECLARATION, 1] ] }
       notes = File.read(File.join(release, "PROTOCOLS.md"))
       assert_includes notes, "skyBlip 0.2.0 carries these radio protocol versions"
-      assert_includes notes, "- `skyblip-bravo`: ADS-B #{versions["adsb"]} (1090 MHz extended squitter DF17, read only, after RTCA DO-260B (draft 4.2, 1090-WP30-18))\n"
+      assert_includes notes, "- `skyblip-bravo`: ADS-B #{versions["adsb"]} (1090 MHz extended squitter DF17 and DF18 (CF 0 and 1), read only, after RTCA DO-260B (draft 4.2, 1090-WP30-18))\n"
       assert_includes notes, "- `skyblip-go`: ADS-L #{versions["adsl"]} (ADS-L 4 SRD-860 Issue 2), " \
                              "ALP-TAS #{versions["alptas"]} (ALP-TAS 2024 frame, version 3, skyBlip's reading of public sources)\n"
       assert_includes File.read(File.join(release, "SHA256SUMS")), "  PROTOCOLS.md\n"

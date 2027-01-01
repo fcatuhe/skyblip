@@ -235,7 +235,7 @@ class ScreenService : public runtime::Service {
         if (!context_.state.power.cable_off_in_ms) return std::nullopt;
         return power::off_in_min(*context_.state.power.cable_off_in_ms);
     }
-    std::optional<model::Ownship> plotted_own() const;
+    std::optional<model::Ownship> plotted_own(uint32_t now_ms) const;
 
     Settings& settings_;
     common::ConfigService& config_;

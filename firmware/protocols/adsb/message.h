@@ -79,6 +79,7 @@ struct AirbornePosition {
 
 enum class HeightSource : uint8_t { Gnss, Pressure };
 enum class Airspeed : uint8_t { Indicated, True };
+enum class AddressQualifier : uint8_t { Icao = 0, NonIcao = 1 };
 
 struct Velocity {
     uint8_t subtype{0};
@@ -110,8 +111,10 @@ struct Message {
     Reception reception;
     uint8_t downlink_format{0};
     uint32_t address{0};
+    AddressQualifier address_qualifier{AddressQualifier::Icao};
     bool address_verified{false};
     uint8_t capability{0};
+    uint8_t control_field{0};
     uint8_t type_code{0};
     Identification identification;
     SurfacePosition surface_position;

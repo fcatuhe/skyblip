@@ -218,6 +218,7 @@ export class Updater {
   #waiting = new Set();
   #answerWithinMs;
   #passphrase = null;
+  #stashedNotice = null;
   #state = {
     phase: 'offline',
     task: null,
@@ -435,7 +436,7 @@ export class Updater {
   clearImage() {
     this.#choice++;
     this.#image = null;
-    this.#set({ file: null, attempt: null, notice: null });
+    this.#set({ file: null, attempt: null, notice: this.#keptNotice() });
   }
 
   async choose(bytes, name, { track = null } = {}) {
@@ -453,7 +454,9 @@ export class Updater {
     const file = { name, version: versionText(image.version), track, bytes: bytes.length, key: image.key, sha: hex(sha.subarray(0, 8)), ...image.imu };
     this.#key = image.key;
     this.#product = image.product;
-    this.#set({ file, attempt: null, notice: this.#needsFull(file) ? { key: 'needs_full' } : null });
+    const needsFull = this.#needsFull(file);
+    if (needsFull && this.#state.notice?.during) this.#stashedNotice = this.#state.notice;
+    this.#set({ file, attempt: null, notice: needsFull ? { key: 'needs_full' } : this.#keptNotice() });
   }
 
   async install() {
@@ -508,7 +511,7 @@ export class Updater {
     const tried = `${channel}@${at}`;
     if (this.#channelTried === tried) return;
     this.#channelTried = tried;
-    this.#set({ phase: 'asking', task: 'channel', asked });
+    this.#set({ phase: 'asking', task: 'channel', asked, notice: this.#keptNotice() });
     return this.#send(asked);
   }
 
@@ -618,6 +621,12 @@ export class Updater {
   #needsFull({ full, pin }) {
     const { image } = this.#state;
     return full === false && Boolean(image) && fullImageNeeded(image.imu, pin);
+  }
+
+  #keptNotice() {
+    if (this.#state.notice?.during) return this.#state.notice;
+    if (this.#state.notice?.key === 'needs_full' && this.#stashedNotice) return this.#stashedNotice;
+    return null;
   }
 
   async #send(command) {
@@ -902,6 +911,7 @@ export class Updater {
     this.#identityPending = false;
     this.#reading = null;
     this.#passphrase = null;
+    this.#stashedNotice = null;
     for (const { finish } of this.#waiting) finish();
     this.#waiting.clear();
     this.#smp.close(new LinkLost());
@@ -920,6 +930,7 @@ export class Updater {
   }
 
   #set(patch) {
+    if ('notice' in patch && patch.notice?.key !== 'needs_full') this.#stashedNotice = null;
     if ('phase' in patch && this.#state.phase === 'uploading' && patch.phase !== 'uploading') this.#uploadRun++;
     const state = { ...this.#state, ...patch };
     this.#state = { ...state, advice: adviceOf(state), upgrade: upgradeOf(state), settling: settlingOf(state), motionSensorWithoutFirmware: motionSensorWithoutFirmwareOf(state) };

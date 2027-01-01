@@ -884,6 +884,7 @@ inline constexpr Key kObservationKeys[] = {
     {"callsign", 23, Type::Text, nullptr, 0, false, nullptr},
     {"callsign_heard_s", 24, Type::Unsigned, nullptr, 0, false, nullptr},
     {"rssi_dbm", 25, Type::Integer, nullptr, 0, false, nullptr},
+    {"address_mapping_table", 26, Type::Unsigned, nullptr, 0, false, nullptr},
 };
 
 inline constexpr Key kHealthKeys[] = {
@@ -916,6 +917,11 @@ inline constexpr Key kHealthKeys[] = {
     {"track_c9", 30, Type::Unsigned, nullptr, 0, false, nullptr},
     {"charged", 31, Type::Boolean, nullptr, 0, false, nullptr},
     {"power_off", 32, Type::Boolean, nullptr, 0, false, nullptr},
+    {"utc_s", 33, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"altitude_msl_m", 34, Type::Integer, nullptr, 0, false, nullptr},
+    {"hdop_e2", 35, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"vdop_e2", 36, Type::Unsigned, nullptr, 0, false, nullptr},
+    {"flight_state", 37, Type::Enum, &kFlight, 0, false, nullptr},
 };
 
 inline constexpr Key kPeerClaimKeys[] = {
@@ -1098,8 +1104,8 @@ inline constexpr Frame kFrames[] = {
     {"chunk", 23, events::Endpoint::Log, Sender::Unit, kChunkKeys, 6},
     {"gnss_cold_start", 24, events::Endpoint::Config, Sender::Host, kGnssColdStartKeys, 1},
     {"ownship", 25, events::Endpoint::Config, Sender::Host, kOwnshipKeys, 5},
-    {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 26},
-    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 29},
+    {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 27},
+    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 34},
     {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 19},
     {"capture", 29, events::Endpoint::Config, Sender::Host, kCaptureKeys, 2},
     {"browser_challenge", 30, events::Endpoint::Config, Sender::Both, kBrowserChallengeKeys, 2},

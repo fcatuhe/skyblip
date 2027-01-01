@@ -84,6 +84,22 @@ class Briefing::ActivationTest < ApplicationSystemTestCase
     end
   end
 
+  test "switching to USB after a Bluetooth activation failure on /briefing/activate starts activation over USB" do
+    in_chrome_on "macOS"
+    in_range a_new_go(mtu: 23, usbLink: true)
+    plugged_in_skyblip a_new_go(usbLink: true)
+    with_installers do
+      visit "/briefing/activate"
+      click_button "Connect"
+      assert_selector ".unit-message", text: "Bluetooth link cannot carry"
+      assert_button "Connect with a USB cable"
+
+      click_button "Connect with a USB cable"
+      assert_text "Name your aircraft. Other pilots see its callsign and type."
+      assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
+    end
+  end
+
   test "the old French activation address leads to Setup" do
     with_installers do
       visit "/fr/activer"

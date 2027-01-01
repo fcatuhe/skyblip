@@ -29,6 +29,7 @@ const std::map<std::string, int64_t> kNarrowerThanTheirType = {
     {"observation.adsb_version", 7},
     {"observation.gva", 3},
     {"observation.rssi_dbm", std::numeric_limits<int8_t>::min()},
+    {"observation.address_mapping_table", 63},
     {"health.protocol_version", 2},
     {"health.own_transponder", 0xFFFFFF},
     {"health.own_transponder_category", 17},
@@ -40,6 +41,9 @@ const std::map<std::string, int64_t> kNarrowerThanTheirType = {
     {"health.altitude_m", std::numeric_limits<int16_t>::min()},
     {"health.speed_q", std::numeric_limits<uint16_t>::max()},
     {"health.track_c9", 511},
+    {"health.altitude_msl_m", std::numeric_limits<int16_t>::min()},
+    {"health.hdop_e2", std::numeric_limits<uint16_t>::max()},
+    {"health.vdop_e2", std::numeric_limits<uint16_t>::max()},
     {"peer_claim.into_ms", 999},
     {"peer_claim.latitude_1e7", -900000000},
     {"peer_claim.longitude_1e7", -1800000000},
@@ -54,13 +58,15 @@ const std::map<std::string, std::string> kWidestText = {
 
 const std::map<std::string, std::string> kPeerFramesAtTheirWidest = {
     {"observation",
-     "b81a00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
+     "b81b00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
      "ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff10"
-     "02113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f"},
+     "02113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f181a183"
+     "f"},
     {"health",
-     "b81d00181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
+     "b82200181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
      "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
-     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f5"},
+     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f518211affffffff1822"
+     "397fff182319ffff182419ffff182502"},
     {"peer_claim",
      "b300181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff"
      "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f518181903e8"},
@@ -155,11 +161,11 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("link registry: a Go reads whole the widest observation inside its ranges, 128 bytes") {
+TEST_CASE("link registry: a Go reads whole the widest observation inside its ranges, 132 bytes") {
     for (const names::Frame& frame : names::kFrames) {
         if (std::string(frame.command) != "observation") continue;
         const std::vector<uint8_t> bytes = at_its_widest(frame, kWidestAGoReads);
-        CHECK(bytes.size() == 128);
+        CHECK(bytes.size() == 132);
         const Result<comms::PeerObservation> read =
             comms::read_observation(ConstByteSpan(bytes.data(), bytes.size()));
         REQUIRE(read.ok());
@@ -184,7 +190,7 @@ TEST_CASE("link registry: a Go reads whole the widest observation inside its ran
     }
 }
 
-TEST_CASE("link registry: a pairing needs 130 bytes, the observation at its widest") {
+TEST_CASE("link registry: a pairing needs 154 bytes, health at its widest") {
     size_t widest = 0;
     std::string widest_command;
     for (const names::Frame& frame : names::kFrames) {
@@ -196,7 +202,7 @@ TEST_CASE("link registry: a pairing needs 130 bytes, the observation at its wide
         widest = bytes;
         widest_command = frame.command;
     }
-    CHECK(widest == 130);
+    CHECK(widest == 154);
     CHECK(widest == comms::kPeerPayloadFloorBytes);
-    CHECK(widest_command == "observation");
+    CHECK(widest_command == "health");
 }

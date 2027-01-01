@@ -20,11 +20,14 @@ Bravo tracking(uint32_t at_ms = 1000) {
     return bravo;
 }
 
-bool only_df17_read() {
-    adsb::Squitter frame = adsb::operational_status(kAddress, kNoCapability, 2, 1);
-    frame.bytes[0] = static_cast<uint8_t>(18 << 3);
-    Message message;
-    return receive_sealed(frame, message) == wire::Status::Unsupported;
+bool non_adsb_df18_refused() {
+    for (uint8_t cf = 2; cf < 8; cf++) {
+        adsb::Squitter frame =
+            adsb::non_transponder(adsb::operational_status(kAddress, kNoCapability, 2, 1), cf);
+        Message message;
+        if (receive_sealed(frame, message) != wire::Status::Unsupported) return false;
+    }
+    return true;
 }
 
 adsb::Squitter air_velocity(int32_t east_kt, int32_t north_kt, int32_t climb_fpm, bool barometric) {
@@ -87,10 +90,28 @@ TEST_CASE("DO-260B 2.2.8.1.2: the participant address is the AA field") {
     CHECK(bravo.heard.address == other);
 }
 
-TEST_CASE("DO-260B 2.2.8.1.3: every Track is from DF17, whose AA is an ICAO address") {
-    CHECK(only_df17_read());
-    Bravo bravo = tracking();
-    CHECK(bravo.heard.address == kAddress);
+TEST_CASE(
+    "DO-260B 2.2.8.1.3: DF17 and DF18 CF 0 qualify the address as ICAO, DF18 CF 1 as non-ICAO") {
+    CHECK(non_adsb_df18_refused());
+    Bravo df17 = tracking();
+    CHECK(df17.heard.address == kAddress);
+    CHECK(df17.heard.address_qualifier == AddressQualifier::Icao);
+
+    Bravo cf0;
+    REQUIRE(cf0.hear(
+        adsb::non_transponder(
+            adsb::airborne_position(kAddress, kNoCapability, kLatitude, kLongitude, false, 3000),
+            0),
+        0));
+    CHECK(cf0.heard.address_qualifier == AddressQualifier::Icao);
+
+    Bravo cf1;
+    REQUIRE(cf1.hear(
+        adsb::non_transponder(
+            adsb::airborne_position(kAddress, kNoCapability, kLatitude, kLongitude, false, 3000),
+            1),
+        0));
+    CHECK(cf1.heard.address_qualifier == AddressQualifier::NonIcao);
 }
 
 TEST_CASE("DO-260B 2.2.8.1.4: position and velocity each keep the instant they were true" *
@@ -282,11 +303,23 @@ TEST_CASE("DO-260B 2.2.8.2.2: the mode status names the AA field's address") {
     CHECK(bravo.heard.address == 0x3C6586);
 }
 
-TEST_CASE("DO-260B 2.2.8.2.3: the mode status address is ICAO, as every DF17 AA is") {
-    CHECK(only_df17_read());
-    Bravo bravo;
-    REQUIRE(bravo.hear(adsb::operational_status(kAddress, kNoCapability, 2, 1), 0));
-    CHECK(bravo.heard.address == kAddress);
+TEST_CASE(
+    "DO-260B 2.2.8.2.3: mode status qualifies DF17 and DF18 CF 0 as ICAO and DF18 CF 1 as "
+    "non-ICAO") {
+    CHECK(non_adsb_df18_refused());
+    Bravo df17;
+    REQUIRE(df17.hear(adsb::operational_status(kAddress, kNoCapability, 2, 1), 0));
+    CHECK(df17.heard.address_qualifier == AddressQualifier::Icao);
+
+    Bravo cf0;
+    REQUIRE(cf0.hear(
+        adsb::non_transponder(adsb::operational_status(kAddress, kNoCapability, 2, 1), 0), 0));
+    CHECK(cf0.heard.address_qualifier == AddressQualifier::Icao);
+
+    Bravo cf1;
+    REQUIRE(cf1.hear(
+        adsb::non_transponder(adsb::operational_status(kAddress, kNoCapability, 2, 1), 1), 0));
+    CHECK(cf1.heard.address_qualifier == AddressQualifier::NonIcao);
 }
 
 TEST_CASE("DO-260B 2.2.8.2.4: a mode status update keeps the instant of the message that made it") {

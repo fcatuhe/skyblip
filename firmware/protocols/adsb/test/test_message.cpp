@@ -350,3 +350,35 @@ TEST_CASE("adsb: a refused frame Bravo printed fails its parity and reads KLM102
     REQUIRE(heard.status == Status::Ok);
     CHECK(std::strcmp(heard.message.identification.callsign, "KLM1023") == 0);
 }
+
+TEST_CASE("adsb: DF18 CF 0 and 1 decode ADS-B messages, while CF 2 to 7 are unsupported" *
+          doctest::test_suite("main")) {
+    for (uint8_t cf : {0, 1}) {
+        const Frame id = non_transponder(identification(0x40621D, 0, 4, 1, "GABCD"), cf);
+        const Heard heard_id = hear_sealed(id);
+        REQUIRE(heard_id.status == Status::Ok);
+        CHECK(heard_id.message.downlink_format == 18);
+        CHECK(heard_id.message.control_field == cf);
+        CHECK(heard_id.message.capability == 0);
+        CHECK(heard_id.message.address == 0x40621D);
+        CHECK(heard_id.message.address_verified);
+        CHECK(heard_id.message.address_qualifier ==
+              (cf == 1 ? AddressQualifier::NonIcao : AddressQualifier::Icao));
+        CHECK(heard_id.message.kind == Kind::Identification);
+        CHECK(std::strcmp(heard_id.message.identification.callsign, "GABCD") == 0);
+
+        Frame pos = non_transponder(airborne_position(0x40621D, 0, 52.2, 0.1, false, 2500), cf);
+        const Heard heard_pos = hear_sealed(pos);
+        REQUIRE(heard_pos.status == Status::Ok);
+        CHECK(heard_pos.message.kind == Kind::AirbornePosition);
+        CHECK(heard_pos.message.airborne_position.pressure_altitude_ft == 2500);
+
+        seal(pos.bytes);
+        pos.bytes[7] ^= 0x01;
+        CHECK(hear_frame(pos.bytes).status == Status::Crc);
+    }
+    for (uint8_t cf = 2; cf < 8; cf++) {
+        const Frame other = non_transponder(identification(0x40621D, 0, 4, 1, "GABCD"), cf);
+        CHECK(hear_sealed(other).status == Status::Unsupported);
+    }
+}

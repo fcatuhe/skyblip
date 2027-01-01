@@ -47,7 +47,9 @@ void speed_of(const adsb::Motion& motion, model::AircraftObservation& out) {
 void observation_of(const adsb::Track& track, model::AircraftObservation& out) {
     out = model::AircraftObservation{};
     out.address = track.address;
-    out.address_mapping_table = adsl::kAddressTableIcao;
+    out.address_mapping_table = track.address_qualifier == adsb::AddressQualifier::NonIcao
+                                    ? adsl::kAddressTableRandom
+                                    : adsl::kAddressTableIcao;
     out.source = model::Source::Adsb;
     out.aircraft_category = track.identified ? adsb_emitter_to_adsl_category(
                                                    track.emitter_type_code, track.emitter_category)

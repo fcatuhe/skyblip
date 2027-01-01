@@ -9,17 +9,6 @@ const WORKING = new Set(["asking", "confirming", "uploading", "installing", "reb
 export default class extends DeviceController {
   static targets = ["panel", "runs", "track", "bootloader", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
 
-  connect() {
-    this.framed = () => this.render()
-    this.element.addEventListener("turbo:frame-load", this.framed)
-    super.connect()
-  }
-
-  disconnect() {
-    this.element.removeEventListener("turbo:frame-load", this.framed)
-    super.disconnect()
-  }
-
   choose(event) {
     this.unit?.chooseChannel(event.target.value)
   }

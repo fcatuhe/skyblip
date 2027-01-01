@@ -287,3 +287,22 @@ TEST_CASE("bravo level: an own fix older than 3 s places nothing either") {
     REQUIRE(levels.size() == 3);
     CHECK_FALSE(levels[2].placed);
 }
+
+TEST_CASE("bravo level: a DF18 CF 1 frame does not borrow an ICAO transponder emitter category") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    hear(rig, adsb_air(adsb::identification(kPlaced, 5, 4, 3, "AFR123")));
+    hear(rig, adsb_air(adsb::non_transponder(
+                  adsb::airborne_position(kPlaced, 0, kFixLatitude1e7 / 1e7 + 0.02,
+                                          kFixLongitude1e7 / 1e7, false, 1800),
+                  1)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 2);
+    CHECK(levels[0].downlink_format == 17);
+    CHECK(levels[0].emitter == ((4 << 3) | 3));
+    CHECK(levels[1].downlink_format == 18);
+    CHECK(levels[1].emitter == 0);
+}

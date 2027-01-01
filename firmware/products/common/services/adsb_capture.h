@@ -28,6 +28,7 @@ class AdsbCapture {
     struct Recorded {
         uint32_t address{0};
         uint32_t at_ms{0};
+        uint8_t address_mapping_table{0};
     };
 
     runtime::Context& context_;
@@ -40,7 +41,7 @@ class AdsbCapture {
 
     bool affordable(uint32_t now_ms) const;
     void spend(uint32_t now_ms);
-    Recorded* find(uint32_t address);
+    Recorded* find(uint8_t address_mapping_table, uint32_t address);
     Recorded* vacancy(uint32_t now_ms);
 };
 

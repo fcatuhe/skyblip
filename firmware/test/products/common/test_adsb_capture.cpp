@@ -9,6 +9,7 @@
 #include "hardware/platform/host/random.h"
 #include "ports/null.h"
 #include "products/common/services/adsb_capture.h"
+#include "protocols/adsl/packet.h"
 #include "test/support/adsb_frames.h"
 #include "test/support/adsb_receiver.h"
 #include "test/support/diagnostics_corpus.h"
@@ -67,6 +68,20 @@ TEST_CASE("adsb capture: one record per aircraft each span a GNSS-baro differenc
         capture.record(heard(0x3C4D5E, 10999), 1000 + common::AdsbCapture::kRecordPeriodMs - 1));
     CHECK(capture.record(heard(0x3C4D5E, 11000), 1000 + common::AdsbCapture::kRecordPeriodMs));
     CHECK(bench.recorder.queued() == 3);
+}
+
+TEST_CASE("adsb capture: ICAO and non-ICAO targets sharing an address pace independently") {
+    Bench bench;
+    common::AdsbCapture& capture = bench.writer.capture;
+    model::AircraftObservation icao = heard(0x3C4D5E, 1000);
+    icao.address_mapping_table = adsl::kAddressTableIcao;
+    model::AircraftObservation non_icao = heard(0x3C4D5E, 1100);
+    non_icao.address_mapping_table = adsl::kAddressTableRandom;
+
+    CHECK(capture.record(icao, 1000));
+    CHECK(capture.record(non_icao, 1100));
+    CHECK_FALSE(capture.record(non_icao, 1200));
+    CHECK(bench.recorder.queued() == 2);
 }
 
 TEST_CASE("adsb capture: nothing is recorded while disarmed, nor for a target ADS-B did not send") {

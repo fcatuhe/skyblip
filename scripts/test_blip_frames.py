@@ -57,10 +57,12 @@ PEER_FRAMES_AT_THEIR_WIDEST = (
       "speed_age_ms": WIDEST_INTEGER, "climb_e8": -32768, "climb_source": "barometric",
       "climb_age_ms": WIDEST_INTEGER, "flight_state": "airborne",
       "flight_state_age_ms": WIDEST_INTEGER, "aircraft_category": 17, "adsb_version": 7, "gva": 3,
-      "callsign": "ABCD1234", "callsign_heard_s": WIDEST_UNSIGNED, "rssi_dbm": -128},
-     "b81a00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
+      "callsign": "ABCD1234", "callsign_heard_s": WIDEST_UNSIGNED, "rssi_dbm": -128,
+      "address_mapping_table": 63},
+     "b81b00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
      "ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff"
-     "1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f"),
+     "1002113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f"
+     "181a183f"),
     ({"command": "health", "protocol_version": 2, "boot_epoch": WIDEST_UNSIGNED, "listening": True,
       "utc_valid": True, "last_sequence": WIDEST_UNSIGNED, "aircraft_address_set": True,
       "export_reference": "own", "paired": True,
@@ -70,10 +72,12 @@ PEER_FRAMES_AT_THEIR_WIDEST = (
       "dismissed_announcement": WIDEST_UNSIGNED, "gnss_stage": "fixed", "satellites": 255,
       "utc_source": "go", "latitude_1e7": -900000000, "longitude_1e7": -1800000000,
       "position_age_ms": 65535, "altitude_m": -32768, "speed_q": 65535, "track_c9": 511,
-      "charged": True, "power_off": True},
-     "b81d00181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
+      "charged": True, "power_off": True, "utc_s": WIDEST_UNSIGNED, "altitude_msl_m": -32768,
+      "hdop_e2": 65535, "vdop_e2": 65535, "flight_state": "airborne"},
+     "b82200181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
      "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
-     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f5"),
+     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f518211affffffff1822"
+     "397fff182319ffff182419ffff182502"),
     ({"command": "peer_claim", "boot_epoch": WIDEST_UNSIGNED, "at_s": WIDEST_UNSIGNED,
       "into_ms": 999, "latitude_1e7": -900000000, "longitude_1e7": -1800000000,
       "position_age_ms": WIDEST_UNSIGNED, "altitude_hae_mm": WIDEST_INTEGER,

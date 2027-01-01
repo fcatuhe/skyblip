@@ -84,3 +84,13 @@ export function factsOf(unit, betas = []) {
   if (phase === "connecting") return [say("words.connecting")]
   return [say("words.not_connected"), seen(unit.record)]
 }
+
+export function renderFacts(target, unit, state, betas, fallback) {
+  const facts = unit ? factsOf(unit, betas) : [say(fallback)]
+  const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
+  target.replaceChildren(...facts.flatMap((fact, index) => {
+    const item = Object.assign(document.createElement("span"), { textContent: fact })
+    if (fact === airborne) item.className = "is-airborne"
+    return index === 0 ? [item] : [" · ", item]
+  }))
+}

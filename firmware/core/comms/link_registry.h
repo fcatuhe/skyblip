@@ -538,6 +538,7 @@ enum : uint32_t {
     kCallsign = 23,
     kCallsignHeardS = 24,
     kRssiDbm = 25,
+    kAddressMappingTable = 26,
 };
 }
 
@@ -571,6 +572,11 @@ enum : uint32_t {
     kTrackC9 = 30,
     kCharged = 31,
     kPowerOff = 32,
+    kUtcS = 33,
+    kAltitudeMslM = 34,
+    kHdopE2 = 35,
+    kVdopE2 = 36,
+    kFlightState = 37,
 };
 }
 

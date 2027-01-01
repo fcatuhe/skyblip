@@ -328,6 +328,8 @@ int write_observation(const model::AircraftObservation& observation, const Obser
             writer.add_unsigned(key::kCallsignHeardS, frame.callsign_heard_s);
     }
     if (observation.rssi_valid) writer.add_integer(key::kRssiDbm, observation.rssi_dbm);
+    if (observation.address_mapping_table != adsl::kAddressTableIcao)
+        writer.add_unsigned(key::kAddressMappingTable, observation.address_mapping_table);
     return writer.finish();
 }
 
@@ -364,7 +366,13 @@ Result<PeerObservation> read_observation(ConstByteSpan frame) {
 
     model::AircraftObservation& observation = out.observation;
     observation.address = address.value();
-    observation.address_mapping_table = adsl::kAddressTableIcao;
+    uint32_t address_mapping_table = adsl::kAddressTableIcao;
+    bool address_mapping_table_present = false;
+    if (!take(reader.read_unsigned(link::observation_key::kAddressMappingTable),
+              address_mapping_table, address_mapping_table_present) ||
+        address_mapping_table > adsl::kAddressTableManufacturerLast)
+        return Status::Invalid;
+    observation.address_mapping_table = static_cast<uint8_t>(address_mapping_table);
     observation.source = model::Source::Adsb;
     int32_t rssi_dbm = 0;
     if (!take(reader.read_integer(link::observation_key::kRssiDbm), rssi_dbm,

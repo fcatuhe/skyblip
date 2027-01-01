@@ -16,14 +16,7 @@ export default class extends DeviceController {
   connect() {
     this.run = 0
     this.look = 0
-    this.started = false
-    this.watched = false
-    this.reached = null
-    this.reference = false
-    this.drives = UNCOUNTED_DRIVES
-    this.sending = null
-    this.scrolledToMissing = false
-    this.#forgetCapture()
+    this.#resetRun(false)
     this.storage = localStorageOrNull("it will not keep a screen test's answers across a reload")
     super.connect()
   }
@@ -36,7 +29,13 @@ export default class extends DeviceController {
   start() {
     this.run++
     this.panelTarget.reset()
-    this.started = true
+    this.#resetRun(true)
+    this.storage?.setItem(this.#storageKey, JSON.stringify({ session: null }))
+    this.unit.updater.orderCapture("screen")
+  }
+
+  #resetRun(started) {
+    this.started = started
     this.watched = false
     this.reached = null
     this.reference = false
@@ -44,8 +43,6 @@ export default class extends DeviceController {
     this.sending = null
     this.scrolledToMissing = false
     this.#forgetCapture()
-    this.storage?.setItem(this.#storageKey, JSON.stringify({ session: null }))
-    this.unit.updater.orderCapture("screen")
   }
 
   stop() {
