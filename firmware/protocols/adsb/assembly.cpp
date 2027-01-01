@@ -16,6 +16,7 @@ using wire::wrapped_longitude_1e7;
 
 namespace {
 
+constexpr uint8_t kExtendedSquitter = 17;
 constexpr uint8_t kGroundCapability = 4;
 constexpr uint8_t kAirborneCapability = 5;
 constexpr int32_t kUnknownRangeM = INT32_MAX;
@@ -78,7 +79,9 @@ int32_t state_code(AirGround state) { return static_cast<int32_t>(state); }
 
 bool Assembly::fold(const Message& message, uint32_t at_ms, const Receipt& received,
                     const Reference& reference, Track& out) {
-    if (own_address_ != 0 && message.address == own_address_) return false;
+    if (own_address_ != 0 && message.address_qualifier == AddressQualifier::Icao &&
+        message.address == own_address_)
+        return false;
     if (message.kind == Kind::AllCall || message.kind == Kind::Reply) return false;
     Aircraft* aircraft = admit(message, at_ms, reference);
     if (aircraft == nullptr) return false;
@@ -138,10 +141,12 @@ bool Assembly::fold(const Message& message, uint32_t at_ms, const Receipt& recei
     const bool says_where = message.kind == Kind::SurfacePosition ||
                             message.kind == Kind::AirbornePosition ||
                             message.kind == Kind::Velocity;
-    if (!says_where && message.capability == kGroundCapability)
-        aircraft->air_ground = {state_code(AirGround::Ground), at_ms};
-    if (!says_where && message.capability == kAirborneCapability)
-        aircraft->air_ground = {state_code(AirGround::Airborne), at_ms};
+    if (!says_where && message.downlink_format == kExtendedSquitter) {
+        if (message.capability == kGroundCapability)
+            aircraft->air_ground = {state_code(AirGround::Ground), at_ms};
+        if (message.capability == kAirborneCapability)
+            aircraft->air_ground = {state_code(AirGround::Airborne), at_ms};
+    }
     observe(*aircraft, out);
     return true;
 }
@@ -162,23 +167,27 @@ int Assembly::count() const {
     return used;
 }
 
-bool Assembly::holds(uint32_t address) const {
-    return std::any_of(aircraft_.begin(), aircraft_.end(), [address](const Aircraft& aircraft) {
-        return aircraft.used && aircraft.address == address;
-    });
+bool Assembly::holds(uint32_t address, AddressQualifier qualifier) const {
+    return std::any_of(aircraft_.begin(), aircraft_.end(),
+                       [address, qualifier](const Aircraft& aircraft) {
+                           return aircraft.used && aircraft.address == address &&
+                                  aircraft.address_qualifier == qualifier;
+                       });
 }
 
 Assembly::Aircraft* Assembly::admit(const Message& message, uint32_t at_ms,
                                     const Reference& reference) {
     for (Aircraft& aircraft : aircraft_) {
-        if (!aircraft.used || aircraft.address != message.address) continue;
+        if (!aircraft.used || aircraft.address != message.address ||
+            aircraft.address_qualifier != message.address_qualifier)
+            continue;
         if (since_ms(at_ms, aircraft.heard_at_ms) > kAdsbAircraftForgetMs)
-            arrive(aircraft, message.address, at_ms);
+            arrive(aircraft, message.address, message.address_qualifier, at_ms);
         return &aircraft;
     }
     for (Aircraft& aircraft : aircraft_) {
         if (aircraft.used) continue;
-        arrive(aircraft, message.address, at_ms);
+        arrive(aircraft, message.address, message.address_qualifier, at_ms);
         return &aircraft;
     }
 
@@ -207,7 +216,7 @@ Assembly::Aircraft* Assembly::admit(const Message& message, uint32_t at_ms,
         return nullptr;
     }
     if (!least.forgotten) evictions_++;
-    arrive(*victim, message.address, at_ms);
+    arrive(*victim, message.address, message.address_qualifier, at_ms);
     return victim;
 }
 
@@ -310,6 +319,7 @@ void Assembly::fold_surface_motion(Aircraft& aircraft, const SurfacePosition& su
 void Assembly::observe(const Aircraft& aircraft, Track& out) {
     out = Track{};
     out.address = aircraft.address;
+    out.address_qualifier = aircraft.address_qualifier;
     out.identified = aircraft.identified;
     out.emitter_type_code = aircraft.emitter_type_code;
     out.emitter_category = aircraft.emitter_category;
@@ -382,9 +392,11 @@ bool Assembly::pairs(const CprHalf& newest, const CprHalf& other) {
                pair_max_age_ms(newest.format, newest.slow && other.slow);
 }
 
-void Assembly::arrive(Aircraft& aircraft, uint32_t address, uint32_t at_ms) {
+void Assembly::arrive(Aircraft& aircraft, uint32_t address, AddressQualifier qualifier,
+                      uint32_t at_ms) {
     aircraft = Aircraft{};
     aircraft.address = address;
+    aircraft.address_qualifier = qualifier;
     aircraft.heard_at_ms = at_ms;
     aircraft.used = true;
 }

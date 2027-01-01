@@ -252,3 +252,16 @@ TEST_CASE("bravo fold: a target forwarded past its lease is not admitted into th
     CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, farthest) >= 0);
     CHECK(flight.state().traffic.find(adsl::kAddressTableIcao, kTarget) < 0);
 }
+
+TEST_CASE("bravo fold: a positionless non-ICAO observation does not enter bearingless traffic") {
+    Flight flight;
+    flight.fly(3);
+    flight.go().product.bus().peer_rx.push(
+        peer_frame("{\"command\":\"observation\",\"boot_epoch\":1,\"sequence\":0,\"address\":" +
+                   std::to_string(kTarget) + ",\"at_s\":" + std::to_string(utc_of(2)) +
+                   ",\"pressure_altitude_ft\":2500,\"pressure_altitude_age_ms\":0,"
+                   "\"address_mapping_table\":" +
+                   std::to_string(adsl::kAddressTableRandom) + "}"));
+    flight.tango.service().tick(flight.tango.now_ms);
+    CHECK(flight.state().bearingless.count() == 0);
+}

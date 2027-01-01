@@ -29,6 +29,7 @@ const std::map<std::string, int64_t> kNarrowerThanTheirType = {
     {"observation.adsb_version", 7},
     {"observation.gva", 3},
     {"observation.rssi_dbm", std::numeric_limits<int8_t>::min()},
+    {"observation.address_mapping_table", 63},
     {"health.protocol_version", 2},
     {"health.own_transponder", 0xFFFFFF},
     {"health.own_transponder_category", 17},
@@ -57,9 +58,10 @@ const std::map<std::string, std::string> kWidestText = {
 
 const std::map<std::string, std::string> kPeerFramesAtTheirWidest = {
     {"observation",
-     "b81a00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
+     "b81b00181a011a00ffffff021affffffff031affffffff041affffffff051903e7063a35a4e8ff073a6b49d1"
      "ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff10"
-     "02113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f"},
+     "02113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff1819387f181a183"
+     "f"},
     {"health",
      "b82200181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
      "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
@@ -159,11 +161,11 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("link registry: a Go reads whole the widest observation inside its ranges, 128 bytes") {
+TEST_CASE("link registry: a Go reads whole the widest observation inside its ranges, 132 bytes") {
     for (const names::Frame& frame : names::kFrames) {
         if (std::string(frame.command) != "observation") continue;
         const std::vector<uint8_t> bytes = at_its_widest(frame, kWidestAGoReads);
-        CHECK(bytes.size() == 128);
+        CHECK(bytes.size() == 132);
         const Result<comms::PeerObservation> read =
             comms::read_observation(ConstByteSpan(bytes.data(), bytes.size()));
         REQUIRE(read.ok());

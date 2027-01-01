@@ -1,6 +1,7 @@
 #include <cstring>
 
 #include "products/skyblip_go/services/bravo.h"
+#include "protocols/adsl/packet.h"
 
 namespace skyblip::go {
 
@@ -37,7 +38,8 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
     }
     folded_++;
     if (!observation.position_valid) {
-        if (observation.pressure_altitude_valid)
+        if (observation.address_mapping_table == adsl::kAddressTableIcao &&
+            observation.pressure_altitude_valid)
             context_.state.bearingless.update(observation.address, observation.pressure_altitude_ft,
                                               peer.at.at_s);
         log(BravoVerdict::Bearingless, &peer, now_ms);

@@ -11,6 +11,8 @@ namespace skyblip::adsb {
 namespace {
 
 constexpr uint8_t kExtendedSquitter = 17;
+constexpr uint8_t kNonTransponderSquitter = 18;
+constexpr uint8_t kControlFieldNonIcao = 1;
 constexpr uint8_t kAllCallReply = 11;
 constexpr uint8_t kShortAirAir = 0;
 constexpr uint8_t kAltitudeReply = 4;
@@ -220,9 +222,29 @@ wire::Status extended_squitter(const uint8_t* frame, Message& out) {
     if (wire::crc24_check(frame, kFrameBytes) != 0) return wire::Status::Crc;
     out.capability = static_cast<uint8_t>(bits(frame, 6, 8));
     out.address = bits(frame, 9, 32);
+    out.address_qualifier = AddressQualifier::Icao;
     out.address_verified = true;
     out.type_code = static_cast<uint8_t>(message_bits(frame, 1, 5));
     return parse(frame, out);
+}
+
+wire::Status non_transponder_squitter(const uint8_t* frame, Message& out) {
+    const uint8_t control_field = static_cast<uint8_t>(bits(frame, 6, 8));
+    if (control_field > kControlFieldNonIcao) return wire::Status::Unsupported;
+    if (wire::crc24_check(frame, kFrameBytes) != 0) return wire::Status::Crc;
+    out.control_field = control_field;
+    out.address_qualifier =
+        control_field == kControlFieldNonIcao ? AddressQualifier::NonIcao : AddressQualifier::Icao;
+    out.address = bits(frame, 9, 32);
+    out.address_verified = true;
+    out.type_code = static_cast<uint8_t>(message_bits(frame, 1, 5));
+    return parse(frame, out);
+}
+
+bool is_squitter(const uint8_t* frame) {
+    const uint32_t downlink_format = bits(frame, 1, 5);
+    return downlink_format == kExtendedSquitter || (downlink_format == kNonTransponderSquitter &&
+                                                    bits(frame, 6, 8) <= kControlFieldNonIcao);
 }
 
 wire::Status all_call(const uint8_t* frame, Message& out) {
@@ -308,6 +330,7 @@ wire::Status receive(const uint8_t* frame, size_t frame_bytes, Reception recepti
     out.downlink_format = static_cast<uint8_t>(bits(frame, 1, 5));
     switch (out.downlink_format) {
         case kExtendedSquitter: return extended_squitter(frame, out);
+        case kNonTransponderSquitter: return non_transponder_squitter(frame, out);
         case kAllCallReply: return all_call(frame, out);
         case kShortAirAir:
         case kAltitudeReply:
@@ -322,6 +345,10 @@ wire::Status receive(const uint8_t* frame, size_t frame_bytes, Reception recepti
 Screened screen(const uint8_t* frame) {
     switch (bits(frame, 1, 5)) {
         case kExtendedSquitter:
+            return wire::crc24_check(frame, kFrameBytes) == 0 ? Screened::Squitter
+                                                              : Screened::Parity;
+        case kNonTransponderSquitter:
+            if (bits(frame, 6, 8) > kControlFieldNonIcao) return Screened::Format;
             return wire::crc24_check(frame, kFrameBytes) == 0 ? Screened::Squitter
                                                               : Screened::Parity;
         case kAllCallReply:
@@ -339,11 +366,15 @@ Screened screen(const uint8_t* frame) {
 }
 
 uint8_t repair_bits(uint8_t* frame) {
-    if (bits(frame, 1, 5) != kExtendedSquitter) return 0;
+    if (!is_squitter(frame)) return 0;
     const uint32_t syndrome = wire::crc24_check(frame, kFrameBytes);
     if (syndrome == 0) return 0;
     if (const Syndrome* one = find_syndrome(syndrome)) {
         flip(frame, one->bit);
+        if (!is_squitter(frame)) {
+            flip(frame, one->bit);
+            return 0;
+        }
         return 1;
     }
     for (const Syndrome& first : kSyndromes) {
@@ -351,6 +382,11 @@ uint8_t repair_bits(uint8_t* frame) {
         if (second == nullptr) continue;
         flip(frame, first.bit);
         flip(frame, second->bit);
+        if (!is_squitter(frame)) {
+            flip(frame, second->bit);
+            flip(frame, first.bit);
+            continue;
+        }
         return 2;
     }
     return 0;

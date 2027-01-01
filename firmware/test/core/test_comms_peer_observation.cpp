@@ -31,6 +31,7 @@ Result<comms::PeerObservation> observation_of(const std::string& fields) {
 TEST_CASE("peer frames: an observation carries each valid field with its age, and nothing else") {
     model::AircraftObservation observation{};
     observation.address = 0x3C6586;
+    observation.address_mapping_table = adsl::kAddressTableIcao;
     observation.received = events::Stamp{1785628800, 250, true};
     observation.position_valid = true;
     observation.latitude_1e7 = 485000000;
@@ -208,4 +209,26 @@ TEST_CASE("peer frames: a position off the earth or a height no ADS-B field enco
     CHECK_FALSE(
         observation_of("\"at_s\":1,\"pressure_altitude_ft\":-1201,\"pressure_altitude_age_ms\":0")
             .ok());
+}
+
+TEST_CASE("peer frames: a non-ICAO observation carries its address mapping table and reads back") {
+    model::AircraftObservation observation{};
+    observation.address = 0xF12345;
+    observation.address_mapping_table = adsl::kAddressTableRandom;
+    observation.received = events::Stamp{1785628800, 0, false};
+    observation.altitude_valid = false;
+    observation.rssi_valid = false;
+    comms::ObservationFrame header{};
+    header.boot_epoch = 9;
+    header.sequence = 5;
+    uint8_t frame[comms::kPeerPayloadFloorBytes];
+    const int bytes = comms::write_observation(observation, header, frame, sizeof(frame));
+    REQUIRE(bytes > 0);
+    const Result<comms::PeerObservation> read =
+        comms::read_observation(ConstByteSpan(frame, static_cast<size_t>(bytes)));
+    REQUIRE(read.ok());
+    CHECK(read.value().observation.address == 0xF12345);
+    CHECK(read.value().observation.address_mapping_table == adsl::kAddressTableRandom);
+    CHECK(observation_of("\"at_s\":1,\"address_mapping_table\":63").ok());
+    CHECK_FALSE(observation_of("\"at_s\":1,\"address_mapping_table\":64").ok());
 }

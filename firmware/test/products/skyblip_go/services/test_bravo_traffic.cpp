@@ -416,3 +416,73 @@ TEST_CASE("bravo traffic: a lost Bravo stays lost when the uptime counter comes 
     flight.go().run(live_ms, live_ms + 500);
     CHECK(flight.state().bravo == comms::BravoState::LinkDown);
 }
+
+TEST_CASE(
+    "bravo traffic: a paired Bravo forwards DF18 CF 1 beside a same-address ICAO target to the "
+    "Go") {
+    constexpr uint32_t kOwnIcao = 0x400001;
+    constexpr uint32_t kShared = 0x4CA2B1;
+    PairedProducts pair;
+    pair.go.settings().flown().aircraft_address = kOwnIcao;
+    pair.pair();
+    pair.go.raise_link();
+    for (int second = 0; second < 3; second++) {
+        pair.bravo.push_fix();
+        pair.go.seconds(1, 0, kAltitudeMslM);
+        pair.bravo.utc_offset_s++;
+    }
+    REQUIRE(pair.go.state().bravo == comms::BravoState::Live);
+
+    const double base_lat = kFixLatitude1e7 / 1e7;
+    const double base_lon = kFixLongitude1e7 / 1e7;
+    pair.bravo.hear(adsb::identification(kShared, 5, 4, 1, "ICAO1"));
+    pair.bravo.hear(adsb::airborne_position(kShared, 5, base_lat + 0.01, base_lon, false, 2400));
+    pair.bravo.hear(adsb::airborne_position(kShared, 5, base_lat + 0.01, base_lon, true, 2400));
+
+    pair.bravo.hear(adsb::non_transponder(adsb::identification(kShared, 0, 4, 1, "PORT1"), 1));
+    pair.bravo.hear(adsb::non_transponder(
+        adsb::airborne_position(kShared, 0, base_lat + 0.02, base_lon, false, 2400), 1));
+    pair.bravo.hear(adsb::non_transponder(
+        adsb::airborne_position(kShared, 0, base_lat + 0.02, base_lon, true, 2400), 1));
+
+    pair.bravo.hear(adsb::non_transponder(adsb::identification(kOwnIcao, 0, 4, 1, "OWN1"), 1));
+    pair.bravo.hear(adsb::non_transponder(
+        adsb::airborne_position(kOwnIcao, 0, base_lat + 0.03, base_lon, false, 2400), 1));
+    pair.bravo.hear(adsb::non_transponder(
+        adsb::airborne_position(kOwnIcao, 0, base_lat + 0.03, base_lon, true, 2400), 1));
+
+    for (int second = 0; second < 3; second++) {
+        pair.bravo.push_fix();
+        pair.go.seconds(1, 0, kAltitudeMslM);
+        pair.bravo.utc_offset_s++;
+    }
+
+    const traffic::TrafficTable& traffic = pair.go.state().traffic;
+    const traffic::CallsignTable& callsigns = pair.go.state().callsigns;
+    CHECK(traffic.find(adsl::kAddressTableIcao, kShared) >= 0);
+    CHECK(traffic.find(adsl::kAddressTableRandom, kShared) >= 0);
+    CHECK(traffic.find(adsl::kAddressTableRandom, kOwnIcao) >= 0);
+    CHECK(traffic.find(adsl::kAddressTableIcao, kOwnIcao) < 0);
+    REQUIRE(callsigns.find(adsl::kAddressTableIcao, kShared) != nullptr);
+    REQUIRE(callsigns.find(adsl::kAddressTableRandom, kShared) != nullptr);
+    REQUIRE(callsigns.find(adsl::kAddressTableRandom, kOwnIcao) != nullptr);
+    CHECK(std::string(callsigns.find(adsl::kAddressTableIcao, kShared)) == "ICAO1");
+    CHECK(std::string(callsigns.find(adsl::kAddressTableRandom, kShared)) == "PORT1");
+    CHECK(std::string(callsigns.find(adsl::kAddressTableRandom, kOwnIcao)) == "OWN1");
+
+    std::string icao_pflaa;
+    std::string random_pflaa;
+    std::string own_random_pflaa;
+    for (const std::string& sentence : sentences(pair.go)) {
+        if (sentence.rfind("$PFLAA,", 0) != 0) continue;
+        if (sentence.find("4CA2B1!ICAO1") != std::string::npos) icao_pflaa = sentence;
+        if (sentence.find("4CA2B1!PORT1") != std::string::npos) random_pflaa = sentence;
+        if (sentence.find("400001!OWN1") != std::string::npos) own_random_pflaa = sentence;
+    }
+    REQUIRE_FALSE(icao_pflaa.empty());
+    CHECK(fields(icao_pflaa)[5] == "1");
+    REQUIRE_FALSE(random_pflaa.empty());
+    CHECK(fields(random_pflaa)[5] == "2");
+    REQUIRE_FALSE(own_random_pflaa.empty());
+    CHECK(fields(own_random_pflaa)[5] == "2");
+}

@@ -538,6 +538,7 @@ enum : uint32_t {
     kCallsign = 23,
     kCallsignHeardS = 24,
     kRssiDbm = 25,
+    kAddressMappingTable = 26,
 };
 }
 

@@ -1,0 +1,359 @@
+type Addr;
+
+const MAX_TIME: Int = 3;
+const FORGET_TICKS: Int = 2;
+const POS_MAX_TICKS: Int = 1;
+
+type Qual =
+    | Icao
+    | NonIcao
+
+type AirGround =
+    | Unknown
+    | Ground
+    | Airborne
+
+struct Slot {
+    used: Bool,
+    heard_at: Int,
+    pos_valid: Bool,
+    pos_at: Int,
+    air_ground: AirGround,
+    ag_at: Int,
+}
+
+struct State {
+    now: Int,
+    own: Option<Addr>,
+    icao: Map<Addr, Slot>,
+    non_icao: Map<Addr, Slot>,
+    held_icao: Map<Addr, Bool>,
+    held_non_icao: Map<Addr, Bool>,
+    count: Int,
+    last_folded: Bool,
+    last_qualifier: Option<Qual>,
+    last_position_valid: Bool,
+    last_air_ground: AirGround,
+    last_was_df18_id: Bool,
+    last_was_own_icao: Bool,
+}
+
+impl State {
+    fn empty_slot() -> Slot {
+        Slot {
+            used: false,
+            heard_at: 0,
+            pos_valid: false,
+            pos_at: 0,
+            air_ground: Unknown,
+            ag_at: 0,
+        }
+    }
+
+    fn expire_slot(slot: Slot, t: Int) -> Slot {
+        if !slot.used || (t - slot.heard_at > FORGET_TICKS) {
+            State::empty_slot()
+        } else {
+            let pos_ok = slot.pos_valid && (t - slot.pos_at <= POS_MAX_TICKS);
+            let ag_ok = slot.air_ground != Unknown && (t - slot.ag_at <= FORGET_TICKS);
+            Slot {
+                ..slot,
+                pos_valid: pos_ok,
+                pos_at: if pos_ok { slot.pos_at } else { 0 },
+                air_ground: if ag_ok { slot.air_ground } else { Unknown },
+                ag_at: if ag_ok { slot.ag_at } else { 0 },
+            }
+        }
+    }
+
+    fn holds_map(slots: Map<Addr, Slot>) -> Map<Addr, Bool> {
+        {a -> slots[a].used for a: Addr}
+    }
+
+    fn calc_count(icao: Map<Addr, Slot>, non_icao: Map<Addr, Slot>) -> Int {
+        {a for a: Addr if icao[a].used}.len() + {a for a: Addr if non_icao[a].used}.len()
+    }
+
+    action init() -> State {
+        let empty = {a -> State::empty_slot() for a: Addr};
+        let none_held = {a -> false for a: Addr};
+        State {
+            now: 0,
+            own: None,
+            icao: empty,
+            non_icao: empty,
+            held_icao: none_held,
+            held_non_icao: none_held,
+            count: 0,
+            last_folded: false,
+            last_qualifier: None,
+            last_position_valid: false,
+            last_air_ground: Unknown,
+            last_was_df18_id: false,
+            last_was_own_icao: false,
+        }
+    }
+
+    action tick(self) -> State {
+        require self.now < MAX_TIME;
+        let t = self.now + 1;
+        let next_icao = {a -> State::expire_slot(self.icao[a], t) for a: Addr};
+        let next_non = {a -> State::expire_slot(self.non_icao[a], t) for a: Addr};
+        State {
+            ..self,
+            now: t,
+            icao: next_icao,
+            non_icao: next_non,
+            held_icao: State::holds_map(next_icao),
+            held_non_icao: State::holds_map(next_non),
+            count: State::calc_count(next_icao, next_non),
+            last_folded: false,
+            last_qualifier: None,
+            last_position_valid: false,
+            last_air_ground: Unknown,
+            last_was_df18_id: false,
+            last_was_own_icao: false,
+        }
+    }
+
+    action set_own(self, addr: Addr) -> State {
+        State {
+            ..self,
+            own: Some(addr),
+            last_folded: false,
+            last_qualifier: None,
+            last_position_valid: false,
+            last_air_ground: Unknown,
+            last_was_df18_id: false,
+            last_was_own_icao: false,
+        }
+    }
+
+    action clear_own(self) -> State {
+        State {
+            ..self,
+            own: None,
+            last_folded: false,
+            last_qualifier: None,
+            last_position_valid: false,
+            last_air_ground: Unknown,
+            last_was_df18_id: false,
+            last_was_own_icao: false,
+        }
+    }
+
+    action fold_id_df17(self, addr: Addr, airborne_ca: Bool) -> State {
+        if self.own == Some(addr) {
+            State {
+                ..self,
+                last_folded: false,
+                last_qualifier: None,
+                last_position_valid: false,
+                last_air_ground: Unknown,
+                last_was_df18_id: false,
+                last_was_own_icao: true,
+            }
+        } else {
+            let cur = State::expire_slot(self.icao[addr], self.now);
+            let ag = if airborne_ca { Airborne } else { Ground };
+            let next_slot = Slot {
+                ..cur,
+                used: true,
+                heard_at: self.now,
+                air_ground: ag,
+                ag_at: self.now,
+            };
+            let next_icao = self.icao.update(addr, next_slot);
+            State {
+                ..self,
+                icao: next_icao,
+                held_icao: State::holds_map(next_icao),
+                count: State::calc_count(next_icao, self.non_icao),
+                last_folded: true,
+                last_qualifier: Some(Icao),
+                last_position_valid: next_slot.pos_valid,
+                last_air_ground: next_slot.air_ground,
+                last_was_df18_id: false,
+                last_was_own_icao: false,
+            }
+        }
+    }
+
+    action fold_id_df18(self, addr: Addr, non_icao: Bool) -> State {
+        if !non_icao && self.own == Some(addr) {
+            State {
+                ..self,
+                last_folded: false,
+                last_qualifier: None,
+                last_position_valid: false,
+                last_air_ground: Unknown,
+                last_was_df18_id: true,
+                last_was_own_icao: true,
+            }
+        } else if !non_icao {
+            let cur = State::expire_slot(self.icao[addr], self.now);
+            let next_slot = Slot {
+                ..cur,
+                used: true,
+                heard_at: self.now,
+            };
+            let next_icao = self.icao.update(addr, next_slot);
+            State {
+                ..self,
+                icao: next_icao,
+                held_icao: State::holds_map(next_icao),
+                count: State::calc_count(next_icao, self.non_icao),
+                last_folded: true,
+                last_qualifier: Some(Icao),
+                last_position_valid: next_slot.pos_valid,
+                last_air_ground: next_slot.air_ground,
+                last_was_df18_id: true,
+                last_was_own_icao: false,
+            }
+        } else {
+            let cur = State::expire_slot(self.non_icao[addr], self.now);
+            let next_slot = Slot {
+                ..cur,
+                used: true,
+                heard_at: self.now,
+            };
+            let next_non = self.non_icao.update(addr, next_slot);
+            State {
+                ..self,
+                non_icao: next_non,
+                held_non_icao: State::holds_map(next_non),
+                count: State::calc_count(self.icao, next_non),
+                last_folded: true,
+                last_qualifier: Some(NonIcao),
+                last_position_valid: next_slot.pos_valid,
+                last_air_ground: next_slot.air_ground,
+                last_was_df18_id: true,
+                last_was_own_icao: false,
+            }
+        }
+    }
+
+    action fold_pair(self, addr: Addr, non_icao: Bool) -> State {
+        if !non_icao && self.own == Some(addr) {
+            State {
+                ..self,
+                last_folded: false,
+                last_qualifier: None,
+                last_position_valid: false,
+                last_air_ground: Unknown,
+                last_was_df18_id: false,
+                last_was_own_icao: true,
+            }
+        } else if !non_icao {
+            let cur = State::expire_slot(self.icao[addr], self.now);
+            let next_slot = Slot {
+                ..cur,
+                used: true,
+                heard_at: self.now,
+                pos_valid: true,
+                pos_at: self.now,
+                air_ground: Airborne,
+                ag_at: self.now,
+            };
+            let next_icao = self.icao.update(addr, next_slot);
+            State {
+                ..self,
+                icao: next_icao,
+                held_icao: State::holds_map(next_icao),
+                count: State::calc_count(next_icao, self.non_icao),
+                last_folded: true,
+                last_qualifier: Some(Icao),
+                last_position_valid: true,
+                last_air_ground: Airborne,
+                last_was_df18_id: false,
+                last_was_own_icao: false,
+            }
+        } else {
+            let cur = State::expire_slot(self.non_icao[addr], self.now);
+            let next_slot = Slot {
+                ..cur,
+                used: true,
+                heard_at: self.now,
+                pos_valid: true,
+                pos_at: self.now,
+                air_ground: Airborne,
+                ag_at: self.now,
+            };
+            let next_non = self.non_icao.update(addr, next_slot);
+            State {
+                ..self,
+                non_icao: next_non,
+                held_non_icao: State::holds_map(next_non),
+                count: State::calc_count(self.icao, next_non),
+                last_folded: true,
+                last_qualifier: Some(NonIcao),
+                last_position_valid: true,
+                last_air_ground: Airborne,
+                last_was_df18_id: false,
+                last_was_own_icao: false,
+            }
+        }
+    }
+
+    action next(self) -> State {
+        any {
+            self.tick(),
+            self.clear_own(),
+            any a: Addr {
+                self.set_own(a),
+                self.fold_id_df17(a, false),
+                self.fold_id_df17(a, true),
+                self.fold_id_df18(a, false),
+                self.fold_id_df18(a, true),
+                self.fold_pair(a, false),
+                self.fold_pair(a, true),
+            },
+        }
+    }
+
+    fn count_matches_holds(self) -> Bool {
+        self.count == {a for a: Addr if self.held_icao[a]}.len() + {
+            a for a: Addr if self.held_non_icao[a]
+        }.len()
+    }
+
+    fn own_icao_never_folds(self) -> Bool {
+        self.last_was_own_icao ==> !self.last_folded
+    }
+
+    fn folded_has_qualifier(self) -> Bool {
+        self.last_folded == (self.last_qualifier != None)
+    }
+
+    fn qualifiers_never_cross(self, next: State) -> Bool {
+        (next.last_folded && next.last_qualifier == Some(Icao) ==> self.non_icao == next.non_icao)
+        && (next.last_folded && next.last_qualifier == Some(NonIcao) ==> self.icao == next.icao)
+    }
+}
+
+model two_addresses {
+    type Addr = {a1, a2};
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::count_matches_holds,
+        State::own_icao_never_folds,
+        State::folded_has_qualifier,
+    ];
+    step_properties = [State::qualifiers_never_cross,];
+    symmetry = [Addr];
+    deadlock = false;
+}
+
+test drive_adsb_assembly {
+    model = two_addresses;
+    mode = drive;
+    runtime = exec;
+    entry = "adsb_assembly_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}

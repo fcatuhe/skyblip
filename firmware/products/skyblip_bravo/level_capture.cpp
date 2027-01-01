@@ -23,10 +23,14 @@ bool LevelCapture::record(const events::AdsbFrame& frame, const adsb::Message& m
     level.rssi_avg_raw = frame.rssi_avg_raw;
     level.lqi_raw = frame.lqi_raw;
     level.frames_in_read = frame.frames_in_read;
-    level.emitter = transponders_.emitter(message.address);
+    level.emitter = message.address_qualifier == adsb::AddressQualifier::Icao
+                        ? transponders_.emitter(message.address)
+                        : 0;
     level.frame_repaired = frame.repaired;
     level.by_parity = message.kind == adsb::Kind::Reply;
-    level.own = aircraft_address != 0 && message.address == aircraft_address;
+    level.own = aircraft_address != 0 &&
+                message.address_qualifier == adsb::AddressQualifier::Icao &&
+                message.address == aircraft_address;
     place(message, own, static_cast<uint32_t>(frame.at_us / 1000), level);
     lift_from_reply(message, own, level);
     const bus::State& state = context_.state;
@@ -39,7 +43,10 @@ bool LevelCapture::record(const events::AdsbFrame& frame, const adsb::Message& m
 void LevelCapture::place(const adsb::Message& message, const model::Ownship& own, uint32_t heard_ms,
                          diagnostics::Level& out) const {
     const traffic::TrafficTable& table = context_.state.traffic;
-    const traffic::Target* target = table.at(table.find(adsl::kAddressTableIcao, message.address));
+    const uint8_t table_id = message.address_qualifier == adsb::AddressQualifier::NonIcao
+                                 ? adsl::kAddressTableRandom
+                                 : adsl::kAddressTableIcao;
+    const traffic::Target* target = table.at(table.find(table_id, message.address));
     if (target == nullptr || !target->used) return;
     const model::AircraftObservation& observation = target->observation;
     const int32_t age_ms = std::max(static_cast<int32_t>(heard_ms - observation.at_ms),

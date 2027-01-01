@@ -2735,6 +2735,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "rssi_dbm",
           "number": 25,
           "type": "integer"
+        },
+        {
+          "name": "address_mapping_table",
+          "number": 26,
+          "type": "unsigned"
         }
       ]
     },
