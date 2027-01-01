@@ -49,8 +49,8 @@ class PagesHelperTest < ActionView::TestCase
 
     links = Nokogiri::HTML5.fragment(open_outbound_links(html)).css("a")
 
-    assert_equal [ "_blank", "noopener" ], [ links[0]["target"], links[0]["rel"] ]
-    assert_equal [ "_blank", "noopener" ], [ links[1]["target"], links[1]["rel"] ]
+    assert_equal [ "_blank", nil ], [ links[0]["target"], links[0]["rel"] ]
+    assert_equal [ "_blank", nil ], [ links[1]["target"], links[1]["rel"] ]
     assert_equal [ "_blank", "sponsored" ], [ links[2]["target"], links[2]["rel"] ]
     links[3..].each do |link|
       assert_nil link["target"], link.to_html

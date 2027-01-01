@@ -24,6 +24,6 @@ module OwnshipsHelper
   end
 
   def ownship_source(source)
-    safe_join(source.split(%r{(https?://\S+?)(?=,\s|\s|\z)}).map { it.match?(%r{\Ahttps?://}) ? link_to(it, it, target: "_blank", rel: "noopener") : it })
+    safe_join(source.split(%r{(https?://\S+?)(?=,\s|\s|\z)}).map { it.match?(%r{\Ahttps?://}) ? link_to(it, it, target: "_blank") : it })
   end
 end

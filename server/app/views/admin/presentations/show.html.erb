@@ -1,7 +1,7 @@
 <header class="admin-header">
   <h1><%= @translation.title %></h1>
   <div class="admin-header-actions">
-    <%= link_to "Present", presentation_share_path(@translation), target: "_blank", rel: "noopener", class: "button button--primary button--small" %>
+    <%= link_to "Present", presentation_share_path(@translation), target: "_blank", class: "button button--primary button--small" %>
     <%= link_to "Edit slides", edit_admin_presentation_translation_path(@presentation, @translation.locale), class: "button button--small" %>
     <%= link_to "Deck CSS", edit_admin_presentation_path(@presentation), class: "button button--small" %>
     <%= button_to "Delete", admin_presentation_path(@presentation), method: :delete, class: "button button--danger button--small",

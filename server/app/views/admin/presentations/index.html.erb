@@ -32,7 +32,7 @@
             </td>
             <td class="admin-number" data-label="Slides"><%= primary.slides_count %></td>
             <td data-label="Share link">
-              <%= link_to "Open", presentation_share_path(primary), target: "_blank", rel: "noopener" %>
+              <%= link_to "Open", presentation_share_path(primary), target: "_blank" %>
               &middot;
               <%= link_to "Edit", edit_admin_presentation_translation_path(presentation, primary.locale) %>
             </td>

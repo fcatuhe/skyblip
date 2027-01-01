@@ -44,7 +44,7 @@ class OutboundLinksTest < ActionDispatch::IntegrationTest
 
     get briefing_device_firmware_path(device_slug: "go-00012a")
     assert_response :success
-    assert_select "a[data-firmware-target=release][target=_blank][rel=noopener]", 1
+    assert_select "a[data-firmware-target=release][target=_blank]:not([rel~=noopener])", 1
     assert_outbound_links_open_in_new_tab("/briefing/devices/go-00012a/firmware")
 
     get briefing_ownship_path(type: "light_aircraft")
@@ -70,8 +70,14 @@ class OutboundLinksTest < ActionDispatch::IntegrationTest
         next unless Content.outbound_url?(link["href"])
 
         assert_equal "_blank", link["target"], "#{path.relative_path_from(Rails.root)}: #{link.to_html}"
-        assert link["rel"].present?, "#{path.relative_path_from(Rails.root)}: #{link.to_html}"
+        assert_not_includes link["rel"].to_s.split, "noopener", "#{path.relative_path_from(Rails.root)}: #{link.to_html}"
       end
+    end
+  end
+
+  test "no view template, helper, or content page carries redundant rel noopener" do
+    Rails.root.glob("{app/views,content/pages}/**/*.html.erb").concat(Rails.root.glob("app/helpers/**/*.rb")).each do |path|
+      assert_no_match(/\bnoopener\b/, path.read, path.relative_path_from(Rails.root).to_s)
     end
   end
 end

@@ -74,8 +74,8 @@ module PublishedPageAssertions
     outbound = css_select("a[href]").select { Content.outbound_url?(it["href"]) }
     outbound.each do |link|
       assert_equal "_blank", link["target"], "#{context}: #{link.to_html}"
-      assert link["rel"].present?, "#{context}: #{link.to_html}"
-      assert_not_includes link["rel"].split, "opener", "#{context}: #{link.to_html}"
+      assert_not_includes link["rel"].to_s.split, "noopener", "#{context}: #{link.to_html}"
+      assert_not_includes link["rel"].to_s.split, "opener", "#{context}: #{link.to_html}"
     end
     outbound
   end

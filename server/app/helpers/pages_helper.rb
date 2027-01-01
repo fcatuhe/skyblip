@@ -175,7 +175,6 @@ module PagesHelper
       link = Nokogiri::HTML5.fragment("#{opening_tag}</a>").at_css("a")
       if link && Content.outbound_url?(link["href"])
         link["target"] = "_blank"
-        link["rel"] = "noopener" if link["rel"].blank?
         link.to_html.delete_suffix("</a>")
       else
         opening_tag
