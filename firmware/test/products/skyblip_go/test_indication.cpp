@@ -6,6 +6,7 @@
 #include "core/power/shutdown.h"
 #include "doctest/doctest.h"
 #include "simulator/simulator.h"
+#include "test/support/bravo_rig.h"
 #include "test/support/product_rig.h"
 
 using namespace skyblip;
@@ -86,6 +87,155 @@ TEST_CASE("product: with a PPS lock the wink falls on the UTC grid, not on when 
     REQUIRE(green_from_ms.size() >= 4);
     MESSAGE("the fix's own wink at ", green_from_ms.front(), " ms");
     for (size_t i = 1; i < green_from_ms.size(); i++) CHECK(green_from_ms[i] % 3000 == 2000);
+}
+
+TEST_CASE("product: Go and Bravo with NMEA UTC and no fix wink blue together without PPS") {
+    Rig go;
+    BravoRig bravo;
+    REQUIRE(go.setup() == Status::Ok);
+    REQUIRE(bravo.setup() == Status::Ok);
+    go.platform.pps().set_locked(false);
+    bravo.platform.pps().set_locked(false);
+
+    constexpr uint32_t kBravoBootLagMs = 1370;
+    constexpr uint32_t kGoLatencyMs = parts::L76k::kBurstStartMs + parts::L76k::kBurstMs;
+    constexpr uint32_t kBravoLatencyMs = parts::Ag3335::kBurstStartMs + parts::Ag3335::kBurstMs;
+    uint32_t go_sentences = 0;
+    uint32_t bravo_sentences = 0;
+    uint32_t last_go_second = 0;
+    uint32_t last_bravo_second = 0;
+
+    std::vector<uint32_t> go_winks;
+    std::vector<uint32_t> bravo_winks;
+    bool go_was_lit = false;
+    bool bravo_was_lit = false;
+
+    for (uint32_t world_ms = 0; world_ms <= 16000; world_ms += 10) {
+        const uint32_t utc_second = world_ms / 1000;
+        if (utc_second >= 1 && world_ms % 1000 >= kGoLatencyMs && utc_second != last_go_second) {
+            last_go_second = utc_second;
+            const uint32_t arrived_ms = utc_second * 1000 + kGoLatencyMs;
+            gnss::GnssSolution dated{};
+            dated.utc_valid = true;
+            dated.utc_s = kBaseUtcS + utc_second;
+            dated.pps_latency_ms = kGoLatencyMs;
+            dated.sentences = ++go_sentences;
+            go.product.bus().gnss.push(dated);
+            go.platform.clock().set_milliseconds(arrived_ms);
+            go.product.run_pass(arrived_ms);
+        }
+        go.platform.clock().set_milliseconds(world_ms);
+        go.product.run_pass(world_ms);
+        const bool go_lit = lamp_of(go).lit() && lamp_of(go).lamp() == indication::Colour::Blue;
+        if (go_lit && !go_was_lit && world_ms >= 5000) go_winks.push_back(world_ms);
+        go_was_lit = go_lit;
+
+        if (world_ms < kBravoBootLagMs) continue;
+        const uint32_t bravo_ms = world_ms - kBravoBootLagMs;
+        if (utc_second >= 2 && world_ms % 1000 >= kBravoLatencyMs &&
+            utc_second != last_bravo_second) {
+            last_bravo_second = utc_second;
+            const uint32_t arrived_ms = utc_second * 1000 + kBravoLatencyMs - kBravoBootLagMs;
+            gnss::GnssSolution dated{};
+            dated.utc_valid = true;
+            dated.utc_s = kBaseUtcS + utc_second;
+            dated.pps_latency_ms = kBravoLatencyMs;
+            dated.sentences = ++bravo_sentences;
+            bravo.product.bus().gnss.push(dated);
+            bravo.platform.clock().set_milliseconds(arrived_ms);
+            bravo.product.run_pass(arrived_ms);
+        }
+        bravo.platform.clock().set_milliseconds(bravo_ms);
+        bravo.product.run_pass(bravo_ms);
+        const bool bravo_lit = bravo.platform.indicator().lit() &&
+                               bravo.platform.indicator().lamp() == indication::Colour::Blue;
+        if (bravo_lit && !bravo_was_lit && world_ms >= 5000) bravo_winks.push_back(world_ms);
+        bravo_was_lit = bravo_lit;
+    }
+
+    REQUIRE_FALSE(go.state().clock.pps_locked);
+    REQUIRE_FALSE(bravo.state().clock.pps_locked);
+    REQUIRE(go_winks.size() >= 3);
+    CHECK(go_winks == bravo_winks);
+    for (const uint32_t wink_ms : go_winks) CHECK(wink_ms % 3000 == 0);
+}
+
+TEST_CASE("product: Go and Bravo stay synced in blue after losing fix and PPS at different times") {
+    Rig go;
+    BravoRig bravo;
+    REQUIRE(go.setup() == Status::Ok);
+    REQUIRE(bravo.setup() == Status::Ok);
+
+    constexpr uint32_t kBravoBootLagMs = 1000;
+    constexpr uint32_t kGoLostFixMs = 5200;
+    constexpr uint32_t kBravoLostFixMs = 6400;
+    uint32_t go_sentences = 0;
+    uint32_t bravo_sentences = 0;
+    uint32_t last_go_second = 0;
+    uint32_t last_bravo_second = 0;
+
+    std::vector<uint32_t> go_winks;
+    std::vector<uint32_t> bravo_winks;
+    bool go_was_lit = false;
+    bool bravo_was_lit = false;
+
+    for (uint32_t world_ms = 0; world_ms <= 20000; world_ms += 10) {
+        const uint32_t utc_second = world_ms / 1000;
+        const bool go_has_fix = world_ms < kGoLostFixMs;
+        go.platform.clock().set_milliseconds(world_ms);
+        if (utc_second >= 1 && world_ms % 1000 == 100 && utc_second != last_go_second) {
+            last_go_second = utc_second;
+            if (go_has_fix) {
+                go.platform.pps().set_locked(true);
+                go.product.bus().gnss.push(
+                    timed_fix({.utc_offset_s = utc_second, .sentences = ++go_sentences}));
+            } else {
+                go.platform.pps().set_locked(false);
+                gnss::GnssSolution dated{};
+                dated.utc_valid = true;
+                dated.utc_s = kBaseUtcS + utc_second;
+                dated.sentences = ++go_sentences;
+                go.product.bus().gnss.push(dated);
+            }
+        }
+        go.product.run_pass(world_ms);
+        const bool go_lit = lamp_of(go).lit() && lamp_of(go).lamp() == indication::Colour::Blue;
+        if (go_lit && !go_was_lit && world_ms >= 10000) go_winks.push_back(world_ms);
+        go_was_lit = go_lit;
+
+        if (world_ms < kBravoBootLagMs) continue;
+        const uint32_t bravo_ms = world_ms - kBravoBootLagMs;
+        const bool bravo_has_fix = world_ms < kBravoLostFixMs;
+        bravo.platform.clock().set_milliseconds(bravo_ms);
+        if (utc_second >= 2 && world_ms % 1000 == 140 && utc_second != last_bravo_second) {
+            last_bravo_second = utc_second;
+            if (bravo_has_fix) {
+                bravo.platform.pps().set_locked(true);
+                bravo.product.bus().gnss.push(
+                    timed_fix({.utc_offset_s = utc_second, .sentences = ++bravo_sentences}));
+            } else {
+                bravo.platform.pps().set_locked(false);
+                gnss::GnssSolution dated{};
+                dated.utc_valid = true;
+                dated.utc_s = kBaseUtcS + utc_second;
+                dated.sentences = ++bravo_sentences;
+                bravo.product.bus().gnss.push(dated);
+            }
+        }
+        bravo.product.run_pass(bravo_ms);
+        const bool bravo_lit = bravo.platform.indicator().lit() &&
+                               bravo.platform.indicator().lamp() == indication::Colour::Blue;
+        if (bravo_lit && !bravo_was_lit && world_ms >= 10000) bravo_winks.push_back(world_ms);
+        bravo_was_lit = bravo_lit;
+    }
+
+    REQUIRE_FALSE(go.state().clock.pps_locked);
+    REQUIRE_FALSE(bravo.state().clock.pps_locked);
+    REQUIRE(go.product.alarm().indicator_condition() == indication::Condition::NoFix);
+    REQUIRE(bravo.product.alarm().indicator_condition() == indication::Condition::NoFix);
+    REQUIRE(go_winks.size() >= 3);
+    CHECK(go_winks == bravo_winks);
+    for (const uint32_t wink_ms : go_winks) CHECK(wink_ms % 3000 == 0);
 }
 
 TEST_CASE("product: a critical cell blinks the lamp red" * doctest::test_suite("main")) {

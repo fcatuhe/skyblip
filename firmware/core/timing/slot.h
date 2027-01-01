@@ -110,7 +110,7 @@ bool pps_anchored(const ClockState& clock);
 
 bool pps_fresh(const ClockState& clock);
 
-std::optional<uint64_t> utc_ms(const ClockState& clock);
+std::optional<uint64_t> utc_ms(const ClockState& clock, uint32_t now_ms);
 
 struct SlotPlan {
     SlotState state{SlotState::UplinkRxOBand};

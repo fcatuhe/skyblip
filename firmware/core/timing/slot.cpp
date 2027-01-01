@@ -100,9 +100,15 @@ bool pps_fresh(const ClockState& clock) {
 
 bool pps_anchored(const ClockState& clock) { return clock.pps_locked || in_pps_holdover(clock); }
 
-std::optional<uint64_t> utc_ms(const ClockState& clock) {
-    if (!clock.pps_locked || clock.utc_s == 0 || clock.since_edge_ms >= 1000) return std::nullopt;
-    return static_cast<uint64_t>(clock.utc_s) * 1000u + clock.since_edge_ms;
+std::optional<uint64_t> utc_ms(const ClockState& clock, uint32_t now_ms) {
+    if (clock.pps_locked && clock.utc_s != 0 && clock.since_edge_ms < kSecondMs)
+        return static_cast<uint64_t>(clock.utc_s) * kSecondMs + clock.since_edge_ms;
+    if (!clock.utc_valid) return std::nullopt;
+    const std::optional<UtcReference> reference = utc_reference(clock, now_ms);
+    if (!reference) return std::nullopt;
+    const uint32_t age_ms = reference_age_ms(*reference, now_ms);
+    if (age_ms > kUtcReferenceMaxAgeMs) return std::nullopt;
+    return static_cast<uint64_t>(reference->utc_s) * kSecondMs + age_ms;
 }
 
 SlotState Scheduler::state_at(int phase_ms) {
