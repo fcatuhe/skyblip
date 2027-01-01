@@ -4,6 +4,7 @@ import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { tangoGroups } from "#skyblip/tango"
+import { connectDevice } from "controllers/briefing/connect"
 import { battery, newsOf, seen, shortName, transportOf } from "controllers/briefing/facts"
 import { stayAwake } from "controllers/briefing/wake"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -38,21 +39,16 @@ export default class extends Controller {
 
   async connectNew({ params: { via } = {} } = {}) {
     this.#say(null)
-    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
     const button = via === "usb" ? this.connectNewUsbTarget : this.connectNewTarget
     button.disabled = true
     try {
-      const unit = useUsb ? await this.fleet.connectNewUsb() : await this.fleet.connectNew()
-      if (!unit) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.#say(sayNotice({ key }, "notices"))
-      } else {
-        this.#open(unit, useUsb ? "usb" : "ble")
-      }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
+      const { unit, failure, bleFailed } = await connectDevice(
+        useUsb => useUsb ? this.fleet.connectNewUsb() : this.fleet.connectNew(),
+        { via, bleFailed: this.bleFailed }
+      )
+      this.bleFailed = bleFailed
+      if (failure) this.#say(sayNotice(failure, "notices"))
+      else this.#visit(unit)
     } finally {
       button.disabled = false
     }
@@ -62,25 +58,18 @@ export default class extends Controller {
   async link({ currentTarget }) {
     this.#say(null)
     const { slug } = currentTarget.closest("[data-slug]").dataset
-    const useUsb = !bluetoothReadiness().ready && hasUsbLink()
-    try {
-      const unit = await this.fleet.connect(slug)
-      if (!unit) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.#say(sayNotice({ key }, "notices"))
-      } else if (unit.linked) {
-        this.bleFailed = false
-        if (this.variantValue === "home") this.#open(unit, unit.transport ?? (useUsb ? "usb" : "ble"))
-      } else if (!unit.linked && slug !== this.currentValue) {
-        const notice = unit.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
-        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(notice.key)) this.bleFailed = true
-        this.#say(sayNotice(notice, "notices"))
+    const home = this.variantValue === "home"
+    const { unit, failure, bleFailed } = await connectDevice(
+      () => this.fleet.connect(slug),
+      {
+        bleFailed: this.bleFailed,
+        checkClaimed: home,
+        mismatch: connected => (!connected.linked && slug === this.currentValue ? null : undefined)
       }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
-    }
+    )
+    this.bleFailed = bleFailed
+    if (failure) this.#say(sayNotice(failure, "notices"))
+    else if (home && unit?.linked) this.#visit(unit)
     this.#render()
   }
 
@@ -93,13 +82,7 @@ export default class extends Controller {
     Turbo.visit(`${this.devicesValue}/${go}/firmware`)
   }
 
-  #open(unit, via = "ble") {
-    const notice = unit.state?.notice
-    if (!unit.linked || notice?.key === "claimed") {
-      if (via === "ble" && !["other_tab_busy", "other_tab_usb"].includes(notice?.key)) this.bleFailed = true
-      return this.#say(sayNotice(notice ?? { key: via === "usb" ? "usb_unreachable" : "unreachable" }, "notices"))
-    }
-    this.bleFailed = false
+  #visit(unit) {
     if (unit.pending || unit.needsActivation) return Turbo.visit(this.activationValue)
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
