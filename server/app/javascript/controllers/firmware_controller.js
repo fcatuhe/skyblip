@@ -27,7 +27,7 @@ export default class extends DeviceController {
     "channel", "channelValue", "cable", "cableRelease", "panel", "primaryName", "doneActions", "extras", "extrasTitle", "status", "progress", "bar", "progressText",
     "message", "report", "changes", "changeList", "tryAgain", "installBoth", "install", "track", "trial", "later", "back", "other", "file", "release", "recovery", "recover",
     "partner", "partnerLink", "partnerFacts", "partnerStatus", "partnerProgress", "partnerBar", "partnerProgressText",
-    "partnerMessage", "partnerReport", "partnerActions", "partnerConnect", "partnerReconnect", "partnerInstall", "partnerCable", "partnerCableRelease",
+    "partnerMessage", "partnerReport", "partnerConnect", "partnerReconnect", "partnerInstall", "partnerCable", "partnerCableRelease",
   ]
   static values = { devices: String }
   static outlets = ["glass"]
