@@ -18,7 +18,7 @@
 
 namespace skyblip::comms {
 
-constexpr uint16_t kPeerPayloadFloorBytes = 130;
+constexpr uint16_t kPeerPayloadFloorBytes = 154;
 
 constexpr int kPeerClaimWidestBytes = 89;
 
@@ -89,6 +89,11 @@ struct BravoPosition {
     std::optional<int16_t> altitude_m{};
     std::optional<uint16_t> speed_q{};
     uint16_t track_c9{0};
+    std::optional<uint32_t> utc_s{};
+    std::optional<int16_t> altitude_msl_m{};
+    std::optional<uint16_t> hdop_e2{};
+    std::optional<uint16_t> vdop_e2{};
+    std::optional<uint8_t> flight_state{};
 };
 
 struct PeerHealth {
