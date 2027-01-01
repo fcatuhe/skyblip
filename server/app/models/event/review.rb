@@ -67,12 +67,14 @@ class Event::Review
   end
 
   def tasks
-    started = rows("device.task_started", "payload.task").map { it["payload.task"] }.tally
-    ended = rows("device.task_ended", "payload.task", "payload.outcome").group_by { it["payload.task"] }
+    @tasks ||= begin
+      started = rows("device.task_started", "payload.task").map { it["payload.task"] }.tally
+      ended = rows("device.task_ended", "payload.task", "payload.outcome").group_by { it["payload.task"] }
 
-    started.keys.union(ended.keys).index_with do |task|
-      outcomes = Array(ended[task]).map { it["payload.outcome"] }
-      { started: started[task].to_i, granted: outcomes.count { granted?(it) }, refused: top(outcomes.reject { granted?(it) }) }
+      started.keys.union(ended.keys).index_with do |task|
+        outcomes = Array(ended[task]).map { it["payload.outcome"] }
+        { started: started[task].to_i, granted: outcomes.count { granted?(it) }, refused: top(outcomes.reject { granted?(it) }) }
+      end
     end
   end
 
@@ -140,29 +142,34 @@ class Event::Review
   end
 
   def requests
-    durations = Hash.new { |hash, key| hash[key] = [] }
+    durations = Hash.new { |hash, key| hash[key] = Hash.new { |actions, name| actions[name] = [] } }
     errors = Hash.new(0)
     count = 0
     server_errors = 0
 
-    within("action_controller.request_completed").pluck(*REQUEST_FIELDS.map { Event.field(it) }).each do |controller, action, duration_ms, status|
-      count += 1
-      durations[[ controller, action ]] << duration_ms
-      if status.to_i >= 500
-        server_errors += 1
-        errors[[ controller, action, status.to_i ]] += 1
+    Event.where("events.name = 'action_controller.request_completed'").where(occurred_at: since..till)
+      .pluck(*REQUEST_FIELDS.map { Event.field(it) }).each do |controller, action, duration_ms, status|
+        count += 1
+        durations[controller][action] << duration_ms
+        if status.to_i >= 500
+          server_errors += 1
+          errors[[ controller, action, status.to_i ]] += 1
+        end
       end
-    end
 
-    slowest = durations.transform_keys { |controller, action| "#{controller}##{action}" }
-      .transform_values { spread(it) }.sort_by { -it.last[:p90].to_f }.first(5).to_h
+    slowest = durations.each_with_object({}) do |(controller, actions), by_action|
+      actions.each { |action, times| by_action["#{controller}##{action}"] = spread(times) }
+    end.sort_by { -it.last[:p90].to_f }.first(5).to_h
     by_action = errors.sort_by { -it.last }.first(SHOWN).to_h { |(controller, action, status), seen| [ "#{controller}##{action} #{status}", seen ] }
 
     { count:, server_errors:, server_errors_by_action: by_action, slowest_p90_ms: slowest }
   end
 
   def jobs
-    { failed: top(rows("active_job.completed", "payload.job_class", "payload.exception_class").select { it["payload.exception_class"] }.map { it["payload.job_class"] }) }
+    { failed: top(Event
+      .where("events.name = 'active_job.completed' AND json_extract(events.payload, '$.exception_class') IS NOT NULL")
+      .where(occurred_at: since..till)
+      .pluck(Event.field("payload.job_class"))) }
   end
 
   def agents = mcp_use(routes.admin_mcp_path)
