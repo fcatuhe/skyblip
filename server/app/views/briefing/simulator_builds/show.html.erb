@@ -4,7 +4,7 @@
     <p class="<%= class_names("note", "frame-note": @workbench) %>" role="status"><%= t("simulator_builds.unavailable") %></p>
   <% elsif @tag %>
     <% if @release %>
-      <p class="note"><%= link_to @release.name, @release.url %></p>
+      <p class="note"><%= link_to @release.name, @release.url, target: "_blank", rel: "noopener" %></p>
     <% end %>
     <% if @workbench %>
       <%= render "shared/simulator_dev", module_path: simulator_module_path(@tag),
