@@ -261,6 +261,6 @@ TEST_CASE("adsbfi: reads flight callsign, trims spaces, and falls back to regist
 }
 
 TEST_CASE("adsbfi version: the stack names what it reads") {
-    CHECK(std::strcmp(kVersion, "0.1.0") == 0);
+    CHECK(std::strcmp(kVersion, "0.8.6") == 0);
     CHECK(std::strcmp(kSpecification, "adsb.fi v2 OpenData JSON aircraft records") == 0);
 }

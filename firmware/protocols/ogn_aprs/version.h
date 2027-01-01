@@ -5,7 +5,7 @@
 
 namespace skyblip::ogn_aprs {
 
-inline constexpr char kVersion[] = "0.1.0";
+inline constexpr char kVersion[] = "0.8.6";
 inline constexpr char kSpecification[] = "OGN APRS aircraft position lines";
 
 static_assert(wire::is_version_triple(kVersion), "lib/radio_protocols.rb reads major.minor.patch");
