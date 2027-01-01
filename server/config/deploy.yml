@@ -6,10 +6,15 @@ servers:
     - <%= ENV.fetch("SKYBLIP_SERVER_IP", "crooz") %>
 
 proxy:
-  ssl: true
+  ssl: false
   hosts:
     - skyblip.eu
     - www.skyblip.eu
+  forward_headers: true
+  run:
+    publish: false
+    options:
+      network: web
 
 registry:
   server: localhost:5555
