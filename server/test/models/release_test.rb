@@ -1,6 +1,7 @@
 require "test_helper"
 require "fugit"
 require_relative "../../../lib/firmware_tree"
+require_relative "../../../lib/release_files"
 
 class ReleaseTest < ActiveSupport::TestCase
   test "a simulator release must have all three runtime files, the scenarios aside" do
@@ -40,8 +41,11 @@ class ReleaseTest < ActiveSupport::TestCase
 
   test "every product the firmware declares is offered under its own name" do
     FirmwareTree.new(Rails.root.join("../firmware").to_s).products.each do |product|
-      assert_equal product.delete_prefix("skyblip_"), Release.product_of("#{product.tr("_", "-")}-0.1.0.signed.bin"), product
+      release_slug = ReleaseFiles.release_slug(product.tr("_", "-"))
+      assert_equal product.delete_prefix("skyblip_"), Release.product_of("#{release_slug}-0.1.0.signed.bin"), product
     end
+    assert_equal %w[skypost factory], Release.artifact_of("skypost-deck-0.8.6.factory.bin")
+    assert_equal %w[skypost signed], Release.artifact_of("skypost-deck-0.8.6.signed.bin")
   end
 
   test "a release offers every product's images, each under the product its file names" do

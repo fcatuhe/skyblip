@@ -9,6 +9,9 @@ class ReleaseFiles
   HUB_IMAGE_ENDING = ".full.signed.bin".freeze
   BUILD_ENDINGS = %w[.version .signed.confirmed.bin].freeze
   SIMULATOR_FILES = %w[skyblip-simulator.js skyblip-simulator.wasm skyblip-simulator-embed.js skyblip-simulator-scenarios.json].freeze
+  RELEASE_SLUGS = { "skypost" => "skypost-deck" }.freeze
+
+  def self.release_slug(slug) = RELEASE_SLUGS.fetch(slug, slug)
 
   attr_reader :slugs, :version
 
@@ -34,7 +37,8 @@ class ReleaseFiles
     FileUtils.mkdir_p(into)
     slugs.each do |slug|
       endings = image_endings(slug) + (hub_image?(slug) ? [ HUB_IMAGE_ENDING ] : [])
-      endings.each { |ending| FileUtils.cp(File.join(@images, "#{slug}#{ending}"), File.join(into, "#{slug}-#{name}#{ending}")) }
+      release_slug = self.class.release_slug(slug)
+      endings.each { |ending| FileUtils.cp(File.join(@images, "#{slug}#{ending}"), File.join(into, "#{release_slug}-#{name}#{ending}")) }
     end
     FileUtils.cp(SIMULATOR_FILES.map { |file| File.join(simulator, file) }, into)
     File.write(File.join(into, "NOTICE.md"), ReleaseNotice.new(source).to_s)

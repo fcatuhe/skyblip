@@ -1,5 +1,6 @@
 class RadioProtocols
   NAMES = { "adsl" => "ADS-L", "adsb" => "ADS-B", "alptas" => "ALP-TAS" }.freeze
+  SLUGS = { "skypost" => "skypost-deck" }.freeze
   VERSION = /\A\d+\.\d+\.\d+\z/
   DECLARATION = /^inline constexpr char kVersion\[\] = "([^"]*)";$/
   SPECIFICATION = /^inline constexpr char kSpecification\[\] =\s*((?:"[^"]*"\s*)+);$/
@@ -18,7 +19,7 @@ class RadioProtocols
       "",
       "skyBlip #{version} carries these radio protocol versions, each beside the specification it implements.",
       "",
-      *products.map { |product| "- `#{product.tr("_", "-")}`: #{described(product)}" }
+      *products.map { |product| "- `#{SLUGS.fetch(product) { product.tr("_", "-") }}`: #{described(product)}" }
     ].join("\n") + "\n"
   end
 

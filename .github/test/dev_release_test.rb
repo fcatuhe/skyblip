@@ -84,7 +84,11 @@ class DevReleaseTest < Minitest::Test
       run = publish(root, ref: "main", products: %w[skypost], tags: [])
 
       assert run.success, run.output
-      notes = run.creates.first.then { |create| create[create.index("--notes") + 1] }
+      create = run.creates.first
+      uploaded = create[3...create.index("--target")]
+      assert_includes uploaded, "skypost-deck-dev-1010.factory.bin"
+      assert_includes uploaded, "skypost-deck-dev-1010.signed.bin"
+      notes = create[create.index("--notes") + 1]
       assert_includes notes, "## skyPost\n\nRadio protocols: ADS-L 0.8.1."
       assert_includes notes, "- `.signed.bin` installs over Bluetooth or USB"
       assert_includes notes, "- `.factory.bin` holds the bootloader and the image for a first install over USB"
