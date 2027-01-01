@@ -13,6 +13,11 @@ class ReleaseDraft
     "Nowości" => "Dla pilotów, po polsku: jedna linia \"- \" na każdą zauważalną zmianę. Usuń poniższe pull requesty, których nie zauważą, a resztę dla nich przetłumacz."
   }.freeze
 
+  GROUPS = {
+    skyblip: "skyBlip",
+    skypost: "skyPost"
+  }.freeze
+
   BETA = /-beta\.\d+\z/
 
   attr_reader :tag, :repository, :build
@@ -42,7 +47,11 @@ class ReleaseDraft
     end
 
     def news(previous)
-      changes = FirmwareChanges.new(repository:, tag:, previous:).titles.map { |title| "- #{title}" }
-      NEWS.map { |heading, guide| [ "## #{heading}", "<!-- #{guide} -->", (changes.join("\n") if changes.any?) ].compact.join("\n\n") }.join("\n\n")
+      grouped = FirmwareChanges.new(repository:, tag:, previous:).titles_by_group
+      sections = GROUPS.filter_map do |group, label|
+        titles = grouped.fetch(group)
+        "### #{label}\n\n#{titles.map { |title| "- #{title}" }.join("\n")}" if titles.any?
+      end
+      NEWS.map { |heading, guide| [ "## #{heading}", "<!-- #{guide} -->", *sections ].join("\n\n") }.join("\n\n")
     end
 end

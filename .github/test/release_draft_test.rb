@@ -9,11 +9,12 @@ class ReleaseDraftTest < Minitest::Test
     * fix(adsl): keep the climb rate fresh by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/1
     * content: scope the pledge by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/2
     * infra: build the image with mkuf2 by @dependabot[bot] in https://github.com/fcatuhe/skyblip/pull/3
+    * feat(skypost): show METAR QNH on the station by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/4
 
     **Full Changelog**: https://github.com/fcatuhe/skyblip/compare/v0.8.0...v0.9.0
   NOTES
   PULL_REQUEST_FILES = { "1" => %w[server/app/models/unit.rb firmware/protocols/adsl/encoder.cpp], "2" => %w[server/content/pages/pledge.html.erb],
-                         "3" => %w[scripts/mkuf2.py] }.freeze
+                         "3" => %w[scripts/mkuf2.py], "4" => %w[firmware/products/skypost/product.cpp] }.freeze
   ENGLISH_GUIDE = "<!-- For pilots, in English: one \"- \" line per change they will notice. Delete the firmware pull requests below that they will not, and rewrite the rest for them. -->".freeze
   FRENCH_GUIDE = "<!-- Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux. -->".freeze
   GERMAN_GUIDE = "<!-- Für Piloten, auf Deutsch: eine Zeile „- “ pro Änderung, die sie bemerken. Löschen Sie die Pull Requests unten, die sie nicht bemerken, und übersetzen Sie den Rest für sie. -->".freeze
@@ -30,7 +31,8 @@ class ReleaseDraftTest < Minitest::Test
       assert run.success, run.output
       assert_equal [ "api", "repos/fcatuhe/skyblip/releases/generate-notes", "-f", "tag_name=v0.9.0", "-f", "previous_tag_name=v0.8.0",
                      "--jq", ".body" ], run.generated.first
-      changes = "- fix(adsl): keep the climb rate fresh\n- infra: build the image with mkuf2"
+      changes = "### skyBlip\n\n- fix(adsl): keep the climb rate fresh\n- infra: build the image with mkuf2\n\n" \
+                "### skyPost\n\n- fix(adsl): keep the climb rate fresh\n- feat(skypost): show METAR QNH on the station"
       assert_equal [ [ "release", "create", "v0.9.0", "SHA256SUMS", "skyblip-go-0.9.0.signed.bin", "--verify-tag", "--draft",
                        "--title", "skyBlip 0.9.0+4200", "--notes",
                        "## What's new\n\n#{ENGLISH_GUIDE}\n\n#{changes}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n#{changes}\n\n" \
@@ -52,6 +54,18 @@ class ReleaseDraftTest < Minitest::Test
                    "## Novità\n\n#{ITALIAN_GUIDE}\n\n## Novedades\n\n#{SPANISH_GUIDE}\n\n## Nyheter\n\n#{SWEDISH_GUIDE}\n\n" \
                    "## Nieuws\n\n#{DUTCH_GUIDE}\n\n## Nowości\n\n#{POLISH_GUIDE}", create[create.index("--notes") + 1]
       assert_equal "--generate-notes", create.last
+    end
+  end
+
+  def test_a_release_with_only_skyblip_changes_omits_the_skypost_heading
+    Dir.mktmpdir do |root|
+      generated = "## What's Changed\n* infra: build the image with mkuf2 by @dependabot[bot] in https://github.com/fcatuhe/skyblip/pull/3\n"
+      run = draft(root, tags: %w[v0.8.0], generated:)
+
+      assert run.success, run.output
+      notes = run.creates.first.then { |create| create[create.index("--notes") + 1] }
+      assert_includes notes, "### skyBlip\n\n- infra: build the image with mkuf2"
+      refute_includes notes, "### skyPost"
     end
   end
 
