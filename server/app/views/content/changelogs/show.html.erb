@@ -11,7 +11,7 @@
 <section class="band band--tint">
   <% if @changelog.firmware_unavailable? %>
     <div class="changelog-notice">
-      <p><%= t "changelog.firmware_unavailable_html", github: link_to("GitHub", "#{Rails.configuration.x.repository_url}/releases") %></p>
+      <p><%= t "changelog.firmware_unavailable_html", github: link_to("GitHub", "#{Rails.configuration.x.repository_url}/releases", target: "_blank") %></p>
     </div>
   <% end %>
 
@@ -40,7 +40,7 @@
         <% if entry.kind == :firmware %>
           <div class="release-foot">
             <%= link_to t("changelog.update_in_briefing"), briefing_root_path %>
-            <%= link_to t("changelog.github_notes"), entry.url if entry.url %>
+            <%= link_to t("changelog.github_notes"), entry.url, target: "_blank" if entry.url %>
           </div>
         <% end %>
       </article>

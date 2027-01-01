@@ -39,7 +39,7 @@
           <% %w[about roadmap].each do |slug| %>
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
-          <li><%= link_to "GitHub", Rails.configuration.x.repository_url %></li>
+          <li><%= link_to "GitHub", Rails.configuration.x.repository_url, target: "_blank" %></li>
         </ul>
       </div>
     </nav>
@@ -47,7 +47,7 @@
 
   <p class="site-footer-contact">
     <%= t "footer.question" %>
-    <%= t "footer.write_html", email: mail_to(Rails.configuration.x.contact_email), github: link_to("GitHub", Rails.configuration.x.repository_url) %>
+    <%= t "footer.write_html", email: mail_to(Rails.configuration.x.contact_email), github: link_to("GitHub", Rails.configuration.x.repository_url, target: "_blank") %>
   </p>
-  <p class="site-footer-legal">&copy; skyBlip <%= Date.current.year %> &middot; <%= link_to_page "legal-notice", label_type: :nav %> &middot; <%= t "footer.license" %> &middot; <%= link_to t("footer.notices"), "https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md" %> &middot; <%= link_to "llms.txt", content_llms_path %></p>
+  <p class="site-footer-legal">&copy; skyBlip <%= Date.current.year %> &middot; <%= link_to_page "legal-notice", label_type: :nav %> &middot; <%= t "footer.license" %> &middot; <%= link_to t("footer.notices"), "https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md", target: "_blank" %> &middot; <%= link_to "llms.txt", content_llms_path %></p>
 </footer>
