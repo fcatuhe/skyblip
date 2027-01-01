@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "core/comms/link_registry.h"
+#include "core/comms/report_pager.h"
 #include "core/gnss/validity.h"
 #include "core/power/battery.h"
 #include "core/power/charging.h"
@@ -142,42 +143,20 @@ class DiagnosticsReport {
     DiagnosticsReport(const Diagnostics& diagnostics, link::Command command);
     DiagnosticsReport(const Diagnostics& diagnostics, link::Command command, Group only);
 
-    bool fits(int payload_bytes) const;
-    bool exhausted() const { return at_ >= count_; }
-    int next_frame(int payload_bytes, uint8_t* out, int capacity);
+    bool fits(int payload_bytes) const { return pager_.fits(payload_bytes); }
+    bool exhausted() const { return pager_.exhausted(); }
+    int next_frame(int payload_bytes, uint8_t* out, int capacity) {
+        return pager_.next_frame(payload_bytes, out, capacity);
+    }
 
    private:
-    enum class Kind : uint8_t { Unsigned, Integer, Boolean, Text, UnsignedArray };
-    enum class Array : uint8_t { AdsbRssi, AdsbFormats };
-
-    struct Field {
-        uint8_t key;
-        Kind kind;
-        Group group;
-        union {
-            uint32_t value;
-            int32_t integer;
-            const char* text;
-        };
-    };
+    static constexpr int kAdsbRssiCount = ports::AdsbReceiverStatistics::kRssiBuckets;
+    static constexpr int kMaxValues = kAdsbRssiCount + adsb::kDownlinkFormats;
 
     void build(const Diagnostics& diagnostics, const Group* only);
     void add_capture(const Diagnostics& diagnostics);
-    Field* add(Group group, uint8_t key, Kind kind, uint32_t value);
-    void add_integer(Group group, uint8_t key, int32_t value);
-    void add_text(Group group, uint8_t key, const char* text);
-    void add_array(Group group, uint8_t key, Array array);
-    const uint32_t* values_of(const Field& field, int& count) const;
-    int field_bytes(const Field& field) const;
 
-    link::Command command_;
-    static constexpr int kAdsbRssiCount = ports::AdsbReceiverStatistics::kRssiBuckets;
-    uint32_t adsb_rssi_[kAdsbRssiCount]{};
-    uint32_t adsb_formats_[adsb::kDownlinkFormats]{};
-    Field fields_[kMaxFields]{};
-    int count_{0};
-    int at_{0};
-    int part_{0};
+    ReportPager<kMaxFields, kMaxValues> pager_;
 };
 
 constexpr uint32_t kDiagnosticsRefreshPeriodMs = 1000;

@@ -2907,6 +2907,32 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "power_off",
           "number": 32,
           "type": "boolean"
+        },
+        {
+          "name": "utc_s",
+          "number": 33,
+          "type": "unsigned"
+        },
+        {
+          "name": "altitude_msl_m",
+          "number": 34,
+          "type": "integer"
+        },
+        {
+          "name": "hdop_e2",
+          "number": 35,
+          "type": "unsigned"
+        },
+        {
+          "name": "vdop_e2",
+          "number": 36,
+          "type": "unsigned"
+        },
+        {
+          "name": "flight_state",
+          "number": 37,
+          "type": "enum",
+          "enum": "flight"
         }
       ]
     },

@@ -1,11 +1,11 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
-import { browserSupport } from "#skyblip/readiness"
 import { canReachPair, connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { settingsFrame } from "#skyblip/settings"
+import { connectDevice } from "controllers/briefing/connect"
 import { DeviceController } from "controllers/briefing/device"
-import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
+import { imageName, newsOf, productWord, protocolsLine, renderFacts, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
 import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
@@ -21,41 +21,21 @@ export default class extends DeviceController {
   static values = { home: String, activation: String, named: Boolean, prompts: Array, needs: String }
   static outlets = ["glass"]
 
-  connect() {
-    this.framed = () => this.render()
-    this.element.addEventListener("turbo:frame-load", this.framed)
-    super.connect()
-  }
-
-  disconnect() {
-    this.element.removeEventListener("turbo:frame-load", this.framed)
-    super.disconnect()
-  }
-
   async link({ params: { via } = {} } = {}) {
     this.failure = null
-    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
-    try {
-      const connected = await this.fleet.connect(this.slugValue, via ? { via } : {})
-      if (!connected) {
-        if (!useUsb) this.bleFailed = true
-        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
-        this.failure = { key }
-      } else if (connected !== this.unit) {
-        if (connected.linked) {
-          this.failure = { key: "wrong_device", picked: shortName(connected), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
-        } else if (connected.state?.notice) {
-          this.failure = connected.state.notice
+    const { failure, bleFailed } = await connectDevice(
+      () => this.fleet.connect(this.slugValue, via ? { via } : {}),
+      {
+        via, bleFailed: this.bleFailed, checkClaimed: false, quietUnlinked: true,
+        mismatch: unit => {
+          if (unit === this.unit) return undefined
+          if (unit.linked) return { key: "wrong_device", picked: shortName(unit), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
+          return unit.state?.notice ?? null
         }
-      } else if (!connected.linked) {
-        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(connected.state?.notice?.key)) this.bleFailed = true
-      } else {
-        this.bleFailed = false
       }
-    } catch (error) {
-      if (!useUsb) this.bleFailed = true
-      this.failure = { key: "failed", detail: error.message }
-    }
+    )
+    this.bleFailed = bleFailed
+    this.failure = failure
     this.render()
   }
 
@@ -106,7 +86,7 @@ export default class extends DeviceController {
     const working = WORKING.has(state?.phase)
     const asks = this.promptsValue.includes(state?.task)
     if (named) this.nameTarget.textContent = unit?.name ?? nameOf(this.slugValue)
-    this.#facts(unit, state)
+    renderFacts(this.factsTarget, unit, state, this.betas, "words.not_met")
     this.#protocols(linked, state)
     const settling = !named && state?.image?.state === "probation"
     this.menuTarget.hidden = !unit || settling || (working && !asks)
@@ -138,16 +118,6 @@ export default class extends DeviceController {
       this.browsersRowTarget.hidden = !browsers
       this.browsersCountTarget.textContent = browsers ? browsers.length : ""
     }
-  }
-
-  #facts(unit, state) {
-    const facts = unit ? factsOf(unit, this.betas) : [say("words.not_met")]
-    const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
-    this.factsTarget.replaceChildren(...facts.flatMap((fact, index) => {
-      const item = Object.assign(document.createElement("span"), { textContent: fact })
-      if (fact === airborne) item.className = "is-airborne"
-      return index === 0 ? [item] : [" · ", item]
-    }))
   }
 
   #protocols(linked, state) {

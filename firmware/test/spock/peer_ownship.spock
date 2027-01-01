@@ -1,0 +1,211 @@
+const MAX_TIME: Int = 8;
+const HEALTH_MAX_AGE: Int = 3;
+const POSITION_MAX_AGE: Int = 4;
+
+type Source =
+    | None
+    | Own
+    | Peer
+
+struct State {
+    now: Int,
+    own_fix: Bool,
+    own_utc: Bool,
+    has_position: Bool,
+    heard_at: Int,
+    reported_age: Int,
+    peer_pos_utc: Bool,
+    has_utc: Bool,
+    source: Source,
+    resolved_fix: Bool,
+    resolved_utc: Bool,
+    peer_utc_available: Bool,
+}
+
+impl State {
+    fn peer_fresh(has_position: Bool, heard_at: Int, reported_age: Int, now: Int) -> Bool {
+        has_position
+        && (now - heard_at <= HEALTH_MAX_AGE)
+        && (reported_age + (now - heard_at) <= POSITION_MAX_AGE)
+    }
+
+    fn eval(
+        now: Int,
+        own_fix: Bool,
+        own_utc: Bool,
+        has_position: Bool,
+        heard_at: Int,
+        reported_age: Int,
+        peer_pos_utc: Bool,
+        has_utc: Bool,
+    ) -> State {
+        let fresh = State::peer_fresh(has_position, heard_at, reported_age, now);
+        let source = if own_fix {
+            Source::Own
+        } else if fresh {
+            Source::Peer
+        } else {
+            Source::None
+        };
+        let resolved_fix = own_fix || fresh;
+        let resolved_utc = if own_fix {
+            own_utc
+        } else if fresh {
+            peer_pos_utc || own_utc
+        } else {
+            own_utc
+        };
+        State {
+            now: now,
+            own_fix: own_fix,
+            own_utc: own_utc,
+            has_position: has_position,
+            heard_at: heard_at,
+            reported_age: reported_age,
+            peer_pos_utc: peer_pos_utc,
+            has_utc: has_utc,
+            source: source,
+            resolved_fix: resolved_fix,
+            resolved_utc: resolved_utc,
+            peer_utc_available: has_utc,
+        }
+    }
+
+    action init() -> State {
+        State::eval(0, false, false, false, 0, 0, false, false)
+    }
+
+    action tick(self) -> State {
+        require self.now < MAX_TIME;
+        State::eval(
+            self.now + 1,
+            self.own_fix,
+            self.own_utc,
+            self.has_position,
+            self.heard_at,
+            self.reported_age,
+            self.peer_pos_utc,
+            self.has_utc,
+        )
+    }
+
+    action set_own(self, fix: Bool, utc: Bool) -> State {
+        require !fix || utc;
+        State::eval(
+            self.now,
+            fix,
+            utc,
+            self.has_position,
+            self.heard_at,
+            self.reported_age,
+            self.peer_pos_utc,
+            self.has_utc,
+        )
+    }
+
+    action hear_bravo_fix(self, age: 0..2, with_utc: Bool, utc_from_go: Bool) -> State {
+        let peer_owns_utc = with_utc && !utc_from_go;
+        let next_has_utc = if peer_owns_utc { true } else { false };
+        State::eval(
+            self.now,
+            self.own_fix,
+            self.own_utc,
+            true,
+            self.now,
+            age,
+            peer_owns_utc,
+            next_has_utc,
+        )
+    }
+
+    action hear_bravo_legacy_fix(self, age: 0..2) -> State {
+        State::eval(self.now, self.own_fix, self.own_utc, true, self.now, age, false, self.has_utc,)
+    }
+
+    action hear_bravo_no_fix(self, utc_valid: Bool, utc_from_go: Bool) -> State {
+        let keep_utc = self.has_utc && utc_valid && !utc_from_go;
+        State::eval(
+            self.now,
+            self.own_fix,
+            self.own_utc,
+            false,
+            self.heard_at,
+            self.reported_age,
+            self.peer_pos_utc,
+            keep_utc,
+        )
+    }
+
+    action clear_peer(self) -> State {
+        State::eval(self.now, self.own_fix, self.own_utc, false, 0, 0, false, false)
+    }
+
+    action next(self) -> State {
+        any {
+            self.tick(),
+            self.clear_peer(),
+            any fix: Bool,
+            utc: Bool {
+                self.set_own(fix, utc)
+            },
+            any age: 0..2,
+            with_utc: Bool,
+            utc_from_go: Bool {
+                self.hear_bravo_fix(age, with_utc, utc_from_go)
+            },
+            any age: 0..2 {
+                self.hear_bravo_legacy_fix(age)
+            },
+            any utc_valid: Bool,
+            utc_from_go: Bool {
+                self.hear_bravo_no_fix(utc_valid, utc_from_go)
+            },
+        }
+    }
+
+    fn own_fix_always_wins(self) -> Bool {
+        self.own_fix ==> (self.source == Source::Own && self.resolved_fix)
+    }
+
+    fn peer_only_when_own_unfixed_and_fresh(self) -> Bool {
+        (self.source == Source::Peer)
+        ==> (
+            !self.own_fix
+            && State::peer_fresh(self.has_position, self.heard_at, self.reported_age, self.now)
+            && self.resolved_fix
+        )
+    }
+
+    fn none_means_no_fix(self) -> Bool {
+        (self.source == Source::None) ==> (!self.own_fix && !self.resolved_fix)
+    }
+
+    fn peer_fix_never_sets_own_fix(self) -> Bool {
+        (self.source == Source::Peer) ==> !self.own_fix
+    }
+}
+
+model peer_ownship {
+    init = State::init;
+    next = State::next;
+    invariants = [
+        State::own_fix_always_wins,
+        State::peer_only_when_own_unfixed_and_fresh,
+        State::none_means_no_fix,
+        State::peer_fix_never_sets_own_fix,
+    ];
+    deadlock = false;
+}
+
+test drive_peer_ownship {
+    model = peer_ownship;
+    mode = drive;
+    runtime = exec;
+    entry = "peer_ownship_driver";
+    strategy = coverage;
+    seeds = 50;
+    steps = 30;
+    shrink = true;
+    coverage = partial;
+    expect = ok;
+}
