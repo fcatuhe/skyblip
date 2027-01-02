@@ -1,7 +1,6 @@
-require "fileutils"
-require "securerandom"
-
 class Skypost::NotTrackedList
+  include Skypost::StoredBinary
+
   InvalidSource = Skypost::OgnDatabase::InvalidSource
   Unavailable = Skypost::OgnDatabase::Unavailable
 
@@ -12,43 +11,7 @@ class Skypost::NotTrackedList
   MAX_ENTRIES = 2048
   SOURCE_URL = Skypost::OgnDatabase::SOURCE_URL
 
-  CACHE_LOCK = Mutex.new
-
-  def self.current
-    path = storage_path
-    stat = File.stat(path)
-    return nil unless stat.file?
-
-    key = [ path.to_s, stat.mtime, stat.size, stat.ino ]
-    CACHE_LOCK.synchronize do
-      if @cached_key == key
-        return @cached_list
-      end
-    end
-
-    list = from_binary(File.binread(path))
-    CACHE_LOCK.synchronize do
-      @cached_key = key
-      @cached_list = list
-    end
-  rescue Errno::ENOENT
-    CACHE_LOCK.synchronize do
-      if @cached_key&.first == path.to_s
-        @cached_key = nil
-        @cached_list = nil
-      end
-    end
-    nil
-  rescue InvalidSource => error
-    CACHE_LOCK.synchronize do
-      if @cached_key&.first == path.to_s
-        @cached_key = nil
-        @cached_list = nil
-      end
-    end
-    Rails.logger.warn "skyPost: ignoring unreadable stored not-tracked list: #{error.message}"
-    nil
-  end
+  stored_binary :skypost_not_tracked_list, label: "not-tracked list"
 
   def self.refresh(url: SOURCE_URL, server_key: Identity::ServerKey.current, generated_at: Time.current)
     previous = current
@@ -86,20 +49,6 @@ class Skypost::NotTrackedList
     end
 
     new(binary: data, generated_at: Time.at(timestamp).utc, entries:)
-  end
-
-  def self.storage_path
-    Pathname.new(Rails.configuration.x.skypost_not_tracked_list)
-  end
-
-  def self.store(bytes)
-    path = storage_path
-    FileUtils.mkdir_p(path.dirname)
-    temp = path.dirname.join(".#{path.basename}.#{Process.pid}.#{SecureRandom.hex(4)}.tmp")
-    File.binwrite(temp, bytes)
-    File.rename(temp, path)
-  ensure
-    File.delete(temp) if temp && File.exist?(temp)
   end
 
   def self.build_entries(entries, generated_at:, server_key:, previous_count:)
