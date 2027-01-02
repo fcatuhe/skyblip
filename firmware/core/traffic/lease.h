@@ -51,7 +51,7 @@ inline uint32_t reception_key(const model::AircraftObservation& observation) {
 template <class Slots, class Protected>
 auto* find_or_allocate_slot(Slots& slots, const model::AircraftObservation& target, uint32_t now_ms,
                             Protected is_protected) {
-    using Slot = typename Slots::value_type;
+    using Slot = Slots::value_type;
     Slot* free_slot = nullptr;
     Slot* oldest = nullptr;
     for (Slot& candidate : slots) {
