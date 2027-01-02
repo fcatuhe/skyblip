@@ -125,6 +125,22 @@ TEST_CASE("pair: Bravo pairs only for a trusted browser, and never asks on a gla
     CHECK(desk.pair(0x1C5B) == config_acknowledgement(false, "in_flight"));
 }
 
+TEST_CASE("pair: Bravo still arms acceptance when it already holds that Go's pin") {
+    Desk desk(common::PairingSide::Bravo);
+    desk.trust();
+    desk.config.set_paired_tag(0x1C5B);
+    CHECK(desk.pair(0x1C5B) == config_acknowledgement(true, "pair"));
+    CHECK(desk.config.take_pair_request() == 0x1C5B);
+}
+
+TEST_CASE("pair: the Go pairs again when its stored pin with that Bravo is not confirmed") {
+    Desk desk(common::PairingSide::Go);
+    desk.trust();
+    desk.config.set_paired_tag(kBravoTag, false);
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(true, "pair"));
+    CHECK(desk.config.take_pair_request() == kBravoTag);
+}
+
 TEST_CASE("pair: a unit that pairs with nothing answers unknown_command") {
     Desk desk(common::PairingSide::None);
     CHECK(desk.pair(kBravoTag) == config_acknowledgement(false, "unknown_command"));

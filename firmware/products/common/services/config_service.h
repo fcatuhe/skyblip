@@ -260,7 +260,10 @@ class ConfigService {
     }
 
     void serve_pairing(PairingSide side) { pairing_side_ = side; }
-    void set_paired_tag(std::optional<uint16_t> tag) { paired_tag_ = tag; }
+    void set_paired_tag(std::optional<uint16_t> tag, bool confirmed = true) {
+        paired_tag_ = tag;
+        paired_confirmed_ = tag.has_value() && confirmed;
+    }
     std::optional<uint16_t> take_pair_request();
     void pairing_ended(link::Reason verdict);
 
@@ -394,6 +397,7 @@ class ConfigService {
     comms::CaptureProfile staged_capture_{comms::CaptureProfile::Stop};
     PairingSide pairing_side_{PairingSide::None};
     std::optional<uint16_t> paired_tag_{};
+    bool paired_confirmed_{false};
     std::optional<uint16_t> pair_requested_{};
     uint16_t staged_pair_tag_{0};
     std::optional<events::Peer> pairing_peer_{};

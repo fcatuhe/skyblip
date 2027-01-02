@@ -59,6 +59,9 @@ struct Pairing {
     Page bravo{pair.bravo.platform.link(), pair.bravo.platform.random(),
                pair.bravo.product.config_link().config(), kPhone};
 
+    Pairing() = default;
+    explicit Pairing(const PairedProducts::Stored& stored) : pair(stored) {}
+
     void prove(Page& page, bool trusted) {
         page.connect();
         pair.run_for(200);
@@ -68,6 +71,21 @@ struct Pairing {
         pair.run_for(200);
     }
 };
+
+struct StoredPairs {
+    PairedProducts::Stored unpaired;
+    PairedProducts::Stored paired;
+};
+
+StoredPairs capture_pairs() {
+    PairedProducts initial;
+    initial.go.product.config_link().config().note_settings_changed();
+    initial.bravo.product.config_link().config().note_settings_changed();
+    initial.run_for(5000);
+    const PairedProducts::Stored unpaired = initial.stored();
+    initial.pair_and_store();
+    return {unpaired, initial.stored()};
+}
 
 }
 
@@ -280,4 +298,104 @@ TEST_CASE(
     pairing.pair.run_for(500);
     CHECK(pairing.go.heard(config_acknowledgement(true, "paired")));
     CHECK(pairing.go.config.link_drops() == 0);
+}
+
+TEST_CASE("pair from a browser: Bravo still holding the Go's pin arms and re-pairs") {
+    const StoredPairs snapshots = capture_pairs();
+    Pairing pairing({snapshots.unpaired.go, snapshots.paired.bravo});
+    REQUIRE_FALSE(pairing.pair.go_pinned());
+    REQUIRE(pairing.pair.peer().paired());
+
+    pairing.prove(pairing.bravo, true);
+    pairing.bravo.say(kPairGo);
+    pairing.pair.run_for(300);
+    CHECK(pairing.bravo.heard().back() == config_acknowledgement(true, "pair"));
+    CHECK(pairing.pair.peer().accepting() == 0x1C5B);
+
+    pairing.prove(pairing.go, true);
+    pairing.go.say(kPairBravo);
+    pairing.pair.run_for(300);
+    CHECK(pairing.go.heard(config_acknowledgement(true, "pair")));
+    pairing.pair.run_for(5000);
+
+    CHECK(pairing.pair.go_pinned());
+    CHECK(pairing.pair.peer().paired());
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
+}
+
+TEST_CASE("pair from a browser: a disconnected Go holding Bravo's pin re-pairs an unpaired Bravo") {
+    const StoredPairs snapshots = capture_pairs();
+    Pairing pairing({snapshots.paired.go, snapshots.unpaired.bravo});
+    pairing.pair.air.set_in_range(false);
+    pairing.pair.run_for(300);
+    REQUIRE(pairing.pair.go_pinned());
+    REQUIRE_FALSE(pairing.pair.peer().paired());
+
+    pairing.prove(pairing.bravo, true);
+    pairing.bravo.say(kPairGo);
+    pairing.pair.run_for(300);
+    REQUIRE(pairing.bravo.heard().back() == config_acknowledgement(true, "pair"));
+
+    pairing.prove(pairing.go, true);
+    pairing.go.say(kPairBravo);
+    pairing.pair.run_for(300);
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "pair"));
+
+    pairing.pair.air.set_in_range(true);
+    pairing.pair.run_for(5000);
+    CHECK(pairing.pair.go_pinned());
+    CHECK(pairing.pair.peer().paired());
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
+}
+
+TEST_CASE(
+    "pair from a browser: a Go already connected to an unpaired Bravo reuses the link to pair") {
+    const StoredPairs snapshots = capture_pairs();
+    Pairing pairing({snapshots.paired.go, snapshots.unpaired.bravo});
+    pairing.prove(pairing.bravo, true);
+    pairing.prove(pairing.go, true);
+    REQUIRE(pairing.pair.service().step() == go::BravoStep::Waiting);
+    REQUIRE(pairing.pair.peer().requested());
+
+    pairing.bravo.say(kPairGo);
+    pairing.go.say(kPairBravo);
+    pairing.pair.go.pass(pairing.pair.now_ms);
+    pairing.pair.now_ms += 20;
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "pair"));
+    pairing.pair.run_for(3000);
+
+    CHECK(pairing.pair.go_pinned());
+    CHECK(pairing.pair.peer().paired());
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
+}
+
+TEST_CASE(
+    "pair from a browser: a Go awaiting first health on a live link reuses it without wasting "
+    "Bravo's acceptance") {
+    const StoredPairs snapshots = capture_pairs();
+    Pairing pairing({snapshots.paired.go, snapshots.unpaired.bravo});
+    pairing.pair.air.set_in_range(false);
+    pairing.prove(pairing.bravo, true);
+    pairing.prove(pairing.go, true);
+    REQUIRE(pairing.pair.go_pinned());
+    REQUIRE(pairing.pair.service().step() == go::BravoStep::Idle);
+    REQUIRE(pairing.pair.service().link() == go::BravoLink::Down);
+
+    pairing.pair.air.set_in_range(true);
+    for (int step = 0; step < 50 && !pairing.pair.go.platform.central().up(); step++)
+        pairing.pair.run_for(20);
+    REQUIRE(pairing.pair.go.platform.central().up());
+    REQUIRE(pairing.pair.service().step() == go::BravoStep::Idle);
+    REQUIRE(pairing.pair.service().link() == go::BravoLink::Down);
+
+    pairing.bravo.say(kPairGo);
+    pairing.go.say(kPairBravo);
+    pairing.pair.go.pass(pairing.pair.now_ms);
+    pairing.pair.now_ms += 20;
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "pair"));
+    pairing.pair.run_for(3000);
+
+    CHECK(pairing.pair.go_pinned());
+    CHECK(pairing.pair.peer().paired());
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
 }
