@@ -59,6 +59,8 @@ class CaptureService : public runtime::Service {
     void record_config(uint32_t now_ms);
     diagnostics::Record boot_record(const diagnostics::Instant& at) const;
     diagnostics::Record config_record(const diagnostics::Instant& at) const;
+    diagnostics::Record rotation_gap_record(const diagnostics::Instant& at) const;
+    Append append_rotation_batch(uint32_t now_ms);
     bool close(uint32_t now_ms);
     bool announce_rotation_on_close(uint32_t now_ms);
     bool write_end(uint32_t now_ms);
@@ -72,6 +74,7 @@ class CaptureService : public runtime::Service {
     void count_toward_rate(diagnostics::Type type, uint32_t now_ms);
     uint32_t records_per_hour() const;
     uint32_t measured_records_per_hour() const;
+    uint32_t reclaimable_flight_sectors() const;
     uint32_t growth_slots() const;
     uint32_t growth_sectors() const;
     static uint32_t span_s(uint32_t slots, uint32_t records_per_hour);

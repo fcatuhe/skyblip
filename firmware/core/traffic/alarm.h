@@ -72,7 +72,6 @@ class AlarmTracker {
         uint32_t falling_since_ms{0};
     };
 
-    Slot* slot_for(const model::AircraftObservation& target, uint32_t now_ms);
     static bool notify_for(Slot& slot, Level level, uint32_t floor_ms, uint32_t now_ms);
 
     std::array<Slot, kMaxTrackedTargets> slots_{};

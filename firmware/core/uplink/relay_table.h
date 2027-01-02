@@ -85,6 +85,10 @@ class RelayTable {
     protocol::AdslUplink uplink_{};
     adsl_edge::CallsignUplink callsign_uplink_{};
 
+    template <typename Eligible, typename Emit>
+    int select_due(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station, int max_count,
+                   int batch_limit, int32_t resend_period_ms, bool Entry::* sent,
+                   int64_t Entry::* sent_ms, Eligible eligible, Emit emit);
     Entry* find(const model::AircraftObservation& observation);
     Entry* room_for(const model::AircraftObservation& observation, const StationPosition& station);
     void prune(int64_t now_ms);

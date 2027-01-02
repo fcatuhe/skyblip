@@ -132,8 +132,11 @@ bool RelayTable::ingest(const model::AircraftObservation& observation, uint32_t 
     return true;
 }
 
-int RelayTable::select_batch(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station,
-                             model::AircraftObservation* out, int max_count) {
+template <typename Eligible, typename Emit>
+int RelayTable::select_due(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station,
+                           int max_count, int batch_limit, int32_t resend_period_ms,
+                           bool Entry::* sent, int64_t Entry::* sent_ms, Eligible eligible,
+                           Emit emit) {
     struct Candidate {
         Entry* entry;
         int64_t distance_m;
@@ -144,27 +147,37 @@ int RelayTable::select_batch(uint32_t tx_utc_s, int32_t tx_ms, const StationPosi
     std::array<Candidate, kCapacity> due{};
     int due_count = 0;
     for (Entry& entry : entries_) {
-        const int64_t since_sent_ms = instant_ms - entry.sent_ms;
-        const bool rested = !entry.sent || since_sent_ms < 0 || since_sent_ms >= kResendPeriodMs;
-        if (entry.used && rested)
+        if (!entry.used || !eligible(entry)) continue;
+        const int64_t since_ms = instant_ms - entry.*sent_ms;
+        if (!(entry.*sent) || since_ms < 0 || since_ms >= resend_period_ms)
             due[static_cast<size_t>(due_count++)] = {&entry,
                                                      distance_m(station, entry.observation)};
     }
-    const int count = std::min({due_count, std::max(max_count, 0), kBatchTargets});
+    const int count = std::min({due_count, std::max(max_count, 0), batch_limit});
     std::partial_sort(due.begin(), due.begin() + count, due.begin() + due_count,
-                      [](const Candidate& a, const Candidate& b) {
-                          if (a.entry->sent != b.entry->sent) return !a.entry->sent;
-                          if (a.entry->sent && a.entry->sent_ms != b.entry->sent_ms)
-                              return a.entry->sent_ms < b.entry->sent_ms;
+                      [sent, sent_ms](const Candidate& a, const Candidate& b) {
+                          if (a.entry->*sent != b.entry->*sent) return !(a.entry->*sent);
+                          if (a.entry->*sent && a.entry->*sent_ms != b.entry->*sent_ms)
+                              return a.entry->*sent_ms < b.entry->*sent_ms;
                           return a.distance_m < b.distance_m;
                       });
     for (int i = 0; i < count; i++) {
         Entry& entry = *due[static_cast<size_t>(i)].entry;
-        out[i] = carried(entry.observation, static_cast<int32_t>(instant_ms - entry.fix_ms));
-        entry.sent = true;
-        entry.sent_ms = instant_ms;
+        emit(entry, i, instant_ms);
+        entry.*sent = true;
+        entry.*sent_ms = instant_ms;
     }
     return count;
+}
+
+int RelayTable::select_batch(uint32_t tx_utc_s, int32_t tx_ms, const StationPosition& station,
+                             model::AircraftObservation* out, int max_count) {
+    return select_due(
+        tx_utc_s, tx_ms, station, max_count, kBatchTargets, kResendPeriodMs, &Entry::sent,
+        &Entry::sent_ms, [](const Entry&) { return true; },
+        [out](const Entry& entry, int i, int64_t instant_ms) {
+            out[i] = carried(entry.observation, static_cast<int32_t>(instant_ms - entry.fix_ms));
+        });
 }
 
 Status RelayTable::encode_batch(const model::AircraftObservation* targets, int count,
@@ -219,44 +232,17 @@ void RelayTable::apply_callsigns(const ports::CallsignEntry* entries, size_t cou
 int RelayTable::select_callsign_batch(uint32_t tx_utc_s, int32_t tx_ms,
                                       const StationPosition& station,
                                       adsl_edge::CallsignRecord* out, int max_count) {
-    struct Candidate {
-        Entry* entry;
-        int64_t distance_m;
-    };
-    const int64_t instant_ms = utc_ms(tx_utc_s, tx_ms);
-    prune(instant_ms);
-
-    std::array<Candidate, kCapacity> due{};
-    int due_count = 0;
-    for (Entry& entry : entries_) {
-        if (!entry.used || entry.callsign[0] == '\0') continue;
-        const int64_t since_ms = instant_ms - entry.callsign_sent_ms;
-        const bool rested =
-            !entry.callsign_sent || since_ms < 0 || since_ms >= kCallsignResendPeriodMs;
-        if (rested)
-            due[static_cast<size_t>(due_count++)] = {&entry,
-                                                     distance_m(station, entry.observation)};
-    }
-    const int count = std::min({due_count, std::max(max_count, 0), kCallsignBatchTargets});
-    std::partial_sort(
-        due.begin(), due.begin() + count, due.begin() + due_count,
-        [](const Candidate& a, const Candidate& b) {
-            if (a.entry->callsign_sent != b.entry->callsign_sent) return !a.entry->callsign_sent;
-            if (a.entry->callsign_sent && a.entry->callsign_sent_ms != b.entry->callsign_sent_ms)
-                return a.entry->callsign_sent_ms < b.entry->callsign_sent_ms;
-            return a.distance_m < b.distance_m;
+    return select_due(
+        tx_utc_s, tx_ms, station, max_count, kCallsignBatchTargets, kCallsignResendPeriodMs,
+        &Entry::callsign_sent, &Entry::callsign_sent_ms,
+        [](const Entry& entry) { return entry.callsign[0] != '\0'; },
+        [out](const Entry& entry, int i, int64_t) {
+            adsl_edge::CallsignRecord record{};
+            record.address = entry.observation.address;
+            record.address_mapping_table = entry.observation.address_mapping_table;
+            std::memcpy(record.callsign, entry.callsign, sizeof(record.callsign));
+            out[i] = record;
         });
-    for (int i = 0; i < count; i++) {
-        Entry& entry = *due[static_cast<size_t>(i)].entry;
-        adsl_edge::CallsignRecord record{};
-        record.address = entry.observation.address;
-        record.address_mapping_table = entry.observation.address_mapping_table;
-        std::memcpy(record.callsign, entry.callsign, sizeof(record.callsign));
-        out[i] = record;
-        entry.callsign_sent = true;
-        entry.callsign_sent_ms = instant_ms;
-    }
-    return count;
 }
 
 Status RelayTable::encode_callsign_batch(const adsl_edge::CallsignRecord* records, int count,

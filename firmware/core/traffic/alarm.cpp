@@ -96,10 +96,12 @@ AlarmTracker::Decision AlarmTracker::update(const model::Ownship& own,
         flight::on_ground(target.flight_state) || flight::on_ground(own.flight_state);
     if (!grounded) decision.assessment.level = std::max(decision.assessment.level, raised);
 
-    Slot* slot = slot_for(target, now_ms);
+    Slot* slot = find_or_allocate_slot(slots_, target, now_ms, [](const Slot& candidate) {
+        return candidate.notified_level != Level::None;
+    });
     if (slot == nullptr) return decision;
 
-    const uint32_t key = target.received.at_s * 1000u + target.received.into_ms;
+    const uint32_t key = reception_key(target);
     if (key != slot->reception_key) {
         slot->reception_key = key;
         slot->seen_ms = target.at_ms;
@@ -132,33 +134,6 @@ bool AlarmTracker::notify_for(Slot& slot, Level level, uint32_t floor_ms, uint32
 
     if (speak) slot.notified_level = level;
     return speak;
-}
-
-AlarmTracker::Slot* AlarmTracker::slot_for(const model::AircraftObservation& target,
-                                           uint32_t now_ms) {
-    Slot* free_slot = nullptr;
-    Slot* oldest = nullptr;
-    for (Slot& candidate : slots_) {
-        if (candidate.used && candidate.address == target.address &&
-            candidate.address_mapping_table == target.address_mapping_table)
-            return &candidate;
-        if (!candidate.used) {
-            if (free_slot == nullptr) free_slot = &candidate;
-            continue;
-        }
-        if (candidate.notified_level != Level::None) continue;
-        if (oldest == nullptr || static_cast<int32_t>(now_ms - candidate.seen_ms) >
-                                     static_cast<int32_t>(now_ms - oldest->seen_ms))
-            oldest = &candidate;
-    }
-    Slot* slot = free_slot != nullptr ? free_slot : oldest;
-    if (slot == nullptr) return nullptr;
-    *slot = Slot{};
-    slot->used = true;
-    slot->address = target.address;
-    slot->address_mapping_table = target.address_mapping_table;
-    slot->seen_ms = target.at_ms;
-    return slot;
 }
 
 void AlarmTracker::withdraw(uint8_t address_mapping_table, uint32_t address) {

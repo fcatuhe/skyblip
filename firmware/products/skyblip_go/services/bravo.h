@@ -75,7 +75,6 @@ class BravoService : public runtime::Service {
         return health_heard_ ? health_.own_transponder : std::nullopt;
     }
     const comms::PeerHealth* health() const { return health_heard_ ? &health_ : nullptr; }
-    uint32_t health_heard_ms() const { return health_heard_ms_; }
     bool take_forgotten_notice();
     bool take_asking_notice();
     bool take_power_off_request();
