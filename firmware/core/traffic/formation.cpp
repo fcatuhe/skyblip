@@ -82,8 +82,9 @@ Report Tracker::observe(const model::Ownship& own_fix, const model::AircraftObse
         return out;
     }
 
-    Slot* slot = traffic::find_or_allocate_slot(
-        slots_, target, now_ms, [](const Slot& candidate) { return candidate.state == State::Together; });
+    Slot* slot = traffic::find_or_allocate_slot(slots_, target, now_ms, [](const Slot& candidate) {
+        return candidate.state == State::Together;
+    });
     if (slot == nullptr) return out;
 
     const uint32_t key = traffic::reception_key(reported);
