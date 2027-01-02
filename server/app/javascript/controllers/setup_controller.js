@@ -652,7 +652,7 @@ export default class extends Controller {
   }
 
   #elsewhere(support) {
-    this.#show("unsupported", { text: say(`setup.unsupported_${support}`) })
+    this.#show("unsupported", { text: say(`setup.unsupported_${support}`), copy: true, byHand: true })
   }
 
   #drive(state, name) {
@@ -1027,11 +1027,11 @@ export default class extends Controller {
     return [PRODUCT_WORDS[product], tagText(tag)].filter(Boolean).join(" ")
   }
 
-  #show(panel, { text = null, notice = null, scopes = SETUP_NOTICES, copy = false } = {}) {
+  #show(panel, { text = null, notice = null, scopes = SETUP_NOTICES, copy = false, byHand = !copy } = {}) {
     for (const each of this.panelTargets) each.hidden = each.dataset.panel !== panel
     if (panel === "unsupported") this.unsupportedTextTarget.textContent = text
     this.copyLinkTarget.hidden = !copy
-    this.byHandLinkTarget.hidden = copy
+    this.byHandLinkTarget.hidden = !byHand
     const step = STEPS[panel]
     for (const item of this.stepsTarget.children) {
       if (item.dataset.step === step) item.setAttribute("aria-current", "step")
