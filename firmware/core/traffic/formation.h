@@ -63,7 +63,6 @@ class Tracker {
     static bool closure_confirmed(Slot& slot, int32_t closing_mm_s);
     bool lifting(const flight::Liftoff& target_liftoff, uint32_t now_ms) const;
     void drop(uint8_t address_mapping_table, uint32_t address);
-    Slot* slot_for(const model::AircraftObservation& target, uint32_t now_ms);
     Slot* find(uint8_t address_mapping_table, uint32_t address);
 
     std::array<Slot, kMaxTrackedTargets> slots_{};

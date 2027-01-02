@@ -24,10 +24,6 @@ void heading_up(int32_t north_m, int32_t east_m, int32_t track_cdeg, int32_t& ah
         east_m * cosine_of_track - north_m * sine_of_track, wire::kTrigOne));
 }
 
-uint32_t reception_key(const model::AircraftObservation& observation) {
-    return observation.received.at_s * kMillisecondsPerSecond + observation.received.into_ms;
-}
-
 bool recent(const flight::Liftoff& liftoff, uint32_t now_ms) {
     return liftoff.valid && now_ms - liftoff.at_ms < kLiftoffWindowMs;
 }
@@ -86,10 +82,11 @@ Report Tracker::observe(const model::Ownship& own_fix, const model::AircraftObse
         return out;
     }
 
-    Slot* slot = slot_for(target, now_ms);
+    Slot* slot = traffic::find_or_allocate_slot(
+        slots_, target, now_ms, [](const Slot& candidate) { return candidate.state == State::Together; });
     if (slot == nullptr) return out;
 
-    const uint32_t key = reception_key(reported);
+    const uint32_t key = traffic::reception_key(reported);
     if (slot->anchored && key == slot->reception_key) {
         out.state = slot->state;
         return out;
@@ -165,32 +162,6 @@ void Tracker::forget_stale(uint32_t now_ms) {
 void Tracker::drop(uint8_t address_mapping_table, uint32_t address) {
     Slot* slot = find(address_mapping_table, address);
     if (slot != nullptr) *slot = Slot{};
-}
-
-Tracker::Slot* Tracker::slot_for(const model::AircraftObservation& target, uint32_t now_ms) {
-    Slot* free_slot = nullptr;
-    Slot* oldest = nullptr;
-    for (Slot& candidate : slots_) {
-        if (candidate.used && candidate.address == target.address &&
-            candidate.address_mapping_table == target.address_mapping_table)
-            return &candidate;
-        if (!candidate.used) {
-            if (free_slot == nullptr) free_slot = &candidate;
-            continue;
-        }
-        if (candidate.state == State::Together) continue;
-        if (oldest == nullptr || static_cast<int32_t>(now_ms - candidate.seen_ms) >
-                                     static_cast<int32_t>(now_ms - oldest->seen_ms))
-            oldest = &candidate;
-    }
-    Slot* slot = free_slot != nullptr ? free_slot : oldest;
-    if (slot == nullptr) return nullptr;
-    *slot = Slot{};
-    slot->used = true;
-    slot->address = target.address;
-    slot->address_mapping_table = target.address_mapping_table;
-    slot->seen_ms = target.at_ms;
-    return slot;
 }
 
 Tracker::Slot* Tracker::find(uint8_t address_mapping_table, uint32_t address) {

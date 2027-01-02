@@ -44,6 +44,39 @@ inline uint32_t direct_preferred_max_age_s(const model::AircraftObservation& obs
     return period_s > alert_s ? period_s : alert_s;
 }
 
+inline uint32_t reception_key(const model::AircraftObservation& observation) {
+    return observation.received.at_s * kMillisecondsPerSecond + observation.received.into_ms;
+}
+
+template <class Slots, class Protected>
+auto* find_or_allocate_slot(Slots& slots, const model::AircraftObservation& target, uint32_t now_ms,
+                            Protected is_protected) {
+    using Slot = typename Slots::value_type;
+    Slot* free_slot = nullptr;
+    Slot* oldest = nullptr;
+    for (Slot& candidate : slots) {
+        if (candidate.used && candidate.address == target.address &&
+            candidate.address_mapping_table == target.address_mapping_table)
+            return &candidate;
+        if (!candidate.used) {
+            if (free_slot == nullptr) free_slot = &candidate;
+            continue;
+        }
+        if (is_protected(candidate)) continue;
+        if (oldest == nullptr || static_cast<int32_t>(now_ms - candidate.seen_ms) >
+                                     static_cast<int32_t>(now_ms - oldest->seen_ms))
+            oldest = &candidate;
+    }
+    Slot* slot = free_slot != nullptr ? free_slot : oldest;
+    if (slot == nullptr) return static_cast<Slot*>(nullptr);
+    *slot = Slot{};
+    slot->used = true;
+    slot->address = target.address;
+    slot->address_mapping_table = target.address_mapping_table;
+    slot->seen_ms = target.at_ms;
+    return slot;
+}
+
 }
 
 #endif
