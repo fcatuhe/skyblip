@@ -18,6 +18,9 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "body[data-controller=journal]"
     assert_select "meta[name=robots][content='noindex, nofollow']"
     assert_select "meta[name=referrer][content='no-referrer']"
+    assert_select "meta[name=turbo-root][content='/presentations']"
+    assert_select "link[rel=stylesheet][data-turbo-track=reload]"
+    assert_select "head style[data-turbo-track=dynamic]", count: 2
     assert_select ".deck-stage > section.slide h1", text: "Hello"
     assert_select ".deck-overlay .deck-counter"
     assert_select ".deck-locale-switcher a[href=?]", "/presentations/partenariat-safesky?key=#{presentation.token}"
@@ -133,6 +136,8 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :forbidden
       assert_equal "noindex, nofollow, noarchive", response.headers["X-Robots-Tag"]
+      assert_select "meta[name=turbo-root][content='/presentations']"
+      assert_select "link[rel=stylesheet][data-turbo-track=reload]"
       assert_select ".deck-forbidden h1", text: "This presentation requires a full share link"
       assert_select ".deck-forbidden", text: /access key is missing or invalid/
 
