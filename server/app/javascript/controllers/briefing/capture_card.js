@@ -1,4 +1,4 @@
-import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
+import { downloadLastCapture, drawSending, sendLastCapture } from "controllers/briefing/capture_send"
 import { startedText } from "controllers/briefing/facts"
 import { inSection } from "controllers/briefing/notices"
 import { span } from "controllers/briefing/span"
@@ -29,6 +29,13 @@ export class CaptureCard {
     this.#sending = { key: "uploading" }
     this.#controller.render()
     this.#sending = await sendLastCapture(this.#controller.unit.updater, { url: this.#controller.captureSendTarget.dataset.url, token: this.#controller.token })
+    this.#controller.render()
+  }
+
+  async download() {
+    this.#sending = null
+    this.#controller.render()
+    this.#sending = await downloadLastCapture(this.#controller.unit.updater)
     this.#controller.render()
   }
 
@@ -74,8 +81,10 @@ export class CaptureCard {
 
   #sendSection(state, idle) {
     const c = this.#controller
+    const busy = !idle || Boolean(state.fetching) || this.#sending?.key === "uploading"
     c.captureSendSectionTarget.hidden = !state.capture || state.capture.armed
-    c.captureSendTarget.disabled = !idle || Boolean(state.fetching) || this.#sending?.key === "uploading"
+    c.captureSendTarget.disabled = busy
+    c.captureDownloadTarget.disabled = busy
     drawSending({ progress: c.captureProgressTarget, bar: c.captureProgressBarTarget, text: c.captureProgressTextTarget, message: c.captureSendMessageTarget }, state, this.#sending)
   }
 }

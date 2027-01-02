@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 
-import { sendCapture, profileOf } from '#skyblip/capture_upload';
+import { captureBlob, captureFilename, sendCapture, profileOf } from '#skyblip/capture_upload';
 import { ndjson } from '#skyblip/diagnostics';
 import { FakeLogStore } from './fake_log.mjs';
 import { connected } from './update_session.mjs';
@@ -55,6 +55,17 @@ test('a capture is sent gzipped, with the profile its boot record names, the bro
   const body = sent.init.body.get('capture[body]');
   assert.equal(body.name, 'diagnostics-200.ndjson.gz');
   assert.equal(gunzipSync(Buffer.from(await body.arrayBuffer())).toString(), ndjson(lines));
+});
+
+test('a capture is packaged as an NDJSON blob named after its session', async () => {
+  const lines = [
+    { type: 'session', log: 'diagnostics', session: 200, records: 1, closed: true, truncated: false },
+    { log: 'diagnostics', session: 200, index: 0, type: 'power', percent: 80 },
+  ];
+  assert.equal(captureFilename(lines[0]), 'diagnostics-200.ndjson');
+  const blob = captureBlob({ session: lines[0], lines });
+  assert.equal(blob.type, 'application/x-ndjson');
+  assert.equal(await blob.text(), ndjson(lines));
 });
 
 test('a capture with no boot record goes as full, and a refusal is an error', async () => {
