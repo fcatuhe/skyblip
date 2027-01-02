@@ -20,6 +20,17 @@ constexpr int kRelativeHundredsCeiling = 99;
 constexpr int32_t kDistanceCeilingE1 = 999;
 constexpr char kBearinglessLetter = 'S';
 
+char source_letter(model::Source source) {
+    switch (source) {
+        case model::Source::AdslDirect: return 'L';
+        case model::Source::AdslUplink: return 'U';
+        case model::Source::Alptas: return 'F';
+        case model::Source::Own: return 'O';
+        case model::Source::Adsb: return 'B';
+    }
+    return '?';
+}
+
 void figure(ui::Canvas& canvas, int x_end, int y, const char* value, const char* unit) {
     int x = x_end;
     if (unit[0] != 0) {
@@ -147,7 +158,7 @@ void draw_relative_altitude(ui::Canvas& canvas, int y, int32_t up_m, bool up_val
 
 void draw_row(ui::Canvas& canvas, int y, const traffic::RangeRow& row, bool metric) {
     char text[16];
-    draw_id(canvas, y, model::source_letter(row.source), row.address, row.callsign);
+    draw_id(canvas, y, source_letter(row.source), row.address, row.callsign);
 
     const int32_t distance_e1 =
         metric ? wire::divide_rounded(row.ground_m, 100) : to_nm_e1(Metres(row.ground_m)).value;

@@ -9,28 +9,6 @@ namespace skyblip::model {
 enum class Source : uint8_t { AdslDirect = 0, AdslUplink = 1, Alptas = 2, Own = 3, Adsb = 4 };
 enum class ClimbSource : uint8_t { Unknown = 0, Gnss = 1, Barometric = 2 };
 
-constexpr const char* source_word(Source source) {
-    switch (source) {
-        case Source::AdslDirect: return "ADS-L";
-        case Source::AdslUplink: return "UPLINK";
-        case Source::Alptas: return "FLARM";
-        case Source::Own: return "OWN";
-        case Source::Adsb: return "ADS-B";
-    }
-    return "?";
-}
-
-constexpr char source_letter(Source source) {
-    switch (source) {
-        case Source::AdslDirect: return 'L';
-        case Source::AdslUplink: return 'U';
-        case Source::Alptas: return 'F';
-        case Source::Own: return 'O';
-        case Source::Adsb: return 'B';
-    }
-    return '?';
-}
-
 struct AircraftObservation {
     uint32_t address;
     int32_t latitude_1e7;

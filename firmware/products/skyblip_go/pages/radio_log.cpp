@@ -1,5 +1,6 @@
 #include "products/skyblip_go/pages/radio_log.h"
 
+#include "core/model/aircraft.h"
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/frame.h"
 
@@ -29,6 +30,17 @@ const char* own_burst_word(const radio::Entry& entry) {
     if (entry.callsign) return "CALLSIGN";
     if (entry.status) return "STATUS";
     return entry.airborne ? "AIR" : "GROUND";
+}
+
+const char* source_word(model::Source source) {
+    switch (source) {
+        case model::Source::AdslDirect: return "ADS-L";
+        case model::Source::AdslUplink: return "UPLINK";
+        case model::Source::Alptas: return "FLARM";
+        case model::Source::Own: return "OWN";
+        case model::Source::Adsb: return "ADS-B";
+    }
+    return "?";
 }
 
 const char* verdict_of(const radio::Entry& entry) {
@@ -151,7 +163,7 @@ void draw_row(ui::Canvas& canvas, int y, const radio::Entry& entry) {
         text[written] = 0;
         canvas.draw_text(kVerdictX, y, text, true, 1);
     } else if (!ours) {
-        canvas.draw_text(kVerdictX, y, model::source_word(entry.source), true, 1);
+        canvas.draw_text(kVerdictX, y, source_word(entry.source), true, 1);
     }
 
     if (ours) {
