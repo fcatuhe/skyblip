@@ -40,7 +40,7 @@ class HttpsRequest
       end
     end
 
-    if redirects && response.is_a?(Net::HTTPRedirection)
+    if redirects && response.is_a?(Net::HTTPRedirection) && !response.is_a?(Net::HTTPNotModified)
       raise error_class, "Too many #{label} redirects" unless redirects.positive?
 
       location = response["location"]
