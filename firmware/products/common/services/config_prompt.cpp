@@ -133,11 +133,17 @@ void ConfigService::request_log_erase() {
     stage(Pending::EraseLog, link::Reason::ConfirmEraseLog);
 }
 
+void ConfigService::confirm_action(Action action, link::Reason reason, bool close_upload) {
+    pending_ = Pending::None;
+    if (close_upload) close_upload_if_unheld();
+    confirmed_ = action;
+    acknowledge(true, reason);
+}
+
 void ConfigService::confirm() {
     note_upload_finished();
     if (!prompt_allowed()) {
-        if (pending_ == Pending::Dfu && !install_held_ && !install_committed_)
-            close_upload_window();
+        if (pending_ == Pending::Dfu) close_upload_if_unheld();
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
         acknowledge(false, link::Reason::InFlight);
@@ -168,7 +174,7 @@ void ConfigService::confirm() {
         apply_settings(staged);
     } else if (pending_ == Pending::Dfu && !swap_powered()) {
         pending_ = Pending::None;
-        if (!install_held_ && !install_committed_) close_upload_window();
+        close_upload_if_unheld();
         acknowledge(false, link::Reason::LowPower);
     } else if (pending_ == Pending::Dfu) {
         pending_ = Pending::None;
@@ -176,28 +182,16 @@ void ConfigService::confirm() {
         open_upload_window();
         acknowledge(true, link::Reason::Dfu);
     } else if (pending_ == Pending::Recovery) {
-        pending_ = Pending::None;
-        if (!install_held_ && !install_committed_) close_upload_window();
-        confirmed_ = Action::Recovery;
-        acknowledge(true, link::Reason::Recovery);
+        confirm_action(Action::Recovery, link::Reason::Recovery, true);
     } else if (pending_ == Pending::PowerOff) {
-        pending_ = Pending::None;
-        if (!install_held_ && !install_committed_) close_upload_window();
-        confirmed_ = Action::PowerOff;
-        acknowledge(true, link::Reason::PowerOff);
+        confirm_action(Action::PowerOff, link::Reason::PowerOff, true);
     } else if (pending_ == Pending::EraseLog) {
-        pending_ = Pending::None;
-        confirmed_ = Action::EraseLog;
         log_erase_peer_ = channel_.claim().peer();
-        acknowledge(true, link::Reason::EraseLog);
+        confirm_action(Action::EraseLog, link::Reason::EraseLog);
     } else if (pending_ == Pending::GnssColdStart) {
-        pending_ = Pending::None;
-        confirmed_ = Action::GnssColdStart;
-        acknowledge(true, link::Reason::GnssColdStart);
+        confirm_action(Action::GnssColdStart, link::Reason::GnssColdStart);
     } else if (pending_ == Pending::Capture) {
-        pending_ = Pending::None;
-        confirmed_ = Action::Capture;
-        acknowledge(true, link::Reason::Capture);
+        confirm_action(Action::Capture, link::Reason::Capture);
     }
 }
 
@@ -208,12 +202,12 @@ void ConfigService::cancel() {
         refused_on_device_ = true;
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
-        if (policy_.cancel_closes_upload_window && !install_held_ && !install_committed_)
-            close_upload_window();
+        if (policy_.cancel_closes_upload_window)
+            close_upload_if_unheld();
         else if (cancelled == Pending::Dfu && !upload_window_open_ && !install_committed_)
             release_staging();
     } else {
-        if (!install_held_ && !install_committed_) close_upload_window();
+        close_upload_if_unheld();
     }
     refuse_or_owe(link::Reason::Cancelled);
 }

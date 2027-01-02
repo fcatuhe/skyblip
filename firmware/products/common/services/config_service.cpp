@@ -145,7 +145,7 @@ void ConfigService::forget_holder() {
     pending_set_bytes_ = 0;
     refusal_owed_.reset();
     note_upload_finished();
-    if (!install_held_ && !install_committed_) close_upload_window();
+    close_upload_if_unheld();
 }
 
 void ConfigService::note_upload_finished() {
@@ -171,36 +171,6 @@ void ConfigService::set_battery_state(const power::BatteryState& battery, power:
     if (policy_.push_airborne_status && link_up() &&
         (charging_changed || level_changed || step_changed))
         push_status();
-}
-
-void ConfigService::set_bravo_state(comms::BravoState state) {
-    const bool changed = state != bravo_;
-    bravo_ = state;
-    if (policy_.push_airborne_status && changed && link_up()) push_status();
-}
-
-void ConfigService::set_no_tx(timing::NoTx reason) {
-    const bool changed = reason != no_tx_;
-    no_tx_ = reason;
-    if (policy_.push_airborne_status && changed && link_up()) push_status();
-}
-
-void ConfigService::set_own_transponder(const std::optional<comms::OwnTransponderHeard>& heard) {
-    const bool changed = heard != own_transponder_;
-    own_transponder_ = heard;
-    if (policy_.push_airborne_status && changed && link_up()) push_status();
-}
-
-void ConfigService::set_screen_test(comms::ScreenTestStep step) {
-    const bool changed = step != screen_test_;
-    screen_test_ = step;
-    if (policy_.push_airborne_status && changed && link_up()) push_status();
-}
-
-void ConfigService::set_own_flarm(std::optional<uint32_t> flarm_id) {
-    const bool changed = flarm_id != own_flarm_;
-    own_flarm_ = flarm_id;
-    if (policy_.push_airborne_status && changed && link_up()) push_status();
 }
 
 void ConfigService::stage(Pending pending, link::Reason reason) {
