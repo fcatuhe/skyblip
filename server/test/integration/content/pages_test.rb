@@ -274,4 +274,13 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
     end
   end
+
+  test "network-or-radio articles link to their localized failure-modes synthesis article" do
+    Content::Page.all.select { it.base_slug == "articles/network-or-radio" }.each do |page|
+      get page.url_path
+
+      article_path = Content::Page.find_by(base_slug: "articles/failure-modes-air-and-ground", locale: page.locale).url_path
+      assert_select "main a[href=?]", article_path, { minimum: 1 }, "#{page.url_path} -> #{article_path}"
+    end
+  end
 end
