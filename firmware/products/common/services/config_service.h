@@ -241,18 +241,16 @@ class ConfigService {
     void set_reset_reason(power::ResetReason reason) { diagnostics_.reset = reason; }
     power::ResetReason reset_reason() const { return diagnostics_.reset; }
     void set_went_dark_flat(bool flat) { went_dark_flat_ = flat; }
-    void set_bravo_state(comms::BravoState state) { set_and_push(bravo_, state); }
-    void set_own_transponder(const std::optional<comms::OwnTransponderHeard>& heard) {
-        set_and_push(own_transponder_, heard);
-    }
-    void set_own_flarm(std::optional<uint32_t> flarm_id) { set_and_push(own_flarm_, flarm_id); }
-    void set_no_tx(timing::NoTx reason) { set_and_push(no_tx_, reason); }
+    void set_bravo_state(comms::BravoState state);
+    void set_own_transponder(const std::optional<comms::OwnTransponderHeard>& heard);
+    void set_own_flarm(std::optional<uint32_t> flarm_id);
+    void set_no_tx(timing::NoTx reason);
 
     void serve_captures() { serves_captures_ = true; }
     void serve_screen_test() { serves_screen_test_ = true; }
     void serve_usb_link() { serves_usb_link_ = true; }
     void set_alarm_standing(bool standing) { alarm_standing_ = standing; }
-    void set_screen_test(comms::ScreenTestStep step) { set_and_push(screen_test_, step); }
+    void set_screen_test(comms::ScreenTestStep step);
     void set_capture(bool available, bool armed, comms::CaptureProfile profile) {
         capture_available_ = available;
         capture_armed_ = armed;
@@ -299,16 +297,6 @@ class ConfigService {
     bool reserve_staging();
     void release_staging();
     void close_upload_window();
-    void close_upload_if_unheld() {
-        if (!install_held_ && !install_committed_) close_upload_window();
-    }
-    template <class Field>
-    void set_and_push(Field& field, const Field& value) {
-        if (value == field) return;
-        field = value;
-        if (policy_.push_airborne_status && link_up()) push_status();
-    }
-    void confirm_action(Action action, link::Reason reason, bool close_upload = false);
     void stage(Pending pending, link::Reason reason);
     void send_config();
     void send_aircraft(const cbor::Reader& frame);
