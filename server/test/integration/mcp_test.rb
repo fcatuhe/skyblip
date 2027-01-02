@@ -85,6 +85,21 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal "60", response.headers["Retry-After"]
   end
 
+  test "an MCP call sets no analytics cookies" do
+    was = Ahoy.api_only
+    Ahoy.api_only = false
+
+    post mcp_path, params: { jsonrpc: "2.0", id: 1, method: "ping", params: {} }.to_json,
+      headers: { "Content-Type" => "application/json", "Accept" => "application/json, text/event-stream",
+                 "MCP-Protocol-Version" => "2025-06-18",
+                 "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" }
+
+    assert_response :success
+    assert_nil response.headers["Set-Cookie"]
+  ensure
+    Ahoy.api_only = was
+  end
+
   private
     def mcp(method, params = {}, token: nil)
       post mcp_path, params: { jsonrpc: "2.0", id: 1, method:, params: }.to_json,

@@ -5,6 +5,7 @@ module ModelContextProtocol
             { src: Content.canonical_url("/icon.png"), mime_type: "image/png", sizes: [ "512x512" ] } ].freeze
 
   included do
+    include MachineEndpoint
     include Tracing
   end
 

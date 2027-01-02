@@ -5,7 +5,7 @@ module MachineEndpoint
 
   included do
     skip_before_action :track_ahoy_visit
-    skip_after_action :track_action
+    skip_after_action :track_action, raise: false
   end
 
   private

@@ -27,4 +27,39 @@ class AiCatalogsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :no_content
   end
+
+  test "a publicly cached catalog sets no analytics cookies and records no visit" do
+    was = Ahoy.api_only
+    Ahoy::Event.delete_all
+    Ahoy::Visit.delete_all
+    Ahoy.api_only = false
+
+    %w[/.well-known/ard.json /.well-known/ai-catalog.json].each do |path|
+      get path, headers: { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" }
+
+      assert_response :success
+      assert_includes response.headers["Cache-Control"], "public"
+      assert_nil response.headers["Set-Cookie"]
+    end
+
+    assert_equal 0, Ahoy::Visit.count
+    assert_equal 0, Ahoy::Event.count
+  ensure
+    Ahoy.api_only = was
+  end
+
+  test "rate limits rotating IPv6 addresses within one /56 network together" do
+    60.times do |index|
+      get "/.well-known/ard.json", env: { "REMOTE_ADDR" => "2001:db8:5:#{index.to_s(16)}::1" }
+      assert_response :success
+    end
+
+    get "/.well-known/ai-catalog.json", env: { "REMOTE_ADDR" => "2001:db8:5:ff::9" }
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+
+    get "/.well-known/ard.json", env: { "REMOTE_ADDR" => "2001:db8:5:100::1" }
+    assert_response :success
+  end
 end
