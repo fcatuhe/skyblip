@@ -99,8 +99,8 @@ uint32_t NmeaService::wait_for_pass_ms(uint32_t now_ms) const {
 }
 
 void NmeaService::run_pass(uint32_t now_ms) {
-    payload_ = std::clamp(static_cast<int>(context_.roles.link.payload_bytes()),
-                          ports::kMinimumLinkPayloadBytes, kFrameBytes);
+    payload_ = std::clamp<int>(context_.roles.link.payload_bytes(), ports::kMinimumLinkPayloadBytes,
+                               kFrameBytes);
     if (pass_sent_ < pass_bytes_) abandon_pass();
     pass_bytes_ = pass_sent_ = resume_count_ = 0;
     emit_status(now_ms);
