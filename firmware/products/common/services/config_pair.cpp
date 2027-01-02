@@ -24,7 +24,8 @@ void ConfigService::request_pairing(const cbor::Reader& frame) {
         refuse(link::Reason::OutOfRange);
         return;
     }
-    if (!pair_requested_ && paired_tag_ == tag.value()) {
+    if (pairing_side_ == PairingSide::Go && !pair_requested_ && paired_confirmed_ &&
+        paired_tag_ == tag.value()) {
         acknowledge(true, link::Reason::Paired);
         return;
     }

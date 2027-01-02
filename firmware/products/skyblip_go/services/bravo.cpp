@@ -64,6 +64,11 @@ void BravoService::tick(uint32_t now_ms) {
         refuse(BravoRefusal::LinkLost);
     if (step_ == BravoStep::Waiting && now_ms - step_since_ms_ >= kAnswerCeilingMs)
         refuse(BravoRefusal::NoAnswer);
+    if (step_ == BravoStep::Idle && paired(settings_) && link_answer_owed_ && !seek_due_ &&
+        now_ms - step_since_ms_ >= kAnswerCeilingMs) {
+        if (connecting_ || up_) central_.disconnect();
+        answer_link(link::Reason::NoAnswer);
+    }
 
     if (step_ == BravoStep::Connecting && !connecting_ && !up_)
         connect(pairing_with_, kPairingScanWindowUs, kPairingScanPeriodUs);
@@ -87,11 +92,13 @@ void BravoService::tick(uint32_t now_ms) {
     context_.state.aircraft_transponder = aircraft_transponder();
     config_.set_paired_tag(paired(settings_)
                                ? std::optional<uint16_t>(events::bluetooth_tag(settings_.bravo))
-                               : std::nullopt);
+                               : std::nullopt,
+                           link_ == BravoLink::Up);
 }
 
 uint32_t BravoService::due_in_ms(uint32_t now_ms) const {
-    if (step_ != BravoStep::Idle || leaving_ || seek_due_) return runtime::kServicePassCeilingMs;
+    if (step_ != BravoStep::Idle || leaving_ || seek_due_ || link_answer_owed_)
+        return runtime::kServicePassCeilingMs;
     if (linked()) return runtime::remaining_ms(now_ms - claimed_ms_, kClaimPeriodMs);
     return runtime::kServiceRestCeilingMs;
 }
@@ -133,8 +140,26 @@ void BravoService::pick(const events::BluetoothAddress& address, uint32_t now_ms
 void BravoService::pair_with(uint16_t tag, uint32_t now_ms) {
     link_answer_owed_ = false;
     if (paired(settings_) && events::bluetooth_tag(settings_.bravo) == tag) {
+        if (link_ == BravoLink::Up) {
+            link_answer_owed_ = true;
+            answer_link(link::Reason::Paired);
+            return;
+        }
+        if (step_ == BravoStep::Idle && up_ && !discarding_ && link_ == BravoLink::Down) {
+            link_answer_owed_ = true;
+            link_pairing_noticed_ = true;
+            step_since_ms_ = now_ms;
+            return;
+        }
+    }
+    if (step_ == BravoStep::Waiting && up_ && !discarding_ &&
+        events::bluetooth_tag(pairing_with_) == tag) {
+        asking_again_ = false;
+        asking_noticed_ = false;
         link_answer_owed_ = true;
-        answer_link(link::Reason::Paired);
+        link_pairing_noticed_ = true;
+        step_since_ms_ = now_ms;
+        claim(now_ms);
         return;
     }
     end_pairing();
@@ -268,7 +293,10 @@ void BravoService::went_down() {
     discarding_ = false;
     if (leaving_) leave();
     aircraft_address_warning_.unpaired();
-    if (step_ == BravoStep::Waiting) refuse(BravoRefusal::LinkLost);
+    if (step_ == BravoStep::Waiting)
+        refuse(BravoRefusal::LinkLost);
+    else if (step_ == BravoStep::Idle && link_answer_owed_ && !seek_due_)
+        answer_link(link::Reason::LinkLost);
     if (link_ == BravoLink::Up) link_ = BravoLink::Down;
 }
 
@@ -318,6 +346,7 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     }
     if (!paired(settings_) || !up_) return;
     link_ = BravoLink::Up;
+    answer_link(link::Reason::Paired);
     aircraft_address_warning_.paired(health.value().aircraft_address_set);
     if (health.value().dismissed_announcement)
         alarm_.dismiss_announcement(*health.value().dismissed_announcement);
@@ -377,13 +406,14 @@ void BravoService::refuse_protocol() {
     context_.state.peer_own.clear();
     aircraft_address_warning_.unpaired();
     if (connecting_ || up_) central_.disconnect();
+    answer_link(link::Reason::UnknownProtocol);
 }
 
 void BravoService::ask_again(uint32_t now_ms) {
     pairing_with_ = settings_.bravo;
     drop_pin();
-    asking_again_ = true;
-    asking_noticed_ = true;
+    asking_again_ = !link_answer_owed_;
+    asking_noticed_ = !link_answer_owed_;
     step_ = BravoStep::Waiting;
     step_since_ms_ = now_ms;
     claim(now_ms);
