@@ -153,6 +153,81 @@ class PresentationsTest < ApplicationSystemTestCase
     assert_equal "rgb(25, 195, 125)", page.evaluate_script("getComputedStyle(document.querySelector('.deck-marker')).color")
   end
 
+  test "navigating between the website and presentations does not leak stylesheets or CSP" do
+    deck_b = Presentation.new(css: ".slide .deck-b-only { color: rgb(25, 195, 125); }")
+    deck_b.translations.build(
+      locale: "en",
+      title: "Deck B",
+      body: <<~HTML
+        <section class="slide">
+          <h1 class="deck-a-only deck-b-only">Deck B</h1>
+        </section>
+      HTML
+    )
+    deck_b.save!
+
+    deck_a = Presentation.new(css: "body { outline: 4px solid rgb(202, 54, 9); } .slide .deck-a-only { color: rgb(202, 54, 9); }")
+    deck_a.translations.build(
+      locale: "en",
+      title: "Deck A",
+      body: <<~HTML
+        <section class="slide">
+          <h1 class="deck-a-only" style="letter-spacing: 3px">Deck A</h1>
+          <a href="/articles/skypost-dual-mast">Read the article</a>
+          <a href="#{presentation_path(slug: "deck-b", key: deck_b.token)}">Open Deck B</a>
+        </section>
+      HTML
+    )
+    deck_a.save!
+
+    deck_a_path = presentation_path(slug: "deck-a", key: deck_a.token)
+
+    visit deck_a_path
+    assert_selector ".deck-stage > section[data-active] h1", text: "Deck A"
+    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.body).overflow")
+
+    click_link "Read the article"
+    assert_selector "main h1"
+    assert_equal "/articles/skypost-dual-mast", page.evaluate_script("window.location.pathname")
+    assert_equal 0, page.evaluate_script("document.head.querySelectorAll('link[href*=\"presentations/shell\"]').length")
+    assert_equal 0, page.evaluate_script("document.head.querySelectorAll('style[data-turbo-track]').length")
+    assert_not_equal "hidden", page.evaluate_script("getComputedStyle(document.body).overflow")
+    assert_not_equal "rgb(18, 24, 34)", page.evaluate_script("getComputedStyle(document.body).backgroundColor")
+    assert_not_equal "rgb(202, 54, 9)", page.evaluate_script("getComputedStyle(document.body).outlineColor")
+
+    page.execute_script(<<~JS, deck_a_path)
+      const link = document.createElement("a")
+      link.href = arguments[0]
+      link.textContent = "Open Deck A"
+      document.querySelector("main").prepend(link)
+    JS
+    click_link "Open Deck A"
+
+    assert_selector ".deck-stage > section[data-active] h1", text: "Deck A"
+    assert_equal 0, page.evaluate_script("document.head.querySelectorAll('link[rel=\"stylesheet\"]:not([href*=\"presentations/shell\"])').length")
+    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.body).overflow")
+    assert_equal "3px", page.evaluate_script("getComputedStyle(document.querySelector('.deck-stage h1')).letterSpacing")
+    assert_equal "rgb(202, 54, 9)", page.evaluate_script("getComputedStyle(document.querySelector('.deck-a-only')).color")
+
+    page.go_back
+    assert_selector "main h1"
+    assert_equal "/articles/skypost-dual-mast", page.evaluate_script("window.location.pathname")
+    assert_equal 0, page.evaluate_script("document.head.querySelectorAll('link[href*=\"presentations/shell\"]').length")
+    assert_equal 0, page.evaluate_script("document.head.querySelectorAll('style[data-turbo-track]').length")
+    assert_not_equal "hidden", page.evaluate_script("getComputedStyle(document.body).overflow")
+    assert_not_equal "rgb(18, 24, 34)", page.evaluate_script("getComputedStyle(document.body).backgroundColor")
+
+    visit deck_a_path
+    assert_selector ".deck-stage > section[data-active] h1", text: "Deck A"
+    click_link "Open Deck B"
+
+    assert_selector ".deck-stage > section[data-active] h1", text: "Deck B"
+    assert_equal 2, page.evaluate_script("document.head.querySelectorAll('style[data-turbo-track=\"dynamic\"]').length")
+    assert_not page.evaluate_script("document.head.textContent.includes('.deck-a-only')")
+    assert_equal "rgb(25, 195, 125)", page.evaluate_script("getComputedStyle(document.querySelector('.deck-b-only')).color")
+    assert_not_equal "rgb(202, 54, 9)", page.evaluate_script("getComputedStyle(document.body).outlineColor")
+  end
+
   private
     def speak(language)
       page.driver.browser.page.command("Emulation.setUserAgentOverride", userAgent: page.driver.browser.default_user_agent, acceptLanguage: language)

@@ -3,7 +3,7 @@ module PresentationsHelper
     sanitized = Presentation::Markup.sanitize_css(css)
     return if sanitized.blank?
 
-    content_tag(:style, sanitized.html_safe)
+    content_tag(:style, sanitized.html_safe, "data-turbo-track": "dynamic")
   end
 
   def presentation_body_html(translation)

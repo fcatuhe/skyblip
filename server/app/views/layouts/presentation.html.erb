@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
+    <meta name="turbo-root" content="/presentations">
     <%= csp_meta_tag %>
 
     <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
@@ -14,7 +15,7 @@
     <%= preload_link_tag "Inter-Regular.woff2" %>
     <%= preload_link_tag "FiraSans-Bold.woff2" %>
 
-    <%= stylesheet_link_tag "presentations/shell" %>
+    <%= stylesheet_link_tag "presentations/shell", "data-turbo-track": "reload" %>
     <% if @translation %>
       <%= presentation_style_tag @presentation_style.css %>
       <%= presentation_style_tag @presentation.css %>
