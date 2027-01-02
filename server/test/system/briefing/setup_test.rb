@@ -690,6 +690,36 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "a computer without Web Serial or Web Bluetooth offers Copy the link alongside Install it by hand instead" do
+    in_firefox
+    without_web_bluetooth
+    with_installers do
+      visit "/briefing/setup"
+      assert_text "Installing over USB needs Chrome or Edge on a computer."
+      assert_button "Copy the link"
+      assert_link "Install it by hand instead"
+      assert_no_selector ".setup-steps"
+      screen "66-unsupported-computer"
+    end
+  end
+
+  test "a phone without Web Bluetooth offers Copy the link alongside Install it by hand instead" do
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    JS
+    without_web_bluetooth
+    without_web_serial
+    with_installers do
+      visit "/briefing/setup"
+      assert_text "This browser cannot connect to your devices over Bluetooth."
+      assert_button "Copy the link"
+      assert_link "Install it by hand instead"
+      assert_no_selector ".setup-steps"
+      screen "67-unsupported-phone"
+    end
+  end
+
   test "a Go that does not answer Connect to verify is said not to answer, not to run the wrong firmware" do
     in_range a_new_go(answers: false)
     with_installers do
