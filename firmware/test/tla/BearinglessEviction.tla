@@ -4,8 +4,9 @@
 
    Three Mode S transponders at distinct altitude distances ("Near" < "Mid" < "Far")
    compete for a two-slot table (modelling a full 16-slot BearinglessTable).
-   Because BravoService::tick runs before TrafficService::tick, the UTC second can
-   advance and fold a new reading before age_out sweeps expired slots. *)
+   The UTC second can advance and fold a new reading (for example when peer_own
+   advances traffic_now_s inside BravoService::tick after TrafficService::tick)
+   before age_out sweeps expired slots. *)
 EXTENDS Integers, FiniteSets
 
 CONSTANTS ForgetS, MaxTime, RejectExpired, ReuseExpiredSlot
