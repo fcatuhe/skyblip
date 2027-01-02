@@ -19,6 +19,8 @@ export const UUID = {
 export const GATT_WRITE_BYTES = 20;
 export const CONNECT_TIMEOUT_MS = globalThis.__skyblipTestTimings?.connectTimeoutMs ?? 15_000;
 export const ANDROID_RECONNECT_COOLDOWN_MS = globalThis.__skyblipTestTimings?.androidReconnectCooldownMs ?? 4_500;
+const DISCONNECTED_STORAGE_KEY = 'skyblip.ble.disconnected.v1';
+const DISCONNECTED_TTL_MS = 60_000;
 
 const encoder = new TextEncoder();
 
@@ -155,13 +157,59 @@ const links = new Map();
 const taps = new Map();
 const reconnected = new WeakSet();
 const disconnectedAt = new Map();
+let watchingPagehide = false;
 
 function deviceKey(device) {
   return device.id ?? device;
 }
 
+function storageOrNull() {
+  try {
+    const storage = globalThis.window?.localStorage ?? null;
+    return typeof storage?.getItem === 'function' && typeof storage?.setItem === 'function' ? storage : null;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredDisconnects(now) {
+  const storage = storageOrNull();
+  if (!storage) return {};
+  try {
+    const raw = JSON.parse(storage.getItem(DISCONNECTED_STORAGE_KEY) ?? '{}');
+    if (!raw || typeof raw !== 'object') return {};
+    return Object.fromEntries(
+      Object.entries(raw).filter(([, at]) => typeof at === 'number' && Number.isFinite(at) && at <= now && now - at < DISCONNECTED_TTL_MS),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredDisconnect(id, at) {
+  const storage = storageOrNull();
+  if (!storage) return;
+  const recent = readStoredDisconnects(at);
+  recent[id] = Math.max(Object.hasOwn(recent, id) ? recent[id] : 0, at);
+  try {
+    storage.setItem(DISCONNECTED_STORAGE_KEY, JSON.stringify(recent));
+  } catch {}
+}
+
 function markDisconnected(device) {
-  disconnectedAt.set(deviceKey(device), Date.now());
+  const now = Date.now();
+  disconnectedAt.set(deviceKey(device), now);
+  if (onAndroid() && typeof device.id === 'string') writeStoredDisconnect(device.id, now);
+}
+
+function watchPagehide() {
+  if (watchingPagehide || typeof globalThis.window?.addEventListener !== 'function') return;
+  watchingPagehide = true;
+  globalThis.window.addEventListener('pagehide', () => {
+    for (const device of links.keys()) {
+      if (device.gatt?.connected) markDisconnected(device);
+    }
+  });
 }
 
 function disconnectGatt(device) {
@@ -172,9 +220,13 @@ function disconnectGatt(device) {
 
 async function waitForAndroidCooldown(device, cooldownMs) {
   if (!onAndroid() || cooldownMs <= 0) return;
-  const at = disconnectedAt.get(deviceKey(device));
-  if (at === undefined) return;
-  const wait = cooldownMs - (Date.now() - at);
+  const now = Date.now();
+  const localAt = disconnectedAt.get(deviceKey(device)) ?? 0;
+  const stored = typeof device.id === 'string' ? readStoredDisconnects(now) : null;
+  const storedAt = stored && Object.hasOwn(stored, device.id) ? stored[device.id] : 0;
+  const at = Math.max(localAt, storedAt);
+  if (at === 0) return;
+  const wait = cooldownMs - (now - at);
   if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
 }
 
@@ -197,6 +249,7 @@ function timed(stage, ms, work) {
 }
 
 async function openLink(device, forget, timeoutMs, reconnectCooldownMs) {
+  watchPagehide();
   await waitForAndroidCooldown(device, reconnectCooldownMs);
   let connecting;
   let server;

@@ -397,6 +397,118 @@ test('reconnecting off Android does not wait for the Android ACL cooldown', asyn
   }
 });
 
+function memoryStorage() {
+  const store = new Map();
+  return {
+    getItem: key => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: key => store.delete(key),
+  };
+}
+
+test('reconnecting on Android waits out the ACL idle cooldown across tabs via localStorage', async () => {
+  const originalNavigator = globalThis.navigator;
+  const originalWindow = globalThis.window;
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
+    globalThis.window = { localStorage: memoryStorage() };
+    const firstTab = await import(new URL('../../app/javascript/skyblip/ble.js?tab=cross-1', import.meta.url));
+    const secondTab = await import(new URL('../../app/javascript/skyblip/ble.js?tab=cross-2', import.meta.url));
+
+    const firstFake = new FakeSkyblip();
+    const firstDevice = Object.assign(firstFake.device(), { id: 'android-cross-tab-unit' });
+    const first = await firstTab.connect({ device: firstDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    const disconnectedAt = Date.now();
+    first.disconnect();
+
+    const secondFake = new FakeSkyblip();
+    const secondDevice = Object.assign(secondFake.device(), { id: 'android-cross-tab-unit' });
+    let connectedAt = 0;
+    const realConnect = secondDevice.gatt.connect;
+    secondDevice.gatt.connect = async () => {
+      connectedAt = Date.now();
+      return realConnect();
+    };
+    const second = await secondTab.connect({ device: secondDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    assert.ok(connectedAt - disconnectedAt >= 30, `expected cross-tab cooldown wait, got ${connectedAt - disconnectedAt} ms`);
+    second.disconnect();
+  } finally {
+    globalThis.navigator = originalNavigator;
+    globalThis.window = originalWindow;
+  }
+});
+
+test('pagehide on Android persists active BLE links so a reloaded tab waits out the ACL idle cooldown', async () => {
+  const originalNavigator = globalThis.navigator;
+  const originalWindow = globalThis.window;
+  const listeners = new Map();
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
+    globalThis.window = {
+      localStorage: memoryStorage(),
+      addEventListener: (type, fn) => {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type).add(fn);
+      },
+    };
+    const firstTab = await import(new URL('../../app/javascript/skyblip/ble.js?tab=reload-1', import.meta.url));
+    const secondTab = await import(new URL('../../app/javascript/skyblip/ble.js?tab=reload-2', import.meta.url));
+
+    const firstFake = new FakeSkyblip();
+    const firstDevice = Object.assign(firstFake.device(), { id: 'android-reload-unit' });
+    await firstTab.connect({ device: firstDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+
+    const unloadedAt = Date.now();
+    for (const listener of listeners.get('pagehide') ?? []) listener();
+
+    const secondFake = new FakeSkyblip();
+    const secondDevice = Object.assign(secondFake.device(), { id: 'android-reload-unit' });
+    let connectedAt = 0;
+    const realConnect = secondDevice.gatt.connect;
+    secondDevice.gatt.connect = async () => {
+      connectedAt = Date.now();
+      return realConnect();
+    };
+    const second = await secondTab.connect({ device: secondDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    assert.ok(connectedAt - unloadedAt >= 30, `expected reload cooldown wait, got ${connectedAt - unloadedAt} ms`);
+    second.disconnect();
+  } finally {
+    globalThis.navigator = originalNavigator;
+    globalThis.window = originalWindow;
+  }
+});
+
+test('blocked localStorage falls back to in-memory Android cooldown without throwing', async () => {
+  const originalNavigator = globalThis.navigator;
+  const originalWindow = globalThis.window;
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
+    globalThis.window = {
+      get localStorage() {
+        throw new Error('SecurityError');
+      },
+    };
+    const fake = new FakeSkyblip();
+    const device = Object.assign(fake.device(), { id: 'android-blocked-storage-unit' });
+    const first = await connect({ device, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    const disconnectedAt = Date.now();
+    first.disconnect();
+
+    let connectedAt = 0;
+    const realConnect = device.gatt.connect;
+    device.gatt.connect = async () => {
+      connectedAt = Date.now();
+      return realConnect();
+    };
+    const second = await connect({ device, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    assert.ok(connectedAt - disconnectedAt >= 30, `expected in-memory cooldown wait, got ${connectedAt - disconnectedAt} ms`);
+    second.disconnect();
+  } finally {
+    globalThis.navigator = originalNavigator;
+    globalThis.window = originalWindow;
+  }
+});
+
 test('a stalled startNotifications times out with the exact stage, disconnects the half-open link, and lets the next connect succeed', async () => {
   const fake = new FakeSkyblip();
   const device = fake.device();
