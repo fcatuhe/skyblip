@@ -112,6 +112,27 @@ diagnostics::Record CaptureService::config_record(const diagnostics::Instant& at
     return diagnostics::record_of(value, at);
 }
 
+diagnostics::Record CaptureService::rotation_gap_record(const diagnostics::Instant& at) const {
+    diagnostics::Gap gap{};
+    gap.dropped = lost_records_;
+    gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
+    gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
+    return diagnostics::record_of(gap, at);
+}
+
+Append CaptureService::append_rotation_batch(uint32_t now_ms) {
+    const diagnostics::Instant at = context_.instant(now_ms);
+    diagnostics::encode_record(rotation_gap_record(at), scratch_);
+    diagnostics::encode_record(boot_record(at), scratch_ + size_t{kStoreRecordBytes});
+    diagnostics::encode_record(config_record(at), scratch_ + 2 * size_t{kStoreRecordBytes});
+    const Append wrote = store_.append(scratch_, kRotationRecords, now_ms);
+    if (wrote == Append::Ok) {
+        recycled_records_ += lost_records_;
+        lost_records_ = 0;
+    }
+    return wrote;
+}
+
 bool CaptureService::close(uint32_t now_ms) {
     if (!ended_ && stopped_ != bus::CaptureStop::NoSectors && !announce_rotation_on_close(now_ms))
         return false;
@@ -137,28 +158,12 @@ bool CaptureService::announce_rotation_on_close(uint32_t now_ms) {
             if (store_.slots_left() < kRotationRecords + 1 && !store_.room_beyond_this_sector())
                 return true;
             if (store_.run_slots() >= kRotationRecords) {
-                diagnostics::Gap gap{};
-                gap.dropped = lost_records_;
-                gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
-                gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
-                const diagnostics::Instant at = context_.instant(now_ms);
-                diagnostics::encode_record(diagnostics::record_of(gap, at), scratch_);
-                diagnostics::encode_record(boot_record(at), scratch_ + size_t{kStoreRecordBytes});
-                diagnostics::encode_record(config_record(at),
-                                           scratch_ + 2 * size_t{kStoreRecordBytes});
-                const Append wrote = store_.append(scratch_, kRotationRecords, now_ms);
+                const Append wrote = append_rotation_batch(now_ms);
                 if (wrote == Append::Deferred) return false;
                 if (wrote != Append::Ok) return true;
-                recycled_records_ += lost_records_;
-                lost_records_ = 0;
                 continue;
             }
-            diagnostics::Gap gap{};
-            gap.dropped = lost_records_;
-            gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
-            gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
-            diagnostics::encode_record(diagnostics::record_of(gap, context_.instant(now_ms)),
-                                       scratch_);
+            diagnostics::encode_record(rotation_gap_record(context_.instant(now_ms)), scratch_);
             const Append wrote = store_.append(scratch_, now_ms);
             if (wrote == Append::Deferred) return false;
             if (wrote != Append::Ok) return true;
@@ -239,18 +244,7 @@ bool CaptureService::announce_rotation(uint32_t now_ms) {
     const bool fits_before_tail = store_.slots_left() >= kRotationRecords + kTailSlotsReserved;
     if (!fits_before_tail && !store_.room_beyond_this_sector()) return true;
     lost_records_ += store_.take_lost_records();
-    diagnostics::Gap gap{};
-    gap.dropped = lost_records_;
-    gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
-    gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
-    const diagnostics::Instant at = context_.instant(now_ms);
-    diagnostics::encode_record(diagnostics::record_of(gap, at), scratch_);
-    diagnostics::encode_record(boot_record(at), scratch_ + size_t{kStoreRecordBytes});
-    diagnostics::encode_record(config_record(at), scratch_ + 2 * size_t{kStoreRecordBytes});
-    if (store_.append(scratch_, kRotationRecords, now_ms) != Append::Ok) return false;
-    recycled_records_ += lost_records_;
-    lost_records_ = 0;
-    return true;
+    return append_rotation_batch(now_ms) == Append::Ok;
 }
 
 void CaptureService::stop_on_refusal(uint32_t now_ms) {
@@ -283,13 +277,16 @@ void CaptureService::park(uint32_t now_ms) {
     publish(now_ms);
 }
 
-uint32_t CaptureService::growth_sectors() const {
+uint32_t CaptureService::reclaimable_flight_sectors() const {
     const RecordPool& pool = store_.pool();
     const uint32_t floor_sectors =
         store::flights_floor_sectors(flight::log_seconds_per_sector(pool.slots_per_sector()));
     const uint32_t flights = pool.allocator().owned(store::SectorOwner::Flights);
-    const uint32_t from_flights = flights > floor_sectors ? flights - floor_sectors : 0;
-    return pool.free_sectors() + from_flights + store_.sectors_owned();
+    return flights > floor_sectors ? flights - floor_sectors : 0;
+}
+
+uint32_t CaptureService::growth_sectors() const {
+    return store_.pool().free_sectors() + reclaimable_flight_sectors() + store_.sectors_owned();
 }
 
 uint32_t CaptureService::growth_slots() const {
@@ -356,11 +353,7 @@ void CaptureService::publish(uint32_t now_ms) {
 
     const uint32_t growth = growth_sectors();
     out.growth_sectors = growth;
-    const uint32_t floor_sectors =
-        store::flights_floor_sectors(flight::log_seconds_per_sector(pool.slots_per_sector()));
-    const uint32_t flights = pool.allocator().owned(store::SectorOwner::Flights);
-    out.evicted_flights =
-        flights_.sessions_within(flights > floor_sectors ? flights - floor_sectors : 0);
+    out.evicted_flights = flights_.sessions_within(reclaimable_flight_sectors());
     out.keeps_s = span_s(growth * pool.slots_per_sector(), records_per_hour());
 }
 
