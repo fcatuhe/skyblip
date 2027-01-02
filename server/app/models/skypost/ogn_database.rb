@@ -1,5 +1,3 @@
-require "net/http"
-
 class Skypost::OgnDatabase
   InvalidSource = Class.new(StandardError)
   Unavailable = Class.new(StandardError)
@@ -135,40 +133,15 @@ class Skypost::OgnDatabase
   end
   private_class_method :clean_field
 
-  def self.fetch(uri, redirects: 3)
-    unless uri.scheme == "https" && ALLOWED_HOSTS.include?(uri.host) && uri.userinfo.nil?
-      raise Unavailable, "Unexpected OGN DDB destination"
-    end
+  def self.fetch(uri)
+    response = HttpsRequest.get(uri, allowed_hosts: ALLOWED_HOSTS, max_bytes: MAX_SOURCE_BYTES,
+      error_class: Unavailable, label: "OGN DDB", headers: { "User-Agent" => "skyblip-server" }, redirects: 3)
 
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 20, write_timeout: 5) do |http|
-      request = Net::HTTP::Get.new(uri)
-      request["User-Agent"] = "skyblip-server"
-      http.request(request) do |reply|
-        body = +"".b
-        reply.read_body do |chunk|
-          body << chunk
-          raise Unavailable, "OGN DDB response exceeds size limit" if body.bytesize > MAX_SOURCE_BYTES
-        end
-        reply.body = body
-      end
-    end
-
-    case response
-    when Net::HTTPSuccess
+    if response.is_a?(Net::HTTPSuccess)
       response.body
-    when Net::HTTPRedirection
-      raise Unavailable, "Too many OGN DDB redirects" unless redirects.positive?
-
-      location = response["location"]
-      raise Unavailable, "OGN DDB redirect without a location" unless location
-
-      fetch(URI.join(uri, location), redirects: redirects - 1)
     else
       raise Unavailable, "OGN DDB returned HTTP #{response.code}"
     end
-  rescue Timeout::Error, SocketError, IOError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError,
-         Net::HTTPBadResponse, Net::ProtocolError => error
-    raise Unavailable, "OGN DDB request failed: #{error.class}"
   end
   private_class_method :fetch
 end

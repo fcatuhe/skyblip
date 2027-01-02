@@ -1,5 +1,3 @@
-require "net/http"
-
 class Release
   Unavailable = Class.new(StandardError)
   NotFound = Class.new(StandardError)
@@ -167,24 +165,14 @@ class Release
   end
   private_class_method :parse_releases
 
-  def self.request(uri, downloads: false, etag: nil, redirects: 3)
-    allowed = downloads ? DOWNLOAD_HOSTS.include?(uri.host) : uri.host == "api.github.com"
-    raise Unavailable, "Unexpected GitHub destination" unless uri.scheme == "https" && allowed && uri.userinfo.nil?
-
-    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 20, write_timeout: 5) do |http|
-      request = Net::HTTP::Get.new(uri)
-      request["User-Agent"] = "skyblip-server"
-      request["Accept"] = downloads ? "application/octet-stream" : "application/vnd.github+json"
-      request["If-None-Match"] = etag if etag.present?
-      http.request(request) do |reply|
-        body = +"".b
-        reply.read_body do |chunk|
-          body << chunk
-          raise Unavailable, "GitHub response exceeds size limit" if body.bytesize > MAX_BYTES
-        end
-        reply.body = body
-      end
-    end
+  def self.request(uri, downloads: false, etag: nil)
+    headers = {
+      "User-Agent" => "skyblip-server",
+      "Accept" => downloads ? "application/octet-stream" : "application/vnd.github+json",
+      "If-None-Match" => etag.presence
+    }.compact
+    response = HttpsRequest.get(uri, allowed_hosts: downloads ? DOWNLOAD_HOSTS : [ "api.github.com" ],
+      max_bytes: MAX_BYTES, error_class: Unavailable, label: "GitHub", headers:, redirects: 3)
 
     case response
     when Net::HTTPSuccess
@@ -193,13 +181,6 @@ class Release
       raise Unavailable, "GitHub returned HTTP 304" unless etag.present?
 
       response
-    when Net::HTTPRedirection
-      raise Unavailable, "Too many GitHub redirects" unless redirects.positive?
-
-      location = response["location"]
-      raise Unavailable, "GitHub redirect without a location" unless location
-
-      request(URI.join(uri, location), downloads:, etag:, redirects: redirects - 1)
     when Net::HTTPNotFound
       if downloads
         raise NotFound
@@ -209,9 +190,6 @@ class Release
     else
       raise Unavailable, "GitHub returned HTTP #{response.code}"
     end
-  rescue Timeout::Error, SocketError, IOError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError,
-         Net::HTTPBadResponse, Net::ProtocolError => error
-    raise Unavailable, "GitHub request failed: #{error.class}"
   end
   private_class_method :request
 

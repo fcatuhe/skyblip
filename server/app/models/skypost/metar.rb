@@ -1,5 +1,3 @@
-require "net/http"
-
 class Skypost::Metar
   Unavailable = Class.new(StandardError)
 
@@ -146,37 +144,15 @@ class Skypost::Metar
   private_class_method :distance_km
 
   def self.fetch(icaos)
-    uri = URI("#{SOURCE_BASE}?icao=#{icaos.join(',')}")
-    unless uri.scheme == "https" && ALLOWED_HOSTS.include?(uri.host) && uri.userinfo.nil?
-      raise Unavailable, "Unexpected METAR destination"
-    end
+    response = HttpsRequest.get(URI("#{SOURCE_BASE}?icao=#{icaos.join(',')}"), allowed_hosts: ALLOWED_HOSTS,
+      max_bytes: MAX_RESPONSE_BYTES, error_class: Unavailable, label: "METAR",
+      headers: { "User-Agent" => USER_AGENT }, read_timeout: 10, deadline: DEADLINE)
 
-    response = Timeout.timeout(DEADLINE) do
-      Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10, write_timeout: 5) do |http|
-        request = Net::HTTP::Get.new(uri)
-        request["User-Agent"] = USER_AGENT
-        http.request(request) do |reply|
-          body = +"".b
-          reply.read_body do |chunk|
-            body << chunk
-            raise Unavailable, "METAR response exceeds size limit" if body.bytesize > MAX_RESPONSE_BYTES
-          end
-          reply.body = body
-        end
-      end
-    end
-
-    case response
-    when Net::HTTPSuccess
+    if response.is_a?(Net::HTTPSuccess)
       response.body.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
     else
       raise Unavailable, "METAR feed returned HTTP #{response.code}"
     end
-  rescue Timeout::Error
-    raise Unavailable, "METAR request did not finish within #{DEADLINE} seconds"
-  rescue SocketError, IOError, SystemCallError, OpenSSL::SSL::SSLError, URI::InvalidURIError,
-         Net::HTTPBadResponse, Net::ProtocolError => error
-    raise Unavailable, "METAR request failed: #{error.class}"
   end
   private_class_method :fetch
 end
