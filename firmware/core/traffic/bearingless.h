@@ -31,7 +31,7 @@ class BearinglessTable {
 
     void set_aircraft_address(uint32_t address);
     void set_own_reference(const model::Ownship& own) { own_ = own; }
-    void update(uint32_t address, int32_t pressure_altitude_ft, uint32_t at_s);
+    void update(uint32_t address, int32_t pressure_altitude_ft, uint32_t at_s, uint32_t now_s);
     void age_out(uint32_t now_s);
 
     int count() const;
@@ -41,7 +41,7 @@ class BearinglessTable {
 
    private:
     Bearingless* find(uint32_t address);
-    Bearingless* room_for(const Bearingless& heard);
+    Bearingless* room_for(const Bearingless& heard, uint32_t now_s);
     bool yields(const Bearingless& heard, const Bearingless& other) const;
 
     std::array<Bearingless, kMaxBearingless> slots_{};

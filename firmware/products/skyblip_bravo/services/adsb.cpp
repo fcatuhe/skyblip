@@ -46,7 +46,7 @@ void AdsbService::hold_bearingless(const model::Ownship& own, uint32_t now_s, ui
         if (Transponders::bearingless(transponder, aircraft_address_, context_.state.traffic,
                                       now_ms))
             bearingless.update(transponder.address, transponder.pressure_altitude_ft,
-                               Transponders::altitude_at_s(transponder, now_s, now_ms));
+                               Transponders::altitude_at_s(transponder, now_s, now_ms), now_s);
     }
     bearingless.age_out(now_s);
 }

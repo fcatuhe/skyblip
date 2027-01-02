@@ -172,3 +172,41 @@ TEST_CASE(
     CHECK(flight.state().bearingless.count() == 1);
     CHECK(non_directional(flight).empty());
 }
+
+TEST_CASE("bravo traffic: an expired bearingless observation never evicts a live transponder") {
+    constexpr uint32_t kSecond = traffic::BearinglessTable::kBearinglessForgetS + 5;
+    std::vector<BravoStub::Recorded> recording;
+    for (uint32_t i = 0; i < traffic::BearinglessTable::kMaxBearingless; i++)
+        recording.push_back({edge_ms_of(kSecond) + 300 + i, mode_s(kSecond, 9000, 0x3D0000 + i)});
+    recording.push_back(
+        {edge_ms_of(kSecond) + 500,
+         mode_s(kSecond - traffic::BearinglessTable::kBearinglessForgetS - 1, kAboveFt, kModeS)});
+    Flight flight(recording);
+    flight.fly(kSecond + 2);
+
+    CHECK(flight.state().bearingless.count() == traffic::BearinglessTable::kMaxBearingless);
+    bool expired_held = false;
+    for (int i = 0; i < traffic::BearinglessTable::kMaxBearingless; i++)
+        expired_held |= flight.state().bearingless.at(i)->used &&
+                        flight.state().bearingless.at(i)->address == kModeS;
+    CHECK_FALSE(expired_held);
+}
+
+TEST_CASE("bravo traffic: an expired held transponder yields before a live one is evicted") {
+    constexpr uint32_t kStart = 2;
+    constexpr uint32_t kExpire = kStart + traffic::BearinglessTable::kBearinglessForgetS + 1;
+    std::vector<BravoStub::Recorded> recording;
+    recording.push_back({edge_ms_of(kStart) + 300, mode_s(kStart, kAboveFt, kModeS)});
+    for (uint32_t i = 0; i < traffic::BearinglessTable::kMaxBearingless; i++)
+        recording.push_back({edge_ms_of(kExpire),
+                             mode_s(kExpire, 5000 + static_cast<int32_t>(i) * 100, 0x3D0000 + i)});
+    Flight flight(recording);
+    flight.fly(kExpire + 2);
+
+    CHECK(flight.state().bearingless.count() == traffic::BearinglessTable::kMaxBearingless);
+    bool expired_held = false;
+    for (int i = 0; i < traffic::BearinglessTable::kMaxBearingless; i++)
+        expired_held |= flight.state().bearingless.at(i)->used &&
+                        flight.state().bearingless.at(i)->address == kModeS;
+    CHECK_FALSE(expired_held);
+}

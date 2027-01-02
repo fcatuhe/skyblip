@@ -12,6 +12,10 @@ namespace {
 
 bool newer(uint32_t at_s, uint32_t than_s) { return static_cast<int32_t>(at_s - than_s) > 0; }
 
+bool expired(uint32_t at_s, uint32_t now_s) {
+    return age_s(at_s, now_s) > BearinglessTable::kBearinglessForgetS;
+}
+
 int32_t apart_m(int32_t up_m) { return up_m < 0 ? -up_m : up_m; }
 
 bool outranks(const BearinglessRow& row, uint32_t at_s, const BearinglessRow& other,
@@ -35,21 +39,20 @@ void BearinglessTable::set_aircraft_address(uint32_t address) {
     if (Bearingless* own = find(aircraft_address_)) *own = Bearingless{};
 }
 
-void BearinglessTable::update(uint32_t address, int32_t pressure_altitude_ft, uint32_t at_s) {
+void BearinglessTable::update(uint32_t address, int32_t pressure_altitude_ft, uint32_t at_s,
+                              uint32_t now_s) {
     address &= settings::kAddressMask;
-    if (address == 0 || address == aircraft_address_) return;
+    if (address == 0 || address == aircraft_address_ || expired(at_s, now_s)) return;
     const Bearingless heard{address, pressure_altitude_ft, at_s, true};
     Bearingless* slot = find(address);
     if (slot && newer(slot->at_s, at_s)) return;
-    if (!slot) slot = room_for(heard);
+    if (!slot) slot = room_for(heard, now_s);
     if (slot) *slot = heard;
 }
 
 void BearinglessTable::age_out(uint32_t now_s) {
     for (Bearingless& slot : slots_)
-        if (slot.used &&
-            static_cast<int32_t>(now_s - slot.at_s) > static_cast<int32_t>(kBearinglessForgetS))
-            slot = Bearingless{};
+        if (slot.used && expired(slot.at_s, now_s)) slot = Bearingless{};
 }
 
 int BearinglessTable::count() const {
@@ -65,10 +68,10 @@ Bearingless* BearinglessTable::find(uint32_t address) {
     return nullptr;
 }
 
-Bearingless* BearinglessTable::room_for(const Bearingless& heard) {
+Bearingless* BearinglessTable::room_for(const Bearingless& heard, uint32_t now_s) {
     Bearingless* leaving = slots_.data();
     for (Bearingless& slot : slots_) {
-        if (!slot.used) return &slot;
+        if (!slot.used || expired(slot.at_s, now_s)) return &slot;
         if (yields(slot, *leaving)) leaving = &slot;
     }
     return yields(heard, *leaving) ? nullptr : leaving;
