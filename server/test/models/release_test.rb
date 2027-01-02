@@ -219,6 +219,25 @@ class ReleaseTest < ActiveSupport::TestCase
     end
   end
 
+  test "refresh keeps the cached list and warms freshness on HTTP 304 Not Modified" do
+    body = [ { "tag_name" => "v0.9.0", "name" => "skyBlip 0.9.0+4000", "prerelease" => false, "draft" => false, "created_at" => "2026-12-25T00:00:00Z", "assets" => [], "body" => "" } ].to_json
+
+    with_memory_cache do
+      stub_request(:get, Release::API_URL).to_return(status: 200, body:, headers: { "ETag" => 'W/"v1"' })
+      assert_equal %w[v0.9.0], Release.published.map(&:tag)
+
+      travel(Release::RELEASES_FRESH_FOR + 1.second) do
+        not_modified = stub_request(:get, Release::API_URL)
+          .with(headers: { "If-None-Match" => 'W/"v1"' })
+          .to_return(status: 304)
+
+        assert_equal %w[v0.9.0], Release.refresh&.map(&:tag)
+        assert Rails.cache.exist?(Release::RELEASES_FRESH_KEY)
+        assert_requested not_modified, times: 1
+      end
+    end
+  end
+
   test "a stale release list keeps serving its cached copy when GitHub is unavailable" do
     first_body = [ { "tag_name" => "v0.9.0", "name" => "skyBlip 0.9.0+4000", "prerelease" => false, "draft" => false, "created_at" => "2026-12-25T00:00:00Z", "assets" => [], "body" => "" } ].to_json
 
