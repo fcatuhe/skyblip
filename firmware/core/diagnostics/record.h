@@ -54,23 +54,16 @@ inline void put_int8(uint8_t* out, int8_t value) { *out = static_cast<uint8_t>(v
 inline int8_t get_int8(const uint8_t* raw) { return static_cast<int8_t>(*raw); }
 
 constexpr int8_t kSampleOffsetFloorMv = -128;
-constexpr int8_t kSampleOffsetCeilingMv = 127;
 
 inline int8_t sample_offset_mv(int32_t sample_mv, int32_t median_mv) {
-    const int32_t offset = sample_mv - median_mv;
-    if (offset > kSampleOffsetCeilingMv) return kSampleOffsetCeilingMv;
-    if (offset < kSampleOffsetFloorMv) return kSampleOffsetFloorMv;
-    return static_cast<int8_t>(offset);
+    return clamp_int8(sample_mv - median_mv);
 }
 
 constexpr int32_t kStageMarginStepUs = 10;
 static_assert(kStageMarginStepUs == burst_scale::kTxStageMarginUs);
 
 inline int8_t stage_margin_steps(int32_t margin_us) {
-    const int32_t steps = margin_us / kStageMarginStepUs;
-    if (steps > INT8_MAX) return INT8_MAX;
-    if (steps < INT8_MIN) return INT8_MIN;
-    return static_cast<int8_t>(steps);
+    return clamp_int8(margin_us / kStageMarginStepUs);
 }
 
 }

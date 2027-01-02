@@ -17,13 +17,9 @@ namespace skyblip::common {
 namespace {
 
 constexpr int32_t kHundredthCmPerFoot = 3048;
-constexpr int32_t kHalfFootHundredthCm = kHundredthCmPerFoot / 2;
 
 int32_t centimetres_to_feet(int32_t altitude_cm) {
-    const int32_t hundredths = altitude_cm * 100;
-    return (hundredths >= 0 ? hundredths + kHalfFootHundredthCm
-                            : hundredths - kHalfFootHundredthCm) /
-           kHundredthCmPerFoot;
+    return wire::divide_rounded<int32_t>(altitude_cm * 100, kHundredthCmPerFoot);
 }
 
 constexpr uint16_t kHalfTurnDeg = 180;
@@ -103,10 +99,8 @@ uint32_t NmeaService::wait_for_pass_ms(uint32_t now_ms) const {
 }
 
 void NmeaService::run_pass(uint32_t now_ms) {
-    const int negotiated = static_cast<int>(context_.roles.link.payload_bytes());
-    payload_ = negotiated < ports::kMinimumLinkPayloadBytes ? ports::kMinimumLinkPayloadBytes
-               : negotiated > kFrameBytes                   ? kFrameBytes
-                                                            : negotiated;
+    payload_ = std::clamp(static_cast<int>(context_.roles.link.payload_bytes()),
+                          ports::kMinimumLinkPayloadBytes, kFrameBytes);
     if (pass_sent_ < pass_bytes_) abandon_pass();
     pass_bytes_ = pass_sent_ = resume_count_ = 0;
     emit_status(now_ms);
@@ -159,30 +153,30 @@ void NmeaService::emit_status(uint32_t now_ms) {
 void NmeaService::emit_ownship(uint32_t now_ms) {
     const comms::ResolvedOwnship resolved =
         context_.state.peer_own.resolve(context_.state.own, now_ms);
+    const model::Ownship* solution = nullptr;
+    bool updates_second = false;
+    bool fix_valid = false;
     if (resolved.source == comms::OwnshipSource::Peer) {
         const model::Ownship& peer = resolved.own;
         if (!peer.utc_valid) return;
         const bool changed = !sent_solution_ || !sent_fix_valid_ || peer.utc_s != sent_utc_s_ ||
                              peer.utc_ms != sent_utc_ms_;
         if (!changed) return;
-        write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), peer));
-        write(sentence_, protocol::format_gpgga(sentence_, sizeof(sentence_), peer));
-        write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), peer));
-        if (peer.utc_ms == 0) sent_second_s_ = peer.utc_s;
-        sent_solution_ = true;
-        sent_fix_valid_ = true;
-        sent_utc_s_ = peer.utc_s;
-        sent_utc_ms_ = peer.utc_ms;
-        return;
+        solution = &peer;
+        updates_second = peer.utc_ms == 0;
+        fix_valid = true;
+    } else {
+        solution = unsent_solution();
+        if (solution == nullptr) return;
+        updates_second = solution == &context_.state.own_second;
+        fix_valid = solution->fix_valid;
     }
-    const model::Ownship* solution = unsent_solution();
-    if (solution == nullptr) return;
     write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), *solution));
     write(sentence_, protocol::format_gpgga(sentence_, sizeof(sentence_), *solution));
     write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), *solution));
-    if (solution == &context_.state.own_second) sent_second_s_ = solution->utc_s;
+    if (updates_second) sent_second_s_ = solution->utc_s;
     sent_solution_ = true;
-    sent_fix_valid_ = solution->fix_valid;
+    sent_fix_valid_ = fix_valid;
     sent_utc_s_ = solution->utc_s;
     sent_utc_ms_ = solution->utc_ms;
 }
@@ -227,8 +221,7 @@ void NmeaService::emit_vario_and_battery() {
     }
 
     if (own.climb_valid) {
-        const int32_t climb_mm_s = own.climb_mm_s;
-        vario.vario_cm_s = (climb_mm_s >= 0 ? climb_mm_s + 5 : climb_mm_s - 5) / 10;
+        vario.vario_cm_s = wire::divide_rounded<int32_t>(own.climb_mm_s, 10);
         vario.vario_valid = true;
     }
 
