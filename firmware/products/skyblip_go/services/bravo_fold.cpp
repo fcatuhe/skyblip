@@ -37,16 +37,16 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
                                        peer.callsign, heard_s);
     }
     folded_++;
+    const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
     if (!observation.position_valid) {
         if (observation.address_mapping_table == adsl::kAddressTableIcao &&
             observation.pressure_altitude_valid)
             context_.state.bearingless.update(observation.address, observation.pressure_altitude_ft,
-                                              peer.at.at_s);
+                                              peer.at.at_s, utc_s);
         log(BravoVerdict::Bearingless, &peer, now_ms);
         return;
     }
     adsb_capture_.record(observation, now_ms);
-    const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
     if (traffic::age_s(observation.received.at_s, utc_s) <= traffic::forget_s(observation))
         context_.state.traffic.update(observation, utc_s);
     if (!context_.state.traffic.own_aircraft(observation))
