@@ -35,6 +35,15 @@ class Maxmind::ArchiveTest < ActiveSupport::TestCase
     assert_not @destination.exist?
   end
 
+  test "an mmdb entry larger than the extraction limit is refused" do
+    database = MaxmindDatabaseFile.bytes(build_epoch: BUILD_EPOCH)
+    tar_gz = gzip(tar("GeoLite2-City_20260303/GeoLite2-City.mmdb" => database))
+    oversized = Maxmind::Archive.new(tar_gz, checksum: Digest::SHA256.hexdigest(tar_gz), max_bytes: database.bytesize - 1)
+
+    assert_raises(Maxmind::ExtractionError) { oversized.extract_to(@destination) }
+    assert_not @destination.exist?
+  end
+
   private
     def archive(entries)
       tar_gz = gzip(tar(entries))
