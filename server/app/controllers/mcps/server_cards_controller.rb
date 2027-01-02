@@ -1,10 +1,11 @@
 class Mcps::ServerCardsController < ActionController::API
+  include MachineEndpoint
   include Tracing
 
   SCHEMA = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json"
   MEDIA_TYPE = "application/mcp-server-card+json"
 
-  rate_limit to: 60, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
+  rate_limit to: 60, within: 1.minute, by: -> { client_network }, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   def show
     response.headers.merge! "Access-Control-Allow-Origin" => "*", "Access-Control-Allow-Methods" => "GET",

@@ -231,4 +231,17 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
     assert_equal "unsupported_grant_type", response.parsed_body["error"]
   end
+
+  test "token responses set no analytics cookies" do
+    was = Ahoy.api_only
+    Ahoy.api_only = false
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: "guess", client_id: CLAUDE_CODE },
+      headers: { "User-Agent" => "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" }
+
+    assert_response :bad_request
+    assert_nil response.headers["Set-Cookie"]
+  ensure
+    Ahoy.api_only = was
+  end
 end

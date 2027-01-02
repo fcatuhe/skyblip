@@ -1,5 +1,8 @@
 class AiCatalogsController < ActionController::API
+  include MachineEndpoint
   include Tracing
+
+  rate_limit to: 60, within: 1.minute, by: -> { client_network }, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   MEDIA_TYPE = "application/ai-catalog+json"
   REPRESENTATIVE_QUERIES = [

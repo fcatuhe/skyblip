@@ -13,7 +13,7 @@ class McpsController < ActionController::API
                  "Call search_pages to find the pages on a question, get_page to read one, and list_pages for every page in a language. " \
                  "Answer from the pages and link the page you answer from."
 
-  rate_limit to: 300, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
+  rate_limit to: 300, within: 1.minute, by: -> { client_network }, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   private
     def transport
