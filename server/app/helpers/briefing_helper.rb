@@ -24,7 +24,7 @@ module BriefingHelper
 
   def build_label(build)
     name = if build[:track] == "beta" && build[:build]
-      t("briefing.words.running", version: build[:build], track: t("briefing.words.track.beta"))
+      beta_label(build[:build])
     else
       build[:track] == "development" ? build[:name] : build[:tag]
     end
@@ -35,18 +35,14 @@ module BriefingHelper
     build[:track] == "development" ? build[:version] : build_label(build)
   end
 
-  def release_label(release)
-    if release.beta? && release.build
-      t("briefing.words.running", version: release.build, track: t("briefing.words.track.beta"))
-    elsif release.development?
-      release.name
+  def version_name(release)
+    if release.development?
+      release.version
+    elsif release.beta? && release.build
+      beta_label(release.build)
     else
       release.tag
     end
-  end
-
-  def version_name(release)
-    release.development? ? release.version : release_label(release)
   end
 
   def capture_profile_names(slug)
@@ -85,4 +81,7 @@ module BriefingHelper
   def recovery_hint(slug)
     t("briefing.firmware.recovery_hints.#{slug.split("-").first}")
   end
+
+  private
+    def beta_label(build) = t("briefing.words.running", version: build, track: t("briefing.words.track.beta"))
 end
